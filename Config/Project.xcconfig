@@ -1,0 +1,146 @@
+// Build settings shared by all targets and all configurations. This file is the project's base
+// configuration, so every target inherits it. A setting in the .pbxproj overrides it, so do not
+// repeat these there: scripts/check-project.py fails `lint` when the project or a target sets a
+// key that this file sets. Keep one commented block per topic.
+//
+// Only what is truly structural stays in the .pbxproj: the Debug/Release differences on the
+// project, and on the targets TEST_HOST, BUNDLE_LOADER, TEST_TARGET_NAME and the runpaths. What
+// differs per target goes through a variable named after the target, because $(TARGET_NAME) is the
+// only way to tell the targets apart here; check-project.py asserts what each target resolves to.
+
+// Version. MARKETING_VERSION is what users see (CFBundleShortVersionString): semantic versioning,
+// MAJOR.MINOR.PATCH; the first TestFlight release is 1.0.0, and 0.1.0 stays until the 1.0 release PR
+// (plan.md section 4). CURRENT_PROJECT_VERSION is the build number (CFBundleVersion, a positive
+// integer): it goes up by 1 with every TestFlight upload and is never reset (release.md, "Versions
+// and tags").
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// One multiplatform app target: iOS and native macOS, no Mac Catalyst, iPhone only (no iPad layout,
+// plan.md section 2). The share extension is iOS only. One explicit variable per target: a
+// `$(...:default=...)` form looks right in -showBuildSettings, but a simulator build then exits 70.
+SDKROOT = auto
+DOKUMENTUM_PLATFORMS_Dokumentum = iphoneos iphonesimulator macosx
+DOKUMENTUM_PLATFORMS_DokumentumShare = iphoneos iphonesimulator
+DOKUMENTUM_PLATFORMS_DokumentumTests = iphoneos iphonesimulator macosx
+DOKUMENTUM_PLATFORMS_DokumentumUITests = iphoneos iphonesimulator macosx
+SUPPORTED_PLATFORMS = $(DOKUMENTUM_PLATFORMS_$(TARGET_NAME))
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
+TARGETED_DEVICE_FAMILY = 1
+
+// Minimum OS (plan.md section 2). ci_scripts/ci_post_clone.sh reads these two lines and fails when
+// the Xcode on the machine has no SDK for them. The packages declare the same in Package.swift.
+IPHONEOS_DEPLOYMENT_TARGET = 27.0
+MACOSX_DEPLOYMENT_TARGET = 27.0
+
+// Swift 6 language mode with Approachable Concurrency. The default isolation is written out so a
+// different Xcode default cannot change it unnoticed: code is nonisolated unless it says otherwise,
+// and types that need the main actor are marked @MainActor (decided in the predecessor app).
+SWIFT_VERSION = 6.0
+SWIFT_APPROACHABLE_CONCURRENCY = YES
+SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated
+
+// Identifiers (plan.md section 2). One line per target, because this file is the only place that
+// sets them: $(TARGET_NAME) picks the suffix. The test targets' identifiers are not registered with
+// Apple; they run only on the simulator and on this Mac.
+PRODUCT_NAME = $(TARGET_NAME)
+DOKUMENTUM_BUNDLE_ID_SUFFIX_Dokumentum =
+DOKUMENTUM_BUNDLE_ID_SUFFIX_DokumentumShare = .Share
+DOKUMENTUM_BUNDLE_ID_SUFFIX_DokumentumTests = .Tests
+DOKUMENTUM_BUNDLE_ID_SUFFIX_DokumentumUITests = .UITests
+PRODUCT_BUNDLE_IDENTIFIER = space.pklnx.Dokumentum$(DOKUMENTUM_BUNDLE_ID_SUFFIX_$(TARGET_NAME))
+
+// Info.plist: generated from the build settings. What only the app may have comes from a file, merged into
+// the generated one, because an INFOPLIST_KEY_ setting reaches every target's Info.plist, also where it resolves
+// empty (measured: the extension got an empty NSCameraUsageDescription, an empty LSApplicationCategoryType, an
+// ITSAppUsesNonExemptEncryption of false and an empty orientation list; the Mac app got that empty list from the
+// iPhone-only line). The files hold:
+// - Config/Info-iOS.plist: the background modes and task identifiers, the camera usage text (#5, part 2; its German
+//   is in Dokumentum/InfoPlist.xcstrings), the iPhone orientations, and the App Store keys of step 8: export
+//   compliance (P6 on #9: no encryption of its own; CloudKit's TLS is the system's, SHA-256 for duplicates is
+//   hashing) and the category (P7 on #9);
+// - Config/Info-macOS.plist: the same two App Store keys (a Mac upload needs LSApplicationCategoryType);
+// - Config/DokumentumShare-Info.plist: the extension's NSExtension.
+// They live in Config/: a plist inside a synchronized folder fails with "Multiple commands produce". The settings
+// below are the only INFOPLIST_KEY_ settings this file may have (check-project.py allows no other), and none is
+// app-only: CFBundleDisplayName goes into every target on purpose (the share sheet shows the extension under that
+// name), and the scene manifest and the launch screen are generated for the app only, through a variable only the
+// app sets (a _Generation setting that resolves empty adds no key).
+GENERATE_INFOPLIST_FILE = YES
+DOKUMENTUM_INFOPLIST_Dokumentum = Config/Info-iOS.plist
+DOKUMENTUM_INFOPLIST_Dokumentum[sdk=macosx*] = Config/Info-macOS.plist
+DOKUMENTUM_INFOPLIST_DokumentumShare = Config/DokumentumShare-Info.plist
+INFOPLIST_FILE = $(DOKUMENTUM_INFOPLIST_$(TARGET_NAME))
+INFOPLIST_KEY_CFBundleDisplayName = Dokumentum
+DOKUMENTUM_IOS_APP_SCENES_Dokumentum = YES
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*] = $(DOKUMENTUM_IOS_APP_SCENES_$(TARGET_NAME))
+INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphone*] = $(DOKUMENTUM_IOS_APP_SCENES_$(TARGET_NAME))
+
+// Assets and previews (step 8, P3 and P4 on #9; docs/development/look.md, "Look"). The app icon is
+// Dokumentum/AppIcon.icon, an Icon Composer bundle of text only: icon.json and five SVG layers, copied unmodified
+// from the design system (#427; check-project.py pins them and icon.json's values). actool builds the iOS and Mac
+// renditions from it. The accent has two roles: AccentColor is the tint (text, glyphs and system controls), AccentFill the
+// fill under white text. The share extension's own catalog has an AccentColor with the fill's value, because its
+// only accent use is the prominent OK button. check-project.py computes the contrast of both roles. One variable
+// per target, as for the platforms: the extension's catalog has no app icon (actool fails on a name it cannot find),
+// and the test targets have no catalog.
+DOKUMENTUM_APPICON_Dokumentum = AppIcon
+ASSETCATALOG_COMPILER_APPICON_NAME = $(DOKUMENTUM_APPICON_$(TARGET_NAME))
+DOKUMENTUM_ACCENT_Dokumentum = AccentColor
+DOKUMENTUM_ACCENT_DokumentumShare = AccentColor
+// P4's Mac fallback, measured on #184 with the then tint #be95ff (the tint is now #9791f1, #427, not measured on the
+// Mac): in dark mode the document list draws the selected row in #9671d1, derived from that tint, and white text on it
+// reaches only 3.76:1. So the Mac app keeps the user's system accent, and the
+// brand shows there in the icon (and in AccentFill, which the app names itself).
+DOKUMENTUM_ACCENT_Dokumentum[sdk=macosx*] =
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = $(DOKUMENTUM_ACCENT_$(TARGET_NAME))
+ENABLE_PREVIEWS = YES
+
+// Build system. The synchronized folders would copy every .gitkeep into the app's resources, where
+// two of them collide ("Multiple commands produce"); nothing that keeps a folder in git ships.
+ALWAYS_SEARCH_USER_PATHS = NO
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) .gitkeep
+
+// String Catalogs. The app and the share extension emit their strings, each for its own catalog:
+// scripts/check-localization.py reads what the compiler wrote (.stringsdata) per target and compares it
+// with Dokumentum/Localizable.xcstrings and DokumentumShare/Localizable.xcstrings.
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+DOKUMENTUM_EMIT_LOC_STRINGS_Dokumentum = YES
+DOKUMENTUM_EMIT_LOC_STRINGS_DokumentumShare = YES
+SWIFT_EMIT_LOC_STRINGS = $(DOKUMENTUM_EMIT_LOC_STRINGS_$(TARGET_NAME):default=NO)
+
+// Signing. Automatic with the team; signed builds run on the maintainer's machine. Agents' local builds
+// and Xcode Cloud's test workflows build macOS through Config/Unsigned.xcconfig, see
+// docs/development/setup.md. Never set CODE_SIGN_IDENTITY = - here: next to a team it gives an ad hoc
+// macOS build with exit 0, and check-project.py rejects it.
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM = 88GY2V9C2A
+
+// Entitlements, one variable per target and SDK; the test targets have none. Literal paths here would
+// give the extension and both test bundles the app's entitlements. Capabilities change only by editing
+// these files, which check-project.py pins key by key. Whatever Xcode's Signing & Capabilities editor
+// writes into the .pbxproj is stripped again.
+DOKUMENTUM_ENTITLEMENTS_Dokumentum = Config/Dokumentum-iOS.entitlements
+DOKUMENTUM_ENTITLEMENTS_Dokumentum[sdk=macosx*] = Config/Dokumentum-macOS.entitlements
+DOKUMENTUM_ENTITLEMENTS_DokumentumShare = Config/DokumentumShare.entitlements
+CODE_SIGN_ENTITLEMENTS = $(DOKUMENTUM_ENTITLEMENTS_$(TARGET_NAME))
+
+// Hardened runtime (step 8, P1 on #9): on for the shipped app only, with no exception entitlements. The share
+// extension (iOS only, where the setting does nothing) and the test targets stay off: a hardened UI test runner
+// refuses to load the ad hoc test bundle ("different Team IDs", library validation), so macOS UISmoke would fail on
+// the unsigned path. An ad hoc Debug build drops the flag from the app by itself ("Disabling hardened runtime with
+// ad-hoc codesigning"), so the tests run as before; an unsigned Release build keeps it (codesign -dv: adhoc,runtime),
+// as the signed Mac app does. Config/Unsigned.xcconfig stays as it is. One explicit variable per target, as for the
+// platforms. The App Sandbox comes from the macOS entitlements file, not from
+// ENABLE_APP_SANDBOX: the settings of Xcode's "App Sandbox & Hardened Runtime" category inject entitlements past
+// that file, so check-project.py rejects all of them, except exactly this form.
+DOKUMENTUM_HARDENED_RUNTIME_Dokumentum = YES
+DOKUMENTUM_HARDENED_RUNTIME_DokumentumShare = NO
+DOKUMENTUM_HARDENED_RUNTIME_DokumentumTests = NO
+DOKUMENTUM_HARDENED_RUNTIME_DokumentumUITests = NO
+ENABLE_HARDENED_RUNTIME = $(DOKUMENTUM_HARDENED_RUNTIME_$(TARGET_NAME))
+
+// Optional local overrides. Keep this include last, so it overrides everything above.
+#include? "Local.xcconfig"

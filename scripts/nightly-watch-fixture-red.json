@@ -1,0 +1,133 @@
+{
+  "total_count": 8,
+  "check_runs": [
+    {
+      "id": 1008,
+      "name": "Dokumentum | Nightly | Default - iOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-21T11:06:37Z",
+      "completed_at": "2026-11-21T11:16:37Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1008",
+      "details_url": "https://appstoreconnect.example/ci/builds/3/actions/5",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": "19 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|19|\n",
+        "text": "## 19 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/ArchiveExporterTests.swift:132<br>      <code>'#require(_:_:)' is redundant because 'expected' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Dokumentum/Features/Detail/NoteText.swift:44<br>      <code>Call to main actor-isolated initializer 'init(handler:)' in a synchronous nonisolated context</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:185<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<DocumentType>(predicate: #Predicate { $0.id == id })).first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:604<br>      <code>Mutation of captured var 'failure' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/SQLLogTests.swift:170<br>      <code>No calls to throwing functions occur within 'try' expression</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:641<br>      <code>Mutation of captured var 'kept' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Dokumentum/App/SpotlightEnvironment.swift:36<br>      <code>Call to main actor-isolated static method 'settingsSuite(isOnDisk:)' in a synchronous nonisolated context</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:634<br>      <code>Capture of 'model' with non-Sendable type 'NSManagedObjectModel' in a '@Sendable' closure</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:182<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<Correspondent>(predicate: #Predicate { $0.id == id })).first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:95<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<DocumentType>(predicate: #Predicate { $0.instanceID == record }))\n                        .first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:1<br>      <code>Add '@preconcurrency' to treat 'Sendable'-related errors from module 'CoreData' as warnings</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:91<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<Correspondent>(predicate: #Predicate { $0.instanceID == record }))\n                        .first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:581<br>      <code>Capture of 'model' with non-Sendable type 'NSManagedObjectModel' in a '@Sendable' closure</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:636<br>      <code>Capture of 'older' with non-Sendable type 'NSManagedObjectModel' in a '@Sendable' closure</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:651<br>      <code>Mutation of captured var 'kept' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  <code>not stripping binary because it is signed: /Volumes/workspace/DerivedData/Build/Products/Debug-iphonesimulator/DokumentumShare.appex/DokumentumSharewarning: not stripping binary because it is signed: /Volumes/workspace/DerivedData/Build/Products/Debug-iphonesimulator/DokumentumShare.appex/DokumentumShare.debug.dylibwarning: not stripping binary because it is signed: /Volumes/workspace/DerivedData/Build/Products/Debug-iphonesimulator/DokumentumShare.appex/__preview.dylib</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Dokumentum/App/ReminderEnvironment.swift:46<br>      <code>Call to main actor-isolated static method 'settingsSuite(isOnDisk:)' in a synchronous nonisolated context</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:641<br>      <code>Mutation of captured var 'added' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:656<br>      <code>Mutation of captured var 'failure' in concurrently-executing code</code></dd></dl></details>\n\n"
+      }
+    },
+    {
+      "id": 1007,
+      "name": "Dokumentum | Nightly | Default - macOS",
+      "status": "completed",
+      "conclusion": "action_required",
+      "started_at": "2026-11-21T11:06:37Z",
+      "completed_at": "2026-11-21T11:15:50Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1007",
+      "details_url": "https://appstoreconnect.example/ci/builds/3/actions/6",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": "2 test failures, 18 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|2|\n|Analysis Issues|0|\n|Warnings|18|\n",
+        "text": "## 2 Test Failures \n<details open><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_testFailure.png\"></a>  DocumentListViewTests.manyRowsInsertedWhileShownFollowTheListWidth() | DokumentumTests/DocumentListViewTests.swift:419<br>      <code>Issue recorded: row/cell heights: [\"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"68.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\", \"49.5/49.5\"]</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_testFailure.png\"></a>  DocumentListViewTests.manyRowsInsertedWhileShownFollowTheListWidth() | DokumentumTests/DocumentListViewTests.swift:412<br>      <code>Issue recorded: a shown row is not as tall as its content</code></dd></dl></details>\n\n## 18 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:641<br>      <code>Mutation of captured var 'kept' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:581<br>      <code>Capture of 'model' with non-Sendable type 'NSManagedObjectModel' in a '@Sendable' closure</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:91<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<Correspondent>(predicate: #Predicate { $0.instanceID == record }))\n                        .first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/SQLLogTests.swift:170<br>      <code>No calls to throwing functions occur within 'try' expression</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:656<br>      <code>Mutation of captured var 'failure' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:651<br>      <code>Mutation of captured var 'kept' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:641<br>      <code>Mutation of captured var 'added' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/ArchiveExporterTests.swift:132<br>      <code>'#require(_:_:)' is redundant because 'expected' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:182<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<Correspondent>(predicate: #Predicate { $0.id == id })).first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Dokumentum/App/ReminderEnvironment.swift:46<br>      <code>Call to main actor-isolated static method 'settingsSuite(isOnDisk:)' in a synchronous nonisolated context</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:185<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<DocumentType>(predicate: #Predicate { $0.id == id })).first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:636<br>      <code>Capture of 'older' with non-Sendable type 'NSManagedObjectModel' in a '@Sendable' closure</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Dokumentum/App/SpotlightEnvironment.swift:36<br>      <code>Call to main actor-isolated static method 'settingsSuite(isOnDisk:)' in a synchronous nonisolated context</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Dokumentum/Features/Detail/NoteText.swift:44<br>      <code>Call to main actor-isolated initializer 'init(handler:)' in a synchronous nonisolated context</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:604<br>      <code>Mutation of captured var 'failure' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:1<br>      <code>Add '@preconcurrency' to treat 'Sendable'-related errors from module 'CoreData' as warnings</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:95<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<DocumentType>(predicate: #Predicate { $0.instanceID == record }))\n                        .first' never equals 'nil' (from macro 'require')</code></dd><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:634<br>      <code>Capture of 'model' with non-Sendable type 'NSManagedObjectModel' in a '@Sendable' closure</code></dd></dl></details>\n\n"
+      }
+    },
+    {
+      "id": 1006,
+      "name": "Dokumentum | Nightly | Default - macOS",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-11-21T11:06:37Z",
+      "completed_at": null,
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1006",
+      "details_url": "https://appstoreconnect.example/ci/builds/3/actions/6",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": "Default - macOS action running",
+        "summary": "Action running.",
+        "text": "Report details not available yet."
+      }
+    },
+    {
+      "id": 1005,
+      "name": "Dokumentum | Nightly | Default - iOS",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-11-21T11:06:37Z",
+      "completed_at": null,
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1005",
+      "details_url": "https://appstoreconnect.example/ci/builds/3/actions/5",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": "Default - iOS action running",
+        "summary": "Action running.",
+        "text": "Report details not available yet."
+      }
+    },
+    {
+      "id": 1004,
+      "name": "lint",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-21T11:07:30Z",
+      "completed_at": "2026-11-21T11:07:46Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2001/job/1004",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2001/job/1004",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "id": 1003,
+      "name": "localization",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-21T11:06:15Z",
+      "completed_at": "2026-11-21T11:06:23Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2001/job/1003",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2001/job/1003",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "id": 1002,
+      "name": "kit-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-21T11:06:15Z",
+      "completed_at": "2026-11-21T11:07:41Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2001/job/1002",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2001/job/1002",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "id": 1001,
+      "name": "secret-scan",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-21T11:06:15Z",
+      "completed_at": "2026-11-21T11:06:25Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2002/job/1001",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2002/job/1001",
+      "head_sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    }
+  ]
+}

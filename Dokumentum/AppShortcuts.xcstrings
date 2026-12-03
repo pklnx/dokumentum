@@ -1,0 +1,50 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add a file to ${applicationName}" : {
+      "comment" : "App Shortcut phrase for Add File (Siri, Spotlight).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei zu ${applicationName} hinzufügen"
+          }
+        }
+      }
+    },
+    "Add to ${applicationName}" : {
+      "comment" : "App Shortcut phrase for Add File (Siri, Spotlight).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu ${applicationName} hinzufügen"
+          }
+        }
+      }
+    },
+    "Find documents in ${applicationName}" : {
+      "comment" : "App Shortcut phrase for Find Documents (Siri, Spotlight).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente in ${applicationName} finden"
+          }
+        }
+      }
+    },
+    "Search ${applicationName}" : {
+      "comment" : "App Shortcut phrase for Find Documents (Siri, Spotlight).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ${applicationName} suchen"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

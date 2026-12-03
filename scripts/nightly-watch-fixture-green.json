@@ -1,0 +1,197 @@
+{
+  "total_count": 12,
+  "check_runs": [
+    {
+      "id": 1020,
+      "name": "Dokumentum | Nightly | Default - iOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:41:23Z",
+      "completed_at": "2026-11-23T08:53:08Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1020",
+      "details_url": "https://appstoreconnect.example/ci/builds/1/actions/1",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "19 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|19|\n",
+        "text": "## 19 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:1<br>      <code>Add '@preconcurrency' to treat 'Sendable'-related errors from module 'CoreData' as warnings</code></dd>"
+      }
+    },
+    {
+      "id": 1019,
+      "name": "Dokumentum | Nightly | Default - macOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:41:23Z",
+      "completed_at": "2026-11-23T08:52:41Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1019",
+      "details_url": "https://appstoreconnect.example/ci/builds/1/actions/2",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "18 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|18|\n",
+        "text": "## 18 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/SQLLogTests.swift:173<br>      <code>No calls to throwing functions occur within 'try' expression</code></dd><dd><a href=\"#\"><img width=\"15\" src=\""
+      }
+    },
+    {
+      "id": 1018,
+      "name": "Dokumentum | Nightly | Default - iOS",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-11-23T08:41:23Z",
+      "completed_at": null,
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1018",
+      "details_url": "https://appstoreconnect.example/ci/builds/1/actions/1",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "Default - iOS action running",
+        "summary": "Action running.",
+        "text": "Report details not available yet."
+      }
+    },
+    {
+      "id": 1017,
+      "name": "Dokumentum | Nightly | Default - macOS",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-11-23T08:41:23Z",
+      "completed_at": null,
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1017",
+      "details_url": "https://appstoreconnect.example/ci/builds/1/actions/2",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "Default - macOS action running",
+        "summary": "Action running.",
+        "text": "Report details not available yet."
+      }
+    },
+    {
+      "id": 1016,
+      "name": "Dokumentum | Nightly | Default - iOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:01:28Z",
+      "completed_at": "2026-11-23T08:15:04Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1016",
+      "details_url": "https://appstoreconnect.example/ci/builds/2/actions/3",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "19 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|19|\n",
+        "text": "## 19 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:95<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<DocumentType>(predicate: #Predic"
+      }
+    },
+    {
+      "id": 1015,
+      "name": "Dokumentum | Nightly | Default - macOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:02:13Z",
+      "completed_at": "2026-11-23T08:13:46Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1015",
+      "details_url": "https://appstoreconnect.example/ci/builds/2/actions/4",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "18 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|18|\n",
+        "text": "## 18 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:635<br>      <code>Mutation of captured var 'kept' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width="
+      }
+    },
+    {
+      "id": 1014,
+      "name": "Dokumentum | Nightly | Default - macOS",
+      "status": "queued",
+      "conclusion": null,
+      "started_at": "2026-11-23T08:02:00Z",
+      "completed_at": null,
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1014",
+      "details_url": "https://appstoreconnect.example/ci/builds/2/actions/4",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "Default - macOS action is queued",
+        "summary": "Action queued.",
+        "text": "Report details not available yet."
+      }
+    },
+    {
+      "id": 1013,
+      "name": "Dokumentum | Nightly | Default - iOS",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-11-23T08:01:28Z",
+      "completed_at": null,
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1013",
+      "details_url": "https://appstoreconnect.example/ci/builds/2/actions/3",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": "Default - iOS action running",
+        "summary": "Action running.",
+        "text": "Report details not available yet."
+      }
+    },
+    {
+      "id": 1012,
+      "name": "secret-scan",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:02:06Z",
+      "completed_at": "2026-11-23T08:02:18Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2004/job/1012",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2004/job/1012",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "id": 1011,
+      "name": "kit-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:00:52Z",
+      "completed_at": "2026-11-23T08:03:26Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1011",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1011",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "id": 1010,
+      "name": "lint",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:00:51Z",
+      "completed_at": "2026-11-23T08:01:21Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1010",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1010",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "id": 1009,
+      "name": "localization",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:00:51Z",
+      "completed_at": "2026-11-23T08:00:59Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1009",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1009",
+      "head_sha": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    }
+  ]
+}

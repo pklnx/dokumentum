@@ -1,0 +1,15 @@
+Dokumentum
+
+Copyright (c) 2026 Patrick Klein
+
+Dokumentum is licensed under the PolyForm Strict License 1.0.0, in the file
+LICENSE, with these exceptions, which are not covered by that licence:
+- the brand assets listed in BRAND-ASSETS.md (all rights reserved);
+- third-party parts, which keep their own licences. There are none at present:
+  the app bundles no third-party code, fonts or images.
+
+In short (LICENSE is the binding text):
+- Use for noncommercial purposes only.
+- No changes to the software and no new works based on it.
+- No redistribution of the software.
+For other uses, open an issue: https://github.com/pklnx/dokumentum/issues

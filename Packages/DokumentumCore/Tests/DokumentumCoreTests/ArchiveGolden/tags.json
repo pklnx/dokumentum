@@ -1,0 +1,26 @@
+[
+  {
+    "colorHex" : "#3B82F6",
+    "createdAt" : "2023-11-14T22:13:20.123Z",
+    "id" : "00000000-0000-4000-8000-000000000001",
+    "instanceID" : "00000000-0000-4000-8000-000000000002",
+    "matchModeRaw" : "",
+    "matchPattern" : "",
+    "mergedAt" : null,
+    "mergedIntoID" : null,
+    "name" : "Haus",
+    "parent" : null
+  },
+  {
+    "colorHex" : "#FF0000",
+    "createdAt" : "2023-11-14T22:13:20.123Z",
+    "id" : "00000000-0000-4000-8000-000000000003",
+    "instanceID" : "00000000-0000-4000-8000-000000000004",
+    "matchModeRaw" : "any",
+    "matchPattern" : "Strom Zähler",
+    "mergedAt" : null,
+    "mergedIntoID" : null,
+    "name" : "Strom",
+    "parent" : "00000000-0000-4000-8000-000000000002"
+  }
+]

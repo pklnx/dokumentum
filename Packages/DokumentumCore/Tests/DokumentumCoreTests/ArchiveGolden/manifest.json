@@ -1,0 +1,18 @@
+{
+  "app" : {
+    "build" : "42",
+    "version" : "26.11.1"
+  },
+  "complete" : true,
+  "counts" : {
+    "correspondents" : 1,
+    "documentTypes" : 1,
+    "documents" : 1,
+    "savedViews" : 1,
+    "tags" : 2,
+    "trash" : 1
+  },
+  "exportedAt" : "2026-11-16T13:32:00.000Z",
+  "format" : "dokumentum-archive",
+  "version" : "1.0"
+}

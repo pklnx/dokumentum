@@ -1,0 +1,5712 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld already in your archive" : {
+      "comment" : "Import Archive summary: documents the archive on this device already has; they are skipped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bereits vorhanden"
+          }
+        }
+      }
+    },
+    "%lld assignments were left out because their tag, correspondent or document type was deleted during the import." : {
+      "comment" : "Import Archive result: imported documents lost a tag, correspondent or document type that was deleted while the import ran.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Zuordnung wurde weggelassen, weil ihr Tag, Korrespondent oder Dokumenttyp während des Imports gelöscht wurde."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Zuordnungen wurden weggelassen, weil ihr Tag, Korrespondent oder Dokumenttyp während des Imports gelöscht wurde."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 assignment was left out because its tag, correspondent or document type was deleted during the import."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld assignments were left out because their tag, correspondent or document type was deleted during the import."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld damaged" : {
+      "comment" : "Import Archive summary: documents of the folder that are damaged; they are not imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld beschädigt"
+          }
+        }
+      }
+    },
+    "%lld days before" : {
+      "comment" : "Settings: a deadline reminds this many days before its day.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Tag vorher"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage vorher"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 day before"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days before"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days left" : {
+      "comment" : "A trashed document's row and detail: the days until it leaves the Trash (30 right after the move, 1 on the last day). After “In the Trash since %@ · ”.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noch 1 Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noch %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents" : {
+      "comment" : "VoiceOver value of a sidebar row: how many documents it has.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents changed meanwhile and were skipped. Apply the rules again." : {
+      "comment" : "Settings: result of applying the matching rules.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument wurde zwischendurch geändert und übersprungen. Wende die Regeln erneut an."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente wurden zwischendurch geändert und übersprungen. Wende die Regeln erneut an."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document changed meanwhile and was skipped. Apply the rules again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents changed meanwhile and were skipped. Apply the rules again."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents changed." : {
+      "comment" : "Settings: result of applying the matching rules: documents that got a correspondent, type or tags.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument geändert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente geändert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document changed."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents changed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents could not be taken over and stay in the separate archive." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: documents that could not be taken over.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument konnte nicht übernommen werden und bleibt im separaten Archiv."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente konnten nicht übernommen werden und bleiben im separaten Archiv."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document could not be taken over and stays in the separate archive."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents could not be taken over and stay in the separate archive."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents exported." : {
+      "comment" : "Export Archive result: how many documents were exported, those from the Trash included.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument exportiert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente exportiert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document exported."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents exported."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents imported." : {
+      "comment" : "Import Archive result: how many documents were imported.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument importiert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente importiert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document imported."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents imported."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents matched several correspondents or document types; that field stays empty." : {
+      "comment" : "Settings: result of applying the matching rules.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bei 1 Dokument passten mehrere Korrespondenten oder Dokumenttypen; das Feld bleibt leer."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bei %lld Dokumenten passten mehrere Korrespondenten oder Dokumenttypen; das Feld bleibt leer."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document matched several correspondents or document types; that field stays empty."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents matched several correspondents or document types; that field stays empty."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents taken over." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: documents taken over.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument übernommen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente übernommen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document taken over."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents taken over."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents were changed in both archives. Both versions are now in your main archive." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: documents changed in both archives, taken over as a second copy.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument wurde in beiden Archiven geändert. Beide Versionen sind jetzt in deinem Hauptarchiv."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente wurden in beiden Archiven geändert. Beide Versionen sind jetzt in deinem Hauptarchiv."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document was changed in both archives. Both versions are now in your main archive."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents were changed in both archives. Both versions are now in your main archive."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents were deleted during the export and are not in it." : {
+      "comment" : "Export Archive result: documents deleted (on this or another device) while the export ran, so not exported.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument wurde während des Exports gelöscht und fehlt darin."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente wurden während des Exports gelöscht und fehlen darin."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document was deleted during the export and is not in it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents were deleted during the export and are not in it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents were imported and stay; import the folder again to continue." : {
+      "comment" : "Import Archive: after a failure, what was imported before it.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument wurde importiert und bleibt erhalten; importiere den Ordner erneut, um fortzufahren."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente wurden importiert und bleiben erhalten; importiere den Ordner erneut, um fortzufahren."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 document was imported and stays; import the folder again to continue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents were imported and stay; import the folder again to continue."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files are already in the archive and were skipped:" : {
+      "comment" : "Import notice: heading of the list of skipped duplicates (two or more).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Datei ist bereits im Archiv und wurde übersprungen:"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien sind bereits im Archiv und wurden übersprungen:"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 file is already in the archive and was skipped:"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files are already in the archive and were skipped:"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld imported, duplicates skipped" : {
+      "comment" : "Import notice title: some files were imported, others were duplicates.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 importiert, Duplikate übersprungen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld importiert, Duplikate übersprungen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 imported, duplicates skipped"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld imported, duplicates skipped"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld in the Trash here" : {
+      "comment" : "Import Archive summary: documents that are in this device's Trash; they are skipped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hier im Papierkorb"
+          }
+        }
+      }
+    },
+    "%lld more than once in the folder" : {
+      "comment" : "Import Archive summary: further folders of a document the archive folder holds more than once; each document is imported once.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mehrfach im Ordner"
+          }
+        }
+      }
+    },
+    "%lld new" : {
+      "comment" : "Import Archive summary: documents that would be imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld neu"
+          }
+        }
+      }
+    },
+    "%lld of %lld characters" : {
+      "comment" : "Notes editor: the counter, shown from 90 % of the character cap; the characters typed, then the cap.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Zeichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld characters"
+          }
+        }
+      }
+    },
+    "%lld of %lld documents" : {
+      "comment" : "Subtitle of the system's progress for background processing and for the archive export (iPhone): how many documents are processed or exported, of how many (two or more).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Dokumenten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld documents"
+          }
+        }
+      }
+    },
+    "%lld of 1 document" : {
+      "comment" : "Subtitle of the system's progress for background processing and for the archive export (iPhone): how many of one document are processed or exported (0 or 1).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von 1 Dokument"
+          }
+        }
+      }
+    },
+    "%lld of them are in the Trash." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: how many of the documents taken over are in the Trash.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Davon ist 1 im Papierkorb."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Davon sind %lld im Papierkorb."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 of them is in the Trash."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld of them are in the Trash."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld overdue or due soon" : {
+      "comment" : "VoiceOver value of the Deadlines sidebar row: how many open deadlines are overdue or due within the lead time.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 überfällig oder bald fällig"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld überfällig oder bald fällig"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 overdue or due soon"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld overdue or due soon"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld pages could not be read and were left out." : {
+      "comment" : "Import notice line: pages of a scan are missing from the new document (two or more).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Seite konnte nicht gelesen werden und wurde ausgelassen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Seiten konnten nicht gelesen werden und wurden ausgelassen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 page could not be read and was left out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pages could not be read and were left out."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld photos could not be read and were left out." : {
+      "comment" : "Import notice line: photos of a selection are missing from the new document (two or more).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Foto konnte nicht gelesen werden und wurde ausgelassen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fotos konnten nicht gelesen werden und wurden ausgelassen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 photo could not be read and was left out."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos could not be read and were left out."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rules are not applied because their item exists twice in the archive." : {
+      "comment" : "Settings: result of applying the matching rules.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Regel wird nicht angewendet, weil ihr Eintrag doppelt im Archiv ist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln werden nicht angewendet, weil ihr Eintrag doppelt im Archiv ist."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 rule is not applied because its item exists twice in the archive."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rules are not applied because their item exists twice in the archive."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld with a conflict" : {
+      "comment" : "Import Archive summary: documents whose file or text is already in the archive under another document; they are not imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mit einem Konflikt"
+          }
+        }
+      }
+    },
+    "1 week before" : {
+      "comment" : "Settings: a deadline reminds one week before its day.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Woche vorher"
+          }
+        }
+      }
+    },
+    "2 weeks before" : {
+      "comment" : "Settings: a deadline reminds two weeks before its day.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Wochen vorher"
+          }
+        }
+      }
+    },
+    "A newer version of Dokumentum set this rule. It is kept unless you choose another match." : {
+      "comment" : "Matching rule sheet: explanation of a mode written by a newer app version.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neuere Version von Dokumentum hat diese Regel festgelegt. Sie bleibt erhalten, solange du keine andere Zuordnung wählst."
+          }
+        }
+      }
+    },
+    "A newer version of Dokumentum set this view. Update Dokumentum on this device to use it." : {
+      "comment" : "A saved view's list, when a newer build saved criteria this build cannot read.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neuere Version von Dokumentum hat diese Ansicht festgelegt. Aktualisiere Dokumentum auf diesem Gerät, um sie zu verwenden."
+          }
+        }
+      }
+    },
+    "A reminder shows the document's title, its due day and the deadline's label, never the document's text. Whether it shows on the lock screen follows “Show Previews” in Settings > Notifications." : {
+      "comment" : "Settings: what a deadline reminder shows (maintainer decision Q5).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Erinnerung zeigt den Titel des Dokuments, seinen Fälligkeitstag und die Bezeichnung der Frist, nie den Text des Dokuments. Ob sie auf dem Sperrbildschirm erscheint, richtet sich nach „Vorschauen zeigen“ in den Einstellungen unter „Mitteilungen“."
+          }
+        }
+      }
+    },
+    "A reminder shows the document's title, its due day and the deadline's label, never the document's text. Whether it shows on the lock screen follows “Show Previews” in System Settings > Notifications." : {
+      "comment" : "Settings: what a deadline reminder shows (maintainer decision Q5).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Erinnerung zeigt den Titel des Dokuments, seinen Fälligkeitstag und die Bezeichnung der Frist, nie den Text des Dokuments. Ob sie auf dem Sperrbildschirm erscheint, richtet sich nach „Vorschauen zeigen“ in den Systemeinstellungen unter „Mitteilungen“."
+          }
+        }
+      }
+    },
+    "ASN" : {
+      "comment" : "Info panel: the visible label of the archive serial number's row, the same in every language (#14, part 3; maintainer decision on the screenshots of #259: the full name wrapped onto two lines on the Mac and the iPhone). The row's name to VoiceOver is the key Archive Serial Number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASN"
+          }
+        }
+      }
+    },
+    "ASN %@" : {
+      "comment" : "A document's archive serial number as the list row and the info panel show it, e.g. ASN 42 (#14, part 3). The argument is the number, without grouping.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASN %@"
+          }
+        }
+      }
+    },
+    "ASN %@ is already used by “%@”." : {
+      "comment" : "Info panel, under the number field: the typed archive serial number is another document's; the number, then that document's title (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASN %1$@ wird bereits von „%2$@“ verwendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASN %1$@ is already used by “%2$@”."
+          }
+        }
+      }
+    },
+    "ASN %@ is also used by “%@”. Assign the next number to one of them." : {
+      "comment" : "Info panel, under the number field: another document has the same archive serial number (given out on two devices); the number, then that document's title (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASN %1$@ wird auch von „%2$@“ verwendet. Vergib einer der beiden die nächste Nummer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASN %1$@ is also used by “%2$@”. Assign the next number to one of them."
+          }
+        }
+      }
+    },
+    "ASN %@ is still reserved by a document whose time in the Trash has run out. The number becomes free once that document is deleted permanently, which happens automatically." : {
+      "comment" : "Info panel, under the number field: the typed archive serial number belongs to a document that has left the Trash but is not deleted yet (#14, part 3; Q8).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASN %@ ist noch für ein Dokument reserviert, dessen Zeit im Papierkorb abgelaufen ist. Die Nummer wird frei, sobald dieses Dokument endgültig gelöscht ist. Das geschieht automatisch."
+          }
+        }
+      }
+    },
+    "Account" : {
+      "comment" : "Sync status detail: label of the iCloud account's state.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "comment" : "Button of the dialog that names a new correspondent, document type or tag.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        }
+      }
+    },
+    "Add ${file} to Dokumentum" : {
+      "comment" : "Shortcuts, Add File: the action's summary; ${file} is the file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${file} zu Dokumentum hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Deadline" : {
+      "comment" : "Info panel and the detail's due-date suggestion: gives the document a deadline (the suggested day, else 7 days from today).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frist hinzufügen"
+          }
+        }
+      }
+    },
+    "Add File" : {
+      "comment" : "Shortcuts: the action that adds a file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei hinzufügen"
+          }
+        }
+      }
+    },
+    "Add Notes…" : {
+      "comment" : "Info panel: opens the notes editor for a document without notes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen hinzufügen…"
+          }
+        }
+      }
+    },
+    "Add to Favorites" : {
+      "comment" : "The detail's toolbar star: makes the open document a favorite (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Favoriten hinzufügen"
+          }
+        }
+      }
+    },
+    "Added" : {
+      "comment" : "Shortcuts: when a document was added to the archive.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzugefügt"
+          }
+        }
+      }
+    },
+    "Added “%@” to the Inbox." : {
+      "comment" : "Shortcuts, Add File: the file is a new document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde zum Posteingang hinzugefügt."
+          }
+        }
+      }
+    },
+    "Adds a PDF or an image to the Inbox." : {
+      "comment" : "Shortcuts: what the Add File action does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt ein PDF oder ein Bild zum Posteingang hinzu."
+          }
+        }
+      }
+    },
+    "After text recognition, Apple Intelligence suggests a title, correspondent, document type, tags and date. Suggestions only fill empty fields and never change what you entered." : {
+      "comment" : "Settings, Suggestions footer: what the suggestions do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach der Texterkennung schlägt Apple Intelligence Titel, Korrespondent, Dokumenttyp, Tags und Datum vor. Vorschläge füllen nur leere Felder und ändern nichts, was du eingegeben hast."
+          }
+        }
+      }
+    },
+    "All Documents" : {
+      "comment" : "Sidebar row, list title and Go menu item.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Dokumente"
+          }
+        }
+      }
+    },
+    "All words" : {
+      "comment" : "Matching rule mode: every word occurs, in any order.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Wörter"
+          }
+        }
+      }
+    },
+    "Allow Notifications" : {
+      "comment" : "Button: asks the system to allow Dokumentum's notifications.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen erlauben"
+          }
+        }
+      }
+    },
+    "Allow notifications so this Mac can remind you of these deadlines." : {
+      "comment" : "The Deadlines list's notice while the reminders' permission has not been asked for.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Mitteilungen, damit dich dieser Mac an diese Fristen erinnern kann."
+          }
+        }
+      }
+    },
+    "Allow notifications so this Mac can remind you." : {
+      "comment" : "Settings: the system has not been asked for the reminders' permission yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Mitteilungen, damit dich dieser Mac erinnern kann."
+          }
+        }
+      }
+    },
+    "Allow notifications so this iPhone can remind you of these deadlines." : {
+      "comment" : "The Deadlines list's notice while the reminders' permission has not been asked for.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Mitteilungen, damit dich dieses iPhone an diese Fristen erinnern kann."
+          }
+        }
+      }
+    },
+    "Allow notifications so this iPhone can remind you." : {
+      "comment" : "Settings: the system has not been asked for the reminders' permission yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube Mitteilungen, damit dich dieses iPhone erinnern kann."
+          }
+        }
+      }
+    },
+    "Already in the archive" : {
+      "comment" : "Import notice title: every file was a duplicate.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits im Archiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in the archive"
+          }
+        }
+      }
+    },
+    "Already in your archive (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of documents that were already in the archive, with their number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits vorhanden (%lld)"
+          }
+        }
+      }
+    },
+    "An export is already running." : {
+      "comment" : "Export Archive, Mac: note in the sheet of a window that did not start the running export. File › Export Archive… is off meanwhile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Export läuft bereits."
+          }
+        }
+      }
+    },
+    "Any word" : {
+      "comment" : "Matching rule mode: one of the words occurs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eines der Wörter"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is getting ready. Suggestions start once it is ready." : {
+      "comment" : "Settings, under the suggestions switch: the on-device model is still being downloaded or prepared.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence wird vorbereitet. Vorschläge beginnen, sobald es bereit ist."
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "comment" : "Settings: the confirmation's button that applies the matching rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anwenden"
+          }
+        }
+      }
+    },
+    "Apply Matching Rules to All Documents…" : {
+      "comment" : "Settings: button that applies the matching rules to every document (asks first).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuordnungsregeln auf alle Dokumente anwenden …"
+          }
+        }
+      }
+    },
+    "Apply matching rules to all documents?" : {
+      "comment" : "Settings: title of the confirmation before the matching rules are applied.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuordnungsregeln auf alle Dokumente anwenden?"
+          }
+        }
+      }
+    },
+    "Applying rules…" : {
+      "comment" : "Settings: progress line while the matching rules are applied, before the first batch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln werden angewendet …"
+          }
+        }
+      }
+    },
+    "Applying rules… %lld of %lld" : {
+      "comment" : "Settings: progress line while the matching rules are applied: documents done of all.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln werden angewendet … %1$lld von %2$lld"
+          }
+        }
+      }
+    },
+    "Archive Serial Number" : {
+      "comment" : "Info panel: the archive serial number's name to VoiceOver: the row's field's and its menu's (#14, part 3). The visible label of the row is the key ASN (maintainer decision on #259).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv-Seriennummer"
+          }
+        }
+      }
+    },
+    "Assign Next Number" : {
+      "comment" : "Info panel: gives the document the highest archive serial number in the archive plus one (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Nummer vergeben"
+          }
+        }
+      }
+    },
+    "At" : {
+      "comment" : "Settings: the time of day of a deadline reminder, after “Remind me”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um"
+          }
+        }
+      }
+    },
+    "Available" : {
+      "comment" : "Sync status detail, Account: signed in and available.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfügbar"
+          }
+        }
+      }
+    },
+    "Back-references such as \\1 or \\k<name> are not supported." : {
+      "comment" : "Matching rule sheet: error under the pattern field. Keep \\1 and \\k<name> as written.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückverweise wie \\1 oder \\k<name> werden nicht unterstützt."
+          }
+        }
+      }
+    },
+    "Backup" : {
+      "comment" : "iPhone settings: the section with Export Archive.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        }
+      }
+    },
+    "Black & White" : {
+      "comment" : "Photo cleanup filter: only black and white.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwarzweiß"
+          }
+        }
+      }
+    },
+    "Bottom left corner" : {
+      "comment" : "VoiceOver label of a corner handle in the photo cleanup sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke unten links"
+          }
+        }
+      }
+    },
+    "Bottom right corner" : {
+      "comment" : "VoiceOver label of a corner handle in the photo cleanup sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke unten rechts"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Button of the dialog that names a new correspondent, document type or tag.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Cancel by %@" : {
+      "comment" : "The due-date suggestion: the last day to cancel, found in the text. %@ is the date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kündbar bis %@"
+          }
+        }
+      }
+    },
+    "Cancellation" : {
+      "comment" : "A deadline's label when it is added from a cancellation date found in the text (“kündbar bis”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kündigung"
+          }
+        }
+      }
+    },
+    "Checking archive…" : {
+      "comment" : "Import Archive: progress line while the picked folder is checked, before the summary.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv wird geprüft …"
+          }
+        }
+      }
+    },
+    "Checking iCloud…" : {
+      "comment" : "Sidebar footer (sync status): CloudKit has not answered yet after the launch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud wird geprüft …"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "comment" : "Sync status detail, Account: CloudKit has not answered yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geprüft …"
+          }
+        }
+      }
+    },
+    "Choose an archive folder that Dokumentum exported." : {
+      "comment" : "Import Archive (Mac): message of the folder panel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Archivordner, den Dokumentum exportiert hat."
+          }
+        }
+      }
+    },
+    "Choose the folder named “Dokumentum Archive …”, not a folder inside it." : {
+      "comment" : "Import Archive: the picked folder is not an archive folder; which folder to pick. The folder name is English on every device.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle den Ordner „Dokumentum Archive …“, nicht einen Ordner darin."
+          }
+        }
+      }
+    },
+    "Choose where to save the archive." : {
+      "comment" : "Mac: the message of the folder panel of Export Archive.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle den Speicherort für das Archiv."
+          }
+        }
+      }
+    },
+    "Close" : {
+      "comment" : "The undo notice's close button (an xmark).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        }
+      }
+    },
+    "Close Dokumentum" : {
+      "comment" : "Refused archive screen on the iPhone, button: ends the app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum schließen"
+          }
+        }
+      }
+    },
+    "Close Dokumentum and open it again." : {
+      "comment" : "Refused archive screen on the iPhone: what to do after the archive can be read again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe Dokumentum und öffne es erneut."
+          }
+        }
+      }
+    },
+    "Close the archive import first. Then you can take them over." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): why Take Over is off: a backup import or export is busy.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe zuerst den Archiv-Import. Dann kannst du sie übernehmen."
+          }
+        }
+      }
+    },
+    "Collapse" : {
+      "comment" : "VoiceOver action on a tag with nested tags.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuklappen"
+          }
+        }
+      }
+    },
+    "Collapse %@" : {
+      "comment" : "VoiceOver label of a tag's chevron button. %@ is the tag's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zuklappen"
+          }
+        }
+      }
+    },
+    "Completed" : {
+      "comment" : "A deadline's status, and the info panel's switch: the deadline was marked done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt"
+          }
+        }
+      }
+    },
+    "Correspondent" : {
+      "comment" : "Info panel: the picker for the document's correspondent.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrespondent"
+          }
+        }
+      }
+    },
+    "Correspondent: %@" : {
+      "comment" : "Search filter chip and suggestion: documents from this correspondent. %@ is its name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrespondent: %@"
+          }
+        }
+      }
+    },
+    "Correspondents" : {
+      "comment" : "Sidebar section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrespondenten"
+          }
+        }
+      }
+    },
+    "Could not be checked" : {
+      "comment" : "Sync status detail, Account: the status could not be determined.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte nicht geprüft werden"
+          }
+        }
+      }
+    },
+    "Damaged, not imported (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of damaged documents, with their number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschädigt, nicht importiert (%lld)"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "comment" : "Info panel: the document date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        }
+      }
+    },
+    "Deadline" : {
+      "comment" : "Info panel: the section of the document's deadline; also the label of a deadline added from a date found in the text with “Frist” or “spätestens”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frist"
+          }
+        }
+      }
+    },
+    "Deadline %@" : {
+      "comment" : "The due-date suggestion: a deadline found in the text. %@ is the date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frist bis %@"
+          }
+        }
+      }
+    },
+    "Deadlines" : {
+      "comment" : "Sidebar row, list title and Go menu item: every document with an open deadline.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fristen"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "comment" : "Button of the alert that deletes a saved view, and the iPhone's swipe action on a view row.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Delete View…" : {
+      "comment" : "Saved view menu item: asks before deleting the view.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht löschen…"
+          }
+        }
+      }
+    },
+    "Delete “%@”?" : {
+      "comment" : "Title of the alert that deletes a saved view; the argument is its name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ löschen?"
+          }
+        }
+      }
+    },
+    "Detected Edges" : {
+      "comment" : "Photo cleanup sheet: uses the page edges found in the photo again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkannte Kanten"
+          }
+        }
+      }
+    },
+    "Discard Changes" : {
+      "comment" : "Notes editor: the confirmation's button that closes the editor without saving.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen verwerfen"
+          }
+        }
+      }
+    },
+    "Discard Changes?" : {
+      "comment" : "Notes editor: Cancel after a change asks this.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen verwerfen?"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "comment" : "Button in the detail's due-date suggestion: hides this suggestion and earlier ones, on every device.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorieren"
+          }
+        }
+      }
+    },
+    "Document" : {
+      "comment" : "Mac menu with the commands for the open document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokument"
+          }
+        }
+      }
+    },
+    "Document Type" : {
+      "comment" : "Info panel: the picker for the document's type.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumenttyp"
+          }
+        }
+      }
+    },
+    "Document Types" : {
+      "comment" : "Sidebar section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumenttypen"
+          }
+        }
+      }
+    },
+    "Documents added on this Mac while suggestions are off or not available never get suggestions, not even later or on your other devices." : {
+      "comment" : "Settings, Suggestions footer (Mac): the switch belongs to this device; documents added here while it is off are never classified.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente, die auf diesem Mac hinzugefügt werden, während Vorschläge aus oder nicht verfügbar sind, bekommen nie Vorschläge, auch nicht später oder auf deinen anderen Geräten."
+          }
+        }
+      }
+    },
+    "Documents added on this iPhone while suggestions are off or not available never get suggestions, not even later or on your other devices." : {
+      "comment" : "Settings, Suggestions footer (iPhone): the switch belongs to this device; documents added here while it is off are never classified.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente, die auf diesem iPhone hinzugefügt werden, während Vorschläge aus oder nicht verfügbar sind, bekommen nie Vorschläge, auch nicht später oder auf deinen anderen Geräten."
+          }
+        }
+      }
+    },
+    "Documents in this folder" : {
+      "comment" : "Import Archive summary: heading of the counts of the folder's documents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente in diesem Ordner"
+          }
+        }
+      }
+    },
+    "Documents you take over are added to your main archive, sync to iCloud and use storage there." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): second line for an archive that syncs with iCloud.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernommene Dokumente kommen in dein Hauptarchiv, werden mit iCloud synchronisiert und belegen dort Speicher."
+          }
+        }
+      }
+    },
+    "Documents you take over are added to your main archive." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): second line for a local archive.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernommene Dokumente kommen in dein Hauptarchiv."
+          }
+        }
+      }
+    },
+    "Dokumentum" : {
+      "comment" : "The app's name: the sidebar's title on the iPhone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum"
+          }
+        }
+      }
+    },
+    "Dokumentum can't open your archive. Open Dokumentum to see why." : {
+      "comment" : "Shortcuts: an action ran while the app refused to open its archive; the app shows the reason.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum kann dein Archiv nicht öffnen. Öffne Dokumentum, um den Grund zu sehen."
+          }
+        }
+      }
+    },
+    "Dokumentum could not read your archive, so it did not open it and changed nothing." : {
+      "comment" : "Refused archive screen: the archive file exists but cannot be read.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum konnte dein Archiv nicht lesen, hat es deshalb nicht geöffnet und nichts verändert."
+          }
+        }
+      }
+    },
+    "Dokumentum could not safely read your archive, so it did not open it and changed nothing. If this keeps happening, update Dokumentum." : {
+      "comment" : "Refused archive screen: the archive does not match any model this version knows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum konnte dein Archiv nicht sicher lesen, hat es deshalb nicht geöffnet und nichts verändert. Wenn das Problem weiterhin besteht, aktualisiere Dokumentum."
+          }
+        }
+      }
+    },
+    "Dokumentum is not ready." : {
+      "comment" : "Shortcuts: an action ran before the app had opened its archive.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum ist nicht bereit."
+          }
+        }
+      }
+    },
+    "Dokumentum needs an update" : {
+      "comment" : "Refused archive screen, title: the archive was saved by a newer version of the app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum muss aktualisiert werden"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "comment" : "iPhone: closes the info panel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Due %@" : {
+      "comment" : "A deadline's day, e.g. “Due 16 Nov 2026”. %@ is the date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig am %@"
+          }
+        }
+      }
+    },
+    "Due Date" : {
+      "comment" : "Info panel: the date picker of the deadline's day.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig am"
+          }
+        }
+      }
+    },
+    "Due in %lld days" : {
+      "comment" : "A deadline's status: how many days until it is due.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In 1 Tag fällig"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld Tagen fällig"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Due in 1 day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Due in %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Due today" : {
+      "comment" : "A deadline's status: it is due today.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute fällig"
+          }
+        }
+      }
+    },
+    "Due tomorrow" : {
+      "comment" : "A reminder's text: the deadline is due on the day after the reminder.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen fällig"
+          }
+        }
+      }
+    },
+    "Edit Matching…" : {
+      "comment" : "Sidebar: context menu item and accessibility action of a tag, correspondent or document type; opens its matching rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatische Zuordnung bearbeiten …"
+          }
+        }
+      }
+    },
+    "Edit Notes…" : {
+      "comment" : "Info panel: opens the notes editor for a document with notes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen bearbeiten…"
+          }
+        }
+      }
+    },
+    "Edit…" : {
+      "comment" : "Button in the detail's deadline bar: opens the info panel to change the deadline.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten …"
+          }
+        }
+      }
+    },
+    "Empty Trash" : {
+      "comment" : "Confirmation of Empty Trash: the button that deletes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb leeren"
+          }
+        }
+      }
+    },
+    "Empty Trash…" : {
+      "comment" : "Toolbar button in the trash and File menu item: asks before deleting the trash's documents for good.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb leeren …"
+          }
+        }
+      }
+    },
+    "Empty correspondents and document types are filled in, and matching tags are added, also tags you removed by hand. A correspondent or document type is never replaced, also not one that Apple Intelligence or detection filled in. When several correspondents or document types match a document, that field stays empty. Documents in the trash are not changed." : {
+      "comment" : "Settings: message of the confirmation before the matching rules are applied.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leere Korrespondenten und Dokumenttypen werden ausgefüllt, und passende Tags werden hinzugefügt, auch Tags, die du von Hand entfernt hast. Ein Korrespondent oder Dokumenttyp wird nie ersetzt, auch keiner, den Apple Intelligence oder die Erkennung ausgefüllt hat. Wenn zu einem Dokument mehrere Korrespondenten oder Dokumenttypen passen, bleibt das Feld leer. Dokumente im Papierkorb werden nicht geändert."
+          }
+        }
+      }
+    },
+    "Enhanced" : {
+      "comment" : "Photo cleanup filter: whitened paper, colours kept (the default).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optimiert"
+          }
+        }
+      }
+    },
+    "Enter a number from 1 to %lld." : {
+      "comment" : "Info panel, under the number field: the typed archive serial number is not a number in the range, or none is left above the highest; the argument is the highest number (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib eine Zahl von 1 bis %lld ein."
+          }
+        }
+      }
+    },
+    "Exact phrase" : {
+      "comment" : "Matching rule mode: the words occur in this order.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genaue Wortfolge"
+          }
+        }
+      }
+    },
+    "Existing correspondents used (%lld)" : {
+      "comment" : "Import Archive summary and result: heading of the list of correspondents that were already in the archive under the same name and were used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandene Korrespondenten verwendet (%lld)"
+          }
+        }
+      }
+    },
+    "Existing document types used (%lld)" : {
+      "comment" : "Import Archive summary and result: heading of the list of document types that were already in the archive under the same name and were used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandene Dokumenttypen verwendet (%lld)"
+          }
+        }
+      }
+    },
+    "Existing tags used (%lld)" : {
+      "comment" : "Import Archive summary and result: heading of the list of tags that were already in the archive under the same name and were used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandene Tags verwendet (%lld)"
+          }
+        }
+      }
+    },
+    "Expand" : {
+      "comment" : "VoiceOver action on a tag with nested tags.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufklappen"
+          }
+        }
+      }
+    },
+    "Expand %@" : {
+      "comment" : "VoiceOver label of a tag's chevron button. %@ is the tag's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aufklappen"
+          }
+        }
+      }
+    },
+    "Expires %@" : {
+      "comment" : "The due-date suggestion: an expiry date found in the text. %@ is the date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gültig bis %@"
+          }
+        }
+      }
+    },
+    "Expiry" : {
+      "comment" : "A deadline's label when it is added from an expiry date found in the text (“gültig bis”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablauf"
+          }
+        }
+      }
+    },
+    "Export" : {
+      "comment" : "Mac: the button of the folder panel of Export Archive that starts the export.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportieren"
+          }
+        }
+      }
+    },
+    "Export Archive" : {
+      "comment" : "iPhone settings button that exports the whole archive into a new folder inside a folder the user picks; the title of the Mac's export sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv exportieren"
+          }
+        }
+      }
+    },
+    "Export Archive…" : {
+      "comment" : "Mac File menu item: exports the whole archive into a new folder inside a folder the user picks (backup export).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv exportieren …"
+          }
+        }
+      }
+    },
+    "Exported to “%@”." : {
+      "comment" : "Export Archive result: the name of the new archive folder (not translated: it is the folder's name).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportiert nach „%@“."
+          }
+        }
+      }
+    },
+    "Exporting archive" : {
+      "comment" : "Title of the system's progress while the archive is exported in the background (iPhone).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv wird exportiert"
+          }
+        }
+      }
+    },
+    "Exporting documents… %lld of %lld" : {
+      "comment" : "Export Archive: progress line while the archive is exported: documents done of all.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente werden exportiert … %1$lld von %2$lld"
+          }
+        }
+      }
+    },
+    "Exports every document with its PDF, details and text, the Trash, and the tags, correspondents, document types and saved views to a location you choose, for example iCloud Drive. The archive can be read without the app." : {
+      "comment" : "iPhone settings: what Export Archive does, below the Backup section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportiert alle Dokumente mit PDF, Angaben und Text, den Papierkorb sowie Tags, Korrespondenten, Dokumenttypen und Ansichten an einen Speicherort deiner Wahl, zum Beispiel iCloud Drive. Das Archiv lässt sich ohne die App lesen."
+          }
+        }
+      }
+    },
+    "Favorite" : {
+      "comment" : "Info panel: the switch that makes the document a favorite (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorit"
+          }
+        }
+      }
+    },
+    "Favorites" : {
+      "comment" : "The favorites (#14, part 3): the sidebar row, the Go menu item (⌘5) and the search chip.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriten"
+          }
+        }
+      }
+    },
+    "File" : {
+      "comment" : "Shortcuts, Add File: the file to add.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei"
+          }
+        }
+      }
+    },
+    "Files…" : {
+      "comment" : "Item of the list toolbar's import menu: opens the files picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files…"
+          }
+        }
+      }
+    },
+    "Filter" : {
+      "comment" : "Photo cleanup sheet: the menu with the page's look (Original, Enhanced, Grayscale, Black & White).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
+          }
+        }
+      }
+    },
+    "Find Documents" : {
+      "comment" : "Shortcuts: the action that searches.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente finden"
+          }
+        }
+      }
+    },
+    "Find documents with ${text}" : {
+      "comment" : "Shortcuts, Find Documents: the action's summary; ${text} is the search text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente mit ${text} finden"
+          }
+        }
+      }
+    },
+    "Finds documents by words in their title, correspondent, document type, tags, notes or text, or by their archive serial number." : {
+      "comment" : "Shortcuts: what the Find Documents action does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findet Dokumente nach Wörtern in Titel, Korrespondent, Dokumenttyp, Tags, Notizen oder Text oder nach ihrer Archiv-Seriennummer."
+          }
+        }
+      }
+    },
+    "Find…" : {
+      "comment" : "Mac Edit menu item (⌘F): puts the focus into the library's search field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchen …"
+          }
+        }
+      }
+    },
+    "Found %lld documents." : {
+      "comment" : "Shortcuts, Find Documents: how many documents match, all of them.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument gefunden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente gefunden."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Found 1 document."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Found %lld documents."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Found in the text: %@" : {
+      "comment" : "The detail's due-date suggestion, e.g. “Found in the text: Payment due 28 Nov 2026”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Text gefunden: %@"
+          }
+        }
+      }
+    },
+    "Full Page" : {
+      "comment" : "Photo cleanup sheet: uses the whole photo instead of the page's edges.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Seite"
+          }
+        }
+      }
+    },
+    "Go" : {
+      "comment" : "Mac menu with Inbox and All Documents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zu"
+          }
+        }
+      }
+    },
+    "Grayscale" : {
+      "comment" : "Photo cleanup filter: no colours.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graustufen"
+          }
+        }
+      }
+    },
+    "Hide Info" : {
+      "comment" : "Toolbar button and Mac menu item (Document › Hide Info, ⌘I) while the info panel is shown: hides it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informationen ausblenden"
+          }
+        }
+      }
+    },
+    "Import" : {
+      "comment" : "The list toolbar's import menu (a plus button).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        }
+      }
+    },
+    "Import Archive" : {
+      "comment" : "iPhone settings: the button that imports an archive folder; Mac: the title of the import sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv importieren"
+          }
+        }
+      }
+    },
+    "Import Archive…" : {
+      "comment" : "Mac File menu item: imports an archive folder that Export Archive wrote (backup import).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv importieren …"
+          }
+        }
+      }
+    },
+    "Import Documents…" : {
+      "comment" : "Mac File menu item (⌘O): opens the files picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente importieren …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Documents…"
+          }
+        }
+      }
+    },
+    "Import failed" : {
+      "comment" : "Import notice title: no file was imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import failed"
+          }
+        }
+      }
+    },
+    "Import partly failed" : {
+      "comment" : "Import notice title: some files could not be imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import teilweise fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import partly failed"
+          }
+        }
+      }
+    },
+    "Import this folder on only one of your devices. iCloud brings the documents to the others." : {
+      "comment" : "Import Archive summary, with iCloud sync on: warning against importing one folder on two devices.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiere diesen Ordner nur auf einem deiner Geräte. iCloud bringt die Dokumente auf die anderen."
+          }
+        }
+      }
+    },
+    "Imported documents sync to iCloud and use storage there." : {
+      "comment" : "Import Archive summary, with iCloud sync on: what an import means for iCloud.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importierte Dokumente werden mit iCloud synchronisiert und belegen dort Speicher."
+          }
+        }
+      }
+    },
+    "Imported without PDF (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of documents imported without their PDF (the archive has none for them).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne PDF importiert (%lld)"
+          }
+        }
+      }
+    },
+    "Imported without text; processing waits for it (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of imported documents that are not processed yet and have no text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Text importiert; die Verarbeitung wartet darauf (%lld)"
+          }
+        }
+      }
+    },
+    "Importing %lld of %lld" : {
+      "comment" : "Import Archive: progress line while the archive is imported: documents done of all.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld wird importiert"
+          }
+        }
+      }
+    },
+    "Importing archive" : {
+      "comment" : "Title of the system's progress while the archive is imported in the background (iPhone).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv wird importiert"
+          }
+        }
+      }
+    },
+    "In %lld places a tag, correspondent or document type is missing in this folder. The rest is imported all the same." : {
+      "comment" : "Import Archive summary: references of the folder's records (a document's tag, correspondent or document type, or a tag's parent) that the folder does not hold.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An 1 Stelle fehlt in diesem Ordner ein Tag, Korrespondent oder Dokumenttyp. Der Rest wird trotzdem importiert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "An %lld Stellen fehlt in diesem Ordner ein Tag, Korrespondent oder Dokumenttyp. Der Rest wird trotzdem importiert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In 1 place a tag, correspondent or document type is missing in this folder. The rest is imported all the same."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld places a tag, correspondent or document type is missing in this folder. The rest is imported all the same."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "In Inbox" : {
+      "comment" : "Info panel: switch that keeps the document in the Inbox.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Posteingang"
+          }
+        }
+      }
+    },
+    "In the Trash here, not imported (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of documents that are in this device's Trash, with their number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier im Papierkorb, nicht importiert (%lld)"
+          }
+        }
+      }
+    },
+    "In the Trash since %@" : {
+      "comment" : "A trashed document's row and detail: the date it went into the trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Papierkorb seit %@"
+          }
+        }
+      }
+    },
+    "Inbox" : {
+      "comment" : "Sidebar row, list title and Go menu item: documents not filed yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteingang"
+          }
+        }
+      }
+    },
+    "Inbox empty" : {
+      "comment" : "The Inbox list without documents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posteingang leer"
+          }
+        }
+      }
+    },
+    "Including %lld from the Trash." : {
+      "comment" : "Export Archive result, after the count of exported documents: how many of them were in the Trash (1 or more).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davon %lld aus dem Papierkorb."
+          }
+        }
+      }
+    },
+    "Indexing texts… %@ of %@" : {
+      "comment" : "Line under the search field while the documents' texts are being indexed: how many texts are in, of how many.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte werden indiziert … %1$@ von %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexing texts… %1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "Info" : {
+      "comment" : "iPhone: title of the info panel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info"
+          }
+        }
+      }
+    },
+    "Keep Editing" : {
+      "comment" : "Notes editor: the confirmation's button that returns to the editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter bearbeiten"
+          }
+        }
+      }
+    },
+    "Label" : {
+      "comment" : "Info panel: the text field of the deadline's optional label, e.g. “Pay”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezeichnung"
+          }
+        }
+      }
+    },
+    "Last download" : {
+      "comment" : "Sync status detail: when the last CloudKit import ended.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Download"
+          }
+        }
+      }
+    },
+    "Last upload" : {
+      "comment" : "Sync status detail: when the last CloudKit export ended.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Upload"
+          }
+        }
+      }
+    },
+    "Library" : {
+      "comment" : "Sidebar section with Inbox and All Documents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek"
+          }
+        }
+      }
+    },
+    "Mark as Done" : {
+      "comment" : "Button in the detail's deadline bar: marks the open deadline done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als erledigt markieren"
+          }
+        }
+      }
+    },
+    "Match" : {
+      "comment" : "Matching rule sheet: label of the mode picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuordnung"
+          }
+        }
+      }
+    },
+    "Matches when the regular expression is found in the text. Only case is ignored: accents and ae, oe, ue count as written, so write M(ü|ue)ller to find both." : {
+      "comment" : "Matching rule sheet: explanation of the mode Regular expression (case-insensitive only).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt, wenn der reguläre Ausdruck im Text gefunden wird. Nur Groß- und Kleinschreibung wird ignoriert: Akzente und ae, oe, ue zählen wie geschrieben, schreibe also M(ü|ue)ller, um beides zu finden."
+          }
+        }
+      }
+    },
+    "Matches when the text contains all of the words, in any order. Whole words only; case and accents are ignored, and ä matches ae. Put a phrase in quotes." : {
+      "comment" : "Matching rule sheet: explanation of the mode All words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt, wenn der Text alle Wörter enthält, in beliebiger Reihenfolge. Nur ganze Wörter; Groß- und Kleinschreibung und Akzente werden ignoriert, und ä passt zu ae. Setze eine Wortfolge in Anführungszeichen."
+          }
+        }
+      }
+    },
+    "Matches when the text contains one of the words. Whole words only; case and accents are ignored, and ä matches ae. Put a phrase in quotes." : {
+      "comment" : "Matching rule sheet: explanation of the mode Any word.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt, wenn der Text eines der Wörter enthält. Nur ganze Wörter; Groß- und Kleinschreibung und Akzente werden ignoriert, und ä passt zu ae. Setze eine Wortfolge in Anführungszeichen."
+          }
+        }
+      }
+    },
+    "Matches when the text contains these words in this order. Whole words only; case and accents are ignored, and ä matches ae." : {
+      "comment" : "Matching rule sheet: explanation of the mode Exact phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt, wenn der Text diese Wörter in dieser Reihenfolge enthält. Nur ganze Wörter; Groß- und Kleinschreibung und Akzente werden ignoriert, und ä passt zu ae."
+          }
+        }
+      }
+    },
+    "Matching" : {
+      "comment" : "Settings: the section header of the matching rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatische Zuordnung"
+          }
+        }
+      }
+    },
+    "More" : {
+      "comment" : "The open document's menu in the iPhone's detail bar.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        }
+      }
+    },
+    "More than once in the folder, imported once (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of further folders of a document the archive folder holds more than once.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrfach im Ordner, einmal importiert (%lld)"
+          }
+        }
+      }
+    },
+    "Move Down" : {
+      "comment" : "Saved view menu item: one place down in the sidebar.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach unten"
+          }
+        }
+      }
+    },
+    "Move Up" : {
+      "comment" : "Saved view menu item: one place up in the sidebar.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach oben"
+          }
+        }
+      }
+    },
+    "Move to Trash" : {
+      "comment" : "Context menu, swipe action and Edit menu item: moves the document into the trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb legen"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "comment" : "Text field of the dialog that names a new correspondent, document type or tag.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "Never" : {
+      "comment" : "Sync status detail: no download or upload yet in this session.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nie"
+          }
+        }
+      }
+    },
+    "New Correspondent" : {
+      "comment" : "Title of the dialog that names a new correspondent.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Korrespondent"
+          }
+        }
+      }
+    },
+    "New Document Type" : {
+      "comment" : "Title of the dialog that names a new document type.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Dokumenttyp"
+          }
+        }
+      }
+    },
+    "New Tag" : {
+      "comment" : "Title of the dialog that names a new tag.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Tag"
+          }
+        }
+      }
+    },
+    "New Tag…" : {
+      "comment" : "Info panel: button that creates a new tag for the document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Tag …"
+          }
+        }
+      }
+    },
+    "New…" : {
+      "comment" : "Info panel: the picker item that creates a new correspondent or document type.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu …"
+          }
+        }
+      }
+    },
+    "No PDF stored" : {
+      "comment" : "Export Archive result, under a document without its PDF: the archive holds no PDF for it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein PDF gespeichert"
+          }
+        }
+      }
+    },
+    "No Results" : {
+      "comment" : "The list when no document matches the search's filter chips (no words typed).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Treffer"
+          }
+        }
+      }
+    },
+    "No Results for “%@”" : {
+      "comment" : "The list when no document matches the words typed; %@ is the search text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Treffer für „%@“"
+          }
+        }
+      }
+    },
+    "No account" : {
+      "comment" : "Sync status detail, Account: no iCloud account.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Account"
+          }
+        }
+      }
+    },
+    "No document selected" : {
+      "comment" : "The detail column without an open document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Dokument ausgewählt"
+          }
+        }
+      }
+    },
+    "No document was changed." : {
+      "comment" : "Settings: result of applying the matching rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Dokument wurde geändert."
+          }
+        }
+      }
+    },
+    "No documents" : {
+      "comment" : "A list without documents (not the Inbox).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Dokumente"
+          }
+        }
+      }
+    },
+    "No documents found." : {
+      "comment" : "Shortcuts, Find Documents: nothing matches the search text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Dokumente gefunden."
+          }
+        }
+      }
+    },
+    "No iCloud account: documents stay on this device" : {
+      "comment" : "Sidebar footer (sync status): no iCloud account is signed in.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein iCloud-Account: Dokumente bleiben auf diesem Gerät"
+          }
+        }
+      }
+    },
+    "No open deadlines" : {
+      "comment" : "The Deadlines list without documents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine offenen Fristen"
+          }
+        }
+      }
+    },
+    "No rule: nothing is assigned from a document's text." : {
+      "comment" : "Matching rule sheet: explanation of the mode None.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Regel: Aus dem Text eines Dokuments wird nichts zugeordnet."
+          }
+        }
+      }
+    },
+    "None" : {
+      "comment" : "Info panel: the picker item for no correspondent or no document type.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keiner"
+          }
+        }
+      }
+    },
+    "None (matching mode)" : {
+      "comment" : "Matching rule mode without a rule, an option of the picker labelled Match (German: \"Zuordnung: Keine\").",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "Not applied, not valid: %@" : {
+      "comment" : "Settings: result of applying the matching rules. %@ lists the names of the tags, correspondents or types whose rule is not valid.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angewendet, ungültig: %@"
+          }
+        }
+      }
+    },
+    "Not available: Apple Intelligence cannot be used on this Mac right now." : {
+      "comment" : "Settings, under the disabled suggestions switch (Mac): the model is unavailable for a reason the system does not name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar: Apple Intelligence lässt sich auf diesem Mac gerade nicht verwenden."
+          }
+        }
+      }
+    },
+    "Not available: Apple Intelligence cannot be used on this iPhone right now." : {
+      "comment" : "Settings, under the disabled suggestions switch (iPhone): the model is unavailable for a reason the system does not name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar: Apple Intelligence lässt sich auf diesem iPhone gerade nicht verwenden."
+          }
+        }
+      }
+    },
+    "Not available: Apple Intelligence is turned off. Turn it on in Settings > Apple Intelligence & Siri." : {
+      "comment" : "Settings, under the disabled suggestions switch (iPhone): Apple Intelligence is off in the Settings app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar: Apple Intelligence ist ausgeschaltet. Schalte es in den Einstellungen unter „Apple Intelligence & Siri“ ein."
+          }
+        }
+      }
+    },
+    "Not available: Apple Intelligence is turned off. Turn it on in System Settings > Apple Intelligence & Siri." : {
+      "comment" : "Settings, under the disabled suggestions switch (Mac): Apple Intelligence is off in System Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar: Apple Intelligence ist ausgeschaltet. Schalte es in den Systemeinstellungen unter „Apple Intelligence & Siri“ ein."
+          }
+        }
+      }
+    },
+    "Not available: this Mac does not support Apple Intelligence." : {
+      "comment" : "Settings, under the disabled suggestions switch (Mac): the device cannot run Apple Intelligence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar: Dieser Mac unterstützt Apple Intelligence nicht."
+          }
+        }
+      }
+    },
+    "Not available: this iPhone does not support Apple Intelligence." : {
+      "comment" : "Settings, under the disabled suggestions switch (iPhone): the device cannot run Apple Intelligence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar: Dieses iPhone unterstützt Apple Intelligence nicht."
+          }
+        }
+      }
+    },
+    "Not downloaded to this device yet" : {
+      "comment" : "Export Archive result, under a document without its PDF: the PDF has not arrived from iCloud yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht auf dieses Gerät geladen"
+          }
+        }
+      }
+    },
+    "Not imported because of a conflict (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of documents whose file or text is already in the archive under another document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wegen eines Konflikts nicht importiert (%lld)"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "comment" : "Info panel: the section of the document's notes; also the notes editor's title and its text field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen"
+          }
+        }
+      }
+    },
+    "Notes can have at most %lld characters." : {
+      "comment" : "Notes editor: the text is over the character cap; Save is disabled.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen dürfen höchstens %lld Zeichen lang sein."
+          }
+        }
+      }
+    },
+    "Notifications are allowed on this Mac." : {
+      "comment" : "Settings: the reminders' permission is given.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind auf diesem Mac erlaubt."
+          }
+        }
+      }
+    },
+    "Notifications are allowed on this iPhone." : {
+      "comment" : "Settings: the reminders' permission is given.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind auf diesem iPhone erlaubt."
+          }
+        }
+      }
+    },
+    "Notifications are turned off for Dokumentum on this Mac. You can turn them on in System Settings > Notifications." : {
+      "comment" : "Settings: the reminders' permission was refused.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind für Dokumentum auf diesem Mac ausgeschaltet. Du kannst sie in den Systemeinstellungen unter „Mitteilungen“ einschalten."
+          }
+        }
+      }
+    },
+    "Notifications are turned off for Dokumentum on this iPhone. You can turn them on in Settings > Notifications." : {
+      "comment" : "Settings: the reminders' permission was refused.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind für Dokumentum auf diesem iPhone ausgeschaltet. Du kannst sie in den Einstellungen unter „Mitteilungen“ einschalten."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "Button that closes the import notice.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Offline: changes sync when the connection is back" : {
+      "comment" : "Sidebar footer (sync status): the last sync failed because there is no network.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline: Änderungen werden synchronisiert, sobald eine Verbindung besteht"
+          }
+        }
+      }
+    },
+    "On the due day" : {
+      "comment" : "Settings: a deadline reminds on its own day.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Fälligkeitstag"
+          }
+        }
+      }
+    },
+    "One page could not be read and was left out." : {
+      "comment" : "Import notice line: one page of a scan is missing from the new document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Seite konnte nicht gelesen werden und wurde ausgelassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One page could not be read and was left out."
+          }
+        }
+      }
+    },
+    "One photo could not be read and was left out." : {
+      "comment" : "Import notice line: one photo of a selection is missing from the new document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Foto konnte nicht gelesen werden und wurde ausgelassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One photo could not be read and was left out."
+          }
+        }
+      }
+    },
+    "Open Document" : {
+      "comment" : "Shortcuts: the action that opens a document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokument öffnen"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Button: opens the system's notification settings for Dokumentum.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Open System Settings" : {
+      "comment" : "Button: opens the system's notification settings for Dokumentum.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemeinstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "comment" : "Info panel: the placeholder of the deadline's label field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "comment" : "Photo cleanup filter: the photo's pixels as they are.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original"
+          }
+        }
+      }
+    },
+    "Overdue" : {
+      "comment" : "A deadline's status: its day has passed and it is not done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überfällig"
+          }
+        }
+      }
+    },
+    "Page %lld" : {
+      "comment" : "VoiceOver label of a page in the photo cleanup sheet; %lld is its number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite %lld"
+          }
+        }
+      }
+    },
+    "Pattern" : {
+      "comment" : "Matching rule sheet: label of the pattern field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster"
+          }
+        }
+      }
+    },
+    "Payment" : {
+      "comment" : "A deadline's label when it is added from a payment date found in the text (“zahlbar bis”).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlung"
+          }
+        }
+      }
+    },
+    "Payment due %@" : {
+      "comment" : "The due-date suggestion: a payment date found in the text. %@ is the date.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlung fällig am %@"
+          }
+        }
+      }
+    },
+    "Permanently delete %lld documents?" : {
+      "comment" : "Title of the Empty Trash confirmation: how many documents it deletes.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "1 Dokument endgültig löschen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente endgültig löschen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permanently delete 1 document?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Permanently delete %lld documents?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Photo %@" : {
+      "comment" : "Title of a document made from photos; %@ is the date and time of the import.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %@"
+          }
+        }
+      }
+    },
+    "Photos…" : {
+      "comment" : "Item of the list toolbar's import menu: opens the Photos picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos…"
+          }
+        }
+      }
+    },
+    "Preparing export…" : {
+      "comment" : "Export Archive: progress line before the first document, and the subtitle of the system's progress (iPhone) then.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export wird vorbereitet …"
+          }
+        }
+      }
+    },
+    "Preparing import…" : {
+      "comment" : "Import Archive: progress line before the first document, and the subtitle of the system's progress (iPhone) then.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import wird vorbereitet …"
+          }
+        }
+      }
+    },
+    "Preparing to take over…" : {
+      "comment" : "Take-over bar of the separate archive (second fallback): progress before the first document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernahme wird vorbereitet …"
+          }
+        }
+      }
+    },
+    "Processing documents" : {
+      "comment" : "Title of the system's progress for background processing (iPhone), shown after an import or scan on this device (P3 of #6).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente werden verarbeitet"
+          }
+        }
+      }
+    },
+    "Quit Dokumentum" : {
+      "comment" : "Refused archive screen on the Mac, button: ends the app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentum beenden"
+          }
+        }
+      }
+    },
+    "Quit Dokumentum and open it again." : {
+      "comment" : "Refused archive screen on the Mac: what to do after the archive can be read again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beende Dokumentum und öffne es erneut."
+          }
+        }
+      }
+    },
+    "Recognising text…" : {
+      "comment" : "Detail status line: the document's text is being recognised right now (processing state processing).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text wird erkannt …"
+          }
+        }
+      }
+    },
+    "Regular expression" : {
+      "comment" : "Matching rule mode: a regular expression.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regulärer Ausdruck"
+          }
+        }
+      }
+    },
+    "Remind me" : {
+      "comment" : "Settings: the picker of how many days before its day a deadline reminds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnern"
+          }
+        }
+      }
+    },
+    "Remind me of deadlines" : {
+      "comment" : "Settings: the switch that turns the deadline reminders on or off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Fristen erinnern"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "comment" : "Settings: the section of the deadline reminders.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen"
+          }
+        }
+      }
+    },
+    "Remove Deadline" : {
+      "comment" : "Info panel: removes the document's deadline.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frist entfernen"
+          }
+        }
+      }
+    },
+    "Remove Number" : {
+      "comment" : "Info panel, the archive serial number's menu: removes the document's number (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummer entfernen"
+          }
+        }
+      }
+    },
+    "Remove Page" : {
+      "comment" : "Photo cleanup sheet: leaves the selected page out of the document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite entfernen"
+          }
+        }
+      }
+    },
+    "Remove from Favorites" : {
+      "comment" : "The detail's toolbar star: the open document is a favorite; removes it from the favorites (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Favoriten entfernen"
+          }
+        }
+      }
+    },
+    "Rename View" : {
+      "comment" : "Title of the alert that renames a saved view.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht umbenennen"
+          }
+        }
+      }
+    },
+    "Rename…" : {
+      "comment" : "Saved view menu item: opens the rename alert.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenennen…"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "comment" : "Context menu, swipe action and detail button: takes the document out of the trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restricted" : {
+      "comment" : "Sync status detail, Account: iCloud is restricted.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeschränkt"
+          }
+        }
+      }
+    },
+    "Rotate" : {
+      "comment" : "Photo cleanup sheet: turns the selected page a quarter clockwise.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehen"
+          }
+        }
+      }
+    },
+    "Rules assign tags, correspondents and document types from a document's text. New documents get them after text recognition; this applies them to the documents you already have." : {
+      "comment" : "Settings: what the Matching section does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln ordnen Dokumenten anhand ihres Texts Tags, Korrespondenten und Dokumenttypen zu. Neue Dokumente erhalten sie nach der Texterkennung; hiermit wendest du sie auf die Dokumente an, die du schon hast."
+          }
+        }
+      }
+    },
+    "Save" : {
+      "comment" : "Photo cleanup sheet: imports the kept pages as one document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
+          }
+        }
+      }
+    },
+    "Save View" : {
+      "comment" : "Title of the alert that names a new saved view.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht speichern"
+          }
+        }
+      }
+    },
+    "Save View…" : {
+      "comment" : "List toolbar button while a search is active: saves the search as a view.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht speichern…"
+          }
+        }
+      }
+    },
+    "Saved views imported unchanged that may not show what you expect (%lld)" : {
+      "comment" : "Import Archive result: heading of the list of saved views whose filter this version cannot read or is empty.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unverändert importierte gespeicherte Ansichten, die möglicherweise nicht zeigen, was du erwartest (%lld)"
+          }
+        }
+      }
+    },
+    "Saving photos…" : {
+      "comment" : "Shown at the bottom of the window while the cleaned photos are imported after Save.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos werden gespeichert …"
+          }
+        }
+      }
+    },
+    "Saving scan…" : {
+      "comment" : "Shown at the bottom of the window while a finished scan is turned into a document.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan wird gespeichert …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving scan…"
+          }
+        }
+      }
+    },
+    "Scan %@" : {
+      "comment" : "Title of a scanned document; %@ is the date and time of the scan.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan %@"
+          }
+        }
+      }
+    },
+    "Scanning failed" : {
+      "comment" : "Title of the notice when the document camera failed; nothing was imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannen fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanning failed"
+          }
+        }
+      }
+    },
+    "Scan…" : {
+      "comment" : "Item of the list toolbar's import menu (iPhone): opens the document camera.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scannen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan…"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "comment" : "Prompt of the library's search field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchen"
+          }
+        }
+      }
+    },
+    "Search Text" : {
+      "comment" : "Shortcuts, Find Documents: the words to find.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchtext"
+          }
+        }
+      }
+    },
+    "Set by a newer version of Dokumentum" : {
+      "comment" : "Matching rule mode written by a newer app version, shown in the mode picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von einer neueren Version von Dokumentum festgelegt"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "comment" : "iPhone: the sidebar's toolbar button that opens the settings, and the settings sheet's title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        }
+      }
+    },
+    "Show Documents in Spotlight" : {
+      "comment" : "Settings: the switch that gives this device's documents to Spotlight or removes them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente in Spotlight zeigen"
+          }
+        }
+      }
+    },
+    "Show Info" : {
+      "comment" : "Toolbar button and Mac menu item (Document › Show Info, ⌘I) that shows the info panel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informationen einblenden"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "comment" : "Mac export sheet: shows the exported archive folder in the Finder.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Finder anzeigen"
+          }
+        }
+      }
+    },
+    "Showing the first 50." : {
+      "comment" : "Shortcuts, Find Documents: after the count, when more documents match than are returned.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ersten 50 werden angezeigt."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to take them over." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): why Take Over is off: no iCloud account.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich bei iCloud an, um sie zu übernehmen."
+          }
+        }
+      }
+    },
+    "Spotlight" : {
+      "comment" : "Settings: the section of the system's search (Spotlight).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        }
+      }
+    },
+    "Spotlight is not available on this device." : {
+      "comment" : "Settings: under the disabled Spotlight switch, on a device that cannot index.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight ist auf diesem Gerät nicht verfügbar."
+          }
+        }
+      }
+    },
+    "Spotlight on this device finds your documents by title, correspondent, document type, tags, notes, archive serial number and their text. The index stays on this device and is not synced. Turning this off removes your documents from Spotlight." : {
+      "comment" : "Settings: what the Spotlight switch does (maintainer decisions Q1 and Q2).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight findet deine Dokumente auf diesem Gerät nach Titel, Korrespondent, Dokumenttyp, Tags, Notizen, Archiv-Seriennummer und ihrem Text. Der Index bleibt auf diesem Gerät und wird nicht synchronisiert. Wenn du das ausschaltest, werden deine Dokumente aus Spotlight entfernt."
+          }
+        }
+      }
+    },
+    "Still downloading" : {
+      "comment" : "The detail column: the document's file has not arrived yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird noch geladen"
+          }
+        }
+      }
+    },
+    "Stopped before every document was checked." : {
+      "comment" : "Settings: result of applying the matching rules after Cancel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgebrochen, bevor jedes Dokument geprüft war."
+          }
+        }
+      }
+    },
+    "Suggest metadata with Apple Intelligence" : {
+      "comment" : "Settings: the switch that turns metadata suggestions on or off on this device.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadaten mit Apple Intelligence vorschlagen"
+          }
+        }
+      }
+    },
+    "Suggesting metadata…" : {
+      "comment" : "Detail status line: the document's text is recognised and Apple Intelligence is suggesting its metadata (processing state classify).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadaten werden vorgeschlagen …"
+          }
+        }
+      }
+    },
+    "Suggestions" : {
+      "comment" : "Settings: the section header of the metadata suggestions (#8).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschläge"
+          }
+        }
+      }
+    },
+    "Suggestions are made on this device. The document's text is not sent anywhere for them." : {
+      "comment" : "Settings, Suggestions footer: the privacy statement.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschläge entstehen auf diesem Gerät. Der Text des Dokuments wird dafür nirgendwohin gesendet."
+          }
+        }
+      }
+    },
+    "Supports Markdown: **bold**, *italic* and [links](https://…). Links open in your browser." : {
+      "comment" : "Notes editor: the line under the text. The Markdown shows as typed, not formatted.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterstützt Markdown: **fett**, *kursiv* und [Links](https://…). Links öffnen sich in deinem Browser."
+          }
+        }
+      }
+    },
+    "Sync off: %@" : {
+      "comment" : "Sidebar footer while sync is off; the argument is the reason: for a store that does not sync, e.g. “this build has no iCloud access”; for the iCloud account of a synced store, e.g. “iCloud is restricted on this device”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync aus: %@"
+          }
+        }
+      }
+    },
+    "Tag: %@" : {
+      "comment" : "Search filter chip and suggestion: documents with this tag (or a tag below it). %@ is the tag's path, e.g. “Tax › 2024”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag: %@"
+          }
+        }
+      }
+    },
+    "Tags" : {
+      "comment" : "Sidebar section with the tag tree.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        }
+      }
+    },
+    "Take Over" : {
+      "comment" : "Take-over bar of the separate archive (second fallback): the button that takes the documents over into the main archive.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernehmen"
+          }
+        }
+      }
+    },
+    "Taking over %lld of %lld" : {
+      "comment" : "Take-over bar of the separate archive (second fallback): progress: documents done of all.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld wird übernommen"
+          }
+        }
+      }
+    },
+    "Temporarily unavailable" : {
+      "comment" : "Sync status detail, Account: temporarily unavailable.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorübergehend nicht verfügbar"
+          }
+        }
+      }
+    },
+    "Text recognition failed" : {
+      "comment" : "Detail status line: text recognition gave up on this document (processing state failed).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texterkennung fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Text recognition pending" : {
+      "comment" : "Detail status line: the document waits for text recognition (processing queue state pending).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texterkennung ausstehend"
+          }
+        }
+      }
+    },
+    "The PDF cannot be checked" : {
+      "comment" : "Import Archive: why a document is damaged: the folder has a PDF that its record does not describe.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das PDF lässt sich nicht prüfen"
+          }
+        }
+      }
+    },
+    "The PDF could not be read" : {
+      "comment" : "Import Archive: why a document is damaged.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das PDF konnte nicht gelesen werden"
+          }
+        }
+      }
+    },
+    "The PDF has the wrong size" : {
+      "comment" : "Import Archive: why a document is damaged.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das PDF hat die falsche Größe"
+          }
+        }
+      }
+    },
+    "The PDF is missing" : {
+      "comment" : "Import Archive: why a document is damaged.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das PDF fehlt"
+          }
+        }
+      }
+    },
+    "The PDF was changed or is damaged" : {
+      "comment" : "Import Archive: why a document is damaged: its checksum does not match.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das PDF wurde verändert oder ist beschädigt"
+          }
+        }
+      }
+    },
+    "The archive could not be exported." : {
+      "comment" : "Export Archive: the export failed; the system's description of the error follows on the next line.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Archiv konnte nicht exportiert werden."
+          }
+        }
+      }
+    },
+    "The archive could not be imported." : {
+      "comment" : "Import Archive: the check or the import failed; what stays and the system's description of the error follow.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Archiv konnte nicht importiert werden."
+          }
+        }
+      }
+    },
+    "The documents could not be taken over. They stay in the separate archive." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: failed before any document was taken over.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dokumente konnten nicht übernommen werden. Sie bleiben im separaten Archiv."
+          }
+        }
+      }
+    },
+    "The documents in this view are not deleted." : {
+      "comment" : "Message of the alert that deletes a saved view.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dokumente dieser Ansicht werden nicht gelöscht."
+          }
+        }
+      }
+    },
+    "The export was cancelled." : {
+      "comment" : "Export Archive: the user cancelled the export; its unfinished folder is removed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Export wurde abgebrochen."
+          }
+        }
+      }
+    },
+    "The file is being downloaded from iCloud." : {
+      "comment" : "Below “Still downloading”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei wird aus iCloud geladen."
+          }
+        }
+      }
+    },
+    "The file is damaged or not a PDF." : {
+      "comment" : "Below “This PDF cannot be shown”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist beschädigt oder kein PDF."
+          }
+        }
+      }
+    },
+    "The import was cancelled. %lld documents were imported and stay; import the folder again to continue." : {
+      "comment" : "Import Archive: the user cancelled the import; what was imported stays.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Import wurde abgebrochen. 1 Dokument wurde importiert und bleibt erhalten; importiere den Ordner erneut, um fortzufahren."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Import wurde abgebrochen. %lld Dokumente wurden importiert und bleiben erhalten; importiere den Ordner erneut, um fortzufahren."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The import was cancelled. 1 document was imported and stays; import the folder again to continue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The import was cancelled. %lld documents were imported and stay; import the folder again to continue."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The import was cancelled. No documents were imported." : {
+      "comment" : "Import Archive: the user cancelled before a document was imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import wurde abgebrochen. Es wurden keine Dokumente importiert."
+          }
+        }
+      }
+    },
+    "The notes are too long to save." : {
+      "comment" : "Notes editor: the text is within the character cap but over the byte cap (emoji, combining marks); Save is disabled.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Notizen sind zu lang zum Speichern."
+          }
+        }
+      }
+    },
+    "The notes could not be saved." : {
+      "comment" : "Notes editor: saving failed and was rolled back; the editor keeps the text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Notizen konnten nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "The number could not be saved." : {
+      "comment" : "Info panel, under the number field: saving the archive serial number failed (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nummer konnte nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "The pattern can have at most %lld characters." : {
+      "comment" : "Matching rule sheet: error under the pattern field. %lld is the limit (1000).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Muster darf höchstens %lld Zeichen lang sein."
+          }
+        }
+      }
+    },
+    "The rule could not be saved." : {
+      "comment" : "Matching rule sheet: line under the pattern field when saving failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regel konnte nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "The rules could not be applied to every document." : {
+      "comment" : "Settings: result of applying the matching rules when the store failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regeln konnten nicht auf jedes Dokument angewendet werden."
+          }
+        }
+      }
+    },
+    "The takeover stopped because of an error. %lld documents were taken over; the rest stay in the separate archive." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: failed after some documents were taken over.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Übernahme wurde wegen eines Fehlers abgebrochen. 1 Dokument wurde übernommen; die übrigen bleiben im separaten Archiv."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Übernahme wurde wegen eines Fehlers abgebrochen. %lld Dokumente wurden übernommen; die übrigen bleiben im separaten Archiv."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The takeover stopped because of an error. 1 document was taken over; the rest stay in the separate archive."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The takeover stopped because of an error. %lld documents were taken over; the rest stay in the separate archive."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The takeover was cancelled. %lld documents were taken over; the rest stay in the separate archive." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: cancelled after some documents were taken over.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Übernahme wurde abgebrochen. 1 Dokument wurde übernommen; die übrigen bleiben im separaten Archiv."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Übernahme wurde abgebrochen. %lld Dokumente wurden übernommen; die übrigen bleiben im separaten Archiv."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The takeover was cancelled. 1 document was taken over; the rest stay in the separate archive."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The takeover was cancelled. %lld documents were taken over; the rest stay in the separate archive."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The takeover was cancelled. No documents were taken over." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: cancelled before any document was taken over.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Übernahme wurde abgebrochen. Es wurden keine Dokumente übernommen."
+          }
+        }
+      }
+    },
+    "The text could not be read" : {
+      "comment" : "Import Archive: why a document is damaged.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text konnte nicht gelesen werden"
+          }
+        }
+      }
+    },
+    "The title could not be saved." : {
+      "comment" : "Info panel: shown under the title field when saving the title failed and it was rolled back.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Titel konnte nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "The view could not be saved." : {
+      "comment" : "Alert after a saved view could not be saved, renamed, moved or deleted.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ansicht konnte nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "These settings apply to this Mac only. Your other devices remind you by their own settings." : {
+      "comment" : "Settings: the reminder settings are per device.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Einstellungen gelten nur für diesen Mac. Deine anderen Geräte erinnern dich nach ihren eigenen Einstellungen."
+          }
+        }
+      }
+    },
+    "These settings apply to this iPhone only. Your other devices remind you by their own settings." : {
+      "comment" : "Settings: the reminder settings are per device.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Einstellungen gelten nur für dieses iPhone. Deine anderen Geräte erinnern dich nach ihren eigenen Einstellungen."
+          }
+        }
+      }
+    },
+    "They keep their colour and matching rules; those in the archive were not imported." : {
+      "comment" : "Import Archive summary and result: below the lists of existing tags, correspondents and document types that were used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie behalten ihre Farbe und ihre Zuordnungsregeln; die aus dem Archiv wurden nicht importiert."
+          }
+        }
+      }
+    },
+    "This PDF cannot be shown" : {
+      "comment" : "The detail column: the file is not a readable PDF.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses PDF kann nicht angezeigt werden"
+          }
+        }
+      }
+    },
+    "This archive cannot be read: the file “%@” is damaged." : {
+      "comment" : "Import Archive: a file of the folder's records cannot be read; the argument is its name in the folder.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Archiv lässt sich nicht lesen: Die Datei „%@“ ist beschädigt."
+          }
+        }
+      }
+    },
+    "This archive folder is not as Dokumentum exported it: something is missing or was added. Everything that passes the check is imported." : {
+      "comment" : "Import Archive summary: warning for a folder whose list of contents does not match what it holds, shown before the user confirms.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Archivordner ist nicht so, wie Dokumentum ihn exportiert hat: Etwas fehlt oder wurde hinzugefügt. Alles, was die Prüfung besteht, wird importiert."
+          }
+        }
+      }
+    },
+    "This archive was made by a newer version of Dokumentum. Update the app first." : {
+      "comment" : "Import Archive: the picked folder has a newer format than this version reads.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Archiv stammt aus einer neueren Version von Dokumentum. Aktualisiere zuerst die App."
+          }
+        }
+      }
+    },
+    "This cannot be undone." : {
+      "comment" : "Message of the Empty Trash confirmation.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kann nicht rückgängig gemacht werden."
+          }
+        }
+      }
+    },
+    "This device has a separate archive with %lld documents that are not in your main archive." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): the notice; the count is the documents not in the main archive.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Auf diesem Gerät gibt es ein separates Archiv mit 1 Dokument, das nicht in deinem Hauptarchiv ist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Auf diesem Gerät gibt es ein separates Archiv mit %lld Dokumenten, die nicht in deinem Hauptarchiv sind."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This device has a separate archive with 1 document that is not in your main archive."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This device has a separate archive with %lld documents that are not in your main archive."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This export is incomplete. Export again and import that folder." : {
+      "comment" : "Import Archive: the picked folder is an export that was stopped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Export ist unvollständig. Exportiere erneut und importiere dann diesen Ordner."
+          }
+        }
+      }
+    },
+    "This file is already in the archive and was skipped:" : {
+      "comment" : "Import notice: heading of one skipped duplicate.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist bereits im Archiv und wurde übersprungen:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is already in the archive and was skipped:"
+          }
+        }
+      }
+    },
+    "This folder is not a Dokumentum archive." : {
+      "comment" : "Import Archive: the picked folder is not an archive folder.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner ist kein Dokumentum-Archiv."
+          }
+        }
+      }
+    },
+    "This item no longer exists." : {
+      "comment" : "Matching rule sheet of a tag, correspondent or document type that was deleted or merged meanwhile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Eintrag gibt es nicht mehr."
+          }
+        }
+      }
+    },
+    "This regular expression is not valid." : {
+      "comment" : "Matching rule sheet: error under the pattern field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser reguläre Ausdruck ist ungültig."
+          }
+        }
+      }
+    },
+    "This regular expression takes too long to check." : {
+      "comment" : "Matching rule sheet: error under the pattern field (the test run ran out of time).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser reguläre Ausdruck braucht zu lange zum Prüfen."
+          }
+        }
+      }
+    },
+    "This rule is not applied: “%@” exists twice in the archive." : {
+      "comment" : "Matching rule sheet of a record with copies sharing its identity. %@ is its name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regel wird nicht angewendet: „%@“ ist doppelt im Archiv."
+          }
+        }
+      }
+    },
+    "This view cannot be read." : {
+      "comment" : "A saved view's list, when its stored criteria cannot be read.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Ansicht kann nicht gelesen werden."
+          }
+        }
+      }
+    },
+    "This view uses something that is not in the archive: a tag, a correspondent or a document type." : {
+      "comment" : "A saved view's list, when one of its chips names a record that is gone or has not arrived yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Ansicht verwendet etwas, das nicht im Archiv ist: ein Tag, einen Korrespondenten oder einen Dokumenttyp."
+          }
+        }
+      }
+    },
+    "Title" : {
+      "comment" : "Info panel: the document's title field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel"
+          }
+        }
+      }
+    },
+    "Too slow on some documents: %@" : {
+      "comment" : "Settings: result of applying the matching rules. %@ lists the names whose regular expression ran out of time.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei manchen Dokumenten zu langsam: %@"
+          }
+        }
+      }
+    },
+    "Top left corner" : {
+      "comment" : "VoiceOver label of a corner handle in the photo cleanup sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke oben links"
+          }
+        }
+      }
+    },
+    "Top right corner" : {
+      "comment" : "VoiceOver label of a corner handle in the photo cleanup sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke oben rechts"
+          }
+        }
+      }
+    },
+    "Trash" : {
+      "comment" : "Sidebar row and list title of the trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb"
+          }
+        }
+      }
+    },
+    "Trash empty" : {
+      "comment" : "The trash list has no documents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papierkorb leer"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "comment" : "Refused archive screen, button: checks the archive again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "comment" : "Button in the detail status line of a document whose text recognition failed: queues it again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Type: %@" : {
+      "comment" : "Search filter chip and suggestion: documents of this document type. %@ is its name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ: %@"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "comment" : "The undo notice's button: takes the document out of the trash again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widerrufen"
+          }
+        }
+      }
+    },
+    "Untitled document" : {
+      "comment" : "A document's title when it has none.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokument ohne Titel"
+          }
+        }
+      }
+    },
+    "Untitled view" : {
+      "comment" : "A saved view whose name is empty, in the sidebar and as the list title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht ohne Namen"
+          }
+        }
+      }
+    },
+    "Views" : {
+      "comment" : "Sidebar section: the saved views (#15).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansichten"
+          }
+        }
+      }
+    },
+    "Wait until iCloud has finished syncing. Then you can import." : {
+      "comment" : "Import Archive summary: why the Import button is off: iCloud has not synced in this session yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warte, bis iCloud fertig abgeglichen hat. Dann kannst du importieren."
+          }
+        }
+      }
+    },
+    "Wait until iCloud has finished syncing. Then you can take them over." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): why Take Over is off: the first iCloud import of this session has not finished.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warte, bis iCloud fertig abgeglichen hat. Dann kannst du sie übernehmen."
+          }
+        }
+      }
+    },
+    "Without PDF (%lld)" : {
+      "comment" : "Export Archive result: heading of the list of documents exported without their PDF, with their number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne PDF (%lld)"
+          }
+        }
+      }
+    },
+    "Without text (%lld)" : {
+      "comment" : "Export Archive result: heading of the list of documents exported without their recognized text, with their number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Text (%lld)"
+          }
+        }
+      }
+    },
+    "Your archive can be opened now" : {
+      "comment" : "Refused archive screen, title: Try Again found the archive readable.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Archiv kann jetzt geöffnet werden"
+          }
+        }
+      }
+    },
+    "Your archive can't be opened" : {
+      "comment" : "Refused archive screen, title: the archive does not match any model this version knows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Archiv kann nicht geöffnet werden"
+          }
+        }
+      }
+    },
+    "Your archive can't be read" : {
+      "comment" : "Refused archive screen, title: the archive file exists but cannot be read.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Archiv kann nicht gelesen werden"
+          }
+        }
+      }
+    },
+    "Your archive still can't be read." : {
+      "comment" : "Refused archive screen: shown after Try Again when the archive is still unreadable.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Archiv kann weiterhin nicht gelesen werden."
+          }
+        }
+      }
+    },
+    "Your archive was saved by a newer version of Dokumentum. This version cannot open it without losing data, so it leaves the archive untouched. Update Dokumentum to continue." : {
+      "comment" : "Refused archive screen: what to do when the archive is from a newer version.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Archiv wurde von einer neueren Version von Dokumentum gespeichert. Diese Version kann es nicht ohne Datenverlust öffnen und lässt es deshalb unverändert. Aktualisiere Dokumentum, um fortzufahren."
+          }
+        }
+      }
+    },
+    "collapsed" : {
+      "comment" : "VoiceOver value of a tag's chevron button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zugeklappt"
+          }
+        }
+      }
+    },
+    "expanded" : {
+      "comment" : "VoiceOver value of a tag's chevron button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aufgeklappt"
+          }
+        }
+      }
+    },
+    "favorite" : {
+      "comment" : "VoiceOver: a document row's sentence ends with this for a favorite (#14, part 3).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorit"
+          }
+        }
+      }
+    },
+    "iCloud Sync" : {
+      "comment" : "Title of the sync status detail, opened from the sidebar footer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Sync"
+          }
+        }
+      }
+    },
+    "iCloud account changed" : {
+      "comment" : "Sidebar footer (sync status): another iCloud account signed in while the app was running.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Account gewechselt"
+          }
+        }
+      }
+    },
+    "iCloud data was reset: documents on this device are uploaded again" : {
+      "comment" : "Sidebar footer (sync status): the app's iCloud data was deleted or reset.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Daten wurden zurückgesetzt: Dokumente auf diesem Gerät werden neu hochgeladen"
+          }
+        }
+      }
+    },
+    "iCloud is not available. You can take them over once it is available." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): why Take Over is off: iCloud is off, restricted or temporarily unavailable.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud ist nicht verfügbar. Sobald es verfügbar ist, kannst du sie übernehmen."
+          }
+        }
+      }
+    },
+    "iCloud is restricted on this device" : {
+      "comment" : "Reason in “Sync off: %@”: iCloud is restricted (Screen Time, device management).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud ist auf diesem Gerät eingeschränkt"
+          }
+        }
+      }
+    },
+    "iCloud is temporarily unavailable; check your Apple Account in Settings" : {
+      "comment" : "Reason in “Sync off: %@” (iPhone): the account needs attention in the Settings app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud ist vorübergehend nicht verfügbar; prüfe deinen Apple Account in den Einstellungen"
+          }
+        }
+      }
+    },
+    "iCloud is temporarily unavailable; check your Apple Account in System Settings" : {
+      "comment" : "Reason in “Sync off: %@” (Mac): the account needs attention in System Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud ist vorübergehend nicht verfügbar; prüfe deinen Apple Account in den Systemeinstellungen"
+          }
+        }
+      }
+    },
+    "iCloud storage is full: new documents are not uploaded" : {
+      "comment" : "Sidebar footer (sync status, #31): CloudKit reported that the iCloud storage is full.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Speicher ist voll: neue Dokumente werden nicht hochgeladen"
+          }
+        }
+      }
+    },
+    "iCloud sync on · last synced %@" : {
+      "comment" : "Sidebar footer (sync status): sync is on; the argument is a relative time, e.g. “5 minutes ago”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Sync an · zuletzt synchronisiert %@"
+          }
+        }
+      }
+    },
+    "iCloud sync on · not synced yet" : {
+      "comment" : "Sidebar footer (sync status): sync is on, nothing was downloaded or uploaded yet in this session.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Sync an · noch nicht synchronisiert"
+          }
+        }
+      }
+    },
+    "iCloud sync problem: retrying automatically" : {
+      "comment" : "Sidebar footer (sync status): another sync error; the system retries.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem beim iCloud-Sync: wird automatisch wiederholt"
+          }
+        }
+      }
+    },
+    "iOS stopped the export in the background. Export again and keep Dokumentum open until it is done." : {
+      "comment" : "Export Archive (iPhone): the system ended the export's background time; its unfinished folder is removed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS hat den Export im Hintergrund beendet. Exportiere erneut und lass Dokumentum geöffnet, bis er fertig ist."
+          }
+        }
+      }
+    },
+    "iOS stopped the import in the background. %lld documents were imported and stay; import the folder again and keep Dokumentum open until it is done." : {
+      "comment" : "Import Archive (iPhone): the system ended the import's background time; what was imported stays.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS hat den Import im Hintergrund beendet. 1 Dokument wurde importiert und bleibt erhalten; importiere den Ordner erneut und lass Dokumentum geöffnet, bis er fertig ist."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS hat den Import im Hintergrund beendet. %lld Dokumente wurden importiert und bleiben erhalten; importiere den Ordner erneut und lass Dokumentum geöffnet, bis er fertig ist."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS stopped the import in the background. 1 document was imported and stays; import the folder again and keep Dokumentum open until it is done."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS stopped the import in the background. %lld documents were imported and stay; import the folder again and keep Dokumentum open until it is done."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "iOS stopped the import in the background. No documents were imported. Import the folder again and keep Dokumentum open until it is done." : {
+      "comment" : "Import Archive (iPhone): the system ended the import's background time before a document was imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS hat den Import im Hintergrund beendet. Es wurden keine Dokumente importiert. Importiere den Ordner erneut und lass Dokumentum geöffnet, bis er fertig ist."
+          }
+        }
+      }
+    },
+    "in inbox" : {
+      "comment" : "Last part of a list row's VoiceOver label, e.g. “Water bill, 9 May 2026, in inbox”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im Posteingang"
+          }
+        }
+      }
+    },
+    "sample data, not saved" : {
+      "comment" : "Reason in “Sync off: %@”: an in-memory store with sample documents (UI tests, screenshots).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispieldaten, nicht gespeichert"
+          }
+        }
+      }
+    },
+    "tags: %@" : {
+      "comment" : "Part of a list row's VoiceOver label. %@ is the list of tag names, e.g. “Tax and Auto › Golf”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags: %@"
+          }
+        }
+      }
+    },
+    "the archive could not be opened" : {
+      "comment" : "Reason in “Sync off: %@”: the archive's file could not be opened, so a separate fallback store opened.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "das Archiv konnte nicht geöffnet werden"
+          }
+        }
+      }
+    },
+    "the iCloud account could not be checked" : {
+      "comment" : "Reason in “Sync off: %@”: CloudKit could not determine the account status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der iCloud-Account konnte nicht geprüft werden"
+          }
+        }
+      }
+    },
+    "the iCloud store could not be opened" : {
+      "comment" : "Reason in “Sync off: %@”: the CloudKit store failed to open and a local store opened instead.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der iCloud-Speicher konnte nicht geöffnet werden"
+          }
+        }
+      }
+    },
+    "this build has no iCloud access" : {
+      "comment" : "Reason in “Sync off: %@”: a build without the CloudKit entitlement uses a local store.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dieser Build hat keinen iCloud-Zugriff"
+          }
+        }
+      }
+    },
+    "“%@” could not be read and was not imported." : {
+      "comment" : "Import notice line; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht gelesen werden und wurde nicht importiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be read and was not imported."
+          }
+        }
+      }
+    },
+    "“%@” could not be saved in the archive." : {
+      "comment" : "Import notice line; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht im Archiv gespeichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be saved in the archive."
+          }
+        }
+      }
+    },
+    "“%@” is already in the archive, in the Trash." : {
+      "comment" : "Shortcuts, Add File: the archive has this file in a document in the trash; nothing is returned.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist bereits im Archiv, im Papierkorb."
+          }
+        }
+      }
+    },
+    "“%@” is already in the archive." : {
+      "comment" : "Shortcuts, Add File: the archive already has this file; the existing document is returned.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist bereits im Archiv."
+          }
+        }
+      }
+    },
+    "“%@” is damaged or not a PDF and was not imported." : {
+      "comment" : "Import notice line; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist beschädigt oder kein PDF und wurde nicht importiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is damaged or not a PDF and was not imported."
+          }
+        }
+      }
+    },
+    "“%@” is damaged or not an image and was not imported." : {
+      "comment" : "Import notice line; %@ is the file name of an image, or the title of photos picked together.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist beschädigt oder kein Bild und wurde nicht importiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is damaged or not an image and was not imported."
+          }
+        }
+      }
+    },
+    "“%@” is empty and was not imported." : {
+      "comment" : "Import notice line; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist leer und wurde nicht importiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is empty and was not imported."
+          }
+        }
+      }
+    },
+    "“%@” is not a PDF or an image and was not imported." : {
+      "comment" : "Import notice line; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist weder ein PDF noch ein Bild und wurde nicht importiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not a PDF or an image and was not imported."
+          }
+        }
+      }
+    },
+    "“%@” is password-protected and was not imported." : {
+      "comment" : "Import notice line; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist passwortgeschützt und wurde nicht importiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is password-protected and was not imported."
+          }
+        }
+      }
+    },
+    "“%@” moved to the Trash" : {
+      "comment" : "The undo notice after a move to the trash; %@ is the document's title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ in den Papierkorb gelegt"
+          }
+        }
+      }
+    },
+    "“%@” moved to the Trash. Undo is available." : {
+      "comment" : "VoiceOver's announcement of the undo notice; %@ is the document's title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ in den Papierkorb gelegt. Du kannst das widerrufen."
+          }
+        }
+      }
+    },
+    "“Import Archive” adds what is in an exported folder and not yet in your archive. Nothing in your archive is changed or deleted." : {
+      "comment" : "iPhone settings: what Import Archive does, below the Backup section, after the export's text.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Archiv importieren“ fügt hinzu, was in einem exportierten Ordner ist und in deinem Archiv noch fehlt. In deinem Archiv wird nichts geändert oder gelöscht."
+          }
+        }
+      }
+    },
+    "• %@ → “%@”" : {
+      "comment" : "Import notice line: the skipped file's name, then the title of the document that already has it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %1$@ → „%2$@“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %1$@ → “%2$@”"
+          }
+        }
+      }
+    },
+    "• %@ → “%@” (in the Trash)" : {
+      "comment" : "Import notice line: the skipped file's name, then the title of the trashed document that already has it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %1$@ → „%2$@“ (im Papierkorb)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• %1$@ → “%2$@” (in the Trash)"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

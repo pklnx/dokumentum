@@ -1,0 +1,125 @@
+{
+  "total_count": 8,
+  "check_runs": [
+    {
+      "name": "Dokumentum | Release | Default - iOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:41:23Z",
+      "completed_at": "2026-11-23T08:53:08Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1020",
+      "details_url": "https://appstoreconnect.example/ci/builds/1/actions/1",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": "19 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|19|\n",
+        "text": "## 19 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:1<br>      <code>Add '@preconcurrency' to treat 'Sendable'-related errors from module 'CoreData' as warnings</code></dd>"
+      }
+    },
+    {
+      "name": "Dokumentum | Release | Default - macOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:41:23Z",
+      "completed_at": "2026-11-23T08:52:41Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1019",
+      "details_url": "https://appstoreconnect.example/ci/builds/1/actions/2",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": "18 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|18|\n",
+        "text": "## 18 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/SQLLogTests.swift:173<br>      <code>No calls to throwing functions occur within 'try' expression</code></dd><dd><a href=\"#\"><img width=\"15\" src=\""
+      }
+    },
+    {
+      "name": "Dokumentum | main | Default - iOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:01:28Z",
+      "completed_at": "2026-11-23T08:15:04Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1016",
+      "details_url": "https://appstoreconnect.example/ci/builds/2/actions/3",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": "19 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|19|\n",
+        "text": "## 19 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/MatchingFixtures.swift:95<br>      <code>'#require(_:_:)' is redundant because 'try context.fetch(FetchDescriptor<DocumentType>(predicate: #Predic"
+      }
+    },
+    {
+      "name": "Dokumentum | main | Default - macOS",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:02:13Z",
+      "completed_at": "2026-11-23T08:13:46Z",
+      "html_url": "https://github.com/pklnx/dokumentum/runs/1015",
+      "details_url": "https://appstoreconnect.example/ci/builds/2/actions/4",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": "18 warnings",
+        "summary": "|Report Summary||\n|-------------|-------------|\n|Errors|0|\n|Test Failures|0|\n|Analysis Issues|0|\n|Warnings|18|\n",
+        "text": "## 18 Warnings \n<details><summary>Details</summary><dl><br><dd><a href=\"#\"><img width=\"15\" src=\"https://silverbullet-external.itunes.apple.com/content/cs-notification-assets/buildIssue_warning.png\"></a>  Packages/DokumentumCore/Tests/DokumentumCoreTests/StoreMigrationTests.swift:635<br>      <code>Mutation of captured var 'kept' in concurrently-executing code</code></dd><dd><a href=\"#\"><img width="
+      }
+    },
+    {
+      "name": "secret-scan",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:02:06Z",
+      "completed_at": "2026-11-23T08:02:18Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2004/job/1012",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2004/job/1012",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "name": "kit-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:00:52Z",
+      "completed_at": "2026-11-23T08:03:26Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1011",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1011",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "name": "lint",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:00:51Z",
+      "completed_at": "2026-11-23T08:01:21Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1010",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1010",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    },
+    {
+      "name": "localization",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-23T08:00:51Z",
+      "completed_at": "2026-11-23T08:00:59Z",
+      "html_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1009",
+      "details_url": "https://github.com/pklnx/dokumentum/actions/runs/2003/job/1009",
+      "head_sha": "d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": ""
+      }
+    }
+  ]
+}

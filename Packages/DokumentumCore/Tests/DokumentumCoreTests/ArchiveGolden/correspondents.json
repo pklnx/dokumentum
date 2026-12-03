@@ -1,0 +1,12 @@
+[
+  {
+    "createdAt" : "2023-11-14T22:13:20.123Z",
+    "id" : "00000000-0000-4000-8000-000000000005",
+    "instanceID" : "00000000-0000-4000-8000-000000000006",
+    "matchModeRaw" : "exact",
+    "matchPattern" : "Stadtwerke",
+    "mergedAt" : null,
+    "mergedIntoID" : null,
+    "name" : "Stadtwerke Musterstadt-Süd"
+  }
+]

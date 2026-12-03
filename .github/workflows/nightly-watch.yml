@@ -1,0 +1,46 @@
+name: Nightly watch
+
+# Turns a red (or missing) Xcode Cloud `Nightly` run into an issue labelled `nightly` (#415;
+# docs/development/checks.md, "A red nightly run"): scripts/nightly-watch.py finds the newest
+# commit on `main` with `Dokumentum | Nightly | …` check runs current (completed within the last
+# 20 hours, or still running) and reports red, missing ("no Nightly run in the last 20 hours") or
+# green on that issue, idempotent per commit; a run still in progress writes nothing. GITHUB_TOKEN
+# only, no API key and no secrets.
+on:
+  schedule:
+    # 05:00 UTC is 06:00 CET (07:00 CEST): the nightly starts at 03:00 CET and takes about 21
+    # minutes, so its result is there.
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One watch at a time: a second look at the same state should find the hidden marker and do
+# nothing, not comment twice.
+concurrency:
+  group: nightly-watch
+  cancel-in-progress: false
+
+jobs:
+  nightly-watch:
+    name: nightly-watch
+    # The GitHub-hosted ubuntu runner on purpose: a watchdog must not depend on the machines it
+    # may have to report on, and a dead runner would silence it.
+    # Only main: a dispatch from another branch would run that branch's script with issues: write.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Like labels.yml: only this job writes to issues; the top level stays contents: read.
+    permissions:
+      contents: read
+      checks: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Watch the Nightly run
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/nightly-watch.py

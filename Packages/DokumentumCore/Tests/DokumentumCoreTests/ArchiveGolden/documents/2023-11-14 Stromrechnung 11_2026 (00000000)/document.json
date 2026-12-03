@@ -1,0 +1,43 @@
+{
+  "archiveSerialNumber" : 42,
+  "contentHash" : "",
+  "correspondent" : "00000000-0000-4000-8000-000000000006",
+  "createdAt" : "2023-11-14T22:13:20.123Z",
+  "deadlineDay" : "2026-12-01",
+  "deadlineDismissedDay" : "",
+  "deadlineDoneAt" : null,
+  "deadlineLabel" : "Pay",
+  "deadlineSetAt" : null,
+  "deletedAt" : null,
+  "documentDate" : "2023-11-14T22:13:20.123Z",
+  "documentType" : "00000000-0000-4000-8000-000000000008",
+  "file" : {
+    "createdAt" : "2023-11-14T22:13:20.123Z",
+    "id" : "00000000-0000-4000-8000-000000000013",
+    "instanceID" : "00000000-0000-4000-8000-000000000014"
+  },
+  "fileSize" : 142,
+  "id" : "00000000-0000-4000-8000-000000000011",
+  "instanceID" : "00000000-0000-4000-8000-000000000012",
+  "isFavorite" : true,
+  "isInbox" : false,
+  "modifiedAt" : "2023-11-14T22:21:40.456Z",
+  "notes" : "Notiz **eins**",
+  "originalFileName" : "Scan 12.pdf",
+  "pageCount" : 1,
+  "pdfByteCount" : 142,
+  "pdfSHA256" : "93e31154c364805a3ef8c904bc257f5ef77600c31b67d392704cd6e1e9cd0657",
+  "processingStateRaw" : "done",
+  "sourceRaw" : "file",
+  "tags" : [
+    "00000000-0000-4000-8000-000000000002",
+    "00000000-0000-4000-8000-000000000004"
+  ],
+  "text" : {
+    "createdAt" : "2023-11-14T22:13:20.123Z",
+    "id" : "00000000-0000-4000-8000-000000000015",
+    "instanceID" : "00000000-0000-4000-8000-000000000016"
+  },
+  "textSourceRaw" : "vision",
+  "title" : "Stromrechnung 11/2026"
+}

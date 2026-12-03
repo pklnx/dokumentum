@@ -1,0 +1,40 @@
+name: Install Swift
+description: >
+  Installs the pinned Swift for Linux release into the runner's temporary folder and puts it on
+  the PATH: the archive for the runner's Ubuntu release (24.04 or 26.04; any other release fails).
+  Checks the archive's SHA-256. To update, change the version and the checksums here and in
+  docs/development/setup.md.
+runs:
+  using: composite
+  steps:
+    - name: Install Swift
+      shell: bash
+      env:
+        SWIFT_VERSION: 6.4.1
+        # ubuntu24.04, then ubuntu26.04.
+        SWIFT_SHA256: 7d246c7114077ad01dba4ad897628446ada4c489d6c7dbcf39ae3f25cbe17e8b
+        SWIFT_SHA256_UBUNTU2604: a0c60246b2582d2cf7a5fee98e276dc363a948b34246ec8ef055f002a04c32ab
+      run: |
+        set -euo pipefail
+        release="swift-$SWIFT_VERSION-RELEASE"
+        # GitHub moves `ubuntu-latest` to a new release gradually, so a job can land on either one.
+        version_id="$(. /etc/os-release && echo "${VERSION_ID:-}")"
+        case "$version_id" in
+          24.04) platform=ubuntu2404 sha256="$SWIFT_SHA256" ;;
+          26.04) platform=ubuntu2604 sha256="$SWIFT_SHA256_UBUNTU2604" ;;
+          *)
+            echo "no pinned Swift archive for Ubuntu $version_id; add one in install-swift and docs/development/setup.md" >&2
+            exit 1
+            ;;
+        esac
+        toolchain="$release-ubuntu$version_id"
+        archive="$toolchain.tar.gz"
+        echo "VERSION_ID $version_id, archive $archive"
+        cd "$RUNNER_TEMP"
+        curl -sSfL --retry 3 -o "$archive" \
+          "https://download.swift.org/swift-$SWIFT_VERSION-release/$platform/$release/$archive"
+        echo "$sha256  $archive" | sha256sum --check --strict
+        tar -xzf "$archive"
+        rm "$archive"
+        echo "$RUNNER_TEMP/$toolchain/usr/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/$toolchain/usr/bin/swift" --version
