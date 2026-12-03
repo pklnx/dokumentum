@@ -196,6 +196,8 @@ before the verdict writes no summary.
     `spm-core` deleted, each only under `--work`. The script's own
     temporary folder (`pr-gate.XXXXXX` under `TMPDIR`) is deleted too. A red run keeps its logs and result bundles. The
     run's `summary.md` and `summary.json` stay in either case.
+    The summary names result bundles and logs relative to the run folder and holds no path of the build machine; post
+    `summary.md` as written (the terminal lines of the gate name local paths and are not for posting).
 
 **When the coordinator runs it**: at the pre-merge step, once every required review has approved this head (or a head it
 reaches only through clean merges of `main`, see below; the first review, the second at `risk: critical`, the loop

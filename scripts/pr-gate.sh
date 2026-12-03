@@ -261,6 +261,10 @@ def cmd_render(run):
             verdicts[platform] = load(vpath)
     green = m.get("verdict") == "green"
     docs = m.get("scope") == "docs"
+    def rel(value):
+        # Defence in depth: nothing posted names a path of the build machine. Every occurrence goes, in a
+        # space-separated list and in the middle of a text. Not a general path scrubber.
+        return str(value).replace(run + "/", "")
     core = {"state": "not-run", "seconds": 0, "tests": 0, "known_issues": 0,
             "bound": int(m.get("core_bound", 1200)), "scope_answer": m.get("core_scope")}
     core_path = os.path.join(run, "core-verdict.json")
@@ -272,7 +276,7 @@ def cmd_render(run):
         if os.path.exists(core_path):
             core.update(load(core_path))
     seconds = core["seconds"]
-    core_log = os.path.join(run, "logs", "core-one-thread.log")
+    core_log = "logs/core-one-thread.log"
     if core["state"] == "ok":
         core_cell = "ok, %d s; %s %s" % (seconds, "{:,}".format(core["tests"]),
                                        "test" if core["tests"] == 1 else "tests")
@@ -366,11 +370,11 @@ def cmd_render(run):
                                                                     c.get("skipped", 0), c.get("expected", 0)))
                 lines.append("| %s | %s |" % (target, " | ".join(cells)))
         lines.append("")
-        lines.append("- Result bundles: %s%s." % ((m.get("bundles") or "none").strip(),
+        lines.append("- Result bundles: %s%s." % (rel(m.get("bundles") or "none").strip(),
                                                   " (deleted after a green run)" if green else " (kept)"))
-        lines.append("- Worktree clean after the run (`git status --porcelain --ignored`): %s." % m.get("worktree_clean"))
+        lines.append("- Worktree clean after the run (`git status --porcelain --ignored`): %s." % rel(m.get("worktree_clean")))
     if not green and m.get("reason"):
-        lines.append("- Stopped: %s." % m.get("reason"))
+        lines.append("- Stopped: %s." % rel(m.get("reason")))
     lines.append("- Started %s, ended %s (UTC)." % (m.get("started"), m.get("ended")))
     if green and m.get("kind") == "run":
         lines.append("- Status: `%s` = success, \"%s\"." % (m.get("context"), description))
@@ -600,7 +604,7 @@ take_lock() {
         [ "$LOCK_OURS" = 1 ] && break
         now="$(date +%s)"
         if [ $((now - start)) -ge "$LOCK_WAIT" ]; then
-            fail "the build lock is not free after ${LOCK_WAIT}s: $LOCK, held for $(lock_age)s; it is never removed here"
+            fail "the build lock is not free after ${LOCK_WAIT}s, held for $(lock_age)s; it is never removed here"
         fi
         if [ "$waiting" = 0 ]; then
             log "waiting for the build lock $LOCK (held for $(lock_age)s)"
@@ -817,7 +821,7 @@ full_run() {
     [ "$code" = 0 ] && core_step || code=1
     release_lock
 
-    meta bundles "$(cd "$RESULTS" 2>/dev/null && ls -d ./*.xcresult 2>/dev/null | sed "s|^\./|$RESULTS/|" | tr '\n' ' ')"
+    meta bundles "$(cd "$RESULTS" 2>/dev/null && ls -d ./*.xcresult 2>/dev/null | sed "s|^\./|results/|" | tr '\n' ' ')"
     clean="$(git -C "$WT" status --porcelain --ignored)"
     if [ -z "$clean" ]; then meta worktree_clean yes; else meta worktree_clean "no: $(echo "$clean" | head -n 5 | tr '\n' ' ')"; fi
     return "$code"
@@ -1611,6 +1615,11 @@ PY
     check "5 no device, lock, worktree or derived data left" 'no_leftovers'
     check "5 expected failures are counted apart" 'grep -qF "| DokumentumKitTests | 1 / 0 / 1 / 1 | 1 / 0 / 1 / 1 |" "$state/comment.md" && grep -qF "| iOS | ok, " "$state/comment.md" && grep -qF "1,234 / 0 / 5 / 4, ok" "$state/comment.md" && grep -qF "1,111 / 0 / 0 / 0, ok" "$state/comment.md"'
     check "5 the summary comment names the head and the description" 'grep -q "^## Pre-merge gate: green" "$state/comment.md" && grep -qF "$p" "$state/comment.md" && grep -qF "\"Default passed: iOS 1,234, macOS 1,111; UISmoke built; Core one-thread: not in scope; gate $g7\"" "$state/comment.md" && grep -q "skipped by scope" "$state/comment.md"'
+    # Kept for the path checks at the end (case 5 is the only green run; reset_state deletes comment.md).
+    local green_run
+    green_run="$(summary_dir)"
+    cp "$state/comment.md" "$tmp/green-comment.md"
+    grep "^gh api repos/selftest/dokumentum/statuses/" "$state/calls.log" > "$tmp/green-status.txt"
 
     # 6. A failed iOS test run, iOS build, iOS localisation check, or macOS-only test failure: red, nothing posted.
     reset_state; pr "Dokumentum/App.swift=y"
@@ -1838,6 +1847,38 @@ print(json.dumps([newer] + s))' "$state/statuses.json" > "$state/statuses.new"
     view 1 "$p"
     gate 2b run 7 --work "$tmp/work"
     check "2 a docs-only head with main ahead: update the branch, nothing posted" '[ $code != 0 ] && grep -q "update the branch from main first" "$out" && [ "$(builds)" = 0 ] && nothing_posted'
+
+    # 19. No text the gate posts holds a path of the build machine (#49). Last: it needs case 5 and the red runs above.
+    # A. The posted comment, the status line and every summary. The plain $tmp check is the one that holds on Linux,
+    # where check-public-tree.py allows /tmp/...; the scanner bites on macOS.
+    local expected_bundles="results/ios-build.xcresult results/ios-test.xcresult results/ios-uismoke-build.xcresult results/macos-build.xcresult results/macos-test.xcresult results/macos-uismoke-build.xcresult "
+    check "19 the 820 fix: the green run's meta holds the bundles relative to the run folder" '[ -n "$green_run" ] && [ "$(grep -c "^bundles" "$green_run/meta.txt")" = 1 ] && grep -qxF "$(printf "bundles\t%s" "$expected_bundles")" "$green_run/meta.txt"'
+    local leaks=0 scanned=0 f
+    path_clean() {
+        ! grep -qF -- "$tmp" "$1" && ! grep -qE '(^|[ `"(=])/(private|var|tmp|Users|home|opt)/' "$1" &&
+            python3 "$here/check-public-tree.py" --text gate < "$1" > /dev/null
+    }
+    for f in "$tmp/green-comment.md" "$tmp/green-status.txt" "$tmp"/work/pr-gate-*/summary.md; do
+        scanned=$((scanned + 1))
+        path_clean "$f" || { leaks=$((leaks + 1)); echo "      path of the build machine in $f"; }
+    done
+    check "19 the comment, the status line and every summary hold no path of the build machine" '[ "$leaks" = 0 ] && [ "$scanned" -ge 8 ]'
+    local want_line="- Result bundles: ${expected_bundles% } (deleted after a green run)." timeout_sum="" failed_sum="" stopped_sum=""
+    for f in "$tmp"/work/pr-gate-*/summary.md; do
+        grep -qE '^\| Core on a one-thread.*timed out after .*; logs/core-one-thread\.log \|$' "$f" && timeout_sum="$f"
+        grep -qE '^\| Core on a one-thread.*failed \(exit 1\), .*; logs/core-one-thread\.log \|$' "$f" && failed_sum="$f"
+        grep -qE '^- Stopped: the build lock is not free after 1s, held for [0-9]+s; it is never removed here\.$' "$f" && stopped_sum="$f"
+    done
+    check "19 not vacuous: the exact bundles line, a Core timeout cell, a Core failed cell, the lock reason" 'grep -qxF -- "$want_line" "$tmp/green-comment.md" && [ -n "$timeout_sum" ] && [ -n "$failed_sum" ] && [ -n "$stopped_sum" ]'
+
+    # B. The renderer alone: absolute paths in meta (bundles, reason) end up relative; the Core cell names the log relative.
+    local leak_dir="$tmp/render-leak"
+    mkdir "$leak_dir"
+    printf 'kind\trun\nscope\tfull\nverdict\tred\nbundles\t%s/results/a.xcresult %s/results/b.xcresult \nreason\tx %s/logs/y\nworktree_clean\tno: x\n' "$leak_dir" "$leak_dir" "$leak_dir" > "$leak_dir/meta.txt"
+    printf 'core\tone-thread\t124\t2\n' > "$leak_dir/steps.tsv"
+    printf '{"state": "timeout", "tests": 0, "known_issues": 0}\n' > "$leak_dir/core-verdict.json"
+    py render "$leak_dir" > /dev/null
+    check "19 the renderer alone: no path of the run folder, relative bundles, reason and Core log" '! grep -qF -- "$leak_dir" "$leak_dir/summary.md" && grep -qF -- "- Result bundles: results/a.xcresult results/b.xcresult (kept)." "$leak_dir/summary.md" && grep -qxF -- "- Stopped: x logs/y." "$leak_dir/summary.md" && grep -qF "timed out after 2 s (bound 1200 s); logs/core-one-thread.log" "$leak_dir/summary.md"'
 
     if [ "$failures" -ne 0 ]; then
         echo "pr-gate self-test: $failures failed."
