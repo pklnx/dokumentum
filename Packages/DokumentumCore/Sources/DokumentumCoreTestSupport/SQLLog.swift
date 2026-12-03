@@ -275,6 +275,7 @@ public enum SQLLog {
     /// The pause of a read, in earnest: a sleep on the calling thread. Test support, not a test that waits for
     /// time; the tests inject their own `pause`, so they never sleep.
     static let sleepAfterRefusal: @Sendable (Int) -> Void = { attempt in
+        // allow-wait: the backoff of a refused read, on the read's own thread; no test waits for it (they inject `pause`)
         Thread.sleep(forTimeInterval: refusalPause(afterAttempt: attempt, jitter: .random(in: 0..<1)))
     }
 
