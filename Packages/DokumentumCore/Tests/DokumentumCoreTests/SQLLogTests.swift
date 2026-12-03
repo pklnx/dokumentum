@@ -302,6 +302,22 @@ struct SQLLogTests {
 
     static let refusal = NSError(domain: "Foundation._GenericObjCError", code: 0)
 
+    /// Stands for the pause between attempts: records the attempt that was refused and the thread it ran on,
+    /// and returns at once, so no test sleeps.
+    final class Pauses: @unchecked Sendable {
+        private let lock = NSLock()
+        private var attempts: [Int] = []
+        private var threads: [String] = []
+        func pause(_ attempt: Int) {
+            lock.withLock {
+                attempts.append(attempt)
+                threads.append(Thread.current.name ?? "")
+            }
+        }
+        var all: [Int] { lock.withLock { attempts } }
+        var threadNames: [String] { lock.withLock { threads } }
+    }
+
     struct OtherFailure: Error {}
 
     /// Counts a reader's calls and refuses its first `refusals` calls, then answers `entries`.
@@ -353,28 +369,34 @@ struct SQLLogTests {
         let entries = Self.window(marker: "m", thread: 7, statements: ["SELECT 1"])
         let reader = Reader(refusals: 1, entries: entries)
         let lines = Lines()
+        let pauses = Pauses()
 
-        let result = try SQLLog.readRetryingRefusals(of: 1, report: lines.add, read: reader.read)
+        let result = try SQLLog.readRetryingRefusals(of: 1, report: lines.add, pause: pauses.pause, read: reader.read)
 
         #expect(result.map { $0.message } == entries.map { $0.message })
         #expect(reader.callCount == 2)
+        #expect(pauses.all == [1], "one pause, after the first refusal: \(pauses.all)")
         #expect(lines.all.count == 1, "\(lines.all)")
         #expect(lines.all.first?.contains("SQLLog: logd refused a log read") == true, "\(lines.all)")
-        #expect(lines.all.first?.contains("attempt 1 of 3") == true, "\(lines.all)")
+        #expect(lines.all.first?.contains("attempt 1 of 5") == true, "\(lines.all)")
         #expect(lines.all.first?.contains("reads in flight") == true, "\(lines.all)")
     }
 
     @Test func aReadRefusedOnEveryAttemptFailsNamingLogd() {
         let reader = Reader(refusals: .max)
         let lines = Lines()
+        let pauses = Pauses()
 
         var thrown: (any Error)?
-        do { _ = try SQLLog.readRetryingRefusals(of: 1, report: lines.add, read: reader.read) } catch { thrown = error }
+        do {
+            _ = try SQLLog.readRetryingRefusals(of: 1, report: lines.add, pause: pauses.pause, read: reader.read)
+        } catch { thrown = error }
 
-        #expect(thrown as? SQLLog.RecordingError == .logRefused(attempts: 3), "\(String(describing: thrown))")
+        #expect(thrown as? SQLLog.RecordingError == .logRefused(attempts: 5), "\(String(describing: thrown))")
         #expect(thrown as? SQLLog.RecordingError != .markerNotFound)
-        #expect(reader.callCount == 3)
-        #expect(lines.all.count == 3, "\(lines.all)")
+        #expect(reader.callCount == 5)
+        #expect(lines.all.count == 5, "\(lines.all)")
+        #expect(pauses.all == [1, 2, 3, 4], "a pause after each refusal but the last: \(pauses.all)")
         let description = "\(String(describing: thrown))"
         #expect(description.contains("logd") && description.contains("nilError"), "\(description)")
     }
@@ -384,6 +406,7 @@ struct SQLLogTests {
     /// invents nothing; a retry that ends without the marker is `markerNotFound`.
     @Test func aMissingStatementStillFails() async throws {
         let lines = Lines()
+        let pauses = Pauses()
         let (statements, calls, noMarker, noMarkerCalls) = try await Self.onRecordingThread {
             () async throws -> ([String], Int, (any Error)?, Int) in
             let recording = try SQLLog.Recording(checkingLog: false)
@@ -392,7 +415,7 @@ struct SQLLogTests {
             let reader = Reader(
                 refusals: 1, entries: Self.window(marker: marker, thread: thread, statements: ["SELECT 0 FROM ZTAG t0"])
             )
-            let statements = try await recording.statements(read: reader.read, report: lines.add)
+            let statements = try await recording.statements(read: reader.read, report: lines.add, pause: pauses.pause)
 
             let other = try SQLLog.Recording(checkingLog: false)
             let bare = Reader(
@@ -403,7 +426,9 @@ struct SQLLogTests {
                         thread: other.thread)
                 ])
             var thrown: (any Error)?
-            do { _ = try await other.statements(read: bare.read, report: lines.add) } catch { thrown = error }
+            do { _ = try await other.statements(read: bare.read, report: lines.add, pause: pauses.pause) } catch {
+                thrown = error
+            }
             return (statements, reader.callCount, thrown, bare.callCount)
         }
 
@@ -417,6 +442,7 @@ struct SQLLogTests {
 
     @Test func markerNotFoundIsNeverRetried() async throws {
         let lines = Lines()
+        let pauses = Pauses()
         let (error, calls) = try await Self.onRecordingThread { () async throws -> ((any Error)?, Int) in
             let recording = try SQLLog.Recording(checkingLog: false)
             let thread = recording.thread
@@ -425,13 +451,16 @@ struct SQLLogTests {
                 refusals: 0,
                 entries: Self.window(marker: "", thread: thread, statements: ["SELECT 1"]).dropFirst().map { $0 })
             var thrown: (any Error)?
-            do { _ = try await recording.statements(read: reader.read, report: lines.add) } catch { thrown = error }
+            do { _ = try await recording.statements(read: reader.read, report: lines.add, pause: pauses.pause) } catch {
+                thrown = error
+            }
             return (thrown, reader.callCount)
         }
 
         #expect(error as? SQLLog.RecordingError == .markerNotFound, "\(String(describing: error))")
         #expect(calls == 1)
         #expect(lines.all.isEmpty, "\(lines.all)")
+        #expect(pauses.all.isEmpty, "\(pauses.all)")
     }
 
     @Test func aDifferentErrorIsNotRetried() {
@@ -439,8 +468,11 @@ struct SQLLogTests {
         for other in others {
             let reader = Reader(refusals: 0, failure: other)
             let lines = Lines()
+            let pauses = Pauses()
             var thrown: (any Error)?
-            do { _ = try SQLLog.readRetryingRefusals(of: 1, report: lines.add, read: reader.read) } catch {
+            do {
+                _ = try SQLLog.readRetryingRefusals(of: 1, report: lines.add, pause: pauses.pause, read: reader.read)
+            } catch {
                 thrown = error
             }
 
@@ -449,6 +481,7 @@ struct SQLLogTests {
                 thrown.map { ($0 as NSError).domain == (other as NSError).domain } == true,
                 "propagated unchanged: \(String(describing: thrown))")
             #expect(lines.all.isEmpty, "\(lines.all)")
+            #expect(pauses.all.isEmpty, "\(pauses.all)")
         }
     }
 
@@ -469,16 +502,34 @@ struct SQLLogTests {
         for error in rejected { #expect(!SQLLog.isLogdRefusal(error), "\(error)") }
     }
 
+    /// The backoff, spelled out here on purpose (not taken from the constants: a changed schedule must fail):
+    /// 0.5, 1, 2 and 4 s, each stretched by up to half, so 7.5 s plain and 11.25 s at most in all; it grows, it
+    /// is never zero, and there is one more attempt than pauses.
+    @Test func theBackoffGrowsAndIsBounded() {
+        let plain = (1...4).map { SQLLog.refusalPause(afterAttempt: $0, jitter: 0) }
+        let longest = (1...4).map { SQLLog.refusalPause(afterAttempt: $0, jitter: 1) }
+        #expect(plain == [0.5, 1, 2, 4], "\(plain)")
+        #expect(longest == [0.75, 1.5, 3, 6], "\(longest)")
+        #expect(longest.reduce(0, +) == 11.25)
+        #expect(SQLLog.maxRefusalWait == 11.25, "\(SQLLog.maxRefusalWait)")
+        #expect(SQLLog.refusalAttempts == 5)
+        // A jitter outside 0..<1 or an attempt outside the schedule stays inside the bound.
+        #expect(SQLLog.refusalPause(afterAttempt: 99, jitter: 7) == 6)
+        #expect(SQLLog.refusalPause(afterAttempt: 0, jitter: -3) == 0.5)
+    }
+
     @Test func theRetryRunsOnTheReadsOwnThread() async throws {
         let entries = Self.window(marker: "m", thread: 7, statements: ["SELECT 1"])
         let reader = Reader(refusals: 1, entries: entries)
         let lines = Lines()
+        let pauses = Pauses()
 
-        let window = SQLLog.WindowRead(of: 1, read: reader.read, report: lines.add)
+        let window = SQLLog.WindowRead(of: 1, read: reader.read, report: lines.add, pause: pauses.pause)
         let result = try await window.entries()
 
         #expect(result.count == entries.count)
         #expect(reader.threadNames == ["SQLLog.read", "SQLLog.read"], "\(reader.threadNames)")
+        #expect(pauses.threadNames == ["SQLLog.read"], "the pause runs on the read's thread: \(pauses.threadNames)")
         #expect(lines.all.count == 1, "\(lines.all)")
     }
 

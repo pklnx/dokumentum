@@ -100,12 +100,6 @@ to its 10-minute bound. They run in the Default plan. Until 2026-11-20 this ran 
 `Packages/` or `.xcode-version`, with a bound of 20 minutes ([checks.md](./checks.md), "The pre-merge gate").
 The gate also sets `DOKUMENTUM_PLIST_JANITOR=0` and `DOKUMENTUM_TEST_TIMEOUT_SCALE=1`, and uses a fresh scratch path
 outside the worktree. Locally, run it after a change to test hooks or waits, as before.
-A log read that logd refuses (the empty `Foundation._GenericObjCError.nilError`, #43) is retried, 3 attempts in all, on
-the read's own thread: every `SQLLog` read does it, the strict window read, the in-place read and the canary. Each refusal
-is reported on standard error (`SQLLog: logd refused a log read … attempt N of 3, M reads in flight`); to see a gate run's
-refusals, `grep 'SQLLog: logd refused'` in the step's full log. After 3 refusals the recording fails as `logRefused`, it
-never skips. A read that returns without its marker (`markerNotFound`) and any other error are not retried, and a retry can
-still end in `markerNotFound` when a late attempt loses the window's head.
 To run it: `LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 swift test
 --package-path Packages/DokumentumCore --skip
 'FoundationModelsRealModelTests/(theModelClassifiesASyntheticBill|aTextOfTheCapIsCutToTheBudget)' --skip
@@ -113,6 +107,17 @@ To run it: `LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 swift test
 Counter-proof: a throwaway test that detaches a task and
 then blocks its own pool thread on a semaphore the task signals passes in the Default plan and hangs the step (see
 the pull request that added it).
+
+A log read that logd refuses (the empty `Foundation._GenericObjCError.nilError`, #43) is retried: every `SQLLog` read does
+it, the strict window read, the in-place read and the canary. The refusals come in bursts with dozens of reads in flight
+(the gate ran 44 and failed 10 windows with three immediate attempts each), so the repeat waits first: 5 attempts in all,
+after pauses of 0.5, 1, 2 and 4 s, each stretched by up to half, at most 11.25 s of waiting for one read. The wait is a
+sleep on the thread that reads: the read's own thread for a strict window read (the one pool thread stays free), the
+caller's own thread for the in-place read and the canary, which block it for the read anyway. Each refusal is reported on
+standard error (`SQLLog: logd refused a log read … attempt N of 5, M reads in flight`); to see a gate run's refusals,
+`grep 'SQLLog: logd refused'` in the step's full log. After 5 refusals the recording fails as `logRefused`, it never
+skips. A read that returns without its marker (`markerNotFound`) and any other error are not retried, and a retry can
+still end in `markerNotFound` when a late attempt loses the window's head.
 
 The `.offThePool` suites (`DedupeTwoDeviceTests`) run on three threads of their own, so the one-thread pool does not
 serialize them; they passed both measurements for pklnx/dokumentum-legacy#399. The SQL evidence tests (`.enabled(if: SQLLog.isReadable)`)

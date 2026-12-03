@@ -90,17 +90,21 @@ public enum SQLLog {
     /// of our own can land beyond the log's current end, which crashed the probe process at once
     /// (the log's "since boot" timeline is wall-based, not `mach_continuous_time`; the two run
     /// 2.34 s apart here). So the read uses none. It retries one thing only (#43): a read the store
-    /// refuses with the empty `nilError` (`isLogdRefusal`) is repeated, up to 3 attempts in all, on the
-    /// read's own thread, each with a fresh store (`readRetryingRefusals`); a third refusal fails the
-    /// recording as `logRefused`. A read that returns without its marker is never retried: what a
+    /// refuses with the empty `nilError` (`isLogdRefusal`) is repeated, up to 5 attempts in all, each after
+    /// a pause (0.5, 1, 2 and 4 s, each stretched by up to half: at most 11.25 s in all), with a fresh store
+    /// each time (`readRetryingRefusals`); the fifth refusal fails the recording as `logRefused`. The refusals
+    /// come in bursts, with dozens of reads in flight: three immediate attempts failed 10 windows of one gate
+    /// run, so an immediate repeat is no retry. A read that returns without its marker is never retried: what a
     /// second read could wait for — entries not yet filed — was not found (one read contained
     /// everything written before it, and entries written after it too), while a window's head lost to
     /// eviction, the one loss pklnx/dokumentum-legacy#409 and pklnx/dokumentum-legacy#411 measured, cannot be waited back; a read that misses its
     /// marker fails at once, and the strict rule stands (`statements(from:marker:thread:)`). A retry
     /// can still end in `markerNotFound`: a late attempt can lose the window's head (measured for late
     /// reads on the normal pool, `isCooperativePoolStrict`), which fails loudly as before; the report
-    /// line of the refusal makes that traceable. A refusal costs up to 3 times the read's own cost
-    /// (4 to 37 s at a full run's volume), on the read's thread. The activity only
+    /// line of the refusal makes that traceable. A refusal costs up to 5 times the read's own cost
+    /// (4 to 37 s at a full run's volume) and the pauses, on the read's thread under the strict pool and on
+    /// the caller's own thread elsewhere, where the read blocks that thread the same way (a sleeping thread
+    /// holds nothing a blocked one does not). The activity only
     /// narrows the read; the recording still keeps only the statements of its own thread, in
     /// order: work it dispatches to another queue carries the activity too, and the thread check
     /// keeps that out.
@@ -162,24 +166,28 @@ public enum SQLLog {
         /// always ran (`isCooperativePoolStrict`): the pool there is as wide as the CPUs, the reads were never
         /// its bottleneck (pklnx/dokumentum-legacy#228, pklnx/dokumentum-legacy#419), and reads that all left the pool at once overloaded logd when the
         /// suite's reads piled up — measured in full runs, during the Vision and model suites' compilation.
-        /// A read the store refuses is retried, 3 attempts in all, on the thread that reads (#43).
+        /// A read the store refuses is retried, with pauses (`refusalPauses`), on the thread that reads (#43).
         public func statements(isolation: isolated (any Actor)? = #isolation) async throws -> [String] {
-            try await statements(read: SQLLog.defaultReader, report: SQLLog.reportRefusal, isolation: isolation)
+            try await statements(
+                read: SQLLog.defaultReader, report: SQLLog.reportRefusal, pause: SQLLog.sleepAfterRefusal,
+                isolation: isolation)
         }
 
-        /// The same with the reader and the report of a refusal injected, so a test can run the whole path
-        /// (the window's end, the retry, the strict-pool `WindowRead`, the marker rule) on synthetic entries.
+        /// The same with the reader, the report of a refusal and the pause between attempts injected, so a test
+        /// can run the whole path (the window's end, the retry, the strict-pool `WindowRead`, the marker rule)
+        /// on synthetic entries, without sleeping.
         func statements(
             read: @escaping SQLLog.EntryReader, report: @escaping @Sendable (String) -> Void,
+            pause: @escaping @Sendable (Int) -> Void = SQLLog.sleepAfterRefusal,
             isolation: isolated (any Actor)? = #isolation
         ) async throws -> [String] {
             let ended = try endWindow()
             let entries: [SQLLog.CapturedEntry]
             if SQLLog.isCooperativePoolStrict {
-                let window = SQLLog.WindowRead(of: ended, read: read, report: report)
+                let window = SQLLog.WindowRead(of: ended, read: read, report: report, pause: pause)
                 entries = try await window.entries()
             } else {
-                entries = try SQLLog.readRetryingRefusals(of: ended, report: report, read: read)
+                entries = try SQLLog.readRetryingRefusals(of: ended, report: report, pause: pause, read: read)
             }
             return try SQLLog.statements(from: entries, marker: marker, thread: thread)
         }
@@ -242,15 +250,47 @@ public enum SQLLog {
         FileHandle.standardError.write(Data((line + "\n").utf8))
     }
 
+    /// The pauses between the attempts of a refused read, in seconds: the pause after the first refusal, after
+    /// the second, and so on, so one more attempt than pauses. Measured with 44 reads in flight, as in the gate
+    /// run that refused 10 windows three times in a row (see `testing.md`, "The strict-pool step"): a repeat
+    /// at once was answered in 1 of 5 cases, after 0.25 to 1 s in 23 of 34, after 2 s or more in 21 of 21.
+    static let refusalPauses: [TimeInterval] = [0.5, 1, 2, 4]
+
+    /// The attempts in all: the first read and one after each pause.
+    static let refusalAttempts = refusalPauses.count + 1
+
+    /// A pause is stretched by up to this share, a different one for each read, so the reads that were refused
+    /// together do not come back together.
+    static let refusalJitter = 0.5
+
+    /// The longest a refused read waits in all, over every pause and every jitter: the bound of the backoff.
+    static let maxRefusalWait: TimeInterval = refusalPauses.reduce(0, +) * (1 + refusalJitter)
+
+    /// The pause after the `attempt`th refusal (counted from 1). `jitter` is in `0..<1`: the share of
+    /// `refusalJitter` the pause is stretched by.
+    static func refusalPause(afterAttempt attempt: Int, jitter: Double) -> TimeInterval {
+        refusalPauses[min(max(attempt, 1), refusalPauses.count) - 1] * (1 + refusalJitter * min(max(jitter, 0), 1))
+    }
+
+    /// The pause of a read, in earnest: a sleep on the calling thread. Test support, not a test that waits for
+    /// time; the tests inject their own `pause`, so they never sleep.
+    static let sleepAfterRefusal: @Sendable (Int) -> Void = { attempt in
+        Thread.sleep(forTimeInterval: refusalPause(afterAttempt: attempt, jitter: .random(in: 0..<1)))
+    }
+
     /// The read of one window, with a refusal retried (#43): a read the store refuses with `isLogdRefusal`
-    /// is repeated at once — no sleep, each attempt costs seconds by itself and the rule is to count rounds,
-    /// not the clock (pklnx/dokumentum-legacy#419) — up to `attempts` in all, each by `read` (the default opens a fresh store). A
-    /// refusal means the log was not read, so it says nothing about the SQL. Every other error propagates at
-    /// once, and so does a result without the marker later (`statements(from:marker:thread:)`: not retried).
-    /// After `attempts` refusals it throws `RecordingError.logRefused`: it never skips and never returns an
-    /// empty window. The retry runs on the calling thread, which in a `WindowRead` is the read's own.
+    /// is repeated, after a pause (`pause`, by default `sleepAfterRefusal`: `refusalPauses`, stretched by a
+    /// jitter, `maxRefusalWait` in all), up to `attempts` in all, each by `read` (the default opens a fresh
+    /// store). The refusals come in bursts, with dozens of reads in flight (44 in the gate run that failed 10
+    /// windows with three immediate attempts each), so an immediate repeat meets the burst again. The pause is
+    /// a sleep on the calling thread, which in a `WindowRead` is the read's own, so the strict pool's one
+    /// thread is never held by it. A refusal means the log was not read, so it says nothing about the SQL.
+    /// Every other error propagates at once, and so does a result without the marker later
+    /// (`statements(from:marker:thread:)`: not retried). After `attempts` refusals it throws
+    /// `RecordingError.logRefused`: it never skips and never returns an empty window.
     static func readRetryingRefusals(
-        of activity: os_activity_id_t, attempts: Int = 3, report: (String) -> Void = SQLLog.reportRefusal,
+        of activity: os_activity_id_t, attempts: Int = SQLLog.refusalAttempts,
+        report: (String) -> Void = SQLLog.reportRefusal, pause: (Int) -> Void = SQLLog.sleepAfterRefusal,
         read: EntryReader
     ) throws -> [CapturedEntry] {
         for attempt in 1...attempts {
@@ -269,7 +309,8 @@ public enum SQLLog {
                 report(
                     "SQLLog: logd refused a log read (\(refusalDomain).nilError), attempt \(attempt) of "
                         + "\(attempts), \(inFlight) reads in flight"
-                        + (attempt < attempts ? "; retrying" : "; giving up"))
+                        + (attempt < attempts ? "; retrying after a pause" : "; giving up"))
+                if attempt < attempts { pause(attempt) }
             }
         }
         throw RecordingError.logRefused(attempts: attempts)
@@ -315,8 +356,8 @@ public enum SQLLog {
     /// consumes), while reads that all left the pool at once overloaded logd when the suite's windows piled up
     /// — measured in full runs on the normal pool, always while the Vision and model suites compiled their
     /// models: bursts of 37 concurrent reads, 8 to 11 answered with an empty error at a stroke
-    /// (`Foundation._GenericObjCError`, code 0, no user info; #43 retries exactly that refusal, 3 attempts
-    /// in all), and the windows whose retried reads started
+    /// (`Foundation._GenericObjCError`, code 0, no user info; #43 retries exactly that refusal, 5 attempts
+    /// in all, with pauses), and the windows whose retried reads started
     /// late lost their heads to the log's eviction, 2 to 3 `markerNotFound` a run against none before. A
     /// ceiling on the reads is no answer there either: reads waiting for a slot age their windows' heads the
     /// same way (measured: 22 `markerNotFound` in a one-thread run whose reads queued ten wide).
@@ -356,13 +397,14 @@ public enum SQLLog {
     /// process goes on and the reads of tests running in parallel overlap instead of holding the pool in
     /// turn. A `Thread` per read, not a queue or a shared executor: the reads must overlap, and a pool
     /// blocked once kept even a `DispatchQueue.global()` timer from running (pklnx/dokumentum-legacy#164). A read the store
-    /// refuses with the empty `nilError` is retried on this thread, 3 attempts in all (#43,
-    /// `readRetryingRefusals`), so the strict pool's one thread stays free during the retries; the third
+    /// refuses with the empty `nilError` is retried on this thread, 5 attempts in all with pauses (#43,
+    /// `readRetryingRefusals`), so the strict pool's one thread stays free during the retries; the fifth
     /// refusal fails the one recording it belonged to as `logRefused`, like a store that does not open. Any
     /// other error is not retried, and neither is a read without its marker (pklnx/dokumentum-legacy#419's rule, `Recording`, "What
-    /// pklnx/dokumentum-legacy#412 changed, and what it dropped"). The refusal was seen on this path once, in a gate run (#43, pklnx/dokumentum-legacy#455's
-    /// review could not reproduce it in 9 reruns); overlapping reads are the conjecture, which the report
-    /// line (reads in flight) is there to confirm or refute. The caller resumes on its own executor when the read ends, with the
+    /// pklnx/dokumentum-legacy#412 changed, and what it dropped"). The refusal was seen on this path in the gate: once in one run, then in 10 windows
+    /// at once of the next (44 reads in flight, three immediate attempts each). It follows the overlap: a probe
+    /// with 44 threads reading a 40,000-line log at once, 3 reads each, failed 67 of 528 reads with three
+    /// immediate attempts and none of 396 with the pauses of `refusalPauses` (the longest wait 10.3 s). The caller resumes on its own executor when the read ends, with the
     /// entries in hand; what runs after them needs no particular thread.
     final class WindowRead: @unchecked Sendable {
         // Guarded by `lock`; `result` is set by the read's thread, `waiter` by the caller's.
@@ -372,10 +414,13 @@ public enum SQLLog {
 
         init(
             of activity: os_activity_id_t, read: @escaping EntryReader = SQLLog.defaultReader,
-            report: @escaping @Sendable (String) -> Void = SQLLog.reportRefusal
+            report: @escaping @Sendable (String) -> Void = SQLLog.reportRefusal,
+            pause: @escaping @Sendable (Int) -> Void = SQLLog.sleepAfterRefusal
         ) {
             let thread = Thread {
-                let outcome = Result { try SQLLog.readRetryingRefusals(of: activity, report: report, read: read) }
+                let outcome = Result {
+                    try SQLLog.readRetryingRefusals(of: activity, report: report, pause: pause, read: read)
+                }
                 self.lock.lock()
                 if let waiter = self.waiter {
                     self.waiter = nil
