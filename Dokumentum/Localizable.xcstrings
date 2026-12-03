@@ -147,7 +147,7 @@
       }
     },
     "%lld documents" : {
-      "comment" : "VoiceOver value of a sidebar row: how many documents it has.",
+      "comment" : "Shortcuts: a number of documents.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1019,22 +1019,36 @@
     },
     "A reminder shows the document's title, its due day and the deadline's label, never the document's text. Whether it shows on the lock screen follows “Show Previews” in Settings > Notifications." : {
       "comment" : "Settings: what a deadline reminder shows (maintainer decision Q5).",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Erinnerung zeigt den Titel des Dokuments, seinen Fälligkeitstag und die Bezeichnung der Frist, nie den Text des Dokuments. Ob sie auf dem Sperrbildschirm erscheint, richtet sich nach „Vorschauen zeigen“ in den Einstellungen unter „Mitteilungen“."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reminder shows the document's title, its due day and the deadline's label, never the document's text. Whether it shows on the lock screen follows “Show Previews” in Settings > Notifications."
+          }
         }
       }
     },
     "A reminder shows the document's title, its due day and the deadline's label, never the document's text. Whether it shows on the lock screen follows “Show Previews” in System Settings > Notifications." : {
       "comment" : "Settings: what a deadline reminder shows (maintainer decision Q5).",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Erinnerung zeigt den Titel des Dokuments, seinen Fälligkeitstag und die Bezeichnung der Frist, nie den Text des Dokuments. Ob sie auf dem Sperrbildschirm erscheint, richtet sich nach „Vorschauen zeigen“ in den Systemeinstellungen unter „Mitteilungen“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reminder shows the document's title, its due day and the deadline's label, never the document's text. Whether it shows on the lock screen follows “Show Previews” in System Settings > Notifications."
           }
         }
       }
@@ -1262,44 +1276,72 @@
     },
     "Allow notifications so this Mac can remind you of these deadlines." : {
       "comment" : "The Deadlines list's notice while the reminders' permission has not been asked for.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erlaube Mitteilungen, damit dich dieser Mac an diese Fristen erinnern kann."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications so this Mac can remind you of these deadlines."
+          }
         }
       }
     },
     "Allow notifications so this Mac can remind you." : {
       "comment" : "Settings: the system has not been asked for the reminders' permission yet.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erlaube Mitteilungen, damit dich dieser Mac erinnern kann."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications so this Mac can remind you."
+          }
         }
       }
     },
     "Allow notifications so this iPhone can remind you of these deadlines." : {
       "comment" : "The Deadlines list's notice while the reminders' permission has not been asked for.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erlaube Mitteilungen, damit dich dieses iPhone an diese Fristen erinnern kann."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications so this iPhone can remind you of these deadlines."
+          }
         }
       }
     },
     "Allow notifications so this iPhone can remind you." : {
       "comment" : "Settings: the system has not been asked for the reminders' permission yet.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erlaube Mitteilungen, damit dich dieses iPhone erinnern kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications so this iPhone can remind you."
           }
         }
       }
@@ -1631,22 +1673,36 @@
     },
     "Close Dokumentum" : {
       "comment" : "Refused archive screen on the iPhone, button: ends the app.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dokumentum schließen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Dokumentum"
+          }
         }
       }
     },
     "Close Dokumentum and open it again." : {
       "comment" : "Refused archive screen on the iPhone: what to do after the archive can be read again.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schließe Dokumentum und öffne es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Dokumentum and open it again."
           }
         }
       }
@@ -1685,7 +1741,7 @@
       }
     },
     "Completed" : {
-      "comment" : "A deadline's status, and the info panel's switch: the deadline was marked done.",
+      "comment" : "A deadline's status: it was marked done.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1696,7 +1752,7 @@
       }
     },
     "Correspondent" : {
-      "comment" : "Info panel: the picker for the document's correspondent.",
+      "comment" : "Shortcuts: a document's correspondent.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1751,7 +1807,7 @@
       }
     },
     "Date" : {
-      "comment" : "Info panel: the document date.",
+      "comment" : "Shortcuts: a document's date.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1872,7 +1928,7 @@
       }
     },
     "Document" : {
-      "comment" : "Mac menu with the commands for the open document.",
+      "comment" : "Shortcuts, Open Document: the document to open.\nShortcuts: the type of a document.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1883,7 +1939,7 @@
       }
     },
     "Document Type" : {
-      "comment" : "Info panel: the picker for the document's type.",
+      "comment" : "Shortcuts: a document's type.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1906,22 +1962,36 @@
     },
     "Documents added on this Mac while suggestions are off or not available never get suggestions, not even later or on your other devices." : {
       "comment" : "Settings, Suggestions footer (Mac): the switch belongs to this device; documents added here while it is off are never classified.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dokumente, die auf diesem Mac hinzugefügt werden, während Vorschläge aus oder nicht verfügbar sind, bekommen nie Vorschläge, auch nicht später oder auf deinen anderen Geräten."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents added on this Mac while suggestions are off or not available never get suggestions, not even later or on your other devices."
+          }
         }
       }
     },
     "Documents added on this iPhone while suggestions are off or not available never get suggestions, not even later or on your other devices." : {
       "comment" : "Settings, Suggestions footer (iPhone): the switch belongs to this device; documents added here while it is off are never classified.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dokumente, die auf diesem iPhone hinzugefügt werden, während Vorschläge aus oder nicht verfügbar sind, bekommen nie Vorschläge, auch nicht später oder auf deinen anderen Geräten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents added on this iPhone while suggestions are off or not available never get suggestions, not even later or on your other devices."
           }
         }
       }
@@ -2037,7 +2107,7 @@
       }
     },
     "Due %@" : {
-      "comment" : "A deadline's day, e.g. “Due 16 Nov 2026”. %@ is the date.",
+      "comment" : "A deadline's day, e.g. “Due 16 Nov 2026”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2616,6 +2686,7 @@
     },
     "Import Documents…" : {
       "comment" : "Mac File menu item (⌘O): opens the files picker.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2806,7 +2877,7 @@
       }
     },
     "Inbox" : {
-      "comment" : "Sidebar row, list title and Go menu item: documents not filed yet.",
+      "comment" : "Shortcuts: whether a document is in the Inbox.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2857,8 +2928,15 @@
     },
     "Info" : {
       "comment" : "iPhone: title of the info panel.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info"
+          }
+        },
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Info"
@@ -3292,66 +3370,108 @@
     },
     "Not available: Apple Intelligence cannot be used on this Mac right now." : {
       "comment" : "Settings, under the disabled suggestions switch (Mac): the model is unavailable for a reason the system does not name.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar: Apple Intelligence lässt sich auf diesem Mac gerade nicht verwenden."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: Apple Intelligence cannot be used on this Mac right now."
+          }
         }
       }
     },
     "Not available: Apple Intelligence cannot be used on this iPhone right now." : {
       "comment" : "Settings, under the disabled suggestions switch (iPhone): the model is unavailable for a reason the system does not name.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar: Apple Intelligence lässt sich auf diesem iPhone gerade nicht verwenden."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: Apple Intelligence cannot be used on this iPhone right now."
+          }
         }
       }
     },
     "Not available: Apple Intelligence is turned off. Turn it on in Settings > Apple Intelligence & Siri." : {
       "comment" : "Settings, under the disabled suggestions switch (iPhone): Apple Intelligence is off in the Settings app.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar: Apple Intelligence ist ausgeschaltet. Schalte es in den Einstellungen unter „Apple Intelligence & Siri“ ein."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: Apple Intelligence is turned off. Turn it on in Settings > Apple Intelligence & Siri."
+          }
         }
       }
     },
     "Not available: Apple Intelligence is turned off. Turn it on in System Settings > Apple Intelligence & Siri." : {
       "comment" : "Settings, under the disabled suggestions switch (Mac): Apple Intelligence is off in System Settings.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar: Apple Intelligence ist ausgeschaltet. Schalte es in den Systemeinstellungen unter „Apple Intelligence & Siri“ ein."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: Apple Intelligence is turned off. Turn it on in System Settings > Apple Intelligence & Siri."
+          }
         }
       }
     },
     "Not available: this Mac does not support Apple Intelligence." : {
       "comment" : "Settings, under the disabled suggestions switch (Mac): the device cannot run Apple Intelligence.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar: Dieser Mac unterstützt Apple Intelligence nicht."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: this Mac does not support Apple Intelligence."
+          }
         }
       }
     },
     "Not available: this iPhone does not support Apple Intelligence." : {
       "comment" : "Settings, under the disabled suggestions switch (iPhone): the device cannot run Apple Intelligence.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht verfügbar: Dieses iPhone unterstützt Apple Intelligence nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available: this iPhone does not support Apple Intelligence."
           }
         }
       }
@@ -3402,44 +3522,72 @@
     },
     "Notifications are allowed on this Mac." : {
       "comment" : "Settings: the reminders' permission is given.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mitteilungen sind auf diesem Mac erlaubt."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are allowed on this Mac."
+          }
         }
       }
     },
     "Notifications are allowed on this iPhone." : {
       "comment" : "Settings: the reminders' permission is given.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mitteilungen sind auf diesem iPhone erlaubt."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are allowed on this iPhone."
+          }
         }
       }
     },
     "Notifications are turned off for Dokumentum on this Mac. You can turn them on in System Settings > Notifications." : {
       "comment" : "Settings: the reminders' permission was refused.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mitteilungen sind für Dokumentum auf diesem Mac ausgeschaltet. Du kannst sie in den Systemeinstellungen unter „Mitteilungen“ einschalten."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off for Dokumentum on this Mac. You can turn them on in System Settings > Notifications."
+          }
         }
       }
     },
     "Notifications are turned off for Dokumentum on this iPhone. You can turn them on in Settings > Notifications." : {
       "comment" : "Settings: the reminders' permission was refused.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mitteilungen sind für Dokumentum auf diesem iPhone ausgeschaltet. Du kannst sie in den Einstellungen unter „Mitteilungen“ einschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off for Dokumentum on this iPhone. You can turn them on in Settings > Notifications."
           }
         }
       }
@@ -3530,22 +3678,36 @@
     },
     "Open Settings" : {
       "comment" : "Button: opens the system's notification settings for Dokumentum.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einstellungen öffnen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
         }
       }
     },
     "Open System Settings" : {
       "comment" : "Button: opens the system's notification settings for Dokumentum.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Systemeinstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings"
           }
         }
       }
@@ -3748,22 +3910,36 @@
     },
     "Quit Dokumentum" : {
       "comment" : "Refused archive screen on the Mac, button: ends the app.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dokumentum beenden"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Dokumentum"
+          }
         }
       }
     },
     "Quit Dokumentum and open it again." : {
       "comment" : "Refused archive screen on the Mac: what to do after the archive can be read again.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beende Dokumentum und öffne es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Dokumentum and open it again."
           }
         }
       }
@@ -4091,11 +4267,18 @@
     },
     "Settings" : {
       "comment" : "iPhone: the sidebar's toolbar button that opens the settings, and the settings sheet's title.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
           }
         }
       }
@@ -4288,7 +4471,7 @@
       }
     },
     "Tags" : {
-      "comment" : "Sidebar section with the tag tree.",
+      "comment" : "Shortcuts: a document's tags.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4731,22 +4914,36 @@
     },
     "These settings apply to this Mac only. Your other devices remind you by their own settings." : {
       "comment" : "Settings: the reminder settings are per device.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Einstellungen gelten nur für diesen Mac. Deine anderen Geräte erinnern dich nach ihren eigenen Einstellungen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These settings apply to this Mac only. Your other devices remind you by their own settings."
+          }
         }
       }
     },
     "These settings apply to this iPhone only. Your other devices remind you by their own settings." : {
       "comment" : "Settings: the reminder settings are per device.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Einstellungen gelten nur für dieses iPhone. Deine anderen Geräte erinnern dich nach ihren eigenen Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These settings apply to this iPhone only. Your other devices remind you by their own settings."
           }
         }
       }
@@ -4964,7 +5161,7 @@
       }
     },
     "Title" : {
-      "comment" : "Info panel: the document's title field.",
+      "comment" : "Shortcuts, Add File: the new document's title.\nShortcuts: a document's title.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5295,22 +5492,36 @@
     },
     "iCloud is temporarily unavailable; check your Apple Account in Settings" : {
       "comment" : "Reason in “Sync off: %@” (iPhone): the account needs attention in the Settings app.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud ist vorübergehend nicht verfügbar; prüfe deinen Apple Account in den Einstellungen"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is temporarily unavailable; check your Apple Account in Settings"
+          }
         }
       }
     },
     "iCloud is temporarily unavailable; check your Apple Account in System Settings" : {
       "comment" : "Reason in “Sync off: %@” (Mac): the account needs attention in System Settings.",
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud ist vorübergehend nicht verfügbar; prüfe deinen Apple Account in den Systemeinstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is temporarily unavailable; check your Apple Account in System Settings"
           }
         }
       }

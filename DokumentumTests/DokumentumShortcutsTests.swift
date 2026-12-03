@@ -54,14 +54,27 @@ struct DokumentumShortcutsTests {
         }
     }
 
-    /// Every phrase has a German one in `AppShortcuts.strings`, which names the app and has no other placeholder.
+    /// Every phrase has a German one in `AppShortcuts.strings`, which names the app and has no other placeholder. The
+    /// catalog has one `stringSet` entry per shortcut, keyed by its first phrase, and compiles to the keys
+    /// `#!SET#!_<first phrase>[<index>]` (pklnx/dokumentum#51); the four approved German phrases are checked exactly.
     @Test func everyPhraseHasAGermanOne() throws {
         let path = try #require(Bundle.main.path(forResource: "de", ofType: "lproj"))
         let german = try #require(Bundle(path: path))
-        for phrase in try Self.shortcuts().flatMap(Self.phrases) {
-            let translated = german.localizedString(forKey: phrase, value: "MISSING", table: "AppShortcuts")
-            #expect(translated != "MISSING" && translated != phrase, "\(phrase)")
-            #expect(Self.placeholders(in: translated) == ["${applicationName}"], "\(translated)")
+        let approved = [
+            ["Datei zu ${applicationName} hinzufügen", "Zu ${applicationName} hinzufügen"],
+            ["Dokumente in ${applicationName} finden", "In ${applicationName} suchen"],
+        ]
+        let shortcuts = try Self.shortcuts().map(Self.phrases)
+        #expect(shortcuts.count == approved.count)
+        for (phrases, germanPhrases) in zip(shortcuts, approved) {
+            #expect(phrases.count == germanPhrases.count)
+            for (index, phrase) in phrases.enumerated() {
+                let key = "#!SET#!_\(phrases[0])[\(index)]"
+                let translated = german.localizedString(forKey: key, value: "MISSING", table: "AppShortcuts")
+                #expect(translated != "MISSING" && translated != phrase, "\(key)")
+                #expect(Self.placeholders(in: translated) == ["${applicationName}"], "\(translated)")
+                #expect(translated == germanPhrases[index], "\(key)")
+            }
         }
     }
 
