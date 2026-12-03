@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// #16, part 1b (plan §1 and Tests, D3): two devices with their own clocks and sightings, one document that syncs,
+/// pklnx/dokumentum-legacy#16, part 1b (plan §1 and Tests, D3): two devices with their own clocks and sightings, one document that syncs,
 /// the restore cutoff (`TrashRetention.isExpired`) and the purge's rule (`TrashPurgeRules`, with the import gate).
 /// A restore made before expiry and delivered within the 7-day grace minus the clock difference is never lost; a
 /// document nobody restores is purged on both; a slow clock on the trashing device never shortens the other's 37
@@ -109,7 +109,7 @@ struct TrashTwoDeviceSimulationTests {
 /// the other device exported before then, in order, then runs the purge with the import gate (`.importGate`), its
 /// own sightings and that import's start. A change is exported when it is made, or, made offline, when the device
 /// comes online. A purge is a record deletion: a restore that meets it (in either order) is lost, as CloudKit's
-/// delete-against-modify outcome (#155's C4, T-C) is not assumed to save it.
+/// delete-against-modify outcome (pklnx/dokumentum-legacy#155's C4, T-C) is not assumed to save it.
 struct TrashSimulation {
     enum State: Equatable, CustomStringConvertible {
         case live

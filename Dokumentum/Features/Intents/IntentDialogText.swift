@@ -1,7 +1,7 @@
 import DokumentumCore
 import Foundation
 
-/// The dialogs of the App Intents (#13, part 3; plan §6, review N6): a pure function from the outcome, the title and
+/// The dialogs of the App Intents (pklnx/dokumentum-legacy#13, part 3; plan §6, review N6): a pure function from the outcome, the title and
 /// the counts to the text. An `IntentDialog` has no public accessor for its text, so the words are tested here, and
 /// `perform()` is tested by its value and the store.
 enum IntentDialogText {

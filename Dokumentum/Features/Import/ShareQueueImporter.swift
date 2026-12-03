@@ -5,12 +5,12 @@
     import Observation
     import UniformTypeIdentifiers
 
-    /// Imports what the share extension left in the app group's queue (plan of #4, part 4). iOS only: the Mac
+    /// Imports what the share extension left in the app group's queue (plan of pklnx/dokumentum-legacy#4, part 4). iOS only: the Mac
     /// has no app group and no share extension.
     ///
     /// - **When:** at launch and on every `scenePhase == .active` (`DokumentumApp`). A launch produces `.active`
     ///   too, so **one run at a time**: a request during a run queues exactly one more run, however many arrive
-    ///   (#56's `RepairScheduler`). No item is attempted twice by overlapping runs.
+    ///   (pklnx/dokumentum-legacy#56's `RepairScheduler`). No item is attempted twice by overlapping runs.
     /// - **How:** oldest item first, through the app's one `DocumentImporter` (so after any window's own imports),
     ///   with the item's type (a PDF as `.file`, an image always as `.image`) and its name as data
     ///   (`ShareQueue.fileName(fromShared:)`). Before it imports an item, the run counts an attempt in the item.
@@ -63,7 +63,7 @@
             return ShareQueueImporter(runner: ShareQueueRunner(queue: queue, importer: importer))
         }
 
-        /// The queue in `groupContainer`, or `nil`: on a launch that allows no external work (a refused one, #54), without
+        /// The queue in `groupContainer`, or `nil`: on a launch that allows no external work (a refused one, pklnx/dokumentum-legacy#54), without
         /// a container (no app group entitlement), and in a run that stays away from real data when the folder is where
         /// real data lives (`isLiveStorePath`: the app group). Tests pass a temporary folder.
         nonisolated static func queue(groupContainer: URL?, isIsolated: Bool, allowsExternalWork: Bool) -> ShareQueue? {
@@ -85,7 +85,7 @@
         /// Whether this launch must leave the real queue alone: a run that stays away from real data
         /// (`TestEnvironment.isIsolated`), and also a UI test's launch with a local store on disk
         /// (`-UITestLocalStore`, DEBUG), which is not isolated for the store but must not take the device's shared
-        /// items into its throwaway store (review of #85, B-N1).
+        /// items into its throwaway store (review of pklnx/dokumentum-legacy#85, B-N1).
         nonisolated static func isIsolatedLaunch(isIsolated: Bool, arguments: [String]) -> Bool {
             #if DEBUG
                 if arguments.contains(UITestLocalStore.argument) { return true }
@@ -189,8 +189,8 @@
             if let willImport { await willImport(attempted) }
             let outcome: ImportOutcome
             do {
-                // Only a regular file: a link is never followed out of the queue (review of #85). Mapped, not
-                // copied (#98): the attempt above is counted first, so a payload that crashes the read is bounded.
+                // Only a regular file: a link is never followed out of the queue (review of pklnx/dokumentum-legacy#85). Mapped, not
+                // copied (pklnx/dokumentum-legacy#98): the attempt above is counted first, so a payload that crashes the read is bounded.
                 let data = try queue.payload(of: attempted)
                 outcome = await importer.importFile(
                     data: data, fileName: fileName, contentType: UTType(attempted.info.typeIdentifier),

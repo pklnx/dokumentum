@@ -148,7 +148,7 @@ struct WaitingTests {
         #expect(!reached)
     }
 
-    /// On a thread of the cooperative pool, `passBlocking()` does not block (#164): it records its issue
+    /// On a thread of the cooperative pool, `passBlocking()` does not block (pklnx/dokumentum-legacy#164): it records its issue
     /// and goes on at once. Without that guard, it blocks until its net (100 ms, scaled) runs out, and
     /// the issue it records then is not the one expected here.
     @Test(.enabled(if: TestSupport.detectsCooperativePool))
@@ -166,7 +166,7 @@ struct WaitingTests {
         #expect(await checkpoint.reached(), "the hook counts as reached")
     }
 
-    /// A blocked hook that is never released records an issue and goes on (#164), so a test that
+    /// A blocked hook that is never released records an issue and goes on (pklnx/dokumentum-legacy#164), so a test that
     /// misses its `release()` fails instead of hanging. On the main thread, which is not the pool's.
     @Test @MainActor func aBlockingCheckpointThatIsNeverReleasedTimesOut() {
         let checkpoint = Checkpoint()
@@ -250,7 +250,7 @@ struct WaitingTests {
     }
 
     /// The sleep on the caller's actor registers on that actor's thread, here the main thread, and ends when fired or
-    /// cancelled (#288); the plain `sleep` registers elsewhere. Where the task runs on its way back is
+    /// cancelled (pklnx/dokumentum-legacy#288); the plain `sleep` registers elsewhere. Where the task runs on its way back is
     /// `FullPoolTests`' matter: the code after the sleep is on the main actor either way. Apple platforms only: on
     /// Linux the main actor's thread is not the one `Thread.isMainThread` names.
     @Test(.enabled(if: TestSupport.detectsCooperativePool))
@@ -334,7 +334,7 @@ struct WaitingTests {
 }
 
 /// The safety net while the waiter's actor is blocked. Each test blocks its actor for its whole run; the
-/// actor runs on a thread of its own (`BusyActor`), so no thread of the cooperative pool is held (#164).
+/// actor runs on a thread of its own (`BusyActor`), so no thread of the cooperative pool is held (pklnx/dokumentum-legacy#164).
 /// Serialized, so that the nets each test compares run with as little load from the others as possible.
 @Suite(.serialized) struct BlockedActorTests {
     /// The safety net takes its rounds on the waiter's actor: while that actor is blocked, the
@@ -421,7 +421,7 @@ struct WaitingTests {
     }
 }
 
-/// What must not need the cooperative pool, shown with every pool thread blocked (`TestSupport.FullPool`, #288).
+/// What must not need the cooperative pool, shown with every pool thread blocked (`TestSupport.FullPool`, pklnx/dokumentum-legacy#288).
 /// The tests run on the main actor and wait with `TestSupport.waitOffPool` while the pool is blocked: a broken
 /// helper fails after its turns instead of hanging. Serialized, so that the pool is blocked by one test at a time.
 @Suite(.serialized, .enabled(if: TestSupport.detectsCooperativePool)) @MainActor struct FullPoolTests {
@@ -472,7 +472,7 @@ struct WaitingTests {
     }
 
     /// A pool that is stalled for longer than the second of the "no thread left" probe is not taken for full
-    /// (#288: on a loaded runner the first blocker did not start within the second and `blockers` was 0): the
+    /// (pklnx/dokumentum-legacy#288: on a loaded runner the first blocker did not start within the second and `blockers` was 0): the
     /// second pool is created while the first holds every thread, and the first lets go after 1.5 s. A full first
     /// pool says how wide the pool is, so the second must arrive at the same width.
     @Test func aStalledPoolIsNotTakenForFull() async {
@@ -598,7 +598,7 @@ struct WaitingTests {
 }
 
 /// An actor whose executor a test blocks (`BlockedActorTests`). It runs on a thread of its own, so blocking it
-/// holds that thread, not one of the cooperative pool (#164).
+/// holds that thread, not one of the cooperative pool (pklnx/dokumentum-legacy#164).
 private actor BusyActor {
     private let executor = TestSupport.OwnThreadExecutor(name: "BusyActor")
 

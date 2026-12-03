@@ -6,7 +6,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The duplicate check reads only `Document` rows, never the file, the text or the thumbnail (plan of #4,
+/// The duplicate check reads only `Document` rows, never the file, the text or the thumbnail (plan of pklnx/dokumentum-legacy#4,
 /// part 2): the predecessor's fallback that hashed stored PDFs of the same size is gone. Runs under
 /// `swift test` only, where the SQL can be read (`SQLLog.isReadable`).
 struct ImportSQLTests {
@@ -16,10 +16,10 @@ struct ImportSQLTests {
     static let moment = TrashRetention.Moment.system(now: now, timeZone: TimeZone(identifier: "UTC")!)
 
     /// A hash that is there and one that is not, for which a size fallback would have a candidate: a
-    /// document whose file has the probe's size; and the hash of a document that left the Trash (#16, part 1a),
+    /// document whose file has the probe's size; and the hash of a document that left the Trash (pklnx/dokumentum-legacy#16, part 1a),
     /// which reads every document with the hash and matches none. Synchronous on purpose: `SQLLog` records one
     /// thread.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func theDuplicateCheckReadsNoBlobTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         let probe = Data(repeating: 7, count: 4_096)

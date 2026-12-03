@@ -9,7 +9,7 @@ import Foundation
 ///
 /// Only a take-over run or an inspection creates or replaces the record (`addEntries`, `replaceInvalid`). The export
 /// mark and the release change a **valid** record only: on a missing, damaged, foreign or unavailable one they refuse
-/// with `NotValid` and write nothing (N6 of the review of #430).
+/// with `NotValid` and write nothing (N6 of the review of pklnx/dokumentum-legacy#430).
 public actor FallbackTakeoverRecordStore {
     public struct Stores: Sendable, Equatable {
         public let fallback: String
@@ -84,7 +84,7 @@ public actor FallbackTakeoverRecordStore {
     /// - The take-over's `afterSave` (`inserted == true`): the archive's row was really inserted by that save, so every
     ///   entry is new evidence. It replaces the stored one with its export mark cleared and is logged as written, also
     ///   when it equals the stored one: a row inserted again after the earlier one left the archive (the Trash emptied,
-    ///   the purge, a dedupe loser, an account change) waits for new exports (B1 of the review of #438).
+    ///   the purge, a dedupe loser, an account change) waits for new exports (B1 of the review of pklnx/dokumentum-legacy#438).
     public func addEntries(
         _ entries: [String: FallbackTakeoverRecord.Entry], for stores: Stores, inserted: Bool = false
     ) throws {
@@ -114,7 +114,7 @@ public actor FallbackTakeoverRecordStore {
 
     /// Marks the entries of `instances` whose mark is still empty with `launch`, the release gate's first export
     /// (part 3), and with `account`, the iCloud account it was observed under (the amendment for N2 of the review of
-    /// #438). With `condition`, only the entries it accepts as they are read here. A record that is not valid is refused
+    /// pklnx/dokumentum-legacy#438). With `condition`, only the entries it accepts as they are read here. A record that is not valid is refused
     /// (`NotValid`) and nothing is written (N6).
     public func markFirstExport(
         _ instances: [UUID], launch: UUID, account: String? = nil, for stores: Stores,
@@ -137,7 +137,7 @@ public actor FallbackTakeoverRecordStore {
     /// Binds entries to the archive's rows of their targets as read now (`rows`, by fallback `instanceID`), where they
     /// differ from the rows an entry is bound to, or the entry has none (written before the binding): the export marks
     /// are cleared, the rows set, and the entries logged as written now, so only exports observed after this count (B1
-    /// of the second review of #438). Each entry is compared again as read here. A record that is not valid is refused
+    /// of the second review of pklnx/dokumentum-legacy#438). Each entry is compared again as read here. A record that is not valid is refused
     /// (`NotValid`) and nothing is written. Returns how many were rebound.
     @discardableResult
     public func rebind(_ rows: [UUID: [String]], for stores: Stores) throws -> Int {
@@ -158,7 +158,7 @@ public actor FallbackTakeoverRecordStore {
 
     /// Starts the gate over for the entries of `instances` that `condition` accepts as read here: their export marks
     /// are cleared, and they are logged as written now, so only exports observed after this count (a mark of another
-    /// iCloud account, or one without an account; the amendment for N2 of the review of #438). A record that is not
+    /// iCloud account, or one without an account; the amendment for N2 of the review of pklnx/dokumentum-legacy#438). A record that is not
     /// valid is refused (`NotValid`) and nothing is written. Returns how many started over.
     @discardableResult
     public func restartGate(

@@ -1,13 +1,13 @@
 import Foundation
 
-/// The order of the copies of one record (#281, part 1a, #335). Two rows can be equal in `id`, `instanceID` and
+/// The order of the copies of one record (#32, part 1a, pklnx/dokumentum-legacy#335). Two rows can be equal in `id`, `instanceID` and
 /// `createdAt`: the importer makes them when two devices import one folder. Nothing but the token `tiebreaker`
 /// (schema V5) tells them apart, and every device must come to the same answer. The functions work on a small value
 /// the caller fills from its row, so Kit knows no model. **`pick` is called** through `DocumentCopies` (Core, part
-/// 1b-W, #339) by every writer and every check before a save, and by every reader and the list (part 1b-R, #344);
-/// for tags, correspondents and document types, `pick` and `uniquePick` are called through `MetadataCopies` (#331).
-/// **`precedes` is called by `DedupePlanner` and `DedupeInvariants`** (part 2, #336), which only plan: nothing in Core
-/// reads them yet (part 3, #337), so nothing is deleted.
+/// 1b-W, pklnx/dokumentum-legacy#339) by every writer and every check before a save, and by every reader and the list (part 1b-R, pklnx/dokumentum-legacy#344);
+/// for tags, correspondents and document types, `pick` and `uniquePick` are called through `MetadataCopies` (pklnx/dokumentum-legacy#331).
+/// **`precedes` is called by `DedupePlanner` and `DedupeInvariants`** (part 2, pklnx/dokumentum-legacy#336), which only plan: nothing in Core
+/// reads them yet (part 3, #38), so nothing is deleted.
 ///
 /// Two functions, not one order, and neither is passed to the other's callers:
 /// - `precedes(_:_:)` is for **deletes**. It reads no date.
@@ -54,14 +54,14 @@ public enum CopyOrder {
     ///    differ, the last modified copy is shown. Milliseconds, because a date the CloudKit mirroring brings back
     ///    may differ from the editing device's full value in its sub-millisecond part; how CloudKit rounds it is not
     ///    known (the one-microsecond rule absorbs a rounding of up to that size).
-    ///    Only `Document` has a `modifiedAt`. For `Tag`, `Correspondent` and `DocumentType` (picked since #331, through
+    ///    Only `Document` has a `modifiedAt`. For `Tag`, `Correspondent` and `DocumentType` (picked since pklnx/dokumentum-legacy#331, through
     ///    `MetadataCopies` in Core) and `SavedView` (not picked yet), the caller passes **one constant date for all
     ///    copies, never `createdAt`**: the copies tie on the date and the token alone decides, so the pick is always a
     ///    minimal row of `precedes`. `createdAt` would turn the order round (the **later** copy would win, where today's
     ///    rule keeps the oldest), and it differs between devices below a millisecond and never changes, so a different
     ///    pick would never heal.
     ///    **A date read back may be one whole millisecond later** if CloudKit rounds to nearest: two copies within one
-    ///    millisecond can then be picked differently on two devices, until the next edit. Since #339 a write stores whole
+    ///    millisecond can then be picked differently on two devices, until the next edit. Since pklnx/dokumentum-legacy#339 a write stores whole
     ///    milliseconds (`CopyDates`), so rows written by that build do not have this residual; rows written before it do.
     /// 2. A row with a token comes before a row without one.
     /// 3. The smaller token (`uuidString`) comes first. Equal tokens are a tie.
@@ -78,7 +78,7 @@ public enum CopyOrder {
 
     /// `pick(copies)` when no other copy ties with it on steps 1 to 3 of `pick`, and `nil` when the top is tied (two
     /// rows without a token, or equal tokens, at the same date) or `copies` is empty: the **unique pick**, whose answer
-    /// does not depend on the order of `copies` (#331). Tags, correspondents and document types are picked by it with
+    /// does not depend on the order of `copies` (pklnx/dokumentum-legacy#331). Tags, correspondents and document types are picked by it with
     /// one constant date for every copy (`pick`, step 1), so the token alone decides; a group without a unique pick
     /// (a **tied** group) is left out wherever a pick that differs between contexts would make a write back off.
     public static func uniquePick(_ copies: [Copy]) -> Int? {

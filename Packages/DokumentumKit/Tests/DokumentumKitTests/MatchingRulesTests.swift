@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The rules per mode, with normalisation, transcribed forms, whole words and the ambiguity rule (plan of #10,
+/// The rules per mode, with normalisation, transcribed forms, whole words and the ambiguity rule (plan of pklnx/dokumentum-legacy#10,
 /// Tests part 1b, Kit). Pinned outputs: `kit-linux` runs them too.
 struct MatchingRulesTests {
     static func rule(
@@ -192,7 +192,7 @@ struct MatchingRulesTests {
         }
     }
 
-    // MARK: Fix round 1 of #205
+    // MARK: Fix round 1 of pklnx/dokumentum-legacy#205
 
     /// A synced rule with a back-reference is skipped as invalid (review B, N1).
     @Test func aBackReferenceRuleIsInvalidAtRunTime() {

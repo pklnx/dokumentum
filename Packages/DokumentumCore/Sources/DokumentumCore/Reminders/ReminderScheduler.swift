@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// Decides when the reminders are reconciled (#12, part 3; plan §9), for every store, in-memory ones included:
+/// Decides when the reminders are reconciled (pklnx/dokumentum-legacy#12, part 3; plan §9), for every store, in-memory ones included:
 /// - at launch (`start()`);
 /// - after every save of a context of the app's container (`ModelContext.didSave`, as `SearchIndexer` follows them):
 ///   an edit, a trash move, an import, the queue's writes;

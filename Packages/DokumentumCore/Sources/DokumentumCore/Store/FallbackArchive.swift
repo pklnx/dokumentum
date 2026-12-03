@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// Inspection of the launch's second fallback. Part 1 of #54 item 11: insert-only, not wired into the app.
+/// Inspection of the launch's second fallback. Part 1 of pklnx/dokumentum-legacy#54 item 11: insert-only, not wired into the app.
 public enum FallbackArchive {
     public enum Inspection: Sendable {
         case none
@@ -29,7 +29,7 @@ public enum FallbackArchive {
 
     /// The app's model calls this once per session and passes the owner to every operation. The owner's launch is this
     /// process's (`FallbackExportObservations.processLaunch`), so "a later launch" of the release gate is another
-    /// process by construction, also if a second owner were ever made (N3 of the second review of #438).
+    /// process by construction, also if a second owner were ever made (N3 of the second review of pklnx/dokumentum-legacy#438).
     public static func makeRecordStore(fallbackURL: URL) -> FallbackTakeoverRecordStore {
         FallbackTakeoverRecordStore(
             fallbackURL: fallbackURL,

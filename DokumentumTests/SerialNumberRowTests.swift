@@ -12,7 +12,7 @@
 
     @testable import Dokumentum
 
-    /// The info panel's archive serial number row, hosted in a window (fix round of #259; the maintainer's decision:
+    /// The info panel's archive serial number row, hosted in a window (fix round of pklnx/dokumentum-legacy#259; the maintainer's decision:
     /// the row's visible label is "ASN", the same in every language, because "Archive Serial Number" wrapped onto two
     /// lines on the Mac and the iPhone, while VoiceOver keeps the full name). It is read through the accessibility
     /// tree (AXUIElement), the tree VoiceOver and the UI tests' audit read: a static text shows "ASN", and the

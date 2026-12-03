@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Pass 6 on a store (#281, part 3b, #362; plan rev 4 on #337, 4.2): the store read, the gate's mode, `CheckedRepair`
+/// Pass 6 on a store (#32, part 3b, pklnx/dokumentum-legacy#362; plan rev 4 on #38, 4.2): the store read, the gate's mode, `CheckedRepair`
 /// with the dedupe, the token from the row (B1, B2), a late older copy and the all-or-none rule.
 struct DedupePassTests {
     static let keeper = DedupeSpec("K", token: 1)
@@ -76,7 +76,7 @@ struct DedupePassTests {
         #expect(try store.states() == before)
     }
 
-    /// `RepairRunner` has no run without the gate (#363): it runs with the gate it is given, `.never` deleting nothing and
+    /// `RepairRunner` has no run without the gate (pklnx/dokumentum-legacy#363): it runs with the gate it is given, `.never` deleting nothing and
     /// `.noGate` deleting. Counter-proof: a runner that drops the gate for `.never` fails the second half.
     @Test func theRunnerRunsWithTheGateItIsGiven() async throws {
         let store = try DedupeStoreFixture()
@@ -151,7 +151,7 @@ struct DedupePassTests {
     }
 
     /// The CloudKit switch: `.importGate` with a settle of zero and an import that started at the run's time releases the
-    /// group on the run's first sighting, and deletes only with `cloudKitAllowed` (second review of #380, N2).
+    /// group on the run's first sighting, and deletes only with `cloudKitAllowed` (second review of pklnx/dokumentum-legacy#380, N2).
     /// *Counter-proof:* ignoring `cloudKitAllowed` deletes with `false`.
     @Test(arguments: [true, false])
     func theCloudKitSwitchDecidesAtASettleOfZero(cloudKitAllowed: Bool) throws {

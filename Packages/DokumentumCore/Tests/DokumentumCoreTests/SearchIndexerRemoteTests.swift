@@ -7,7 +7,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// What reaches the indexer without a context of its container (plan of #7, T2): a second container on the same
+/// What reaches the indexer without a context of its container (plan of pklnx/dokumentum-legacy#7, T2): a second container on the same
 /// file writes, as the CloudKit mirroring does, and the store's remote change arrives through the shared
 /// `StoreChangeObserver`, whose debounce the test ends (`ManualDebounce`). And the history's expiry, which
 /// rebuilds the index aside while the old one keeps answering.
@@ -89,7 +89,7 @@ struct SearchIndexerRemoteTests {
         #expect(await indexer.search("neustand").matches == [document])
         #expect(await indexer.search("altstand").matches == [])
         #expect(await indexer.builds == 2)
-        // The Sync lab shows why a search missed (T11 of #31): an expiry is recorded too (review B, N2 of PR #155).
+        // The Sync lab shows why a search missed (T11 of pklnx/dokumentum-legacy#31): an expiry is recorded too (review B, N2 of PR pklnx/dokumentum-legacy#155).
         #expect(await indexer.lastHistoryErrorCode != nil, "the expiry left no history error code")
         // A subscriber keeps the newest element only, so it may not see each `.building` step, but one at least.
         let rebuild = Array(recorder.states.dropFirst(elementsBefore))

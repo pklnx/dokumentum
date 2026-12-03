@@ -3,7 +3,7 @@ import Foundation
 import Synchronization
 import Testing
 
-/// The text budget of the classification step (#8, part 2, T8): the head of the text, cut by bytes at a line
+/// The text budget of the classification step (#1, part 2, T8): the head of the text, cut by bytes at a line
 /// break and checked with the model's count.
 struct TextBudgetTests {
     // MARK: The budget
@@ -131,7 +131,7 @@ struct TextBudgetTests {
     }
 }
 
-/// The instructions, the prompt and the answer's fields (#8, part 2, T9).
+/// The instructions, the prompt and the answer's fields (#1, part 2, T9).
 struct ClassificationPromptTests {
     @Test func theInstructionsCarryTheInjectionGuard() {
         #expect(
@@ -204,7 +204,7 @@ struct ClassificationPromptTests {
     }
 }
 
-/// Reading the model's answer (#8, part 2): lenient, tags only from the offered choices.
+/// Reading the model's answer (#1, part 2): lenient, tags only from the offered choices.
 struct ClassificationAnswerTests {
     @Test func aFullAnswer() throws {
         let json = """

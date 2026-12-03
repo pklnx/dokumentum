@@ -1,6 +1,6 @@
 import Foundation
 
-/// How long a regular expression may run on one text (plan of #10, T8, review N3 a).
+/// How long a regular expression may run on one text (plan of pklnx/dokumentum-legacy#10, T8, review N3 a).
 public enum MatchingBudget: Sendable, Hashable {
     /// Production, and every test of an ordinary pattern: the time on the clock. The progress block runs once per
     /// start position (R-2 of the plan: 1.1 million times for an ordinary no-match on a 1.1-million-character text),
@@ -14,7 +14,7 @@ public enum MatchingBudget: Sendable, Hashable {
     public static let production = MatchingBudget.clock(MatchingLimits.regexBudget)
 }
 
-/// The regular-expression mode (plan of #10, Approach 2, B2, T8).
+/// The regular-expression mode (plan of pklnx/dokumentum-legacy#10, Approach 2, B2, T8).
 ///
 /// - `NSRegularExpression` with `.caseInsensitive`, on the **NFC form** of the text, and the pattern in NFC too: a
 ///   PDF's decomposed "München" is found by `München`. Neither text nor pattern is case-folded (that would turn

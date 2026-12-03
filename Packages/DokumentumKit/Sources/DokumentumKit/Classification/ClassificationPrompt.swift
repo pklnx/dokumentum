@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the model is told (plan of #8, Approach 3, T9): the instructions, the prompt with the known records and
+/// What the model is told (plan of #1, Approach 3, T9): the instructions, the prompt with the known records and
 /// the text, and the answer's fields with their descriptions. English; the model answers in the document's
 /// language. The classifier in DokumentumCore builds its generation schema from `fields(tags:)`; nothing here
 /// depends on the framework, so the texts are tested on Linux too.
@@ -80,7 +80,7 @@ public enum ClassificationPrompt {
 
     /// The prompt: the known correspondents and types on one line each, separated by "; " (each line left out when
     /// its list is empty), a blank line, then the text. The planner's probe P-l used this form; a list of one name
-    /// per line made the model leave the correspondent out of the synthetic bill (measured on #138).
+    /// per line made the model leave the correspondent out of the synthetic bill (measured on pklnx/dokumentum-legacy#138).
     ///
     ///     Known correspondents: Stadtwerke Musterstadt GmbH; Hausverwaltung Berger
     ///     Known document types: Rechnung

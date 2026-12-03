@@ -3,13 +3,13 @@ import Testing
 
 @testable import DokumentumTestSupport
 
-/// The defaults-suite helper (#387). macOS only: on iOS the simulator's container is thrown away with the
+/// The defaults-suite helper (pklnx/dokumentum-legacy#387). macOS only: on iOS the simulator's container is thrown away with the
 /// simulator, and on Linux `UserDefaults` keeps suites in memory only, so there is no plist to check.
 #if os(macOS)
     struct TestDefaultsSuiteTests {
         /// `remove()` clears the domain's values like `removePersistentDomain` alone, and also takes the suite's
         /// plist out of the Preferences folder, which that call leaves behind. `cfprefsd` writes the plist when
-        /// it likes: it may come late or not at all, so the test does not wait for it (#462). If no file is at
+        /// it likes: it may come late or not at all, so the test does not wait for it (pklnx/dokumentum-legacy#462). If no file is at
         /// `plistURL` after the `set`, the test writes the file `cfprefsd` would have written, a binary plist
         /// with the suite's one key. The first check pins the premise, that a suite that was written to has a
         /// file at `plistURL`; the last pins that `remove()` takes it away.
@@ -95,9 +95,9 @@ import Testing
             #expect(FileManager.default.fileExists(atPath: url.path), "a foreign name's plist was deleted")
         }
 
-        /// The janitor runs once per process, at the first `TestDefaultsSuite` use (#397): whichever test
+        /// The janitor runs once per process, at the first `TestDefaultsSuite` use (pklnx/dokumentum-legacy#397): whichever test
         /// makes this process's first suite, by the time this test makes one the sweep has been claimed.
-        /// A wiring no test pins is wiring a break can silently drop (the lesson of review B1 in #392).
+        /// A wiring no test pins is wiring a break can silently drop (the lesson of review B1 in pklnx/dokumentum-legacy#392).
         @Test func theFirstSuiteUseRunsTheJanitor() {
             _ = TestDefaultsSuite(topic: "Probe")
 
@@ -144,7 +144,7 @@ import Testing
         }
 
         /// A janitor's first `sweepOnce` deletes an old own plist; a second call does nothing, whatever was
-        /// written since, because the once-claim is spent (#397, review B1).
+        /// written since, because the once-claim is spent (pklnx/dokumentum-legacy#397, review B1).
         @Test func theFirstSweepOnceDeletesAndTheSecondDoesNothing() throws {
             let folder = try makeFolder()
             defer { try? FileManager.default.removeItem(at: folder) }

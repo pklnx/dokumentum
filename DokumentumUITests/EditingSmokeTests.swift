@@ -1,14 +1,14 @@
 import XCTest
 
-/// Editing in the info panel (plan of #3, part 3) on the sample documents (`-UITestSeed`): the title and the
+/// Editing in the info panel (plan of pklnx/dokumentum-legacy#3, part 3) on the sample documents (`-UITestSeed`): the title and the
 /// correspondent change, and the list shows the new values after leaving the Inbox and coming back. On the Mac
 /// the delete key in the title field only edits the text (a regression of the predecessor,
 /// `MacSmokeTests.testDeleteKeyInTheTitleFieldOnlyEditsText`). Then a matching rule is edited from the sidebar and
-/// applied from the settings (#10, part 2; plan review N9: in this test, not a suite of its own). The electricity bill's
-/// due date is suggested from its text, added, and marked done (#12, part 2b). A second launch shows the line under the
+/// applied from the settings (pklnx/dokumentum-legacy#10, part 2; plan review N9: in this test, not a suite of its own). The electricity bill's
+/// due date is suggested from its text, added, and marked done (pklnx/dokumentum-legacy#12, part 2b). A second launch shows the line under the
 /// title field when its save fails (part 5); these stay in this test, so the smoke suite keeps its count (plan §4). The
-/// bill gets a note with Markdown and a link in the info panel (#14, part 2), in this test too. The toolbar's star takes
-/// the bill out of the favorites and back, and the info panel gives it the next archive serial number (#14, part 3).
+/// bill gets a note with Markdown and a link in the info panel (pklnx/dokumentum-legacy#14, part 2), in this test too. The toolbar's star takes
+/// the bill out of the favorites and back, and the info panel gives it the next archive serial number (pklnx/dokumentum-legacy#14, part 3).
 final class EditingSmokeTests: XCTestCase {
     // The identifiers and fixed IDs of the app (`AccessibilityID`, `FixtureCatalog`); a UI test cannot see the
     // app's code. The titles and names are sample data, the same in every language.
@@ -18,12 +18,12 @@ final class EditingSmokeTests: XCTestCase {
     /// Musterbank AG's sidebar row (`FixtureCatalog.musterbank`).
     private static let musterbankRow = "sidebar.correspondent.5EED0002-0000-4000-8000-000000000002"
     /// Typed into the pattern field as a regular expression: not valid, and the field must keep it as typed (N8).
-    /// `typeText` bypasses smart punctuation on both platforms (re-review N5, measured on #200: with the field's
+    /// `typeText` bypasses smart punctuation on both platforms (re-review N5, measured on pklnx/dokumentum-legacy#200: with the field's
     /// settings removed this test still passes), so `MatchingPatternFieldTests` pins the settings themselves.
     private static let invalidPattern = "(\"--"
     /// The rule: "Golf inspection", the one sample without a correspondent, has "Autohaus" in its text.
     private static let rulePattern = "Autohaus"
-    /// The note typed in the notes editor (#14, part 2): bold, a Markdown link and a bare URL.
+    /// The note typed in the notes editor (pklnx/dokumentum-legacy#14, part 2): bold, a Markdown link and a bare URL.
     private static let note = "**Stand** 4711, [Portal](https://example.com/portal) and https://example.com/strom"
 
     override func setUp() {
@@ -124,7 +124,7 @@ final class EditingSmokeTests: XCTestCase {
         checkATitleThatCannotBeSavedSaysSo(ui)
     }
 
-    /// The detail's toolbar star (#14, part 3): the electricity bill is a sample favorite, so the star removes it ("Remove
+    /// The detail's toolbar star (pklnx/dokumentum-legacy#14, part 3): the electricity bill is a sample favorite, so the star removes it ("Remove
     /// from Favorites", its label changes) and adds it again. Labels are compared, not read: they are localized.
     @MainActor
     private func checkFavoriteStar(_ ui: UITestApp) {
@@ -141,11 +141,11 @@ final class EditingSmokeTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [added], timeout: 10), .completed, "the star did not add it again")
     }
 
-    /// The archive serial number (#14, part 3): the info panel's "Favorite" switch is on for the bill, which has no
+    /// The archive serial number (pklnx/dokumentum-legacy#14, part 3): the info panel's "Favorite" switch is on for the bill, which has no
     /// number; "Assign Next Number" gives it ASN 4 (the samples have 1 to 3), the field shows it, and the menu with
     /// "Assign Next Number" and "Remove Number" takes the button's place. The row's visible label is "ASN" (fix round
-    /// of #259; the same in every language, so the step can read it), and VoiceOver keeps the full name, which the
-    /// step checks exactly (#260): the field's name is neither empty nor the short label nor doubled, and where the
+    /// of pklnx/dokumentum-legacy#259; the same in every language, so the step can read it), and VoiceOver keeps the full name, which the
+    /// step checks exactly (pklnx/dokumentum-legacy#260): the field's name is neither empty nor the short label nor doubled, and where the
     /// run's language is known (`UITestApp.language`; the smoke runs set it) it is the catalogue's value of
     /// "Archive Serial Number" — the Mac reads the field's hidden label, the iPhone its explicit accessibility
     /// label, and both give the same single name (a later iOS that reads the hidden title as the Mac does would
@@ -167,16 +167,16 @@ final class EditingSmokeTests: XCTestCase {
             "the field does not show ASN 4: \(String(describing: field.value))")
         XCTAssertTrue(ui.element("documentInfo.serialNumber.menu").waitForExistence(timeout: 10), "no number menu")
         XCTAssertFalse(ui.element("documentInfo.serialNumber.assign").exists, "the button stayed next to a number")
-        // The field's VoiceOver name (#260), in every language: not empty (the iPhone leaves a hidden label out of
-        // the name, measured in the fix round of #259, so the field says it there explicitly), not the short
+        // The field's VoiceOver name (pklnx/dokumentum-legacy#260), in every language: not empty (the iPhone leaves a hidden label out of
+        // the name, measured in the fix round of pklnx/dokumentum-legacy#259, so the field says it there explicitly), not the short
         // visible label, and not doubled — a later iOS that reads the hidden title as the Mac does would join it
         // and the explicit iOS label ", " apart, as the Mac did when the label was not iOS-only (measured in
-        // #259's counter-proof: "Archiv-Seriennummer, Archiv-Seriennummer"). Every failure names the label measured.
+        // pklnx/dokumentum-legacy#259's counter-proof: "Archiv-Seriennummer, Archiv-Seriennummer"). Every failure names the label measured.
         print("ASN FIELD VOICEOVER NAME: \(field.label)")
         XCTAssertFalse(field.label.isEmpty, "the number field has no VoiceOver name: \(field.label)")
         XCTAssertNotEqual(field.label, "ASN", "the field's VoiceOver name is the visible label: \(field.label)")
         XCTAssertFalse(field.label.contains(", "), "the field's VoiceOver name is doubled: \(field.label)")
-        // The exact name in the run's language (#260): the catalogue's value of the key "Archive Serial Number"
+        // The exact name in the run's language (pklnx/dokumentum-legacy#260): the catalogue's value of the key "Archive Serial Number"
         // (`Localizable.xcstrings`; "en" is the key itself, the development language's value), hard-coded because
         // the runner cannot resolve the app's catalogue. Only where the run's language is known: without
         // `UITestApp.language` the app follows the system's, which the step does not guess.
@@ -197,10 +197,10 @@ final class EditingSmokeTests: XCTestCase {
         #endif
     }
 
-    /// Notes (#14, part 2; plan, Tests of part 2): Info › Add Notes… opens the editor with Save disabled; a note with bold
+    /// Notes (pklnx/dokumentum-legacy#14, part 2; plan, Tests of part 2): Info › Add Notes… opens the editor with Save disabled; a note with bold
     /// text, a Markdown link and a bare URL is typed and saved. The section then shows the rendered text (no asterisks) and
     /// a link element, which is not opened: there is no browser in tests. The editor and the section pass the audit; on the
-    /// Mac the note's links are accepted there in dark and measured instead (#258). Ends with the info panel open, as
+    /// Mac the note's links are accepted there in dark and measured instead (pklnx/dokumentum-legacy#258). Ends with the info panel open, as
     /// before this step.
     @MainActor
     private func checkNotes(_ ui: UITestApp) {
@@ -219,13 +219,13 @@ final class EditingSmokeTests: XCTestCase {
         #if os(iOS)
             // The iPhone's editor is a page of its own. On the Mac it is a sheet, and an audit of a sheet covers the
             // window the sheet dims: the detail's due-date bar behind it failed "Contrast failed" there only because of
-            // the dimming (measured on this test's first run, #243). The Mac's editor holds the same system controls.
-            // The system toolbar buttons in their glass capsules: accepted in the audit, so measured here (#136).
+            // the dimming (measured on this test's first run, pklnx/dokumentum-legacy#243). The Mac's editor holds the same system controls.
+            // The system toolbar buttons in their glass capsules: accepted in the audit, so measured here (pklnx/dokumentum-legacy#136).
             ui.assertTextContrast("notesEditor.cancel", in: self)
             ui.assertTextContrast("notesEditor.save", in: self)
             ui.auditAccessibility("notes-editor", in: self)
         #else
-            // The Mac sheet's confirmation button is the accent's fill under a white label (#458).
+            // The Mac sheet's confirmation button is the accent's fill under a white label (pklnx/dokumentum-legacy#458).
             ui.assertFilledButton("notesEditor.save", in: self)
         #endif
         ui.activate("notesEditor.save")
@@ -241,7 +241,7 @@ final class EditingSmokeTests: XCTestCase {
         XCTAssertTrue(link.waitForExistence(timeout: 10), "the note's Markdown link is no link element")
         #if os(macOS)
             // The audit fails the note's links in dark although they meet WCAG: accepted
-            // (UITestApp.acceptedAuditIssues, #258), and this measures the Markdown link itself, from its own
+            // (UITestApp.acceptedAuditIssues, pklnx/dokumentum-legacy#258), and this measures the Markdown link itself, from its own
             // screenshot, in whichever appearance the run is in, so a link colour below 4.5:1 fails the run. The
             // bare URL is the same system link colour by construction.
             ui.assertTextContrast(link, name: "documentInfo.notes.link", in: self)
@@ -249,13 +249,13 @@ final class EditingSmokeTests: XCTestCase {
         ui.attachWindowScreenshot("notes", to: self)
         #if os(macOS)
             // On the iPhone this would be the first audit of the whole Info sheet, and it reports the sheet's older
-            // controls one by one (the title field "Text clipped", "Add Deadline" and "Done" Dynamic Type; #243, a
+            // controls one by one (the title field "Text clipped", "Add Deadline" and "Done" Dynamic Type; pklnx/dokumentum-legacy#243, a
             // follow-up). The note's own section is audited on the Mac, the editor on both.
             ui.auditAccessibility("notes", in: self)
         #endif
     }
 
-    /// The matching rules (#10, part 2; plan of #10, Tests 2): "Edit Matching…" on Musterbank AG; a regular expression
+    /// The matching rules (pklnx/dokumentum-legacy#10, part 2; plan of pklnx/dokumentum-legacy#10, Tests 2): "Edit Matching…" on Musterbank AG; a regular expression
     /// that is not valid shows the line under the field and disables Save, and the field keeps what was typed (N8: no
     /// smart quotes or dashes); "Any word" with "Autohaus" is saved and there when the sheet opens again; "Apply
     /// Matching Rules to All Documents…" in the settings, confirmed, changes one document, and Musterbank AG's count
@@ -293,7 +293,7 @@ final class EditingSmokeTests: XCTestCase {
         XCTAssertEqual(pattern.value as? String, Self.invalidPattern, "the field changed what was typed")
         ui.attachWindowScreenshot("5-matching-invalid", to: self)
         #if os(iOS)
-            // The system toolbar button in its glass capsule: accepted in the audit, so measured here (#136).
+            // The system toolbar button in its glass capsule: accepted in the audit, so measured here (pklnx/dokumentum-legacy#136).
             ui.assertTextContrast("matching.cancel", in: self)
         #endif
         ui.auditAccessibility("matching-sheet", in: self)
@@ -309,7 +309,7 @@ final class EditingSmokeTests: XCTestCase {
         #if os(iOS)
             ui.assertTextContrast("matching.save", in: self)
         #else
-            // The Mac sheet's confirmation button is the accent's fill under a white label (#458).
+            // The Mac sheet's confirmation button is the accent's fill under a white label (pklnx/dokumentum-legacy#458).
             ui.assertFilledButton("matching.save", in: self)
         #endif
         ui.activate("matching.save")
@@ -327,7 +327,7 @@ final class EditingSmokeTests: XCTestCase {
         // Applied to all documents from the settings.
         openSettings(ui)
         #if os(macOS)
-            // The Settings window shows one pane per toolbar tab (#231), and only the selected pane is in the
+            // The Settings window shows one pane per toolbar tab (pklnx/dokumentum-legacy#231), and only the selected pane is in the
             // accessibility tree: the Matching tab opens the pane with the Apply button, whatever pane the window
             // starts on (the Settings scene persists its tab).
             openSettingsTab(.matching, ui)
@@ -369,7 +369,7 @@ final class EditingSmokeTests: XCTestCase {
         ui.attachWindowScreenshot("8-matching-count", to: self)
     }
 
-    /// The due-date suggestion (#12, part 2b; plan Tests 2b): the electricity bill's text says "Zahlbar bis" 14 days after
+    /// The due-date suggestion (pklnx/dokumentum-legacy#12, part 2b; plan Tests 2b): the electricity bill's text says "Zahlbar bis" 14 days after
     /// the run's `-UITestToday`, and the detail's bar offers that day (its identifier names the day, so no localized text
     /// is read) with "Add Deadline" and "Dismiss". The bar passes the audit over the PDF. "Add Deadline" turns it into
     /// the deadline (the bar then shows it, due in 14 days); the bill is in Deadlines, and "Mark as Done" takes it out.
@@ -431,7 +431,7 @@ final class EditingSmokeTests: XCTestCase {
         XCTAssertTrue(ui.element(Self.electricityBill).waitForExistence(timeout: 10), "the bill left the Inbox")
         #if os(macOS)
             // Open again, as before this step: the matching sheet's audit covers the window behind it, and "No document
-            // selected" there is a known false positive of the audit in light (#89).
+            // selected" there is a known false positive of the audit in light (pklnx/dokumentum-legacy#89).
             ui.activate(Self.electricityBill)
             XCTAssertTrue(ui.element("documentDetail.pdf").waitForExistence(timeout: 20), "the PDF did not appear")
         #endif
@@ -507,7 +507,7 @@ final class EditingSmokeTests: XCTestCase {
 
     /// The settings: the iPhone's sheet from the sidebar's toolbar, the Mac's Settings window (⌘,). On the Mac a
     /// document is opened first: the audit covers the library window behind the Settings window too, and its "No
-    /// document selected" is a known false positive in light (#89).
+    /// document selected" is a known false positive in light (pklnx/dokumentum-legacy#89).
     @MainActor
     private func openSettings(_ ui: UITestApp) {
         #if os(iOS)
@@ -535,7 +535,7 @@ final class EditingSmokeTests: XCTestCase {
 
     /// A title whose save fails (`-UITestFailingSaves YES`: every save of the editor fails and is rolled back) says
     /// so under the field, the field shows the stored title again, and typing ends the line (maintainer decision on
-    /// #74). Launches the app again, with the sample documents as they were.
+    /// pklnx/dokumentum-legacy#74). Launches the app again, with the sample documents as they were.
     @MainActor
     private func checkATitleThatCannotBeSavedSaysSo(_ ui: UITestApp) {
         ui.launch(extraArguments: ["-UITestFailingSaves", "YES"])

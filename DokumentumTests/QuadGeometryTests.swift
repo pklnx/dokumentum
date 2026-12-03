@@ -4,7 +4,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The cleanup sheet's geometry (#5, part 3, plan test 16; finding 5 of the plan review on #5): view points and
+/// The cleanup sheet's geometry (pklnx/dokumentum-legacy#5, part 3, plan test 16; finding 5 of the plan review on pklnx/dokumentum-legacy#5): view points and
 /// normalised corners through the aspect fit and the quarter turns.
 struct QuadGeometryTests {
     static func isClose(_ a: CGPoint, _ b: CGPoint, _ tolerance: CGFloat = 1e-9) -> Bool {
@@ -67,7 +67,7 @@ struct QuadGeometryTests {
     }
 
     /// A move that makes the page cross itself is refused; a move goes through `PageQuad`'s `init`, which clamps
-    /// (N3 of a review of #118).
+    /// (N3 of a review of pklnx/dokumentum-legacy#118).
     @Test func aMoveThatIsNotConvexIsRefusedAndAMoveIsClamped() throws {
         #expect(QuadGeometry.moving(.topLeft, of: .fullPage, to: CGPoint(x: 0.9, y: 0.95)) == nil, "crossed")
         #expect(QuadGeometry.moving(.topLeft, of: .fullPage, to: CGPoint(x: 1, y: 1)) == nil, "collapsed")

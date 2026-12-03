@@ -5,7 +5,7 @@ import Foundation
 import Synchronization
 import UniformTypeIdentifiers
 
-/// The system's Spotlight index behind `SpotlightIndexing` (#13, part 2; plan §2, §5): a thin wrapper of one named
+/// The system's Spotlight index behind `SpotlightIndexing` (pklnx/dokumentum-legacy#13, part 2; plan §2, §5): a thin wrapper of one named
 /// `CSSearchableIndex`, and **the app's only `CoreSpotlight` code** (`check-project.py` pins the import to this file and
 /// its mapping test). Only a launch whose `SpotlightIndexChoice` is `.system` creates it: never a test run, never a
 /// `-UITest*` launch, never an in-memory store; `init` refuses a test run and a `-UITest*` launch. So no test reaches
@@ -19,7 +19,7 @@ import UniformTypeIdentifiers
 ///   `SpotlightIndexError.mismatchedClientState`). The header has no call that drops an open batch, so
 ///   **`abandonBatch()` ends it with an expected client state that cannot match** (a fresh random value): the end fails
 ///   with a mismatch and the next `beginIndexBatch` meets no open batch. Whether the system drops the items `index`
-///   already journaled is not in the header and cannot be checked by hand (#231 review A, N1): the engine assumes it
+///   already journaled is not in the header and cannot be checked by hand (pklnx/dokumentum-legacy#231 review A, N1): the engine assumes it
 ///   may not, notes every batch's identifiers as in flight before it begins, and the next pass asks for them again.
 /// - **The delegate** (`SpotlightReindexDelegate`) is held here: `indexDelegate` is weak.
 final class SystemSpotlightIndex: SpotlightIndexing, @unchecked Sendable {

@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// "Export state" of the Sync lab (plan of #31, T9, Revision 1 B2): canonical whatever the insertion order, every field
+/// "Export state" of the Sync lab (plan of pklnx/dokumentum-legacy#31, T9, Revision 1 B2): canonical whatever the insertion order, every field
 /// of the schema in it, dates at millisecond precision, large values only as length, hash and marker. In-memory stores.
 @MainActor
 struct SyncLabExportTests {
@@ -184,7 +184,7 @@ struct SyncLabExportTests {
     }
 
     /// The newest schema version, the last of `DokumentumMigrationPlan` (the one the store opens): a field a later
-    /// version adds is then checked here too, not only V1's (review B, N1 of PR #155).
+    /// version adds is then checked here too, not only V1's (review B, N1 of PR pklnx/dokumentum-legacy#155).
     static func newestModel() throws -> NSManagedObjectModel {
         let newest = try #require(DokumentumMigrationPlan.schemas.last, "the migration plan has no schema")
         return try #require(NSManagedObjectModel.makeManagedObjectModel(for: newest.models))
@@ -324,7 +324,7 @@ struct SyncLabExportTests {
     }
 
     /// Each attribute and relationship of the schema, changed alone on the seed, changes its entity's hash and the
-    /// dump's overall hash: the dump writes each field's value, not only its key (review B, N1 of PR #155), and every
+    /// dump's overall hash: the dump writes each field's value, not only its key (review B, N1 of PR pklnx/dokumentum-legacy#155), and every
     /// entity's section is in the overall hash (resume plan, N3). The table must name every field of the schema, so a
     /// field added later needs a change here too.
     @Test func eachFieldChangedAloneChangesItsEntityHash() throws {
@@ -378,7 +378,7 @@ struct SyncLabExportTests {
         #expect(SyncLabExport.milliseconds(nil) == "nil")
     }
 
-    /// Truncating instead (for a CloudKit that truncates, review B N6 of PR #155): 0.6 ms below the next millisecond
+    /// Truncating instead (for a CloudKit that truncates, review B N6 of PR pklnx/dokumentum-legacy#155): 0.6 ms below the next millisecond
     /// gives the same dump as the whole millisecond, and the first line names the mode.
     @Test func truncatedDatesDropTheSubMillisecondPart() throws {
         func make(_ offset: TimeInterval) throws -> SyncLabExport.Dump {
@@ -437,7 +437,7 @@ struct SyncLabExportTests {
         let local = try #require(withFlag.text.range(of: "== Device-local values (not hashed)"))
         #expect(withFlag.text[local.upperBound...].contains("device requeueDone=true"))
 
-        // The trash purge's sightings (#16, part 1b) are device-local too: listed there, outside every hash.
+        // The trash purge's sightings (pklnx/dokumentum-legacy#16, part 1b) are device-local too: listed there, outside every hash.
         let trashed = UUID(uuidString: "00000000-0000-0000-0000-000000000102")!
         let (deletedAt, firstSeen) = (Seed.base.addingTimeInterval(20), Seed.base.addingTimeInterval(30))
         TrashSightings(defaultsSuite: suite.name).replace(with: [
@@ -452,7 +452,7 @@ struct SyncLabExportTests {
         let localPart = try #require(withSighting.text.range(of: "== Device-local values (not hashed)"))
         #expect(withSighting.text[localPart.upperBound...].contains(sighting), "the trash sighting is not listed")
 
-        // The dedupe's sightings (#363): the group `id`, the fingerprint's first 12 characters and the first sighting,
+        // The dedupe's sightings (pklnx/dokumentum-legacy#363): the group `id`, the fingerprint's first 12 characters and the first sighting,
         // with their store, outside every hash.
         let group = UUID(uuidString: "00000000-0000-0000-0000-000000000201")!
         let fingerprint = String(repeating: "ab", count: 32)
@@ -472,7 +472,7 @@ struct SyncLabExportTests {
 
     /// The values schema V2–V5 added, one of each kind, in the dump's formats: an archive serial number, a favorite,
     /// a multi-line note with quotes (escaped, never in raw form), a deadline with its days and dates (whole
-    /// milliseconds), a matching rule, a saved view with its filter, and the copy-order token (#335) of every
+    /// milliseconds), a matching rule, a saved view with its filter, and the copy-order token (pklnx/dokumentum-legacy#335) of every
     /// entity that has one, or `nil` for a row without it.
     @Test func theValuesOfV2ToV5AppearInTheDumpsFormats() throws {
         let dump = try dump(seed: 8)

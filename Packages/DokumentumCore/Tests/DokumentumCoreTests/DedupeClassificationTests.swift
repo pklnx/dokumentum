@@ -4,7 +4,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The dedupe's rule for every field of a document row (#281, part 2, #336, B10), next to `RowStateTests`. Every field
+/// The dedupe's rule for every field of a document row (#32, part 2, pklnx/dokumentum-legacy#336, B10), next to `RowStateTests`. Every field
 /// of `RowState.DocumentRow` is exactly one of: order key, must be equal, equal or default, subset, trash, processing,
 /// processing result, or ignored with a stated reason (`DedupeFieldRules.documentRow`, Kit). A field added to the
 /// row later fails this test until it is classified, so a decision about what a copy holds cannot silently miss it.

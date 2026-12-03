@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The layout of the first page with text (#11, part 2; plan Approach 1, Tests part 2): boxes normalised to the
+/// The layout of the first page with text (pklnx/dokumentum-legacy#11, part 2; plan Approach 1, Tests part 2): boxes normalised to the
 /// visible page (crop box and rotation applied), Vision's boxes flipped, PDFKit lines split at column gaps, only the
 /// first page with text read, and the cap keeping the footer.
 struct PageLayoutReaderTests {
@@ -173,7 +173,7 @@ struct PageLayoutReaderTests {
         #expect(layout.lines.map(\.text) == ["Seite 2 mit eigenem Text"])
     }
 
-    /// Review B3 of #209: on a scan, only the first **recognised** page with text gives the layout. A 3-page
+    /// Review B3 of pklnx/dokumentum-legacy#209: on a scan, only the first **recognised** page with text gives the layout. A 3-page
     /// image-only PDF whose pages the stub recognises with lines of their own gives page 1's lines; with nothing on
     /// page 1, page 2's (counter-proof: drop `layout == nil` in the recognised branch, so the last page wins).
     @Test(arguments: [true, false])

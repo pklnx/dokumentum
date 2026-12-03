@@ -1,10 +1,10 @@
 # The archive folder format 1.0
 
-The backup export (#17, step 16 of [plan.md](./plan.md)) writes the whole archive into one folder that a person can
+The backup export (pklnx/dokumentum-legacy#17, step 16 of [plan.md](./plan.md)) writes the whole archive into one folder that a person can
 read without the app. This page is the format's normative description. The code: DokumentumKit `Archive/ArchiveFolder*.swift`
 (records, encoder, dates, names, reader), DokumentumCore `Archive/ArchiveExporter.swift` (the export); how they are
 built and tested: [backup.md](./backup.md), "Backup export" and "Backup import". How a folder is imported: "Importing
-a folder" below (#268); the dedupe by `id` is #281.
+a folder" below (pklnx/dokumentum-legacy#268); the dedupe by `id` is #32.
 
 Names follow the old app where they fit; no compatibility with its folder format is claimed (maintainer, 2026-11-16).
 
@@ -26,7 +26,7 @@ Dokumentum Archive 2026-11-16 1432/
 ```
 
 - The top-level name is `Dokumentum Archive yyyy-MM-dd HHmm` in the time zone of the exporting device, in English on
-  every device (not localized, as `README.txt` and every other name of the format; #270). An existing name gets ` 2`,
+  every device (not localized, as `README.txt` and every other name of the format; pklnx/dokumentum-legacy#270). An existing name gets ` 2`,
   ` 3`, ….
 - **Complete or not.** The export writes into `<name>.partial` and renames it to `<name>` after `manifest.json`, its
   last file. A folder named `….partial`, a folder without `manifest.json`, and a manifest whose `complete` is not
@@ -119,7 +119,7 @@ inside the folder.
 ## Identities and references
 
 - Every record carries `id` and `instanceID`. **`instanceID` is the handle of one record**; records can share an `id`
-  (plan.md, section 3.3) until the dedupe (#281), and all of them are written.
+  (plan.md, section 3.3) until the dedupe (#32), and all of them are written.
 - **Relationships name the target's `instanceID`**, as the store holds them: `correspondent`, `documentType`, `tags`
   and a tag's `parent`.
 - **`mergedIntoID` names the target's `id`** (as the repair's merge writes it); set means tombstone. **The resolution
@@ -128,9 +128,9 @@ inside the folder.
   live, the first tombstone, and follow it on. A chain that runs in a circle ends at the circle's keeper-order minimum.
   A chain whose last `mergedIntoID` names an `id` no record of its kind has ends "missing".
 - **Copies:** records of one entity that share an `instanceID` are one record. For **documents** the exporter writes the
-  **pick** (`DocumentCopies`, the last modified copy, #339), and the folders are in keeper order (`createdAt`, then
+  **pick** (`DocumentCopies`, the last modified copy, pklnx/dokumentum-legacy#339), and the folders are in keeper order (`createdAt`, then
   `instanceID`) of the picks. For **tags, correspondents and types** it writes the pick too (`MetadataCopies`, the
-  smallest token, #331), the copy every reader shows, so both orders of a fetch give the same bytes; for saved views and
+  smallest token, pklnx/dokumentum-legacy#331), the copy every reader shows, so both orders of a fetch give the same bytes; for saved views and
   unlinked blobs it writes the copy with the **oldest `createdAt`**, and on a tie which copy is written is unspecified. The format version is unchanged, and the
   importer's rule for archive records (below) stays: it reads no token and no `modifiedAt`, which an archive does not
   hold.
@@ -163,10 +163,10 @@ The folder name is for people; a reader finds the document by `document.json`'s 
 | `documentID` and `document` of file and text records | the document's own folder is the link |
 | `pdfData`, `extractedText` | not JSON values: they are `document.pdf` and `text.txt` |
 | `Tag.children`, `Tag.documents`, `Correspondent.documents`, `DocumentType.documents` | inverses: the other side (`parent`, a document's `tags`, `correspondent`, `documentType`) is written |
-| `tiebreaker` of `Document`, `Tag`, `Correspondent`, `DocumentType` and `SavedView` (schema V5, #335) | device-independent copy order, not part of the format: an import makes a new one, so two devices that import one folder get copies that differ only in it. `ArchiveGoldenTests` keeps the folder byte for byte as it was before V5 |
+| `tiebreaker` of `Document`, `Tag`, `Correspondent`, `DocumentType` and `SavedView` (schema V5, pklnx/dokumentum-legacy#335) | device-independent copy order, not part of the format: an import makes a new one, so two devices that import one folder get copies that differ only in it. `ArchiveGoldenTests` keeps the folder byte for byte as it was before V5 |
 | Reminders' delivery state, the Spotlight state, the trash purge's sightings, processing counters | device-local, kept outside the store |
 | Later copies sharing an `instanceID` | one record per `instanceID` (above) |
-| Files, thumbnails and texts that belong to no document | orphans, #32's subject |
+| Files, thumbnails and texts that belong to no document | orphans, #4's subject |
 
 The schema's part of this list is `ArchiveFormat.propertiesNotInJSON`; a test walks the current schema and fails for
 a property that is neither a key of its JSON nor in that list, so a new schema field is written or listed here.
@@ -185,7 +185,7 @@ has, and a tombstone chain that ends missing. It resolves chains by the rule abo
 
 ## Importing a folder
 
-The import (#268; DokumentumKit `ArchiveImportPlan` and `ArchiveIntegrity`, DokumentumCore `ArchiveImporter`)
+The import (pklnx/dokumentum-legacy#268; DokumentumKit `ArchiveImportPlan` and `ArchiveIntegrity`, DokumentumCore `ArchiveImporter`)
 **inserts what the store does not have and never changes a field of an existing record.** It is not atomic: it saves
 in whole units and is repeated to continue.
 
@@ -198,8 +198,8 @@ folder cannot resolve (the document is then imported without them), and an `inst
 `createdAt` first, is imported and the other listed, see "Order and groups").
 
 **Identities.** `id`, `instanceID` and `createdAt` come from the archive, also for the `file` and `text` records.
-**Presence is by `instanceID`, and for documents then by `id` (#381):** a document whose `id` the store holds under
-another `instanceID` is a copy of a document the store has (#281) and is not inserted, also when its values differ
+**Presence is by `instanceID`, and for documents then by `id` (pklnx/dokumentum-legacy#381):** a document whose `id` the store holds under
+another `instanceID` is a copy of a document the store has (#32) and is not inserted, also when its values differ
 (maintainer decision of 2026-11-22). Tags, correspondents, document types and saved views are present by `instanceID`
 only: records of these kinds that share only an `id` are all inserted (the dedupe never deletes them). Inside the
 archive, documents that share only an `id` are all inserted into a store that has none of them (below).
@@ -214,7 +214,7 @@ archive, documents that share only an `id` are all inserted into a store that ha
 | neither, but a `DocumentFile` or `DocumentText` with the archive's `file` or `text` `instanceID` | not inserted, nothing linked, listed as a conflict (it can be transient: a record can sync in before its document) |
 | none of these | inserted with its file, its text and a freshly rendered thumbnail, unless it is damaged |
 
-**Order and groups (#381).** The documents are taken oldest first (`createdAt`, then `instanceID`, then the folder's
+**Order and groups (pklnx/dokumentum-legacy#381).** The documents are taken oldest first (`createdAt`, then `instanceID`, then the folder's
 path); of two folders with one `instanceID` the first in that order is the unit and the other is listed as a
 duplicate. The archive's documents of one `id` are **one group**: it takes its turn at its oldest member, every
 member is decided before anything of the group is saved (so the members do not see each other's document rows), and

@@ -45,7 +45,7 @@ public struct PlannedReminder: Hashable, Sendable {
 ///    `S` and no longer pending** (R1). An `S` entry leaves only with this device's own withdrawal or by pruning, so an
 ///    entry that is no longer pending was delivered by the system. No time is compared, so a time-zone change in either
 ///    direction changes nothing, and so does the clock set back while the identifier's entry is still in `S`. **The
-///    limit (review A N1 of #222):** an entry is pruned once a reconcile runs more than a day after its day (the day of
+///    limit (review A N1 of pklnx/dokumentum-legacy#222):** an entry is pruned once a reconcile runs more than a day after its day (the day of
 ///    grace); if its banner is gone too (tapped or cleared) and the clock is then set back to before the due day, the
 ///    deadline is caught up once more. The plan accepts that grace.
 /// 3. **The due moment `E`.** `L` is the day − `leadDays` at `minuteOfDay`, `U` the day at `minuteOfDay`. `E = L` if `L`

@@ -9,7 +9,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// "Find Documents" (#13, part 3; plan §6; maintainer decision Q3): the library's search in All Documents (no trash), in
+/// "Find Documents" (pklnx/dokumentum-legacy#13, part 3; plan §6; maintainer decision Q3): the library's search in All Documents (no trash), in
 /// list order, at most 50 documents and the count of all matches; it waits until the index is ready. `perform()` and
 /// `DocumentQuery.find` against an in-memory container with the sample documents and the app's `SearchIndexer`.
 @MainActor
@@ -52,7 +52,7 @@ struct FindDocumentsIntentTests {
                 == String(localized: "Untitled document"))
     }
 
-    /// The archive serial number (#14, part 3): "ASN 2" finds the car insurance through the same search, and only it;
+    /// The archive serial number (pklnx/dokumentum-legacy#14, part 3): "ASN 2" finds the car insurance through the same search, and only it;
     /// "0002" finds it by the number too.
     @Test func anArchiveSerialNumberFindsItsDocument() async throws {
         let (container, indexer) = try Self.samples()

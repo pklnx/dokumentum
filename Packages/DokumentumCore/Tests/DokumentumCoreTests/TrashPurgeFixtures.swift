@@ -7,7 +7,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-// The trash purge's tools (#16, part 1b): a store on disk with trashed documents and their blobs, sightings in a
+// The trash purge's tools (pklnx/dokumentum-legacy#16, part 1b): a store on disk with trashed documents and their blobs, sightings in a
 // defaults suite of the test's own, and a fixed clock. Every purge test runs at fixed instants.
 
 /// The instant the purge tests trash at.

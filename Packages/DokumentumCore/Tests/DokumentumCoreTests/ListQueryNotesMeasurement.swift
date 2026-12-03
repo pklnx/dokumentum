@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Not a test: gate G1 of #14's plan (Revision 1, R1.4, with the coordinator's RN1), the cost of `Document.notes` in
+/// Not a test: gate G1 of pklnx/dokumentum-legacy#14's plan (Revision 1, R1.4, with the coordinator's RN1), the cost of `Document.notes` in
 /// the three list reads of every save. SwiftData on 27 reads every column of a fetched `Document` (DW4), so every note
 /// is loaded with every list. Off unless `DOKUMENTUM_MEASURE_LIST_NOTES` names a case; it prints the figures and
 /// asserts nothing about them. Run each case in a process of its own (`swift test --filter
@@ -18,7 +18,7 @@ import Testing
 /// - `c2000`: every note at the lower caps the gate falls back to, 2,000 four-byte characters (8,000 bytes).
 ///
 /// Case `0`, the same documents in a V3 store, is this file copied unchanged into a worktree at the last V3 commit
-/// (`main` after #240) and run there with `swift test --filter ListQueryNotesMeasurement -Xswiftc -DG1_V3_BASELINE` and
+/// (`main` after pklnx/dokumentum-legacy#240) and run there with `swift test --filter ListQueryNotesMeasurement -Xswiftc -DG1_V3_BASELINE` and
 /// `DOKUMENTUM_MEASURE_LIST_NOTES=0`: the flag compiles out the two uses of `notes`, and `copies()` holds nothing, so
 /// case `0` has only the figure without copies. Any other case value fails the run instead of measuring.
 ///
@@ -62,7 +62,7 @@ struct ListQueryNotesMeasurement {
         let url = try TestSupport.makeTemporaryDirectory().appending(path: "Notes-\(measuredCase).store")
         let noteBytes = try Self.makeStore(at: url, case: measuredCase)
 
-        SQLLog.enable()  // before any Core Data container (#275)
+        SQLLog.enable()  // before any Core Data container (pklnx/dokumentum-legacy#275)
         let container = try ArchiveStore.open(ArchiveStore.configuration(for: .local, at: url))
         let clock = ContinuousClock()
         func time<T>(_ read: () throws -> T) rethrows -> (T, Double) {
@@ -121,11 +121,11 @@ struct ListQueryNotesMeasurement {
     }
 
     /// Writes the case's 5,000 documents into a new store at `url` and returns the notes' UTF-8 bytes. Also the store of
-    /// `NotesRefreshMeasurement` (#14, part 2), which a later process opens.
+    /// `NotesRefreshMeasurement` (pklnx/dokumentum-legacy#14, part 2), which a later process opens.
     static func makeStore(at url: URL, case measuredCase: String) throws -> Int {
         var noteBytes = 0
         do {
-            SQLLog.enable()  // before any Core Data container (#275)
+            SQLLog.enable()  // before any Core Data container (pklnx/dokumentum-legacy#275)
             let container = try ArchiveStore.open(ArchiveStore.configuration(for: .local, at: url))
             let context = ModelContext(container)
             let correspondents = (0..<20).map { Correspondent(name: "Korrespondent \($0)") }

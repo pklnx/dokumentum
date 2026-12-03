@@ -6,14 +6,14 @@ import Testing
 
 @testable import Dokumentum
 
-/// The search in the library (#7, part 3): the text narrows the selected list or All Documents (P2), chips filter
+/// The search in the library (pklnx/dokumentum-legacy#7, part 3): the text narrows the selected list or All Documents (P2), chips filter
 /// (P3), the list order stays (P4), the newest query wins (T10), and an index update runs the active query again.
 /// Each query is awaited through the model's `searchTask`; nothing waits for time.
 @MainActor
 struct LibraryModelSearchTests {
     private typealias Fixtures = FixtureCatalog
 
-    /// The Trash chip test's fixed clock (#16, part 1a): a move on 2026-11-13 12:00 UTC, read on 2026-11-15 in UTC.
+    /// The Trash chip test's fixed clock (pklnx/dokumentum-legacy#16, part 1a): a move on 2026-11-13 12:00 UTC, read on 2026-11-15 in UTC.
     private static let utc = TimeZone(identifier: "UTC")!
     private static let trashedAt = Date(timeIntervalSince1970: 1_794_571_200)
     private static let trashDay = DeadlineDay(year: 2026, month: 11, day: 15)!
@@ -210,7 +210,7 @@ struct LibraryModelSearchTests {
         snapshot.documents.append(
             LibraryDocument(
                 instanceID: trashedID, title: "Old tax return", documentDate: Date(timeIntervalSince1970: 0),
-                // Trashed 2 days before the model's fixed day: one trashed in 1970 would have left the Trash (#16).
+                // Trashed 2 days before the model's fixed day: one trashed in 1970 would have left the Trash (pklnx/dokumentum-legacy#16).
                 createdAt: Date(timeIntervalSince1970: 0), isInbox: true, deletedAt: Self.trashedAt,
                 tagIDs: [Fixtures.tax.instanceID]))
         let stub = SearchStub()

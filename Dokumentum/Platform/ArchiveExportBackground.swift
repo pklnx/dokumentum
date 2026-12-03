@@ -2,21 +2,21 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The backup export's own continued processing on the iPhone (#17, part 2; plan §4, re-review N-R6): each export asks
+/// The backup export's own continued processing on the iPhone (pklnx/dokumentum-legacy#17, part 2; plan §4, re-review N-R6): each export asks
 /// for a `BGContinuedProcessingTask` of its own, so it goes on when the user leaves the app. The pattern is the
 /// processing queue's after a user's import (`BackgroundProcessing`), with its own request:
 ///
 /// - **Identifier:** `continuedPrefix` followed by a new UUID per export, registered just before its submission and
 ///   submitted only when that registration succeeded. The Info.plist's `space.pklnx.Dokumentum.continued.*` covers
 ///   it, so the plist and its pin stay unchanged. Each identifier is registered once per process: the scheduler is
-///   the app's `SystemBackgroundTasks`, whose process-wide set refuses a second registration (#194).
+///   the app's `SystemBackgroundTasks`, whose process-wide set refuses a second registration (pklnx/dokumentum-legacy#194).
 /// - **Strategy `.fail`:** when the system cannot start the task now, the export runs in the foreground only.
 /// - **Progress** (the SDK requires it): "Exporting archive", documents handled of all, after each document. A late
 ///   successful launch reports its own final count once before completing (unless the total is zero or absent).
 /// - **Expiry:** the export is cancelled, which removes its partial folder; the task completes (without success)
 ///   when the export has ended, so the removal comes first. A process the system ends before that leaves the
 ///   `….partial` folder, which the README and the format call incomplete.
-/// - **The end (#280):** each registered request keeps its own outcome, also after dismissal or another export.
+/// - **The end (pklnx/dokumentum-legacy#280):** each registered request keeps its own outcome, also after dismissal or another export.
 ///   A launch after the export ended completes at once with that outcome: success only if it finished without expiry.
 ///   Refused submissions and unmatched launches complete without success. Submission may return after launch or end;
 ///   it changes only its own record. Registered handlers retain only a small record after end, with no export closure.

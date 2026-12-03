@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Due dates from a letter's text (#12, part 2b; plan §5): the cues in German and English, the previous line, a bare
+/// Due dates from a letter's text (pklnx/dokumentum-legacy#12, part 2b; plan §5): the cues in German and English, the previous line, a bare
 /// `bis`, ranges, numbers and codes, dates that are never due, the window and its two-digit years (review N4), the
 /// order, the first five pages; and the suggestion rule (review B3) with the offer (maintainer decision Q2). Synthetic
 /// text only.
@@ -96,7 +96,7 @@ struct DueDateDetectorTests {
         #expect(detect("Zahlbar bis 27.11.2026") == [due("2026-11-27", .payment)], "the specific cue wins")
     }
 
-    // MARK: Fix round 1 of #220 (review N1–N3, with the reviewer's probe lines)
+    // MARK: Fix round 1 of pklnx/dokumentum-legacy#220 (review N1–N3, with the reviewer's probe lines)
 
     /// N1: a date its own label names as something else is never due, whatever cue stands earlier on its line.
     @Test(arguments: [

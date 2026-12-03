@@ -2,7 +2,7 @@ import DokumentumCore
 import Foundation
 import Testing
 
-/// Which Spotlight index a launch uses (#13, plan §5, T7; D5): in memory for every test run, every `-UITest*` launch
+/// Which Spotlight index a launch uses (pklnx/dokumentum-legacy#13, plan §5, T7; D5): in memory for every test run, every `-UITest*` launch
 /// (`-UITestLocalStore` included) and every in-memory store; the system's only otherwise. These run under `swift test`,
 /// before any app launch.
 struct SpotlightIndexChoiceTests {

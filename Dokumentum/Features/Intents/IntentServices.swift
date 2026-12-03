@@ -3,7 +3,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// What the App Intents use (#13, part 3; plan §6, B3, T6, T10): the app's one container, its one importer and search
+/// What the App Intents use (pklnx/dokumentum-legacy#13, part 3; plan §6, B3, T6, T10): the app's one container, its one importer and search
 /// index, and its router. The intents run in the app process, never in an extension (T6): the store is opened only by
 /// the app, so they import through the app's `DocumentImporter` actor (imports stay serialised) and search its
 /// `SearchIndexer`.
@@ -17,7 +17,7 @@ import SwiftData
 /// Both are read on the main actor (review N1 of Revision 1: `launched` is main-actor state), so an intent awaits
 /// `current`. An intent that finds no services throws `IntentServicesError.notReady` and never traps.
 ///
-/// **A refused launch** (#54, PR B) carries its `refusal`: its container is a throwaway one, so `require` throws
+/// **A refused launch** (pklnx/dokumentum-legacy#54, PR B) carries its `refusal`: its container is a throwaway one, so `require` throws
 /// `IntentServicesError.storeRefused` before an intent touches the container, the importer, the searcher or the router.
 struct IntentServices: Sendable {
     let container: ModelContainer

@@ -1,7 +1,7 @@
 import DokumentumKit
 import Testing
 
-/// `SerialNumber` (#14, part 1): the range 1…999,999, the read rule of the stored `Int` (`0` and out of range read as
+/// `SerialNumber` (pklnx/dokumentum-legacy#14, part 1): the range 1…999,999, the read rule of the stored `Int` (`0` and out of range read as
 /// none), the label "ASN 42", the search forms and the parsing of what a user types.
 struct SerialNumberTests {
     @Test func theRangeIsOneToNineHundredNinetyNineThousandNineHundredNinetyNine() throws {

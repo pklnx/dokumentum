@@ -1,23 +1,23 @@
 import DokumentumKit
 import SwiftUI
 
-/// The open document's deadline in the detail (#12, part 2a; plan §8), under the processing line: for an open deadline
+/// The open document's deadline in the detail (pklnx/dokumentum-legacy#12, part 2a; plan §8), under the processing line: for an open deadline
 /// one line, "Due 16 Nov 2026 · Pay · Due in 2 days", with "Mark as Done" and "Edit…" (which opens the info panel and its
 /// "Deadline" section). Nothing for a done deadline and for a document in the trash, which is not edited.
 ///
-/// **The suggestion** (#12, part 2b; plan §5, maintainer decision Q2): without a deadline, the due date found in the
+/// **The suggestion** (pklnx/dokumentum-legacy#12, part 2b; plan §5, maintainer decision Q2): without a deadline, the due date found in the
 /// text (`LibraryModel.deadlineSuggestion`), "Found in the text: Payment due 28 Nov 2026", with "Add Deadline" (sets it,
 /// with the kind as its label) and "Dismiss" (dismissed up to that day, synced). Nothing is set without the user.
 ///
 /// As the processing line: primary text on the window's own background, not on a material (the audit fails text on
-/// `.bar` whatever its contrast, #74); the line is one VoiceOver element, each button another. Overdue has its own
+/// `.bar` whatever its contrast, pklnx/dokumentum-legacy#74); the line is one VoiceOver element, each button another. Overdue has its own
 /// symbol and the word "Overdue", never colour alone. When the line does not fit beside the buttons, they go under it.
 struct DeadlineBar: View {
     @Bindable var model: LibraryModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The deadline the bar shows for `document`: its open deadline, unless it is in the trash (its edits are refused
-    /// there, so "Mark as Done" must not show; review N5 of #219). `nil`: no bar.
+    /// there, so "Mark as Done" must not show; review N5 of pklnx/dokumentum-legacy#219). `nil`: no bar.
     static func shownDeadline(of document: LibraryDocument?) -> DocumentDeadline? {
         guard let document, !document.isTrashed else { return nil }
         return document.openDeadline
@@ -94,7 +94,7 @@ struct DeadlineBar: View {
         .accessibilityIdentifier(AccessibilityID.detailDeadlineSuggestion(suggestion.day))
     }
 
-    /// Side by side up to the default text size, one under the other from xLarge on (#219 fix round 1): "Als erledigt
+    /// Side by side up to the default text size, one under the other from xLarge on (pklnx/dokumentum-legacy#219 fix round 1): "Als erledigt
     /// markieren" and "Bearbeiten …" side by side were clipped at larger sizes on the iPhone (the audit's "Text
     /// clipped"), and a row held at its full width with `fixedSize` kept its text from growing ("Dynamic Type font
     /// sizes are partially unsupported"). The labels wrap when one alone is wider than the bar. Only for a source that
@@ -142,7 +142,7 @@ struct DeadlineBar: View {
     ) -> some View {
         Button(action: action) {
             // The label may wrap and grow in height: a bordered button holds its text to one line otherwise, and the
-            // iPhone audit reported "Text clipped" on "Als erledigt markieren" at larger text sizes (#219 fix round 1).
+            // iPhone audit reported "Text clipped" on "Als erledigt markieren" at larger text sizes (pklnx/dokumentum-legacy#219 fix round 1).
             Text(title)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

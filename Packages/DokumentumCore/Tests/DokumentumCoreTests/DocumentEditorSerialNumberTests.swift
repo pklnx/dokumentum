@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Favorites and archive serial numbers in the editor (#14, part 3; plan §5, Revision 1 R1.5, Q8): "Assign Next Number"
+/// Favorites and archive serial numbers in the editor (pklnx/dokumentum-legacy#14, part 3; plan §5, Revision 1 R1.5, Q8): "Assign Next Number"
 /// takes the store's highest number plus one (trashed and expired documents included, out-of-range values ignored), a
 /// typed number another document has is refused (the holder named, or reserved when its time in the Trash has run out),
 /// copies of the document itself are skipped, and the range is checked. The editor's usual rules hold: the same value
@@ -48,7 +48,7 @@ struct DocumentEditorSerialNumberTests {
         /// before `now`.
         ///
         /// For a copy (`instanceID`), `modified` is `modifiedAt` in seconds after the edited document's `created` and
-        /// `token` the number of its copy-order token (`copyToken`): the copy modified last is the pick (#339).
+        /// `token` the number of its copy-order token (`copyToken`): the copy modified last is the pick (pklnx/dokumentum-legacy#339).
         @discardableResult
         func insert(
             _ title: String, asn: Int, created: TimeInterval = 10, trashedDaysAgo: Int? = nil, instanceID: UUID? = nil,
@@ -168,7 +168,7 @@ struct DocumentEditorSerialNumberTests {
 
     /// The next-number read is one `SELECT … ORDER BY … LIMIT 1` on the documents; no other statement reads the
     /// documents table (SwiftData adds a read of the fetched row's tag links). Runs under `swift test` on macOS only.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func theNextNumberIsOneLimitedQuery() async throws {
         let library = try makeLibrary(onDisk: true)
         defer { NotificationCenter.default.removeObserver(library.observer) }
@@ -232,7 +232,7 @@ struct DocumentEditorSerialNumberTests {
     }
 
     /// Guard 2: a copy of the document itself (same `instanceID`) holds the same number and is no other document. The
-    /// edited document is the pick here (the copy was modified earlier): the editor writes the pick (#339).
+    /// edited document is the pick here (the copy was modified earlier): the editor writes the pick (pklnx/dokumentum-legacy#339).
     @Test func aCopyOfTheDocumentItselfIsSkipped() throws {
         let library = try makeLibrary()
         defer { NotificationCenter.default.removeObserver(library.observer) }
@@ -240,7 +240,7 @@ struct DocumentEditorSerialNumberTests {
         #expect(try library.apply(.serialNumber(42)) == .saved)
     }
 
-    // MARK: Only the shown copy holds a number (decision 1 of #339; test 15)
+    // MARK: Only the shown copy holds a number (decision 1 of pklnx/dokumentum-legacy#339; test 15)
 
     /// Another document with two copies: the pick (modified last, the larger token, inserted second) and a hidden copy
     /// (modified earlier, the smaller token, inserted first), each with the number it is given.
@@ -333,7 +333,7 @@ struct DocumentEditorSerialNumberTests {
     }
 }
 
-/// The processing queue against a favorite or number edit in its window (#14, part 3; `RowState.DocumentRow`, part 1):
+/// The processing queue against a favorite or number edit in its window (pklnx/dokumentum-legacy#14, part 3; `RowState.DocumentRow`, part 1):
 /// the edit saves only that field, without `touch()`, so only the field's own comparison can make the queue back off.
 /// The value stays, and the next run completes the document.
 struct ProcessingQueueSerialNumberTests {

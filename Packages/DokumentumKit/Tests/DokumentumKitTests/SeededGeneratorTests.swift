@@ -2,7 +2,7 @@ import Testing
 
 /// The test generator's seed is mixed with one SplitMix step (`RepairTestSupport`, `SeededGenerator.init(seed:)`),
 /// so two seeds start far apart on the generator's cycle instead of one stream shifted by the seed's draws (the
-/// review of #367, N1; #378): before the mix, seed 337 began exactly where seed 0 stands after 337 draws, and seeds
+/// review of pklnx/dokumentum-legacy#367, N1; pklnx/dokumentum-legacy#378): before the mix, seed 337 began exactly where seed 0 stands after 337 draws, and seeds
 /// 1 and 2 gave the dedupe oracles nearly the pinned figures of seed 337.
 struct SeededGeneratorTests {
     /// Neighbouring seeds do not overlap: seed 1's first draw is not seed 0's second (where seed 1 began before the

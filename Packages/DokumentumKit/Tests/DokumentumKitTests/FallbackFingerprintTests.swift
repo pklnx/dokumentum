@@ -114,7 +114,7 @@ struct FallbackFingerprintTests {
         }
     }
 
-    /// N1 of the review of #430: version 1's exact bytes, pinned. A field added to `ArchiveDocumentRecord`, an option of
+    /// N1 of the review of pklnx/dokumentum-legacy#430: version 1's exact bytes, pinned. A field added to `ArchiveDocumentRecord`, an option of
     /// `ArchiveFormat.encoder()`, the prefix line, the name normalization or the text hash changes this value, and with it
     /// every recorded fingerprint: then every entry stops matching and the release stops until content is recorded
     /// again. Such a change needs `FallbackFingerprint.version` 2, not a new expected value here. The content is fixed in

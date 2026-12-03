@@ -74,7 +74,7 @@ struct BlobRepairTests {
         #expect(repair.plan.operations == [.relink(blob: uuid(11), to: uuid(1))])
     }
 
-    // MARK: Pass 4's wait on a store that syncs (#408)
+    // MARK: Pass 4's wait on a store that syncs (pklnx/dokumentum-legacy#408)
 
     static let settle = DedupeGate.standardSettle
     static let day: TimeInterval = 24 * 60 * 60
@@ -89,7 +89,7 @@ struct BlobRepairTests {
         RepairSnapshot(documents: [document(1)], blobs: [blob(kind, 10, documentID: 1)])
     }
 
-    /// On a CloudKit store an early blob waits for the settle (#408): the first run links nothing and stores a sighting;
+    /// On a CloudKit store an early blob waits for the settle (pklnx/dokumentum-legacy#408): the first run links nothing and stores a sighting;
     /// an import that starts the settle length after it, minus a second, links nothing; one that starts the settle length
     /// after it links the blob, and the next run drops the sighting. Every run is a `CheckedRepair`, planned with the run's
     /// `relinkable`. *Counter-proof:* `RepairRun.perform` passes `nil` as `relinkable` (the first run links).
@@ -145,7 +145,7 @@ struct BlobRepairTests {
     }
 
     /// The gate of a Release build on a CloudKit store has the dedupe's switch off (`effectiveMode` is `.never`), and
-    /// pass 4 still waits: the switch is about deletes (review N1 of the plan of #408). *Counter-proof:* `RepairRun`
+    /// pass 4 still waits: the switch is about deletes (review N1 of the plan of pklnx/dokumentum-legacy#408). *Counter-proof:* `RepairRun`
     /// passes `gate.effectiveMode` to `RelinkSettle` (the first run links; the two-device suite does not see it, its gate
     /// has the switch on).
     @Test func onACloudKitStoreWithTheSwitchOffAnEarlyBlobStillWaits() async throws {
@@ -168,7 +168,7 @@ struct BlobRepairTests {
         #expect(sightings.relinkAll[uuid(10)]?.firstSeen == repairTime)
     }
 
-    // MARK: The synced file opened locally (#416)
+    // MARK: The synced file opened locally (pklnx/dokumentum-legacy#416)
 
     /// A Release launch of a CloudKit choice whose store opened `opened` (`.local`: the CloudKit open threw, and the same
     /// file opened without the mirroring).
@@ -178,12 +178,12 @@ struct BlobRepairTests {
         DedupeLaunch.release(choice: .cloudKit, opened: opened, arguments: arguments, isRunningTests: isRunningTests)
     }
 
-    /// T1 (#416): on a CloudKit choice whose store opened locally, pass 4 links nothing. A blob that waits on a CloudKit
+    /// T1 (pklnx/dokumentum-legacy#416): on a CloudKit choice whose store opened locally, pass 4 links nothing. A blob that waits on a CloudKit
     /// store from `t0` is still unlinked in a run of the hold launch after the settle, although its gate carries an
     /// import start the settle length after the sighting; the launch has no import of this store
     /// (`hasCompletedImport: false`). The blob counts as waiting and keeps its first sighting, and the next CloudKit run
     /// with an import that started the settle length after `t0` links it at the old sighting.
-    /// *Counter-proofs:* `relinkMode` ignoring `holdsRelink` (the code before #416), `relinkImportStart` returning
+    /// *Counter-proofs:* `relinkMode` ignoring `holdsRelink` (the code before pklnx/dokumentum-legacy#416), `relinkImportStart` returning
     /// `lastImportStart` on the hold, and `relinkSettle` handing `gate.mode` to `RelinkSettle.plan` each fail the hold
     /// run.
     @Test(arguments: BlobKind.allCases)
@@ -221,7 +221,7 @@ struct BlobRepairTests {
         #expect(back.report.relinkWaiting == 0)
     }
 
-    /// T2 (#416): a blob first seen on the hold launch gets its sighting there, and the run links nothing. Its wait
+    /// T2 (pklnx/dokumentum-legacy#416): a blob first seen on the hold launch gets its sighting there, and the run links nothing. Its wait
     /// starts then, not at the next CloudKit launch. *Counter-proofs:* `relinkMode` ignoring `holdsRelink` (the blob is
     /// linked and no sighting is stored), and `relinkSettle` handing `gate.mode` to `RelinkSettle.plan`.
     @Test func aSightingTakenOnTheSyncedFileOpenedLocallyIsKept() async throws {
@@ -243,8 +243,8 @@ struct BlobRepairTests {
         #expect(sightings.relinkAll[uuid(10)]?.fingerprint.count == 64)
     }
 
-    /// T3 (#416): every `.never` that is not the synced file links at once and holds nothing, each built as the app
-    /// builds it: the local fallback's own file of a CloudKit choice (never mirrored, Q2 of #416), `DedupeGate.never`,
+    /// T3 (pklnx/dokumentum-legacy#416): every `.never` that is not the synced file links at once and holds nothing, each built as the app
+    /// builds it: the local fallback's own file of a CloudKit choice (never mirrored, Q2 of pklnx/dokumentum-legacy#416), `DedupeGate.never`,
     /// the `-UITestLocalStore` launch (choice `.local`, a temporary folder), the Debug `-UITestSeed` launch (sample
     /// data in memory) and a test run (in memory). *Counter-proofs:* the hold on every `opened != .cloudKit` fails the
     /// fallback; the hold on every choice that is not in memory fails `-UITestLocalStore`.
@@ -286,7 +286,7 @@ struct BlobRepairTests {
         }
     }
 
-    /// T9 (#416, B1 of the second review of #417): a `-UITest*` argument that leaves the CloudKit choice on the synced
+    /// T9 (pklnx/dokumentum-legacy#416, B1 of the second review of pklnx/dokumentum-legacy#417): a `-UITest*` argument that leaves the CloudKit choice on the synced
     /// file (every such argument in Release, `-UITestSeed` included, since Release ignores it) gives no mode, so the
     /// dedupe is `.never` and no sightings are kept; pass 4 still holds there, whether the store opened as CloudKit (the
     /// mirroring running) or locally. With no sightings store nothing is ever released on such a launch.

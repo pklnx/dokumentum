@@ -1,7 +1,7 @@
 import DokumentumKit
 import Testing
 
-/// `NoteLimits` (#14, part 1; Revision 1 R1.3 with the coordinator's RN1; lowered by gate G1 in part 2, #243): a note
+/// `NoteLimits` (pklnx/dokumentum-legacy#14, part 1; Revision 1 R1.3 with the coordinator's RN1; lowered by gate G1 in part 2, pklnx/dokumentum-legacy#243): a note
 /// fits only within both caps, 2,000 characters (`String.count`) and 8,000 UTF-8 bytes.
 struct NoteLimitsTests {
     @Test func theCapsAreTwoThousandCharactersAndEightThousandBytes() {
@@ -53,7 +53,7 @@ struct NoteLimitsTests {
         #expect(NoteLimits.check(String(repeating: short, count: 500)) == .tooManyBytes)
     }
 
-    /// The stored form (#14, part 2): only trailing whitespace and newlines are cut, leading and inner ones stay, and a
+    /// The stored form (pklnx/dokumentum-legacy#14, part 2): only trailing whitespace and newlines are cut, leading and inner ones stay, and a
     /// blank note is empty.
     @Test func theStoredNoteCutsOnlyTrailingWhitespace() {
         #expect(NoteLimits.stored("  Zeile 1\n\n Zeile 2 \t\n \n") == "  Zeile 1\n\n Zeile 2")

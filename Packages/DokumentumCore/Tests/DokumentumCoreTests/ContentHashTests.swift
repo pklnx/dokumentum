@@ -25,7 +25,7 @@ struct ContentHashTests {
                 != ContentHash.sha256(concatenating: [Data("a".utf8), Data("bc".utf8)]))
     }
 
-    /// #73, item 2 (plan test 1): the hash over sources, read one at a time, is the hash over the joined bytes, from
+    /// pklnx/dokumentum-legacy#73, item 2 (plan test 1): the hash over sources, read one at a time, is the hash over the joined bytes, from
     /// bytes in memory and from staged files alike; the bytes are counted, and a source that cannot be read throws.
     @Test func theHashOverSourcesEqualsTheHashOverTheJoinedBytes() throws {
         let abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

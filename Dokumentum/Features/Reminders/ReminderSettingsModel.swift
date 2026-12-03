@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Observation
 
-/// This device's reminder settings (#12, part 3; plan §7; maintainer decisions Q3, Q4): on or off, the lead time and the
+/// This device's reminder settings (pklnx/dokumentum-legacy#12, part 3; plan §7; maintainer decisions Q3, Q4): on or off, the lead time and the
 /// time of day, in the launch's settings suite (`ReminderEnvironment`), never synced. Each change calls `changed`: the
 /// app reconciles, recounts the Deadlines (Q7: the count follows this device's lead time), and asks for permission when
 /// the switch is turned on (`ReminderAuthorization`).

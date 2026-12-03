@@ -6,7 +6,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Editing a document's metadata (plan of #3, part 3): one field per edit, `touch()`, one save; gone and trashed
+/// Editing a document's metadata (plan of pklnx/dokumentum-legacy#3, part 3): one field per edit, `touch()`, one save; gone and trashed
 /// documents are left alone; new metadata reuses what is there by its merge key.
 @MainActor
 struct DocumentEditorTests {
@@ -169,7 +169,7 @@ struct DocumentEditorTests {
 
     /// The SQL of a title edit: one `UPDATE ZDOCUMENT` that sets the title and `modifiedAt` (and Core Data's
     /// optimistic-locking counter) and no other column. Runs under `swift test` on macOS only (`SQLLog`).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func aTitleEditUpdatesOnlyTheTitleColumn() async throws {
         let library = try makeLibrary(container: TestSupport.makeContainerOnDisk())
         defer { NotificationCenter.default.removeObserver(library.observer) }

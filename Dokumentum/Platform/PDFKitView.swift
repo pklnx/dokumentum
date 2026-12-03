@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The PDF viewer for iOS and macOS, ported from the predecessor's `PDFKitView`
 /// without find. Put an accessibility identifier on a SwiftUI container around it: on macOS XCUITest
-/// does not find one on the representable itself (measured in the plan of #3).
+/// does not find one on the representable itself (measured in the plan of pklnx/dokumentum-legacy#3).
 struct PDFKitView: View {
     let data: Data
     /// Which document the data belongs to; the view reloads only when this or the data changes.

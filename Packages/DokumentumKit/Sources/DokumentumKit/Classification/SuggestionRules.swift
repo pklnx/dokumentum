@@ -26,7 +26,7 @@ public struct CheckedSuggestion: Equatable, Sendable {
     }
 }
 
-/// The checks every suggested value passes before it is used (plan of #8, Approach 4, T10). A value that fails
+/// The checks every suggested value passes before it is used (plan of #1, Approach 4, T10). A value that fails
 /// is dropped; the others stay.
 ///
 /// - **title:** trimmed; empty or a placeholder is dropped; longer than 80 characters is cut at the last word
@@ -146,7 +146,7 @@ enum Folded {
     }
 }
 
-/// The written forms of a date that count as "the text says it" (plan of #8, Approach 4): `14.01.2026`, `14.1.26`,
+/// The written forms of a date that count as "the text says it" (plan of #1, Approach 4): `14.01.2026`, `14.1.26`,
 /// `2026-01-14`, `14. Januar 2026` (also `Jänner`, without the dot, or `Jan.`), `14 January 2026`,
 /// `January 14, 2026`. Matched in folded text (case and diacritics ignored), never inside a longer number. The
 /// month names are `MonthNames`, the table `IssueDateDetector` parses with.

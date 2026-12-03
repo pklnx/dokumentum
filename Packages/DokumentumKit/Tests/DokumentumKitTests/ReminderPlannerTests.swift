@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `ReminderPlanner` alone (#12, part 3; plan §3): the due moment for each lead time, `setAt`, the states that plan
+/// `ReminderPlanner` alone (pklnx/dokumentum-legacy#12, part 3; plan §3): the due moment for each lead time, `setAt`, the states that plan
 /// nothing, the times across both daylight saving changes in Berlin, the catch-up's minute, the cap's order, and the
 /// identifiers. Fixed instants only.
 struct ReminderPlannerTests {

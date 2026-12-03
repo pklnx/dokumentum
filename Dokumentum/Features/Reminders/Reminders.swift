@@ -8,7 +8,7 @@ import SwiftData
     import UIKit
 #endif
 
-/// The app's reminders (#12, part 3): this device's settings, the permission, the app's router (`DocumentRouter`, which
+/// The app's reminders (pklnx/dokumentum-legacy#12, part 3): this device's settings, the permission, the app's router (`DocumentRouter`, which
 /// opens a tapped reminder's document) and the scheduler that keeps the notification center in step. One instance for
 /// the app; every window and the settings read it.
 ///
@@ -90,7 +90,7 @@ final class Reminders {
     }
 
     /// Whether the settings show the permission's status line and its button ("Allow Notifications", "Open (System)
-    /// Settings"): only while reminders are on (maintainer decision on review B N4 of #222).
+    /// Settings"): only while reminders are on (maintainer decision on review B N4 of pklnx/dokumentum-legacy#222).
     var showsPermissionStatus: Bool {
         settings.settings.isOn
     }

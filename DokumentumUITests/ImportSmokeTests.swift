@@ -1,15 +1,15 @@
 import XCTest
 
-/// The import on an empty in-memory store (plan of #4, parts 2 and 3): `-UITestImportSynthetic` imports two
+/// The import on an empty in-memory store (plan of pklnx/dokumentum-legacy#4, parts 2 and 3): `-UITestImportSynthetic` imports two
 /// generated PDFs, a generated portrait photo and the first PDF's bytes again through the window's import
 /// controller. The Inbox lists three documents, the notice names the skipped duplicate, and the photo opens
 /// as a PDF page. Then the "+" menu with "Files…" and "Photos…", and on the Mac its open panel (cancelled), on the
-/// iPhone the real Photos picker, which opens and is closed by its close button, with no pick (#73, part 2: the
+/// iPhone the real Photos picker, which opens and is closed by its close button, with no pick (pklnx/dokumentum-legacy#73, part 2: the
 /// pick, the cleanup and Save are covered by `ScanSmokeTests` through `-UITestCleanupSynthetic`, the real pick by
-/// the collected acceptance, #347).
+/// the collected acceptance, #41).
 final class ImportSmokeTests: XCTestCase {
     /// The Photos picker's own close button (the X at the top left, identifier `Cancel`), by language. Not the
-    /// "Close"/"Schließen" of its onboarding header. Read from the picker's tree on iOS 27.0 (#73, part 2).
+    /// "Close"/"Schließen" of its onboarding header. Read from the picker's tree on iOS 27.0 (pklnx/dokumentum-legacy#73, part 2).
     static let pickerCloseLabels = ["en": "Cancel", "de": "Abbrechen"]
 
     override func setUp() {
@@ -81,7 +81,7 @@ final class ImportSmokeTests: XCTestCase {
         ui.attachWindowScreenshot("1-import-menu", to: self)
         #if os(macOS)
             // The open panel opens and closes again. No screenshot of it, nor is the Photos picker opened: both
-            // show the Mac's own files and photo library (maintainer decision on #4, 2026-11-07).
+            // show the Mac's own files and photo library (maintainer decision on pklnx/dokumentum-legacy#4, 2026-11-07).
             files.click()
             let panel = ui.app.sheets.firstMatch
             XCTAssertTrue(panel.waitForExistence(timeout: 20), "no open panel")
@@ -90,7 +90,7 @@ final class ImportSmokeTests: XCTestCase {
         #else
             // The Photos picker runs in another process, but its elements are in the app's tree. It opens and closes
             // again; no photo is picked. The simulator's library is shared and its cells' labels follow the photo, its
-            // date and the language, so a pick would depend on all three (#73, part 2). The pick, cleanup and Save
+            // date and the language, so a pick would depend on all three (pklnx/dokumentum-legacy#73, part 2). The pick, cleanup and Save
             // are covered by `ScanSmokeTests` through `-UITestCleanupSynthetic`.
             photos.tap()
             // The picker covers the "+" button: it stops being hittable, and the picker's own close button appears.

@@ -3,7 +3,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The info panel's title draft (`TitleDraft`, review A of #57): only a draft the user changed is saved, so an
+/// The info panel's title draft (`TitleDraft`, review A of pklnx/dokumentum-legacy#57): only a draft the user changed is saved, so an
 /// untouched draft that is older than the store never reverts a rename from the other device.
 struct TitleDraftTests {
     private let a = UUID()

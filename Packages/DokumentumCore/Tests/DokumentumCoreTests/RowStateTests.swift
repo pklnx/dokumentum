@@ -62,7 +62,7 @@ struct RowStateTests {
         }
     }
 
-    /// The rule fields (#10) are captured with their values, so a rule edited in a background writer's window shows
+    /// The rule fields (pklnx/dokumentum-legacy#10) are captured with their values, so a rule edited in a background writer's window shows
     /// as a changed row: for a tag, a correspondent and a document type, the captured row holds the record's mode
     /// and pattern, and changing either changes the row.
     @Test func theRuleFieldsAreCapturedWithTheirValues() throws {
@@ -100,7 +100,7 @@ struct RowStateTests {
         #expect(try metadataRule(RowState.capture(type)) == ["", #"IBAN\s*DE\d{20}"#])
     }
 
-    /// The copy-order token (#335, V5) is captured with its value for a document, a tag, a correspondent and a
+    /// The copy-order token (pklnx/dokumentum-legacy#335, V5) is captured with its value for a document, a tag, a correspondent and a
     /// document type, so a whole-row save backs off when another context changed the row's token; each token alone
     /// changes its row.
     @Test func theTiebreakerIsCapturedWithItsValue() throws {
@@ -138,7 +138,7 @@ struct RowStateTests {
         #expect(RowState.capture(type) != typeBefore)
     }
 
-    /// The deadline fields (#12, part 1) are captured with their values, so a deadline set, moved, labelled, done or
+    /// The deadline fields (pklnx/dokumentum-legacy#12, part 1) are captured with their values, so a deadline set, moved, labelled, done or
     /// dismissed in a background writer's window shows as a changed row and the writer's whole-row save backs off
     /// instead of writing the old deadline back. Each field is changed alone, and each change alone changes the row.
     @Test func theDeadlineFieldsAreCapturedWithTheirValues() throws {
@@ -180,7 +180,7 @@ struct RowStateTests {
         #expect(edited.deadlineDoneAt == nil)
     }
 
-    /// The notes, the favorite flag and the archive serial number (#14, part 1) are captured with their values, so an
+    /// The notes, the favorite flag and the archive serial number (pklnx/dokumentum-legacy#14, part 1) are captured with their values, so an
     /// edit of one of them in a background writer's window shows as a changed row and the writer's whole-row save backs
     /// off instead of writing the old value back. Each field is changed alone, and each change alone changes the row.
     @Test func theNoteFavoriteAndSerialNumberAreCapturedWithTheirValues() throws {

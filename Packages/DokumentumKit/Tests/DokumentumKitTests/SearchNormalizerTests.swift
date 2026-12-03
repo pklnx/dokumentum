@@ -2,7 +2,7 @@ import DokumentumKit
 import Testing
 
 /// Pinned outputs: `kit-linux` runs them too, so a difference between Apple's and Linux Foundation fails CI
-/// instead of shipping (plan of #7, T4).
+/// instead of shipping (plan of pklnx/dokumentum-legacy#7, T4).
 struct SearchNormalizerTests {
     @Test(arguments: [
         ("Straße", "strasse"),

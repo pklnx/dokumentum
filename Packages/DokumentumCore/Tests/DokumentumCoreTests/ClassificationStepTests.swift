@@ -9,7 +9,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The classification step of the processing queue (#8, part 1) with a stub classifier: the text step hands on to
+/// The classification step of the processing queue (#1, part 1) with a stub classifier: the text step hands on to
 /// it, it fills only empty fields, its write never overwrites an edit on this store, and every row of its outcome
 /// table. Tests wait for reports, checkpoints and signals.
 struct ClassificationStepTests {
@@ -89,7 +89,7 @@ struct ClassificationStepTests {
         #expect(try store.classified(waiting).stateRaw == "done")
     }
 
-    /// Review A N-c of #146: the cut-off is recorded when the queue is set up, not at its first run. A document
+    /// Review A N-c of pklnx/dokumentum-legacy#146: the cut-off is recorded when the queue is set up, not at its first run. A document
     /// imported after the app created its queue but before the first run (the share queue draining at launch) is
     /// classified.
     @Test func aDocumentImportedBeforeTheFirstRunOfTheLaunchIsClassified() async throws {
@@ -322,9 +322,9 @@ struct ClassificationStepTests {
         #expect(row.stateRaw == "done")
     }
 
-    /// A record the write links, renamed in the write's window by another save (review A B1 of #146): the write
+    /// A record the write links, renamed in the write's window by another save (review A B1 of pklnx/dokumentum-legacy#146): the write
     /// backs off, and **the rename stays stored**. Without the record's row in the check, the write's stale copy of
-    /// that row would be saved back whole and undo the rename (#56). One case per kind the write links.
+    /// that row would be saved back whole and undo the rename (pklnx/dokumentum-legacy#56). One case per kind the write links.
     @Test(arguments: [MetadataKind.correspondent, .documentType, .tag])
     func aRenameOfALinkedRecordInTheWindowBacksOffAndTheRenameStays(kind: MetadataKind) async throws {
         let store = try ProcessingStore()
@@ -858,13 +858,13 @@ struct ClassificationStepTests {
 
         let row = try store.classified(id)
         #expect(row.title == "Abrechnung")
-        #expect(row.correspondent == nil, "no stash: the document never had a text write on this device (#11)")
-        // Not the invented 1900: the date the text says, which detection fills after the classifier (#11, Q3).
+        #expect(row.correspondent == nil, "no stash: the document never had a text write on this device (pklnx/dokumentum-legacy#11)")
+        // Not the invented 1900: the date the text says, which detection fills after the classifier (pklnx/dokumentum-legacy#11, Q3).
         #expect(row.documentDate == billDate)
         #expect(try store.correspondents().isEmpty)
     }
 
-    // MARK: Fix round 1 of #146
+    // MARK: Fix round 1 of pklnx/dokumentum-legacy#146
 
     /// Review B1: a request that throws `notReady` while the availability says `available` (assets gone mid-request).
     /// Within the claim's 6 hours the model is asked at most once per `notReadyRetry`; at the claim's end the document

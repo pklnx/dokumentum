@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 
 @testable import DokumentumCore
 
-/// The invisible text layer (#6, part 3; plan Approach 2 with Revision 1, B1, N5, R1-N1). The stage runs with a stub
+/// The invisible text layer (pklnx/dokumentum-legacy#6, part 3; plan Approach 2 with Revision 1, B1, N5, R1-N1). The stage runs with a stub
 /// recogniser whose lines have boxes. Every "no rewrite" case expects the stored file **byte-identical** and the text
 /// in `DocumentText`; every PDF is written in the test (`TestPDF`), never read from disk.
 struct TextLayerTests {
@@ -102,7 +102,7 @@ struct TextLayerTests {
             Issue.record("not layered: \(try layer(data))")
             return
         }
-        // Its Info (Quartz's Producer and dates in `Z00'00'`) exactly as it was, plus the marker (B1 of PR #134).
+        // Its Info (Quartz's Producer and dates in `Z00'00'`) exactly as it was, plus the marker (B1 of PR pklnx/dokumentum-legacy#134).
         #expect(try Self.info(layered) == TextLayer.markedInfo(try Self.info(data)))
     }
 
@@ -112,7 +112,7 @@ struct TextLayerTests {
         return try #require(TextLayer.info(of: document))
     }
 
-    /// B1 of PR #134: every Info entry keeps its type and exact value through the rewrite (PDFKit alone turns
+    /// B1 of PR pklnx/dokumentum-legacy#134: every Info entry keeps its type and exact value through the rewrite (PDFKit alone turns
     /// Keywords into an array, writes dates in this device's time zone and booleans as integers).
     @Test(arguments: [
         "/Keywords (Rechnung; Steuer 2026, wichtig)",
@@ -265,7 +265,7 @@ struct TextLayerTests {
             name: "a non-embedded font",
             pdf: TestPDF.makeRaw(pages: [.standardFontText("Rechnung Nummer 2026-0042"), .bar()]),
             reason: .nonEmbeddedFont(page: 0)),
-        // An Info entry the rewrite cannot carry exactly (B1 of PR #134).
+        // An Info entry the rewrite cannot carry exactly (B1 of PR pklnx/dokumentum-legacy#134).
         Kept(
             name: "a stream in the Info dictionary",
             pdf: TestPDF.makeRaw(
@@ -339,7 +339,7 @@ struct TextLayerTests {
                 == .kept(.guardFailed(.attributes)))
     }
 
-    /// N-1 of PR #134's review B: a stage cancelled during the layer stops after the page it is on and throws.
+    /// N-1 of PR pklnx/dokumentum-legacy#134's review B: a stage cancelled during the layer stops after the page it is on and throws.
     @Test func aCancelledStageStopsTheLayerAfterItsPage() async throws {
         let source = TestPDF.makeImageOnly(pages: [["a"], ["b"], ["c"]])
         let layerReports = ProgressCounter()
@@ -411,7 +411,7 @@ struct TextLayerTests {
         // The same rewrite (rotation, attributes, marker from the source), drawn from a copy whose text page is blank.
         let withoutText = TestPDF.make(contents: [.blank, .image(Self.lines)])
         // `rewrite` carries the Info of the PDF it draws from, and Quartz stamps CreationDate and ModDate to the
-        // second, so the copy's dates can differ from the source's (#148): the rewrite gets the source's Info back.
+        // second, so the copy's dates can differ from the source's (pklnx/dokumentum-legacy#148): the rewrite gets the source's Info back.
         let sourceInfo = TextLayer.markedInfo(try Self.info(source))
         let textLayer = TextLayer { data in
             guard let original = PDFDocument(data: source), let drawn = TextLayer.cgDocument(withoutText),

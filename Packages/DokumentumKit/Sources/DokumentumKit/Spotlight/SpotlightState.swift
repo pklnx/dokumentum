@@ -1,10 +1,10 @@
 import Foundation
 import Synchronization
 
-/// What this device has given Spotlight (#13, plan §3, T3, T4): per device and never synced. Its fingerprints are written
+/// What this device has given Spotlight (pklnx/dokumentum-legacy#13, plan §3, T3, T4): per device and never synced. Its fingerprints are written
 /// only after a batch ended successfully (and before a full pass's first batch, as a reset), so they list exactly what
 /// Spotlight has for certain. `inFlight` lists what Spotlight may have besides: the identifiers of a batch that was
-/// begun and has not ended successfully (#231 review A, N1).
+/// begun and has not ended successfully (pklnx/dokumentum-legacy#231 review A, N1).
 public struct SpotlightState: Codable, Sendable, Equatable {
     /// Where the persistent history was read up to, as the store's encoded `DefaultHistoryToken`.
     public enum HistoryPosition: Codable, Sendable, Hashable {
@@ -34,7 +34,7 @@ public struct SpotlightState: Codable, Sendable, Equatable {
     /// in between): the header does not say that their items were not journaled, so Spotlight may have them without a
     /// fingerprint. Written before each batch begins, cleared for a batch once it ended successfully; every pass asks for
     /// them again (`requested`), so each is pushed when its document is live and deleted otherwise. `nil` when empty
-    /// (and in a state written before #231).
+    /// (and in a state written before pklnx/dokumentum-legacy#231).
     public var inFlight: [String]?
 
     public init(

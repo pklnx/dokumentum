@@ -5,7 +5,7 @@ import Foundation
     import VisionKit
 #endif
 
-/// How "Scan…" works in this launch, if at all (#5, part 2): with the camera where VisionKit supports it (an
+/// How "Scan…" works in this launch, if at all (pklnx/dokumentum-legacy#5, part 2): with the camera where VisionKit supports it (an
 /// iPhone, never the simulator), never on the Mac. Debug builds with `-UITestScanSynthetic YES` on an
 /// in-memory store import rendered pages instead of opening the camera.
 enum ScanAvailability: Equatable {

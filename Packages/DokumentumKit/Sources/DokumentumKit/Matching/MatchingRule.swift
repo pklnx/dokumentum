@@ -1,9 +1,9 @@
 import Foundation
 
-// Matching rules (#10, part 1b; plan of #10, Approach 2): a tag's, correspondent's or document type's rule decides
+// Matching rules (pklnx/dokumentum-legacy#10, part 1b; plan of pklnx/dokumentum-legacy#10, Approach 2): a tag's, correspondent's or document type's rule decides
 // from a document's text whether that record is set. Foundation only, so `kit-linux` tests it too.
 
-/// The limits of matching (plan of #10, T6 and T8). Constants: nothing is stored per device.
+/// The limits of matching (plan of pklnx/dokumentum-legacy#10, T6 and T8). Constants: nothing is stored per device.
 public enum MatchingLimits {
     /// The longest pattern the editor saves, in characters; a longer one that arrives by sync is skipped.
     public static let patternLength = 1_000
@@ -34,7 +34,7 @@ public struct MatchingRule: Sendable, Hashable {
     }
 }
 
-/// What the rules decide for one document (plan of #10, Approach 2).
+/// What the rules decide for one document (plan of pklnx/dokumentum-legacy#10, Approach 2).
 ///
 /// - A correspondent or type only when exactly one record of that kind matches; with several the field stays
 ///   empty and the kind is in `ambiguous` (P2, maintainer), so detection or the classifier may fill it.

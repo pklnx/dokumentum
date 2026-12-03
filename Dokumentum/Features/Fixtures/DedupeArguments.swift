@@ -3,13 +3,13 @@
     import DokumentumKit
     import Foundation
 
-    /// The dedupe's Debug launch arguments (#281, part 3c, #363; plan rev 4 on #337, 1.3 and 4.5), for the device check
+    /// The dedupe's Debug launch arguments (#32, part 3c, pklnx/dokumentum-legacy#363; plan rev 4 on #38, 1.3 and 4.5), for the device check
     /// on two devices. Release builds do not contain them: a Release launch takes `DedupeLaunch.release`,
     /// seven days and the CloudKit switch off (`DedupeGate.cloudKitAllowedInRelease`), whatever it is passed.
     /// - `-DedupeSettleMinutes <n>`: the settle in minutes instead of seven days, modelled on `-TrashRetentionMinutes`.
     ///   Only a finite number of at least one second (`minimumSettle`) counts; anything less is rejected and the launch
-    ///   keeps seven days (#363: a settle of zero would release every group at the first import; N7 of the second review
-    ///   of #384: a tiny positive value can add nothing to a `Date`, so it would be that zero unseen).
+    ///   keeps seven days (pklnx/dokumentum-legacy#363: a settle of zero would release every group at the first import; N7 of the second review
+    ///   of pklnx/dokumentum-legacy#384: a tiny positive value can add nothing to a `Date`, so it would be that zero unseen).
     /// - `-DedupeOnCloudKit`: the CloudKit switch (N20) on, so `.importGate` may delete after the settle.
     enum DedupeArguments {
         static let settleArgument = "-DedupeSettleMinutes"

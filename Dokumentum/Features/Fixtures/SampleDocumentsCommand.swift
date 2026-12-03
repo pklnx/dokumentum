@@ -3,7 +3,7 @@
     import SwiftData
     import SwiftUI
 
-    // The debug command "Add Sample Documents" (plan of #3, part 2): the Mac's Debug menu and a toolbar
+    // The debug command "Add Sample Documents" (plan of pklnx/dokumentum-legacy#3, part 2): the Mac's Debug menu and a toolbar
     // menu in the iPhone's sidebar. Debug builds only; its texts are English and `verbatim`, outside the
     // catalog.
 
@@ -28,14 +28,14 @@
     }
 
     /// Offers the command to the window's views and menus. A store that syncs gets a confirmation first: a
-    /// Debug build talks to CloudKit Development only, and the data is synthetic (#2, P2).
+    /// Debug build talks to CloudKit Development only, and the data is synthetic (pklnx/dokumentum-legacy#2, P2).
     struct SampleDocumentsCommand: ViewModifier {
         @Environment(\.modelContext) private var context
         @State private var isConfirming = false
 
         /// Whether the store syncs, so the command asks first.
         let asksFirst: Bool
-        /// Whether the launch allows it: `false` on a refused launch (#54, PR B), whose store is not the archive.
+        /// Whether the launch allows it: `false` on a refused launch (pklnx/dokumentum-legacy#54, PR B), whose store is not the archive.
         var allowsExternalWork = true
 
         func body(content: Content) -> some View {
@@ -87,7 +87,7 @@
                 }
                 .accessibilityIdentifier(AccessibilityID.debugAddSampleDocuments)
                 .disabled(addSampleDocuments == nil)
-                // The Sync lab (#31, part 2), as a sheet.
+                // The Sync lab (pklnx/dokumentum-legacy#31, part 2), as a sheet.
                 Button {
                     showSyncLab?()
                 } label: {
@@ -120,7 +120,7 @@
                     Text(verbatim: "Add Sample Documents")
                 }
                 .disabled(addSampleDocuments == nil)
-                // The search benchmark (#7, part 2) on its own in-memory store, never the window's.
+                // The search benchmark (pklnx/dokumentum-legacy#7, part 2) on its own in-memory store, never the window's.
                 Button {
                     runSearchBenchmark?()
                 } label: {
@@ -128,7 +128,7 @@
                 }
                 .disabled(runSearchBenchmark == nil)
                 Divider()
-                // The Sync lab (#31, part 2), in a window of its own.
+                // The Sync lab (pklnx/dokumentum-legacy#31, part 2), in a window of its own.
                 Button {
                     openWindow(id: SyncLabWindow.id)
                 } label: {

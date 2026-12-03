@@ -4,7 +4,7 @@
     import Foundation
     import SwiftData
 
-    /// `-UITestRefusedStore <tooNew|incompatible|unreadable>` (Debug builds only; #54, PR B), together with
+    /// `-UITestRefusedStore <tooNew|incompatible|unreadable>` (Debug builds only; pklnx/dokumentum-legacy#54, PR B), together with
     /// `-UITestLocalStore <name>`: the launch's temporary store file is one that the downgrade guard refuses with that
     /// reason, so the refused screen shows through the real gate. Written after `UITestLocalStore.removeFolder` has
     /// emptied the folder and before the store opens (`DokumentumApp.openStore`). The folder is in the app's temporary
@@ -38,7 +38,7 @@
         ///
         /// A folder at a live path is refused first (`LiveStorePathRefused`), in every run: this is fixture code, which
         /// must never write where the archive lives, a UI-test launch included. On the launch path the folder is the
-        /// validated temporary folder (`UITestLocalStore.folder`), so the call never refuses there (#54, item 8).
+        /// validated temporary folder (`UITestLocalStore.folder`), so the call never refuses there (pklnx/dokumentum-legacy#54, item 8).
         static func write(reason: StoreRefused.Reason, in folder: URL) throws {
             try ArchiveStore.refuseLiveStorePath(
                 folder.appending(path: "Dokumentum.store"), isRunningTests: true)

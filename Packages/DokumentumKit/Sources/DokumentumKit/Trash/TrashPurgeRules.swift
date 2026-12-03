@@ -1,6 +1,6 @@
 import Foundation
 
-/// Whether, and with which condition, a launch's purge may delete (#16, part 1b; plan §2, B1 and N4). Core decides it
+/// Whether, and with which condition, a launch's purge may delete (pklnx/dokumentum-legacy#16, part 1b; plan §2, B1 and N4). Core decides it
 /// once per launch from the store choice and the store that opened (`TrashPurgeMode.decide` in DokumentumCore); a test
 /// run, an in-memory store and every `-UITest*` launch start no purge at all.
 public enum TrashPurgeMode: String, Hashable, Sendable, CaseIterable {
@@ -93,7 +93,7 @@ extension TrashRetention {
     }
 
     /// How long after a document's purge time an import must have started to open the gate (N2): one hour, or the
-    /// override's interval, so #155's T-D runs in minutes.
+    /// override's interval, so pklnx/dokumentum-legacy#155's T-D runs in minutes.
     public var gateMargin: TimeInterval {
         switch period {
         case .days: Self.importGateMargin
@@ -107,14 +107,14 @@ extension TrashRetention {
         max(deletedAt, firstSeen).addingTimeInterval(periodInterval + graceInterval)
     }
 
-    /// The Debug override `-TrashRetentionMinutes <n>` (#155's case T-D): expiry, grace and margin of `n` minutes
+    /// The Debug override `-TrashRetentionMinutes <n>` (pklnx/dokumentum-legacy#155's case T-D): expiry, grace and margin of `n` minutes
     /// each. Only the app's Debug builds create it.
     public static func minutes(_ minutes: Double) -> TrashRetention {
         TrashRetention(.interval(minutes * 60))
     }
 }
 
-/// The purge's decision (#16, part 1b; plan §1 and §2), pure: the clock, the sightings, the mode and the gate's import
+/// The purge's decision (pklnx/dokumentum-legacy#16, part 1b; plan §1 and §2), pure: the clock, the sightings, the mode and the gate's import
 /// start are inputs. A row is due when
 /// - its purge time (`TrashRetention.purgeTime(deletedAt:firstSeen:)`) has passed by `now`, and
 /// - the mode allows it: `.noGate` always; `.importGate` only when the last successful import of this store started

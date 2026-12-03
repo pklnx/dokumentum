@@ -1,6 +1,6 @@
 import Foundation
 
-/// A tapped Spotlight result (#13, part 2; plan §4): the system hands the app an `NSUserActivity` of type
+/// A tapped Spotlight result (pklnx/dokumentum-legacy#13, part 2; plan §4): the system hands the app an `NSUserActivity` of type
 /// `CSSearchableItemActionType` whose `userInfo` holds the item's identifier (the document's `instanceID`) under
 /// `CSSearchableItemActivityIdentifier`. The two values are written out here, so this file does not import CoreSpotlight
 /// (`SystemSpotlightIndex` is the only file that does); `SystemSpotlightIndexMappingTests` checks them against the

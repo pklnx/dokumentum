@@ -6,7 +6,7 @@
     import ImageIO
     import UniformTypeIdentifiers
 
-    /// `-UITestCleanupSynthetic YES` (Debug builds only, #5, part 3): "Photos…" in the "+" menu opens the photo
+    /// `-UITestCleanupSynthetic YES` (Debug builds only, pklnx/dokumentum-legacy#5, part 3): "Photos…" in the "+" menu opens the photo
     /// cleanup with two rendered "photographed" pages (`SyntheticPhotographedPage`) instead of the system's Photos
     /// picker, through `ImportController.importPhotos` like picked photos. So a UI test goes menu → cleanup →
     /// importer → Inbox without the Photos library. Honoured only with an in-memory store (`-UITestEmptyStore`,

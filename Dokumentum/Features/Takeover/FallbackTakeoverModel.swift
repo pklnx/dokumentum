@@ -7,7 +7,7 @@ import Synchronization
 
 /// A model whose import gate (P8) follows the repair's CloudKit import events: the backup import and the take-over of
 /// the second fallback. `ArchiveImportWiring.follow` refreshes every one of them from the one closure the repair holds
-/// (#54 item 11, N1).
+/// (pklnx/dokumentum-legacy#54 item 11, N1).
 @MainActor
 protocol ImportGateFollowing: AnyObject {
     func refreshGate()
@@ -15,7 +15,7 @@ protocol ImportGateFollowing: AnyObject {
 
 extension ArchiveImportModel: ImportGateFollowing {}
 
-/// The take-over of the second fallback in the app (#54 item 11, part 2; plan §3): the bar at the top of the document
+/// The take-over of the second fallback in the app (pklnx/dokumentum-legacy#54 item 11, part 2; plan §3): the bar at the top of the document
 /// list that offers the documents of `Dokumentum-local.store` that are not in the main archive, takes them over with
 /// its progress and Cancel, and ends with its result. The app holds at most one, created for the eligible launches
 /// only (`FallbackTakeoverLaunch.kind`), so one take-over runs at a time and every window shows the same one.
@@ -79,12 +79,12 @@ final class FallbackTakeoverModel: ImportGateFollowing {
         var allowsRelease: Bool
         /// The current iCloud account (the CloudKit user's record name) as each pass starts, `nil` while it is not known
         /// or not available: a syncing archive's gate counts both exports under one account (the amendment for N2 of the
-        /// review of #438).
+        /// review of pklnx/dokumentum-legacy#438).
         var account: @Sendable () async -> String? = { nil }
     }
 
     /// The account a release pass goes by: the CloudKit user of the monitor's latest applied answer while the account
-    /// is available, else none; never an earlier answer's user (D2 of the delta review of #438).
+    /// is available, else none; never an earlier answer's user (D2 of the delta review of pklnx/dokumentum-legacy#438).
     static func currentAccount(_ monitor: CloudSyncMonitor?) -> String? {
         guard let monitor, monitor.status.accountState == .available else { return nil }
         return monitor.currentUserRecordID
@@ -172,7 +172,7 @@ final class FallbackTakeoverModel: ImportGateFollowing {
         /// iCloud is restricted, off, or cannot be reached: "iCloud is not available."
         case unavailable
         /// A backup import or export is busy (`isExcluded`): "Close the archive import first." The same line for the
-        /// export (maintainer decision of 2026-11-24 on #433).
+        /// export (maintainer decision of 2026-11-24 on pklnx/dokumentum-legacy#433).
         case busy
     }
 

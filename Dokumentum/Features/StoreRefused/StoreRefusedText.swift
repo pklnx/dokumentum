@@ -1,7 +1,7 @@
 import DokumentumCore
 import Foundation
 
-/// The words of the refused-store screen (#54, item 1, PR B), from the catalog, in English and German. The texts are
+/// The words of the refused-store screen (pklnx/dokumentum-legacy#54, item 1, PR B), from the catalog, in English and German. The texts are
 /// the maintainer's to approve (the PR lists them).
 enum StoreRefusedText {
     static func title(_ reason: StoreRefused.Reason) -> LocalizedStringResource {

@@ -1040,7 +1040,7 @@
       }
     },
     "ASN" : {
-      "comment" : "Info panel: the visible label of the archive serial number's row, the same in every language (#14, part 3; maintainer decision on the screenshots of #259: the full name wrapped onto two lines on the Mac and the iPhone). The row's name to VoiceOver is the key Archive Serial Number.",
+      "comment" : "Info panel: the visible label of the archive serial number's row, the same in every language (pklnx/dokumentum-legacy#14, part 3; maintainer decision on the screenshots of pklnx/dokumentum-legacy#259: the full name wrapped onto two lines on the Mac and the iPhone). The row's name to VoiceOver is the key Archive Serial Number.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1051,7 +1051,7 @@
       }
     },
     "ASN %@" : {
-      "comment" : "A document's archive serial number as the list row and the info panel show it, e.g. ASN 42 (#14, part 3). The argument is the number, without grouping.",
+      "comment" : "A document's archive serial number as the list row and the info panel show it, e.g. ASN 42 (pklnx/dokumentum-legacy#14, part 3). The argument is the number, without grouping.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1062,7 +1062,7 @@
       }
     },
     "ASN %@ is already used by “%@”." : {
-      "comment" : "Info panel, under the number field: the typed archive serial number is another document's; the number, then that document's title (#14, part 3).",
+      "comment" : "Info panel, under the number field: the typed archive serial number is another document's; the number, then that document's title (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1079,7 +1079,7 @@
       }
     },
     "ASN %@ is also used by “%@”. Assign the next number to one of them." : {
-      "comment" : "Info panel, under the number field: another document has the same archive serial number (given out on two devices); the number, then that document's title (#14, part 3).",
+      "comment" : "Info panel, under the number field: another document has the same archive serial number (given out on two devices); the number, then that document's title (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1096,7 +1096,7 @@
       }
     },
     "ASN %@ is still reserved by a document whose time in the Trash has run out. The number becomes free once that document is deleted permanently, which happens automatically." : {
-      "comment" : "Info panel, under the number field: the typed archive serial number belongs to a document that has left the Trash but is not deleted yet (#14, part 3; Q8).",
+      "comment" : "Info panel, under the number field: the typed archive serial number belongs to a document that has left the Trash but is not deleted yet (pklnx/dokumentum-legacy#14, part 3; Q8).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1173,7 +1173,7 @@
       }
     },
     "Add to Favorites" : {
-      "comment" : "The detail's toolbar star: makes the open document a favorite (#14, part 3).",
+      "comment" : "The detail's toolbar star: makes the open document a favorite (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1421,7 +1421,7 @@
       }
     },
     "Archive Serial Number" : {
-      "comment" : "Info panel: the archive serial number's name to VoiceOver: the row's field's and its menu's (#14, part 3). The visible label of the row is the key ASN (maintainer decision on #259).",
+      "comment" : "Info panel: the archive serial number's name to VoiceOver: the row's field's and its menu's (pklnx/dokumentum-legacy#14, part 3). The visible label of the row is the key ASN (maintainer decision on pklnx/dokumentum-legacy#259).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1432,7 +1432,7 @@
       }
     },
     "Assign Next Number" : {
-      "comment" : "Info panel: gives the document the highest archive serial number in the archive plus one (#14, part 3).",
+      "comment" : "Info panel: gives the document the highest archive serial number in the archive plus one (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2199,7 +2199,7 @@
       }
     },
     "Enter a number from 1 to %lld." : {
-      "comment" : "Info panel, under the number field: the typed archive serial number is not a number in the range, or none is left above the highest; the argument is the highest number (#14, part 3).",
+      "comment" : "Info panel, under the number field: the typed archive serial number is not a number in the range, or none is left above the highest; the argument is the highest number (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2375,7 +2375,7 @@
       }
     },
     "Favorite" : {
-      "comment" : "Info panel: the switch that makes the document a favorite (#14, part 3).",
+      "comment" : "Info panel: the switch that makes the document a favorite (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2386,7 +2386,7 @@
       }
     },
     "Favorites" : {
-      "comment" : "The favorites (#14, part 3): the sidebar row, the Go menu item (⌘5) and the search chip.",
+      "comment" : "The favorites (pklnx/dokumentum-legacy#14, part 3): the sidebar row, the Go menu item (⌘5) and the search chip.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3736,7 +3736,7 @@
       }
     },
     "Processing documents" : {
-      "comment" : "Title of the system's progress for background processing (iPhone), shown after an import or scan on this device (P3 of #6).",
+      "comment" : "Title of the system's progress for background processing (iPhone), shown after an import or scan on this device (P3 of pklnx/dokumentum-legacy#6).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3835,7 +3835,7 @@
       }
     },
     "Remove Number" : {
-      "comment" : "Info panel, the archive serial number's menu: removes the document's number (#14, part 3).",
+      "comment" : "Info panel, the archive serial number's menu: removes the document's number (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3857,7 +3857,7 @@
       }
     },
     "Remove from Favorites" : {
-      "comment" : "The detail's toolbar star: the open document is a favorite; removes it from the favorites (#14, part 3).",
+      "comment" : "The detail's toolbar star: the open document is a favorite; removes it from the favorites (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4233,7 +4233,7 @@
       }
     },
     "Suggestions" : {
-      "comment" : "Settings: the section header of the metadata suggestions (#8).",
+      "comment" : "Settings: the section header of the metadata suggestions (#1).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4560,7 +4560,7 @@
       }
     },
     "The number could not be saved." : {
-      "comment" : "Info panel, under the number field: saving the archive serial number failed (#14, part 3).",
+      "comment" : "Info panel, under the number field: saving the archive serial number failed (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5096,7 +5096,7 @@
       }
     },
     "Views" : {
-      "comment" : "Sidebar section: the saved views (#15).",
+      "comment" : "Sidebar section: the saved views (pklnx/dokumentum-legacy#15).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5228,7 +5228,7 @@
       }
     },
     "favorite" : {
-      "comment" : "VoiceOver: a document row's sentence ends with this for a favorite (#14, part 3).",
+      "comment" : "VoiceOver: a document row's sentence ends with this for a favorite (pklnx/dokumentum-legacy#14, part 3).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5316,7 +5316,7 @@
       }
     },
     "iCloud storage is full: new documents are not uploaded" : {
-      "comment" : "Sidebar footer (sync status, #31): CloudKit reported that the iCloud storage is full.",
+      "comment" : "Sidebar footer (sync status, pklnx/dokumentum-legacy#31): CloudKit reported that the iCloud storage is full.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

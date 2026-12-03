@@ -2,13 +2,13 @@ import DokumentumKit
 import Foundation
 import Synchronization
 
-// The pieces of one stage run in `ProcessingQueue` (#97 points 3 and 4, N1 in the plan of #6): the outcome that the
+// The pieces of one stage run in `ProcessingQueue` (pklnx/dokumentum-legacy#97 points 3 and 4, N1 in the plan of pklnx/dokumentum-legacy#6): the outcome that the
 // stage, the stall watchdog and `interruptNow()` race for, the watchdog, and the record of stages the queue let go.
 
 /// How one stage run ended for the queue.
 enum StageOutcome: Sendable {
     case returned(ProcessingResult)
-    /// The classification stage answered (#8).
+    /// The classification stage answered (#1).
     case suggested(ClassificationSuggestion)
     case threw(any Error)
     /// No progress for the stall timeout: the stage was cancelled and left behind.
@@ -102,7 +102,7 @@ final class StallWatchdog: Sendable {
 }
 
 /// The stage the queue waits for, and the stages it let go that have not returned yet (N1). One job at a time,
-/// across both kinds of stage (the text stage and the classification stage, #8 T6): before a stage starts, every stage cancelled by `interruptNow()` has returned (it stops after its current
+/// across both kinds of stage (the text stage and the classification stage, #1 T6): before a stage starts, every stage cancelled by `interruptNow()` has returned (it stops after its current
 /// page), and at most one stage abandoned after a timeout is still alive. A stage that never returns therefore
 /// blocks the next stage, never more than one extra job runs, and the run that would leave two abandoned stages ends
 /// as `stalled`.
@@ -114,7 +114,7 @@ final class StageTracker: Sendable {
     struct Current: Sendable {
         let id: UInt64
         let attempt: ProcessingFailures.Attempt
-        /// The counter the attempt was counted in (the text step's or the classification step's, #8): a refund
+        /// The counter the attempt was counted in (the text step's or the classification step's, #1): a refund
         /// goes there.
         let counter: ProcessingFailures
         let outcome: FirstOutcome
@@ -152,7 +152,7 @@ final class StageTracker: Sendable {
     /// Whether the queue holds a stage of `document`: from `begin` until the queue has handled its outcome
     /// (`finish`, `abandonAfterTimeout`, `interruptCurrent`, `cancelBeforeStart`), all on the queue's actor. Not
     /// `ended`: the stage's task sets that before the queue resumes, and in that gap the queue still writes the stage's
-    /// result (review N1 of #135).
+    /// result (review N1 of pklnx/dokumentum-legacy#135).
     func isRunning(document: UUID) -> Bool {
         state.withLock { state in
             state.current?.attempt.document == document
@@ -187,7 +187,7 @@ final class StageTracker: Sendable {
                         return
                     }
                     // Visible in the field: a stage that ignores its cancellation and never returns blocks every
-                    // later run until the app is relaunched (review N3 of #120).
+                    // later run until the app is relaunched (review N3 of pklnx/dokumentum-legacy#120).
                     Log.processing.notice(
                         """
                         Processing waits for stages that were let go: interrupted \

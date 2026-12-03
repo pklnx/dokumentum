@@ -2,11 +2,11 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The regular-expression guard (plan of #10, T8, review N3 a): invalid patterns are skipped, never thrown or
+/// The regular-expression guard (plan of pklnx/dokumentum-legacy#10, T8, review N3 a): invalid patterns are skipped, never thrown or
 /// trapped; a catastrophic pattern stops at its budget. Every case is bounded: without the guard the catastrophic
 /// cases return after a few seconds as "no match" and fail, they never hang (26 × "a" + "!" for `(a+)+$`).
 /// A clock budget no runner's load reaches: the tests of ordinary patterns use it, so only the catastrophic cases meet
-/// a real budget (review A of #205, B4).
+/// a real budget (review A of pklnx/dokumentum-legacy#205, B4).
 let generousBudget = MatchingBudget.clock(.seconds(10))
 
 struct RegexMatcherTests {
@@ -34,7 +34,7 @@ struct RegexMatcherTests {
             RegexMatcher.firstMatch(of: Self.catastrophic, in: Self.catastrophicText, budget: .production) == .timedOut)
     }
 
-    /// N3 a, review A of #205 B4: production reads the clock, 100 ms per rule and document (counter-proof: a
+    /// N3 a, review A of pklnx/dokumentum-legacy#205 B4: production reads the clock, 100 ms per rule and document (counter-proof: a
     /// callback budget in production). Pinned as a value: a test that runs a real pattern against the real 100 ms
     /// fails on a loaded runner (it did on a CI runner, 0.188 s).
     @Test func productionIsAHundredMillisecondsOnTheClock() {

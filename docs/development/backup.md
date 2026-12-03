@@ -5,10 +5,10 @@ The other topics: [index.md](./index.md).
 
 ## Backup export
 
-#17, part 1 (#269; plan of #17, Revision 2, sections 1–3; maintainer decisions of 2026-11-16: an own format 1.0 without
+pklnx/dokumentum-legacy#17, part 1 (pklnx/dokumentum-legacy#269; plan of pklnx/dokumentum-legacy#17, Revision 2, sections 1–3; maintainer decisions of 2026-11-16: an own format 1.0 without
 a compatibility claim, trashed documents in `trash/`, folder names by date and title). The format is
 [archive-format.md](./archive-format.md); the export in the app, the Mac's read-write entitlement and the strings are
-part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by `id` #281.
+part 2 (pklnx/dokumentum-legacy#270, below); the import is "Backup import" below (pklnx/dokumentum-legacy#268), the dedupe by `id` #32.
 
 - **Kit** (`Archive/ArchiveFolder*.swift`, Foundation only, so it is tested on Linux too): the `Codable` records
   (`ArchiveManifest`, `ArchiveDocumentRecord`, `ArchiveTagRecord`, `ArchiveMetadataRecord`, `ArchiveSavedViewRecord`;
@@ -18,7 +18,7 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   `ArchiveFolder.read(at:)`, which follows chains with the repair's `MetadataChains`.
 - **Core** (`Archive/ArchiveExporter.swift`): `ArchiveExporter.export(from:into:progress:)`, `@concurrent`, reads only
   and never saves. **Memory (N1):** a first read in a fresh context takes the documents' `instanceID`s in keeper order
-  (`DocumentCopies.picks`, one per `instanceID`: the pick, #339) and the repair's assignment of unlinked files and texts
+  (`DocumentCopies.picks`, one per `instanceID`: the pick, pklnx/dokumentum-legacy#339) and the repair's assignment of unlinked files and texts
   (`RepairPlanner.relinkBlobs` over the documents and the unlinked records, per kind); then each document is fetched by
   `instanceID` in a **fresh `ModelContext`** (`autosaveEnabled = false`) with its file and text and written, inside one
   `autoreleasepool` with nothing awaited, so one PDF is in memory at a time. **Deletes during the export (N2):** a
@@ -62,7 +62,7 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   empty folder (also on the `ENOTSUP` path) and an existing `….partial` are never replaced or reused; a document
   deleted during the export; progress.
 
-**In the app** (#17, part 2, #270; plan §4):
+**In the app** (pklnx/dokumentum-legacy#17, part 2, pklnx/dokumentum-legacy#270; plan §4):
 - **The model** (`Features/Export/ArchiveExportModel.swift`): one `ArchiveExportModel` for the app
   (`DokumentumApp.archiveExport`), so one export runs at a time and every window shows it. `start(into:)` returns
   whether it started (`false` while an export runs or the import is busy; a refused start registers no second
@@ -79,11 +79,11 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   the ⌘O files panel the "Export" button; `testExportOpensTheFolderPanelOnMac` caught it), so each panel belongs to a view
   of its own (`ArchiveExportSmokeTests` opens both). Writing into the picked
   folder needs `user-selected.read-write` (see [setup.md](./setup.md), "The project").
-  The menu item acts on the key window (#353): `ArchiveExportAction` is equal to another only for the same window (it
+  The menu item acts on the key window (pklnx/dokumentum-legacy#353): `ArchiveExportAction` is equal to another only for the same window (it
   keeps the window's `ArchiveExportWindowState` itself and compares it with `===`; an address would be reused once the
   window closes). With an action that was equal to every other, the menu kept the closure it got first, and the next
   export started in the first window that had used it, not in the key one.
-- **Two windows: one export for the whole app (#293, part 1; #280, item 2; maintainer decision of 2026-11-21).** The
+- **Two windows: one export for the whole app (pklnx/dokumentum-legacy#293, part 1; pklnx/dokumentum-legacy#280, item 2; maintainer decision of 2026-11-21).** The
   phase is shared by every window, and every window shows it. `ArchiveExportWindow` has a small child view,
   `ArchiveExportPresenter`, in its `.background`: `onChange(of: model.isIdle, initial: true)` sets the window's
   `isShowingSheet` as soon as the model leaves idle, so a window opened meanwhile (⌘N) shows the running export or the
@@ -107,11 +107,11 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   running export nor a result that is still shown, and that window shows what the model has (the note while it runs). A
   panel failure is recorded only while idle, too, so it does not replace a result. If the panel answers after "Done" the
   model is idle and the folder starts an export. If the import refuses the start, the model stays idle
-  and nothing shows (maintainer decision P4 of #293). A picker failure shows its sheet in every window: one export, one
+  and nothing shows (maintainer decision P4 of pklnx/dokumentum-legacy#293). A picker failure shows its sheet in every window: one export, one
   result. One limit, stated and not changed: the self-closed sheet's `onDismiss` calls `dismiss()` after its
   animation, so a new export that another window had started and ended inside that animation would lose its result
   (only `folderWithoutPicker` in a UI test can do that).
-- **A window that already shows something (#280, review B1; plan Q3).** The export starts in any window, so its
+- **A window that already shows something (pklnx/dokumentum-legacy#280, review B1; plan Q3).** The export starts in any window, so its
   sheet can come while another window shows a sheet, an alert or a panel of its own: the import's sheet
   (`ArchiveImportWindow`), the photo cleanup and the notice of `ImportSupport`, `EmptyTrashConfirmation`, the notes
   editor (in the inspector), the matching rule's sheet, a folder panel. Measured in hosted windows: a `.sheet` on a view
@@ -126,7 +126,7 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   `testExportInAnotherWindowWaitsBehindTheImportsResult` pins the order in `LibraryRootView` itself (window 1 shows the
   import's result, window 2 starts the export, window 1 keeps `archiveImport.sheet` and shows the export's sheet after
   the import's "Done"; with `ArchiveExportWindow` moved above `ArchiveImportWindow` it fails).
-  **The reverse (#350): a presentation that arrives while the export's sheet is up.** Measured in hosted windows
+  **The reverse (pklnx/dokumentum-legacy#350): a presentation that arrives while the export's sheet is up.** Measured in hosted windows
   composed like `LibraryRootView`, and in the app: where the arriving presentation sits decides.
   - A sheet *inside* the `.inspector` modifier (`ArchiveImportWindow` sits there) is held by SwiftUI: it does not show
     while the export's sheet is up, and appears after "Done"; the same with the inspector closed and open.
@@ -150,18 +150,18 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   that is while it runs or its end is shown (`ArchiveTransferState.isExportShown`, the app's export is not idle; every
   window shows the sheet then, so ⌘O is also off while a window's export sheet waits behind its cleanup or import
   sheet). Under the export's sheet ⌘O's panel was lost and left the window's files panel stuck, and an archive import
-  started unseen. Off, not queued (maintainer decision, 2026-11-22, question 1 of #350): a queued panel would open later
+  started unseen. Off, not queued (maintainer decision, 2026-11-22, question 1 of pklnx/dokumentum-legacy#350): a queued panel would open later
   without the user asking. Empty Trash… stays on: its confirmation is held and appears after "Done" (maintainer decision, 2026-11-22,
-  question 2 of #350). Tests:
+  question 2 of pklnx/dokumentum-legacy#350). Tests:
   `ArchiveSheetClosingTests.aPhotoCleanupThatArrivesUnderTheExportsSheetWaitsForIt` (running and result shown) and
   `aShownPhotoCleanupStaysWhenAnotherWindowStartsAnExport` (hosted, with the real `ImportSupport`), and the Mac UI test
   `ArchiveExportSmokeTests.testImportItemsAreOffWhileTheExportsSheetIsUp`. Not covered: the Debug-only Run Search
   Benchmark sheet (`SearchBenchmarkPresenter`, inside the export's modifier) and the Add Sample Documents
   confirmation dialog, which can be reached from the Debug menu under the export's sheet (the dialog was not
   measured); Sync Lab… opens a window, not a sheet. The iPhone has no export sheet; nothing changes.
-  **Any sheet of the window (#368).** A files or folder panel asked for while the window shows any sheet or alert is
+  **Any sheet of the window (pklnx/dokumentum-legacy#368).** A files or folder panel asked for while the window shows any sheet or alert is
   lost the same way, and the window's panel stays stuck: no panel after the sheet closes, and "+" › Files… in that
-  window opens none either; a new window (⌘N) is not affected. Measured in a Mac UI test (plan of #368) with ⌘O under
+  window opens none either; a new window (⌘N) is not affected. Measured in a Mac UI test (plan of pklnx/dokumentum-legacy#368) with ⌘O under
   the photo cleanup, the archive import's sheet in each state (the check, the summary,
   the progress, the result), the matching rule's sheet, the notes editor, the Empty Trash… confirmation (an alert that
   macOS shows as a sheet) and the Debug-only Run Search Benchmark sheet; File › Import Archive… and Export Archive…
@@ -171,8 +171,8 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   Benchmark (Debug), the alerts (Empty Trash…, the saved views' alerts, Save View, the info panel's new name, Add
   Sample Documents in Debug) and the files and folder panels themselves. The Photos picker of "+" › Photos… was not
   measured; if macOS shows it as a sheet of the window, it counts like the others. Sync Lab… opens a window, and the
-  sync footer's detail is a popover. So the rule of #350 is extended, at the source and not queued (the maintainer's
-  decisions of 2026-11-22 on #368): File › Import Documents… (⌘O), Import Archive… and Export Archive… are off while
+  sync footer's detail is a popover. So the rule of pklnx/dokumentum-legacy#350 is extended, at the source and not queued (the maintainer's
+  decisions of 2026-11-22 on pklnx/dokumentum-legacy#368): File › Import Documents… (⌘O), Import Archive… and Export Archive… are off while
   the window shows any sheet, alert or panel of its own, the files and folder panels included, and on again when it
   closes. `WindowSheetTracking` (`Platform/WindowSheetTracking.swift`, applied in `LibraryRootView`) puts a view with
   no size into the window's background that counts the window's `willBeginSheet` and `didEndSheet` notifications
@@ -180,17 +180,17 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   read it, and the menu reads the focused window's value while one of its sheets is key. It counts rather than reading
   `attachedSheet` in the handlers, where it is still `nil`; a sheet on a sheet belongs to the sheet's window and counts
   once; a held inspector sheet or alert that is withdrawn posts nothing, and an inner sheet that takes an outer one's
-  place posts the end, then the begin (measured in the plan review of #368). The count starts from `attachedSheet`
+  place posts the end, then the begin (measured in the plan review of pklnx/dokumentum-legacy#368). The count starts from `attachedSheet`
   when the view joins a window and starts again from the new window's when it moves. `isExportShown` stays: it covers
-  the moment before a window's export sheet is on screen. Empty Trash… and the cleanup's gate of #350 are unchanged.
+  the moment before a window's export sheet is on screen. Empty Trash… and the cleanup's gate of pklnx/dokumentum-legacy#350 are unchanged.
   Tests: `WindowSheetTrackingTests` (hosted: a sheet, an alert, a sheet on a sheet, a held inspector sheet and a held
   alert withdrawn, an inner sheet that takes the outer's place, a sheet up before the view joins, a view that moves to
   another window) and the Mac UI test `MenuCommandsSmokeTests.testPanelItemsAreOffWhileTheWindowShowsASheet` (the
   photo cleanup, the archive import's result and the Empty Trash… confirmation: ⌘O under each, the three items off,
   then on after it closes, and ⌘O opens the files panel; a fourth row, the files panel itself: the three items off
-  while it is up, on after Esc, #383). Not covered: dropping files onto a window that shows a sheet
+  while it is up, on after Esc, pklnx/dokumentum-legacy#383). Not covered: dropping files onto a window that shows a sheet
   (no panel is involved), and a photo cleanup that arrives while the files panel is open (not measured).
-- **iPhone:** one scene (no iPad, no `UIApplicationSupportsMultipleScenes`), so the two-window behavior of #280 does
+- **iPhone:** one scene (no iPad, no `UIApplicationSupportsMultipleScenes`), so the two-window behavior of pklnx/dokumentum-legacy#280 does
   not apply. The settings' last section, "Backup" (`ArchiveExportSettingsSection`): "Export Archive" opens the folder
   picker (iCloud Drive or On My iPhone), then the progress with Cancel and the result in the section, its lists in
   sections of their own, and a row on what the export does. The Mac's Settings window has no such section.
@@ -202,7 +202,7 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   when the registration succeeded, with `.fail`. Started, it shows "Exporting archive" and the documents done of all.
   Its expiry cancels the export, and the task completes once the export has ended, so the partial folder is removed
   first. Refused, the export runs in the foreground only.
-  **Fast export, late launch (#280, item 1):** the registered handler keeps its request's own terminal outcome and
+  **Fast export, late launch (pklnx/dokumentum-legacy#280, item 1):** the registered handler keeps its request's own terminal outcome and
   final progress (two integers), even after the result was dismissed or another export started. A launch after success
   reports that final count once (when the total is positive), then completes with success; a failure, cancellation or
   expiry completes without success. A refused request's launch also completes without success, even if the foreground
@@ -211,14 +211,14 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   captures the owner, request and handle weakly; end clears the live handle and cancellation closure before completion.
   Registered handlers retain no report, folder URL or export closure after end.
   The late terminal branch logs exactly `Continued export late launch: <identifier> success=<true|false>` at notice
-  level (identifier and Boolean public). The real task remains the maintainer's #347 check: export a small archive on a
+  level (identifier and Boolean public). The real task remains the maintainer's #41 check: export a small archive on a
   signed iPhone build; Console shows `Continued export late launch:` for that export's `continued.…` identifier with
   `success=true`, the backup opens, and no failure notice appears. Without the line, record "not reproduced"; absence
   of a failure notice alone does not distinguish the fix from the old code. Cancel/failure before launch are pinned by
   the tests, not a timed device gesture. No new user-facing strings.
 - **Failure line** (`ArchiveExportText.failureDescription`): the system's description of the error. A folder that
   does not exist makes the exporter fail on its own `<name>.partial` directly in it; that error is shown for the
-  chosen folder instead (the system's wording and language, #280). The folder is recognised by comparing path
+  chosen folder instead (the system's wording and language, pklnx/dokumentum-legacy#280). The folder is recognised by comparing path
   components, so a folder URL with or without a trailing slash matches, and `/tmp/Export2` is not `/tmp/Export`.
   Every other error keeps its own description. The
   end lines (result, cancellation, failure) are one element each with an explicit label, their sentences joined with
@@ -233,27 +233,27 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   the result with both lists, an empty archive's result without lists, the progress and Cancel, the failure, and on the
   Mac the folder panel with its button and message and the import's ⌘O panel after it; contrast measured on the Mac (its
   sheet is not audited: an audit of a sheet covers the window it dims), the audit on the iPhone. Screenshots `export-*`.
-  On the Mac `testSecondWindowShowsTheExportAndDoneClosesBoth` (#280): the first window starts the export with `hold`,
+  On the Mac `testSecondWindowShowsTheExportAndDoneClosesBoth` (pklnx/dokumentum-legacy#280): the first window starts the export with `hold`,
   `⌘N` opens a second window, which is in front; both windows show the sheet and the progress (two of each), the note
   exists once, not in the window that started the export, and its contrast is measured, File › Export Archive… is off,
   Cancel shows the cancellation in both, and "Done" in one window closes both sheets. Screenshot
   `export-7-second-window` of the window with the note, for the string check. The test raises no window by a click on a
   place that depends on where macOS put it: the new window is in front, and `testExportInAnotherWindowWaitsBehind…`
   clicks a place of the first window's title bar that the second window's frame does not cover. The same test then starts
-  the next export from the File menu of the key window (#353): in round 2 from the second window, whose note is not
+  the next export from the File menu of the key window (pklnx/dokumentum-legacy#353): in round 2 from the second window, whose note is not
   there but in the first, and in round 3 from the first window, raised, whose note is in the second. It fails with
   `ArchiveExportAction.==` always `true` (round 2) and without the reset of `startedHere` (round 2). Cancel and Done of
   these rounds are clicked app-wide: a window can come to the front when its sheet appears, so the other window can
-  lie over the key window's button. `testImportShortcutAndImportArchiveActOnTheKeyWindow` (#353): after ⌘N, ⌘O opens
+  lie over the key window's button. `testImportShortcutAndImportArchiveActOnTheKeyWindow` (pklnx/dokumentum-legacy#353): after ⌘N, ⌘O opens
   the files panel in the second window and not in the first, and File › Import Archive… shows its sheet in the key
   window, also the next time, from the other window after "Done".
-  `⌘N` and `hold` need no panel and no file access, so no dialog appears (the spike of #280: two windows with two sheets in every run).
+  `⌘N` and `hold` need no panel and no file access, so no dialog appears (the spike of pklnx/dokumentum-legacy#280: two windows with two sheets in every run).
 - **Tests:** app host `ArchiveExportModelTests` (progress and result, Cancel, a failure, a failure in a missing
-  folder that names the chosen folder and not the exporter's `….partial` (#280), the live export read back by
+  folder that names the chosen folder and not the exporter's `….partial` (pklnx/dokumentum-legacy#280), the live export read back by
   `ArchiveFolder.read`, the result texts in English and German, the sentence for an export that iOS stopped, and
   the continued processing with the fake scheduler of `BackgroundProcessingTests`: its own identifier registered
   before its submission, progress, the expiry, `.fail`, a new identifier per export).
-  Late-launch coverage (#280, L1–L7) uses a test-local scheduler that forwards registration/submission to the strict
+  Late-launch coverage (pklnx/dokumentum-legacy#280, L1–L7) uses a test-local scheduler that forwards registration/submission to the strict
   fake and retains each accepted launch handler to deliver a recording handle: one trace proves final-report-before-
   completion, including dismissal and empty/no-progress exports; failure and cancellation stay unsuccessful; two
   exports retain their own opposite outcomes and progress; expiry waits through a held cleanup and remains unsuccessful
@@ -264,7 +264,7 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   current request or use its progress/expiry, reuse one outcome, complete during expiry, omit the expiry/identity
   guards, ignore refusals, require accepted before launch, clear current on an old submission error, or reset the
   outcome on submission return.
-  One export for the whole app (#280): a second start returns `false` and leaves the first export its folder, the import's refusal returns
+  One export for the whole app (pklnx/dokumentum-legacy#280): a second start returns `false` and leaves the first export its folder, the import's refusal returns
   `false`, a stale "Done" does not clear a running export, `isIdle` through every phase and under observation, a
   refused start asks for no second continued task, the trailing slash in the chosen folder and the folders that are
   not it, also in the live export.
@@ -273,7 +273,7 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   tests wait for the hosted view's own `.onAppear` before `dismiss()`, so the two modifiers are told apart: removing
   `.onChange` fails both dismissal tests, and an `.onAppear` that closes unconditionally fails both ("closed while it
   showed the summary/result"); removing `.onAppear` fails the idle tests. Two `NSWindow`s hosting
-  `ArchiveExportWindow` both have an `attachedSheet` while the model runs and none after "Done" (#280; removing
+  `ArchiveExportWindow` both have an `attachedSheet` while the model runs and none after "Done" (pklnx/dokumentum-legacy#280; removing
   `ArchiveExportPresenter` fails it), a four-row table pins when the note shows, and an export that another window
   starts closes no sheet, alert or inspector sheet that a window shows (`anotherWindowsExportWaitsBehind…`: the
   window's sheet stays and its `onDismiss` does not run, the export appears after it closes; the sheet's row fails with
@@ -284,12 +284,12 @@ part 2 (#270, below); the import is "Backup import" below (#268), the dedupe by 
   it pins the contract, the UI tests pin the menu), and each action keeps its window's object alive
   (`aMenuActionKeepsItsWindowObject`). `ArchiveExportModelTests` also has `panelAnswered` (macOS): while running or
   with a shown result a folder and a failure change nothing. The real sheets in two windows
-  of the running app are in `ArchiveExportSmokeTests` (above); the earlier #293 attempt, where a File menu command in
+  of the running app are in `ArchiveExportSmokeTests` (above); the earlier pklnx/dokumentum-legacy#293 attempt, where a File menu command in
   the second window showed no second sheet, does not apply: the presenter needs no command there.
 
 ## Backup import
 
-#268, part 1 (#282; plan of #268, Revision 3; maintainer decisions of 2026-11-16: P1 a present document is never
+pklnx/dokumentum-legacy#268, part 1 (pklnx/dokumentum-legacy#282; plan of pklnx/dokumentum-legacy#268, Revision 3; maintainer decisions of 2026-11-16: P1 a present document is never
 overwritten, P2 the existing record of the same name is used, P3 damaged documents are listed and the rest imported,
 P4 an equal `contentHash` under another `instanceID` is imported, P5 trashed documents are imported and purged by the
 normal rule, P8 the gate). What an import does to each record is normative in
@@ -302,8 +302,8 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   (`MetadataName.normalized`, tags top down under the record their parent ended at, the keeper-order first of several,
   tombstones on neither side matched, a mapped chain's tombstone not inserted; a tag whose parent is a mapped tombstone,
   also one in a parent cycle of a corrupt archive, goes under the record the chain ended at and is matched there by name
-  like any other, whichever of the two is older, #289); `unit(for:store:)` decides a document with its file and text by
-  the document's `instanceID` and then its `id` (#381: `StoreDocuments.ids`, an `id` with whether every entry of it is
+  like any other, whichever of the two is older, pklnx/dokumentum-legacy#289); `unit(for:store:)` decides a document with its file and text by
+  the document's `instanceID` and then its `id` (pklnx/dokumentum-legacy#381: `StoreDocuments.ids`, an `id` with whether every entry of it is
   in the Trash here, gives `anotherCopy` or `anotherCopyInTrash`, listed with `present` and `presentInTrash` and
   counted in `anotherCopies`); `groups(_:)` is the import order as groups of one `id`, each at its oldest member, with
   `isFirst` set on the plain order (`order(_:)` is the groups one after another); `filter(_:mapped:)` rewrites a saved view's filter only
@@ -318,15 +318,15 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   change the store after the summary. `unit(for:isFirst:in:claimed:)` reads the documents with the archive's
   `instanceID` or its `id` in one fetch, no blobs (by `instanceID` first, so a store row with the archive's
   `instanceID` under another `id` is present), and takes the trash state from the picks (`DocumentCopies`). **A group
-  of one `id`** (#381) is one synchronous step (`decide`, used by the check and the run alike): decide every member,
+  of one `id`** (pklnx/dokumentum-legacy#381) is one synchronous step (`decide`, used by the check and the run alike): decide every member,
   read the files of each member to insert (coordinated reads; a damaged member drops out), decide those again in the
   same context (a fetch reads the store, so a row of the `id` that another save committed during the reads is seen),
   build, save. A member is inserted only if it is `.insert` at both decisions: one that was not at the first keeps its
   first unit, because its files were never read. At the second decision a member also sees the file and text records
   of the earlier members to insert (`Claimed`), so the second of two members with one file or text `instanceID` is a
   conflict, as it is when the first was saved before it. **Residual:** a row of the `id` that commits after the second
-  decision and before the save gives two rows of one `id`, as before #381; the window of every synchronous
-  decide-then-save (`RepairRun`, `ProcessingQueue`). The dedupe reduces such rows: a local store runs it since #384
+  decision and before the save gives two rows of one `id`, as before pklnx/dokumentum-legacy#381; the window of every synchronous
+  decide-then-save (`RepairRun`, `ProcessingQueue`). The dedupe reduces such rows: a local store runs it since pklnx/dokumentum-legacy#384
   and deletes at once; a CloudKit store waits for 3e, and until then they stay.
 - **Saves, in order (not atomic, resumable by repetition):** all tags to insert with their parents, one save; the
   correspondents, one save; the document types, one save; one save per group of one `id` that inserts anything (each
@@ -340,7 +340,7 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   a new document to a tag, correspondent or type already in the store lists that record in `changedModelsArray` and
   runs an `UPDATE` on its table (the row's version, for the inverse relationship), and so does a new tag for its
   existing parent. A context that saves over a row changed since it read it writes back the whole row
-  (`RowStates.swift`, #56). So `saveChecked` reads every existing metadata row the step linked again in another
+  (`RowStates.swift`, pklnx/dokumentum-legacy#56). So `saveChecked` reads every existing metadata row the step linked again in another
   context right before each save (`RowState`, by row key; every captured row, not only those in
   `changedModelsArray`, so the guard does not rest on the measurement) and compares every field with what the step
   read; on a difference, or when the row is gone, it discards the step's work and does it again in a fresh context
@@ -362,9 +362,9 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   an imported record again: the trash purge's sightings (`TrashSightings`, with `deletedAt`), the processing queue's
   failure counters and claim sightings (`ProcessingFailures`, `ClaimSightings`), the reminders' scheduled set and the
   Spotlight state. A trashed document is purged by the normal rule: `max(deletedAt, first seen here)` plus the
-  retention and the grace period. The dedupe's sightings (`DedupeSightings`, #363) are keyed by the group's `id`: the
+  retention and the grace period. The dedupe's sightings (`DedupeSightings`, pklnx/dokumentum-legacy#363) are keyed by the group's `id`: the
   import adds no row to an `id` the store holds, so it never changes a group's fingerprint and never restarts a settle
-  (#381), outside the named window: on a CloudKit store, a row of the `id` that commits between the second decision and
+  (pklnx/dokumentum-legacy#381), outside the named window: on a CloudKit store, a row of the `id` that commits between the second decision and
   the save lands beside the import's insert, and that group's settle starts with the import's row in it, or restarts if
   the dedupe had already seen the group.
 - **CloudKit.** The inserts are additive: every record is exported once with its assets, so iCloud use grows by about
@@ -373,7 +373,7 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   (`RepairScheduler.hasCompletedImport`); a CloudKit choice that opened locally, and a store without an identifier
   (the scheduler then counts no event), stay blocked for the launch; a local store has no gate. The app applies it
   (part 2). Residual: one successful import event does not prove a new device's first download complete, and two
-  devices can import one folder before they sync, so copies sharing an `instanceID` can still arise (#281).
+  devices can import one folder before they sync, so copies sharing an `instanceID` can still arise (#32).
 - **Files:** the folder is read inside one coordinated read (`NSFileCoordinator`), each `document.pdf` and `text.txt`
   in a coordinated read of its own, so a file in iCloud Drive that is not downloaded yet is downloaded first (it can
   take long; the check reports progress per group). The check reads the PDF of each document that would be inserted once (a present, conflicting or
@@ -384,9 +384,9 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   per save. `Step.document(UUID)` names a group's one save by the `instanceID` of its first member in import order,
   whether or not that member is inserted. The progress moves forward by a whole group (`done += group.count`; the
   total is still the number of folders), and `saves` counts one per group that inserted anything. For a group of one
-  all of this is as before #381. A seam that throws ends the import `.failed` with every earlier save kept: what a kill
+  all of this is as before pklnx/dokumentum-legacy#381. A seam that throws ends the import `.failed` with every earlier save kept: what a kill
   there leaves.
-- **Committed-save observation** (#54 item 11, part 1): `afterSave(Step, inserted:)` runs after a successful save,
+- **Committed-save observation** (pklnx/dokumentum-legacy#54 item 11, part 1): `afterSave(Step, inserted:)` runs after a successful save,
   outside the synchronous decide/build/save step, and is awaited before the next group. It receives only document
   instanceIDs that save actually inserted (empty for metadata and views), never members skipped at either decision.
   Counters are updated before the hook, so a throwing observer keeps the committed group in the failed report.
@@ -403,31 +403,31 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   Peak = lifetime maximum `phys_footprint` (`proc_pid_rusage`) minus `phys_footprint` before the store opened; the build machine,
   debug `swift test`, 2026-11-16: **10 documents × 4.8 MB: 7.2 MB after the check, 11.6 MB after the import; 20 documents
   × 2.4 MB: 4.8 MB and 9.6 MB** (47.7 MB of PDFs each time). The peak follows one PDF (its bytes, the store's copy and
-  the thumbnail's render), not the count. **Groups of one `id` (#381)** hold all their members' PDFs and thumbnails
+  the thumbnail's render), not the count. **Groups of one `id` (pklnx/dokumentum-legacy#381)** hold all their members' PDFs and thumbnails
   until their one save, so the import's peak follows the largest group's PDF bytes plus about one PDF's overhead
   (`build:<documents>x<bytes>x<group>` gives every `<group>` consecutive documents one `id`). The build machine, debug
-  `swift test`, 2026-11-22, the same archive of **10 documents × 4.8 MB (47.7 MB of PDFs)**: 10 `id`s (as before #381) 11.7 MB
+  `swift test`, 2026-11-22, the same archive of **10 documents × 4.8 MB (47.7 MB of PDFs)**: 10 `id`s (as before pklnx/dokumentum-legacy#381) 11.7 MB
   after the import, 10 saves; **5 groups of 2, 16.8 MB, 5 saves**; one `id` (one group of 10), 55.4 MB, 1 save; the
   check 7.4 to 7.5 MB in all three. (The plan review measured 16.6 MB for 5 groups of 2 and 53.7 MB for one group with
   PDFs of 4.6 MB.) The check's peak stays at one PDF: it drops the bytes after the hash. An exported archive holds
   several rows of one `id` only from a sync race (two rows, rarely three) that the dedupe has not reduced yet: a local
-  store runs it since #384 and deletes at once; a CloudKit store waits for 3e, and until then such pairs stay and are
+  store runs it since pklnx/dokumentum-legacy#384 and deletes at once; a CloudKit store waits for 3e, and until then such pairs stay and are
   exported as they are. A hand-made archive with one very large group could end an iPhone import at that group every
   time; every earlier group stays saved, and the Mac imports it. **No cap:** a cap would need either a list of its own
-  (new strings, which the coordinator ruled out for #381) or a split of the group, which brings back the half group a
+  (new strings, which the coordinator ruled out for pklnx/dokumentum-legacy#381) or a split of the group, which brings back the half group a
   kill must not leave.
 - **Tests:** Kit `ArchiveImportPlanTests` (present, the same name per kind, normalized names, an empty name, a store
   tombstone, the keeper-order first, two archive records of one name, the tag tree: another parent, a matched, a present
   and an inserted parent, cycles and missing parents, a mapped tombstone in a cycle in either order, with the store's
   same-name child and with two such tags of one name, two parents ending at one record; tombstones of mapped and other
   chains; a second plan inserts nothing; the units; another copy of an `id` the store holds, and in the Trash only when
-  every entry is (#381); the order; a group at its oldest member, and `isFirst` on the plain order in the three-folder
+  every entry is (pklnx/dokumentum-legacy#381); the order; a group at its oldest member, and `isFirst` on the plain order in the three-folder
   shape where grouping moves the younger folder of an `instanceID` first; the filters: byte for byte, rewritten, two chips into
   one, newer and unreadable, over a cap; the refusals, a later minor version, counts, duplicates, damage). Core
   `ArchiveImporterTests` (the round trip export → import → export with the repair applying nothing and a second import
   saving nothing; P2 with every field of the used records equal before and after; a second import after P2; a mapped
   chain's tombstone; saved views; the export after a P2 import; records sharing only an `id` with a store row skipped,
-  and inserted in one save into a store without the `id` (#381); a store row of the archive's `instanceID` under
+  and inserted in one save into a store without the `id` (pklnx/dokumentum-legacy#381); a store row of the archive's `instanceID` under
   another `id`; two members of a group with one file or text `instanceID`; a present document without a file; a foreign file or text as a conflict; present rows never updated; live against tombstone; claims; a file
   record without a PDF; each damage, the hash checked again at the write, wrong counts, the refusals, an unresolved
   reference, 1.7 with unknown keys, a second folder of an `instanceID`), `ArchiveImportGateTests` (the table, and the
@@ -438,14 +438,14 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   captured row; the give-up after five attempts for a document and for the tags; a record that arrives between `check`
   and `run`; a deleted used record and one that became a tombstone; a cancellation, and one after the last document; a
   failed save of the saved views; a cancelled check; an error through the `read` seam; device-local state; external
-  storage; the queue finishing the imported rows; #381: a kill inside a group, a row of the `id` arriving between check
+  storage; the queue finishing the imported rows; pklnx/dokumentum-legacy#381: a kill inside a group, a row of the `id` arriving between check
   and run or during a group's reads, and a member that turns into an insert only at the second decision),
-  `DedupeReimportTests` (#381: after the dedupe a re-import inserts nothing; an older copy against an edited keeper, a
+  `DedupeReimportTests` (pklnx/dokumentum-legacy#381: after the dedupe a re-import inserts nothing; an older copy against an edited keeper, a
   newer retitled copy, a trashed keeper, an `id` with one live and one trashed entry, an `id` with a trashed pick and a
-  live row under it (#391), after a purge of one `instanceID` and of every row, and a member left out of a first
+  live row under it (pklnx/dokumentum-legacy#391), after a purge of one `instanceID` and of every row, and a member left out of a first
   import) and `ArchiveImportLinkMeasurement` (T6).
 
-**In the app** (#268, part 2, #283; maintainer decisions of 2026-11-17: an export that is inconsistent in itself is
+**In the app** (pklnx/dokumentum-legacy#268, part 2, pklnx/dokumentum-legacy#283; maintainer decisions of 2026-11-17: an export that is inconsistent in itself is
 imported with a warning shown before the user confirms; a saved view whose filter is empty after the import is listed
 with the views that may not show what the user expects):
 - **The model** (`Features/Import/ArchiveImportModel.swift`): one `ArchiveImportModel` for the app
@@ -455,13 +455,13 @@ with the views that may not show what the user expects):
   `.cancelled(report)`, `.stoppedInBackground(report)` (the iPhone's expiry) or `.failed(code, report)`. Cancel
   cancels the task; what an import saved stays, and importing the folder again continues. The summary's Cancel, and
   closing the Mac's sheet on it, import nothing.
-- **Cancel the check does not observe (#293, part 1).** The check observes a cancellation at one place only, between
+- **Cancel the check does not observe (pklnx/dokumentum-legacy#293, part 1).** The check observes a cancellation at one place only, between
   two documents (`ArchiveImporter.check`); a Cancel that arrives later (after the last document, while the progress
   drains) would have ended in the summary. The check's task turns a success into `.cancelled(nil)` when it was cancelled
   by then, and `checkEnded` releases the scope. Only successes: a refusal or failure the check threw first ends as itself.
   A cancellation still lasts until the check's current read ends (not inside the folder read or a PDF's coordinated
   read), so scope and "busy" last until then.
-- **The iPhone's settings are closed (#293, part 1; maintainer decisions P2 and B1).** Nothing else dismisses the
+- **The iPhone's settings are closed (pklnx/dokumentum-legacy#293, part 1; maintainer decisions P2 and B1).** Nothing else dismisses the
   summary on the iPhone, so the folder's scope and the export's block would stay with nobody looking.
   `ArchiveImportModel.settingsClosed()`, called from the settings sheet's `onDismiss` (`SettingsButton`), cancels a
   waiting summary (scope released, idle) and a running check (cancelled as above, scope released); a running import is
@@ -475,7 +475,7 @@ with the views that may not show what the user expects):
   refreshes it, and the mutual exclusion are functions the app calls from `DokumentumApp.init` (`gate`, `follow`,
   `exclude`), so tests reach them. The repair holds one `didHandleImport` closure: `follow(_:refreshing:)` sets it once
   for every model whose gate follows the import events (`ImportGateFollowing`: the backup import and the take-over of
-  the second fallback, #54 item 11, part 2), held weakly, and nothing else assigns it. `exclude` also takes the
+  the second fallback, pklnx/dokumentum-legacy#54 item 11, part 2), held weakly, and nothing else assigns it. `exclude` also takes the
   take-over: while it runs, the export and the import start nothing, and it starts nothing while the export runs or the
   import is busy ([library-ui.md](./library-ui.md), "The take-over of the second fallback").
 - **The gate (P8)** is `ArchiveImportGate.decide` on the launch's choice, the opened store and
@@ -487,8 +487,8 @@ with the views that may not show what the user expects):
   `ArchiveExportModel.isExcluded` the import being busy (from the check to the import's end, the waiting summary
   included); each `start` (and `confirm`) does nothing then. On the Mac the two File menu items read the focused
   window's `archiveTransfer`: Export Archive… is off while the export runs or the import is busy; Import Archive… is off
-  while the export runs or its end is shown (`isExportShown`, #350), and so is Import Documents… (⌘O). All three are
-  also off while the window shows a sheet, an alert or a panel (`windowShowsSheet`, #368, above). On the iPhone the
+  while the export runs or its end is shown (`isExportShown`, pklnx/dokumentum-legacy#350), and so is Import Documents… (⌘O). All three are
+  also off while the window shows a sheet, an alert or a panel (`windowShowsSheet`, pklnx/dokumentum-legacy#368, above). On the iPhone the
   other row's button is off.
 - **Security scope and reads.** The picked folder's security-scoped access begins with the check and ends once on
   every path: a refusal, a failure, a cancellation, the summary left, the import's end (`ArchiveImportModel.Access`;
@@ -503,7 +503,7 @@ with the views that may not show what the user expects):
   (`ArchiveImportWindow`) sits on the split view, inside the export's, which is the window's last modifier (`ArchiveImportSmokeTests` opens both panels).
   As the export's sheet it closes itself when the shared model is idle (another window dismissed the summary or the
   result; a start refused after the panel shows no sheet), with the same two limits (a late `onDismiss`, an old result in
-  a third window). Its action (`ArchiveImportAction`) compares by window too, as the export's does (#353), so the
+  a third window). Its action (`ArchiveImportAction`) compares by window too, as the export's does (pklnx/dokumentum-legacy#353), so the
   menu acts on the key window.
 - **iPhone:** the import's rows follow the export's in the settings' "Backup" section
   (`ArchiveImportSettingsRows`): "Import Archive" opens the folder picker, then the same steps in the section, the

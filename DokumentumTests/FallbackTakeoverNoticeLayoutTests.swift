@@ -9,7 +9,7 @@
 
     @testable import Dokumentum
 
-    /// The take-over bar never sets the Mac library window's minimum size (review B1 of #433). The list hosted in the
+    /// The take-over bar never sets the Mac library window's minimum size (review B1 of pklnx/dokumentum-legacy#433). The list hosted in the
     /// content column of a `NavigationSplitView` in a 1100 × 720 window, as in the library window and
     /// `DocumentListViewTests`, with the bar's offer (all three lines) and its longest result, in German and English.
     /// With the bar's texts at their fixed vertical size, AppKit's question for the minimum size measured them at a

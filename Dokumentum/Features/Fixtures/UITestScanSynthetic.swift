@@ -4,7 +4,7 @@
     import DokumentumCore
     import Foundation
 
-    /// `-UITestScanSynthetic YES` (Debug builds only, #5, part 2): "Scan…" is in the "+" menu, also in the
+    /// `-UITestScanSynthetic YES` (Debug builds only, pklnx/dokumentum-legacy#5, part 2): "Scan…" is in the "+" menu, also in the
     /// simulator, and instead of opening the camera it hands `ImportController.importScan` two rendered pages
     /// (`SyntheticScanPages.uiTest`). So a UI test goes menu → controller → importer → Inbox without a camera.
     /// Honoured only with an in-memory store (`-UITestEmptyStore`, `-UITestSeed`), never into an archive on disk,

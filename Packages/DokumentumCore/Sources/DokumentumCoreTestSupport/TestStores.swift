@@ -7,7 +7,7 @@ import SwiftData
 /// The two ways a test opens a store without `ArchiveStore.open`: a Core Data store, to write or read a store as
 /// another build's model does, and a SwiftData container with a migration plan cut short of the current one. Each
 /// refuses a live store path first (`ArchiveStore.refuseLiveStorePath`), as `open` does, so no test writes where
-/// the user's archive lives (#54, item 8). Every other direct open of a store is outside these helpers and fails
+/// the user's archive lives (pklnx/dokumentum-legacy#54, item 8). Every other direct open of a store is outside these helpers and fails
 /// `scripts/check-project.py` (`STORE_OPEN_FILES`).
 extension TestSupport {
     /// Adds the SQLite store file at `url` to `coordinator`, creating it if missing.

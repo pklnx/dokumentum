@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The settings' "Spotlight" section (#13, part 2; plan §2; maintainer decisions Q1, Q2), after "Reminders": this
+/// The settings' "Spotlight" section (pklnx/dokumentum-legacy#13, part 2; plan §2; maintainer decisions Q1, Q2), after "Reminders": this
 /// device's "Show Documents in Spotlight" (on by default, never synced), a note under the disabled switch on a device
 /// that cannot index, and the footnote: what Spotlight finds, that the index stays on this device, and that turning it
 /// off removes the documents. As the other sections: the footnote in the footer on the Mac and in a row without a

@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Synchronization
 
-/// This device's attempt counter per document (plan of #4, part 5, N10; review B of #96, N3; #97 points 2 and 4):
+/// This device's attempt counter per document (plan of pklnx/dokumentum-legacy#4, part 5, N10; review B of pklnx/dokumentum-legacy#96, N3; pklnx/dokumentum-legacy#97 points 2 and 4):
 /// how many attempts on this device started and did not succeed, and when the last one started. The queue counts an
 /// attempt before its stage runs (`begin`), so an attempt that never returned (a crash, an out-of-memory kill)
 /// counts too, and clears the counter when the stage returns (`succeed`). A failed attempt (thrown or timed out)
@@ -12,7 +12,7 @@ import Synchronization
 /// Kept in the per-device `UserDefaults` (`ProcessingEnvironment.defaultsSuite`), never synced: a synced counter
 /// would be one more field both devices write. One dictionary under `defaultsKey`, keyed by the document's
 /// `instanceID`, each value `attempts` and `lastAttemptAt` (a plain number, step 3's form, reads as attempts without
-/// a time). The classification step (#8) keeps its own counter, the same kind under `classificationDefaultsKey`
+/// a time). The classification step (#1) keeps its own counter, the same kind under `classificationDefaultsKey`
 /// (T5), so text and classification attempts never mix. A key is removed when a stage returns, and when the queue sees the document `done` or gone, so the keys
 /// do not grow.
 ///
@@ -22,12 +22,12 @@ import Synchronization
 /// lost. A refund happens only while its attempt is running; `succeed` marks the attempt finished and removes the
 /// counter in one step, so a late interruption neither refunds a finished attempt nor brings a counter back. One
 /// instance per defaults suite **and key**: the lock is the instance's and guards only its own key, so the text
-/// step's counter and the classification step's counter (#8, T5) are two instances on one suite, each the only
+/// step's counter and the classification step's counter (#1, T5) are two instances on one suite, each the only
 /// writer of its key.
 public final class ProcessingFailures: Sendable {
     /// The key of the text step's counter in the per-device defaults.
     public static let defaultsKey = "processingFailures"
-    /// The key of the classification step's counter (#8, T5).
+    /// The key of the classification step's counter (#1, T5).
     public static let classificationDefaultsKey = "classificationFailures"
 
     /// One document's counter.
@@ -166,7 +166,7 @@ public final class ProcessingFailures: Sendable {
         }
     }
 
-    /// A known interruption (#97 point 4): gives the attempt back, only while it is running, and marks it
+    /// A known interruption (pklnx/dokumentum-legacy#97 point 4): gives the attempt back, only while it is running, and marks it
     /// interrupted. The counter goes down by one and the backoff returns to the start of the attempt before.
     /// `false` when the attempt had finished already: nothing changes.
     @discardableResult
@@ -237,7 +237,7 @@ public final class ProcessingFailures: Sendable {
             }
         }
         set {
-            // An empty counter is written as an empty dictionary, never removed with `removeObject(forKey:)` (#251):
+            // An empty counter is written as an empty dictionary, never removed with `removeObject(forKey:)` (pklnx/dokumentum-legacy#251):
             // in the iOS simulator's test process, under parallel load, a removal on a suite was sometimes not seen by
             // the next read, which still returned the old entries (the refund and `succeed` seemed lost). The read
             // treats an empty dictionary as no entries.

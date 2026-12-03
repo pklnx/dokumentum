@@ -1,10 +1,10 @@
 import DokumentumCore
 import SwiftUI
 
-/// The settings' "Matching" section (plan of #10, §9; maintainer's P3): "Apply Matching Rules to All Documents…" with
+/// The settings' "Matching" section (plan of pklnx/dokumentum-legacy#10, §9; maintainer's P3): "Apply Matching Rules to All Documents…" with
 /// its confirmation, then a progress line with Cancel while the run goes on, and the last run's result. What the
 /// section does is below it: in the footer on the Mac, in a row without a background on the iPhone, as the
-/// "Suggestions" section (#139). Texts are primary, callout medium, for the same reason as there.
+/// "Suggestions" section (pklnx/dokumentum-legacy#139). Texts are primary, callout medium, for the same reason as there.
 struct MatchingSettingsSection: View {
     @Bindable var model: MatchingRunModel
 
@@ -67,7 +67,7 @@ struct MatchingResultLine: View {
 
     var body: some View {
         // In a stack, as the section texts below the "Suggestions" switch: as the row's own text, the iPhone audit
-        // reported "Dynamic Type font sizes are partially unsupported" on it (#200), as on texts in a footer (#139).
+        // reported "Dynamic Type font sizes are partially unsupported" on it (pklnx/dokumentum-legacy#200), as on texts in a footer (pklnx/dokumentum-legacy#139).
         VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(MatchingRuleText.result(report).enumerated()), id: \.offset) { _, line in
                 Text(line)
@@ -82,7 +82,7 @@ struct MatchingResultLine: View {
 }
 
 /// The confirmation of "Apply Matching Rules to All Documents…" (P3). An alert, as the Empty Trash confirmation: on
-/// the iPhone a confirmation dialog showed no Cancel button (#46).
+/// the iPhone a confirmation dialog showed no Cancel button (pklnx/dokumentum-legacy#46).
 struct MatchingRunConfirmation: ViewModifier {
     @Bindable var model: MatchingRunModel
 

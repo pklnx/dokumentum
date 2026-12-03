@@ -6,14 +6,14 @@ import Testing
 
 @testable import DokumentumCore
 
-// The matching tests' tools (#10, part 1b): records with rules, links set by another context, the matching fields
+// The matching tests' tools (pklnx/dokumentum-legacy#10, part 1b): records with rules, links set by another context, the matching fields
 // of a document. The store's saves are counted by `SaveCounter` (`DocumentImporterTests`).
 
 /// The matching budget of the Core tests: a clock no runner's load reaches, so an ordinary rule never times out in a
-/// test (review A of #205, B4). Tests of a time-out pass `.progressCallbacks` with bounded inputs instead.
+/// test (review A of pklnx/dokumentum-legacy#205, B4). Tests of a time-out pass `.progressCallbacks` with bounded inputs instead.
 let testMatchingBudget = MatchingBudget.clock(.seconds(10))
 
-/// Which copy of a pair is the pick (#331): the tokens `insertCopies` and `insertCopiedCorrespondent` give. `.pickFirst`
+/// Which copy of a pair is the pick (pklnx/dokumentum-legacy#331): the tokens `insertCopies` and `insertCopiedCorrespondent` give. `.pickFirst`
 /// gives the first-inserted row the smaller token, `.pickSecond` the second; `.tied` gives both `nil` (no unique pick,
 /// as CloudKit Development data can hold). "Both insertion orders" means `.pickFirst` and `.pickSecond`.
 enum CopyTokens: String, CaseIterable, CustomTestStringConvertible, Sendable {
@@ -153,7 +153,7 @@ extension ProcessingStore {
     }
 
     /// Two correspondents sharing an `instanceID`, both with the rule `any` "Stadtwerke" and the name "Stadtwerke"
-    /// (review A of #205, B1), the original inserted first, with the tokens of `tokens` (the original is the first).
+    /// (review A of pklnx/dokumentum-legacy#205, B1), the original inserted first, with the tokens of `tokens` (the original is the first).
     /// With `tombstoneFirst` the original is a merge's loser and its copy is live; otherwise both are live and the copy
     /// is older (first in keeper order). Without `copyHasRule` only the original has the rule.
     @discardableResult
@@ -183,9 +183,9 @@ extension ProcessingStore {
         return original.instanceID
     }
 
-    /// Two live records of `kind` named `name` sharing one `instanceID` (a copied record, #207), with distinct `id`s,
+    /// Two live records of `kind` named `name` sharing one `instanceID` (a copied record, pklnx/dokumentum-legacy#207), with distinct `id`s,
     /// each saved on its own so the store returns the first one first: the second is younger by `gap` (negative:
-    /// older). With `rule` both carry it; `tokens` names the pick (#331). Returns the shared `instanceID` and both
+    /// older). With `rule` both carry it; `tokens` names the pick (pklnx/dokumentum-legacy#331). Returns the shared `instanceID` and both
     /// rows' `id`s, in insertion order.
     @discardableResult
     func insertCopies(
@@ -308,7 +308,7 @@ extension ProcessingStore {
     }
 
     /// Makes the row with `id` (one copy of a record with copies) a merge's tombstone of the record `target` (an
-    /// `instanceID`), in a context of its own: a merge's loser next to its live copy (#205's B1 shape).
+    /// `instanceID`), in a context of its own: a merge's loser next to its live copy (pklnx/dokumentum-legacy#205's B1 shape).
     func mergeCopy(_ kind: MetadataKind, row id: UUID, into target: UUID) throws {
         let context = ModelContext(container)
         switch kind {

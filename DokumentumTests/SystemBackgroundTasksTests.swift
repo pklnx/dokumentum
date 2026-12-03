@@ -7,10 +7,10 @@
 
     @testable import Dokumentum
 
-    /// The real `BGTaskScheduler` on the simulator (#194). The simulator cannot run the tasks, but it checks
+    /// The real `BGTaskScheduler` on the simulator (pklnx/dokumentum-legacy#194). The simulator cannot run the tasks, but it checks
     /// registration and submission as the device does: `register` refuses the wildcard itself and anything the
     /// Info.plist does not permit, a submission without a handler under exactly its identifier raises
-    /// `NSInternalInconsistencyException` (the device crash of #194), and a second registration kills the process.
+    /// `NSInternalInconsistencyException` (the device crash of pklnx/dokumentum-legacy#194), and a second registration kills the process.
     /// The tests run hosted in `Dokumentum.app`, so its Info.plist applies; the test host opens an in-memory store and
     /// registers nothing at launch.
     ///
@@ -50,7 +50,7 @@
         }
 
         /// C1: a user's import registers an identifier the real scheduler accepts and submits it without the
-        /// exception of #194. Whether the simulator accepts the submission is not asserted (it answers
+        /// exception of pklnx/dokumentum-legacy#194. Whether the simulator accepts the submission is not asserted (it answers
         /// `BGTaskSchedulerErrorDomain` 1 today).
         @Test func aUserImportRegistersAPermittedIdentifierAndDoesNotCrash() async throws {
             let (background, scheduler, submission, submitted) = try makeBackground()

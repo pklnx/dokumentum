@@ -1,12 +1,12 @@
 import DokumentumKit
 import Foundation
 
-/// **A frozen copy of the dedupe planner's rule of #337** (part 3a), before `originalFileName` and `sourceRaw`
+/// **A frozen copy of the dedupe planner's rule of #38** (part 3a), before `originalFileName` and `sourceRaw`
 /// were compared (the maintainer's decision of 2026-11-22, question 2). It is the "previous rule" of that change under
 /// the rule for planner changes (`sync-repair.md`, "A rule for every planner change after 3e"; delta plan review of
 /// rev 4, N-a): on every view, the union of its plan and the live plan must change nothing a reader may show and delete
-/// no keeper (`DedupePlannerChangeTests`; the rule asked for a subset until #388). **Never edit the rule** (this comment
-/// changed with #388, the code did not). A later planner change adds a frozen copy of the rule it replaces
+/// no keeper (`DedupePlannerChangeTests`; the rule asked for a subset until pklnx/dokumentum-legacy#388). **Never edit the rule** (this comment
+/// changed with pklnx/dokumentum-legacy#388, the code did not). A later planner change adds a frozen copy of the rule it replaces
 /// (`DedupeFrozenRule388`).
 ///
 /// It reads only Kit's public API (the snapshot's fields, `CopyOrder.precedes` and `CopyOrder.pick`,
@@ -66,7 +66,7 @@ enum DedupeFrozenRule337 {
         CopyOrder.Copy(instanceID: row.instanceID, modifiedAt: row.modifiedAt, tiebreaker: row.tiebreaker)
     }
 
-    /// Whether any condition but 4c fails (the #337 rule named the first; only "any" matters for the plan).
+    /// Whether any condition but 4c fails (the #38 rule named the first; only "any" matters for the plan).
     static func firstFailure<Key>(loser: Row<Key>, keeper: Row<Key>) -> Bool {
         guard !loser.contentHash.isEmpty, loser.contentHash == keeper.contentHash else { return true }
         guard isComplete(loser), isComplete(keeper), loser.linkedBlobs.isSubset(of: keeper.linkedBlobs),

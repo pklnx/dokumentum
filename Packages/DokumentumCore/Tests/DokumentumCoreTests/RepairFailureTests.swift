@@ -5,7 +5,7 @@ import SwiftData
 import Testing
 
 /// A pass that fails is logged and skipped; the run goes on with the next pass, so one bad record does not stop
-/// every later repair (review A of #56, N2).
+/// every later repair (review A of pklnx/dokumentum-legacy#56, N2).
 struct RepairFailureTests {
     private struct Planted: Error {}
 
@@ -34,8 +34,8 @@ struct RepairFailureTests {
     }
 
     /// Two correspondents share an `instanceID` and their `id` (a copied record, as the importer makes it): the pass's
-    /// check and its write meet the same record, the pick (#331), and the run completes, in both insertion orders
-    /// (`CopyTokens.picked`, named tokens: B1 of the second review of PR #454, the model's random tokens made this a coin
+    /// check and its write meet the same record, the pick (pklnx/dokumentum-legacy#331), and the run completes, in both insertion orders
+    /// (`CopyTokens.picked`, named tokens: B1 of the second review of PR pklnx/dokumentum-legacy#454, the model's random tokens made this a coin
     /// flip; counter-proof: the copy with its own `id`, as before, fails with the copy as the pick, since tombstone 10's
     /// `mergedIntoID` names the hidden row's `id` and the revive rule un-merges it; `sync-repair.md`, "Metadata copies").
     @Test(arguments: CopyTokens.picked)

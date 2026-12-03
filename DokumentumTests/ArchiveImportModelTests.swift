@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The backup import in the app (#268, part 2): the check, the summary the user confirms, the import with its progress
+/// The backup import in the app (pklnx/dokumentum-legacy#268, part 2): the check, the summary the user confirms, the import with its progress
 /// and Cancel, the refusals, the gate (when the summary shows and again when the user confirms), the exclusion of
 /// export and import, the folder's security scope on every path, the expiry flag that must not outlive its import, the
 /// live import of a folder the exporter wrote, and the iPhone's own continued processing (with the fake scheduler of
@@ -414,7 +414,7 @@ struct ArchiveImportModelTests {
         #expect(exports.count == 1)
     }
 
-    // MARK: - The iPhone's settings are closed (#293)
+    // MARK: - The iPhone's settings are closed (pklnx/dokumentum-legacy#293)
 
     /// The settings' close drops a waiting summary: the phase is idle, the folder's access is given back, a later
     /// "Import" imports nothing, and the export, wired as the app wires it, starts. Counter-proof: make
@@ -936,7 +936,7 @@ struct ArchiveImportModelTests {
         #expect(setup.scope.begun.count == 1 && setup.scope.isBalanced, "the expired import kept the folder's access")
     }
 
-    /// Each import registers a new identifier: a second registration of one would kill the app (#194).
+    /// Each import registers a new identifier: a second registration of one would kill the app (pklnx/dokumentum-legacy#194).
     /// Counter-proof: a fixed identifier → the fake scheduler records "registered twice".
     @Test func eachImportRegistersANewIdentifier() async throws {
         let setup = makeBackground(check: Self.checked())

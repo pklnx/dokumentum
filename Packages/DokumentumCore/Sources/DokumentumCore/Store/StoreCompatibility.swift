@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 /// A store was refused: it was written by a newer build, matches no model this build knows, or cannot be read.
-/// Nothing was opened, migrated or written. It carries no path, so it is safe in logs and crash text (#54).
+/// Nothing was opened, migrated or written. It carries no path, so it is safe in logs and crash text (pklnx/dokumentum-legacy#54).
 public struct StoreRefused: Error, Hashable, Sendable {
     public enum Reason: String, Sendable {
         /// The file carries a model version above this build's current one.
@@ -23,7 +23,7 @@ public struct StoreRefused: Error, Hashable, Sendable {
 
 /// Decides, before a store is opened, whether this build may open the store file: it compares the file's model
 /// with every version of the migration plan. The check reads the file's metadata only and never adds the store to
-/// a coordinator, so it cannot start a migration (#54; `docs/development/data-model.md`, "Data model and sync").
+/// a coordinator, so it cannot start a migration (pklnx/dokumentum-legacy#54; `docs/development/data-model.md`, "Data model and sync").
 ///
 /// **Side effect:** the metadata read writes the store's `-shm` file (and creates `-wal` and `-shm` when they are
 /// missing). It never changes the store file or a live `-wal`.

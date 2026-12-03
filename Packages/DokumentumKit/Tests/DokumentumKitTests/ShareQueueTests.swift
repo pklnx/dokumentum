@@ -11,7 +11,7 @@ import Testing
     import Musl
 #endif
 
-/// The share queue's format (plan of #4, part 4): the hand-over, the order, versions, unreadable items, attempts,
+/// The share queue's format (plan of pklnx/dokumentum-legacy#4, part 4): the hand-over, the order, versions, unreadable items, attempts,
 /// names that are never paths, removal. Every test works in a new temporary folder of its own; nothing here
 /// touches an app group.
 struct ShareQueueTests {
@@ -276,7 +276,7 @@ struct ShareQueueTests {
         }
     }
 
-    // MARK: Round 2 of #85: links, the writer's hand-over, the cleanup's clock edges, names
+    // MARK: Round 2 of pklnx/dokumentum-legacy#85: links, the writer's hand-over, the cleanup's clock edges, names
 
     /// A file outside the queue and a symbolic link to it, as a sharing app could lend one.
     private func outsideFileAndLink(in container: URL) throws -> (file: URL, link: URL) {
@@ -396,7 +396,7 @@ struct ShareQueueTests {
     /// Review A's `incomingCleanupAtTheClockEdges`: a leftover dated in the future stays (a clock set back), one a
     /// few seconds younger than a day stays, one a few seconds older than a day goes. No case sits on the exact
     /// boundary: file systems keep modification dates at different precisions (on Linux an "exactly one day"
-    /// date came back a fraction older and was removed, PR #85 round 4).
+    /// date came back a fraction older and was removed, PR pklnx/dokumentum-legacy#85 round 4).
     @Test func incomingCleanupAtTheClockEdges() throws {
         try withQueue { queue, _ in
             let now = Date()
@@ -446,7 +446,7 @@ struct ShareQueueTests {
         #expect(!importTitle(fromFileName: name).isEmpty, "never an empty title")
     }
 
-    // MARK: #87, part 1: every file is opened once, never through a link
+    // MARK: pklnx/dokumentum-legacy#87, part 1: every file is opened once, never through a link
 
     /// Runs `body` and returns the code of the `POSIXError` it throws, `nil` for any other outcome.
     private func posixCode(_ body: () throws -> Void) -> POSIXErrorCode? {
@@ -634,7 +634,7 @@ struct ShareQueueTests {
     }
 
     /// A missing lent file, a missing payload and an item that is gone throw `POSIXError(.ENOENT)`, not
-    /// `NotARegularFile`: the share extension (part 2 of #87) tells a refused file from a vanished one by this.
+    /// `NotARegularFile`: the share extension (part 2 of pklnx/dokumentum-legacy#87) tells a refused file from a vanished one by this.
     @Test func aMissingFileOrAGoneItemThrowsENOENT() throws {
         try withQueue { queue, container in
             let missing = container.appending(path: "missing.pdf")
@@ -655,7 +655,7 @@ struct ShareQueueTests {
         }
     }
 
-    // MARK: Round 2 of #95: bounded memory, the attempt's hooks, descriptors, sockets
+    // MARK: Round 2 of pklnx/dokumentum-legacy#95: bounded memory, the attempt's hooks, descriptors, sockets
 
     /// How many descriptors this process has open.
     private func openDescriptorCount() -> Int {
@@ -713,11 +713,11 @@ struct ShareQueueTests {
             return Int(info.phys_footprint)
         }
 
-        /// B1 of the reviews of #95: copying a large lent file keeps memory bounded. 128 MiB are copied; the
+        /// B1 of the reviews of pklnx/dokumentum-legacy#95: copying a large lent file keeps memory bounded. 128 MiB are copied; the
         /// footprint right after the copy (before any autorelease pool of the caller drains) may grow by less than
         /// 32 MiB, which leaves room for other tests running at the same time. A copy that kept its chunks grows
         /// by the whole file. The source is sparse (`ftruncate`), so it costs no disk to make.
-        /// It reads the footprint after the copy, not its peak during it (#98, point 2), and the shared test
+        /// It reads the footprint after the copy, not its peak during it (pklnx/dokumentum-legacy#98, point 2), and the shared test
         /// process cannot give a reliable peak. On macOS K11 (`aLargeCopyKeepsPeakMemoryBounded`) replaces it with
         /// the peak in a child process; iOS has no exit tests, so it keeps this weaker check.
         @Test func aLargeCopyKeepsMemoryBounded() throws {
@@ -742,7 +742,7 @@ struct ShareQueueTests {
         }
     #endif
 
-    // MARK: #98, part 1: the payload is mapped, and memory is measured at its peak
+    // MARK: pklnx/dokumentum-legacy#98, part 1: the payload is mapped, and memory is measured at its peak
 
     /// A new temporary folder that stands in for the group container, removed after `body`.
     private func withContainer(_ body: (ShareQueue, URL) async throws -> Void) async throws {
@@ -794,7 +794,7 @@ struct ShareQueueTests {
             }
         }
 
-        /// K11: copying a 128 MiB lent file keeps the peak bounded, not only the footprint after the copy (#98,
+        /// K11: copying a 128 MiB lent file keeps the peak bounded, not only the footprint after the copy (pklnx/dokumentum-legacy#98,
         /// point 2). The lent file is sparse; the copy runs in a child process (`peakGrowthChild`).
         @Test func aLargeCopyKeepsPeakMemoryBounded() async throws {
             try await withContainer { queue, container in
@@ -844,7 +844,7 @@ struct ShareQueueTests {
         }
     }
 
-    /// K17 (reviews of #106, A-N1 and B1): a uniquely referenced payload written in place changes the `Data` and
+    /// K17 (reviews of pklnx/dokumentum-legacy#106, A-N1 and B1): a uniquely referenced payload written in place changes the `Data` and
     /// leaves the file as it was. 64 KiB, above `Data`'s inline size, so the write goes into the mapping itself.
     /// With a read-only mapping that write raises `SIGBUS`, so on macOS it runs in a child process and a regression
     /// fails this test instead of ending the suite; elsewhere it runs here (it cannot fault on a writable mapping).
@@ -865,7 +865,7 @@ struct ShareQueueTests {
     }
 
     #if os(macOS)
-        /// K18 (reviews of #106, A-N2 and B2): releasing the payload's `Data` unmaps it. In a child process, which
+        /// K18 (reviews of pklnx/dokumentum-legacy#106, A-N2 and B2): releasing the payload's `Data` unmaps it. In a child process, which
         /// runs nothing else, so no other test can map the same addresses in between: the range is mapped while the
         /// `Data` lives (`msync` succeeds) and gone after it was released (`msync` fails with `ENOMEM`).
         @Test func aReleasedPayloadIsUnmapped() async throws {
@@ -1054,7 +1054,7 @@ struct ShareQueueTests {
         }
     }
 
-    // MARK: #87, part 2: the extension's data fallback (option B)
+    // MARK: pklnx/dokumentum-legacy#87, part 2: the extension's data fallback (option B)
 
     /// What `add(copyingFileAt:…)` threw for `source`; `nil` when it copied.
     private func addError(copying source: URL, to queue: ShareQueue) -> (any Error)? {
@@ -1069,7 +1069,7 @@ struct ShareQueueTests {
     /// K8: the extension falls back to the data only when the lent file was not refused. A lent link (absolute or
     /// relative), folder or device is `NotARegularFile`: no fallback, so the link's target is never read. A file
     /// that is gone (`ENOENT`), any other error of the open and no lent file at all (`nil`) fall back; a failure
-    /// after the open is `CopyFailed` and does not (#104, P1 = A: K14 to K16).
+    /// after the open is `CopyFailed` and does not (pklnx/dokumentum-legacy#104, P1 = A: K14 to K16).
     @Test func fallsBackToDataOnlyForFilesThatAreNotRefused() throws {
         try withQueue { queue, container in
             let (_, absoluteLink) = try outsideFileAndLink(in: container)
@@ -1098,7 +1098,7 @@ struct ShareQueueTests {
         #expect(ShareQueue.fallsBackToData(afterFileError: nil), "no file lent")
     }
 
-    // MARK: #104: the share order in Kit; no data fallback once the lent file was opened (P1 = A)
+    // MARK: pklnx/dokumentum-legacy#104: the share order in Kit; no data fallback once the lent file was opened (P1 = A)
 
     /// What the extension's file step reports in K14.
     enum FileOutcome: String, CaseIterable, Sendable {
@@ -1227,7 +1227,7 @@ private let largeSize = 128 << 20
         return (Int(info.phys_footprint), Int(info.ledger_phys_footprint_peak))
     }
 
-    /// The body of an exit test (#98, point 2): runs `step` in this fresh child process and exits with how far the
+    /// The body of an exit test (pklnx/dokumentum-legacy#98, point 2): runs `step` in this fresh child process and exits with how far the
     /// footprint's peak rose above the footprint before it. The peak only ever rises over a process's lifetime and
     /// tests run in parallel, so only a fresh process gives the step's own peak. Exits 0 when it rose by less than
     /// 32 MiB, 3 when not, 2 when the measurement cannot be trusted (no reading, or a peak already 8 MiB or more

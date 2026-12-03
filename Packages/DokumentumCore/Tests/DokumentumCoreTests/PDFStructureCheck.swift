@@ -2,8 +2,8 @@ import Foundation
 
 @testable import DokumentumCore
 
-/// The structural check of the app's PDF writer (#451, plan test 8): reads the file's bytes itself, never through
-/// PDFKit or CoreGraphics, which open and repair a file whose offsets or lengths are wrong (review P4 on #451). It is
+/// The structural check of the app's PDF writer (pklnx/dokumentum-legacy#451, plan test 8): reads the file's bytes itself, never through
+/// PDFKit or CoreGraphics, which open and repair a file whose offsets or lengths are wrong (review P4 on pklnx/dokumentum-legacy#451). It is
 /// a test of `PDFWriter`'s own layout, not a general PDF parser: one-line dictionaries, direct `/Length`s, one classic
 /// cross-reference subsection. A change of the writer's layout changes this checker in the same pull request.
 ///

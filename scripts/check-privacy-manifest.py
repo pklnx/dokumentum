@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps the privacy manifests of the app and the share extension matched to the code (#9, part 1; maintainer
+"""Keeps the privacy manifests of the app and the share extension matched to the code (#2, part 1; maintainer
 decision P5 of 2026-11-13). Python standard library only, so it runs in `lint` on Linux.
 
 For each manifest in MANIFESTS:
@@ -8,7 +8,7 @@ For each manifest in MANIFESTS:
   NSPrivacyAccessedAPITypes.
 - Every entry of NSPrivacyAccessedAPITypes names a known category once, with at least one reason, and every
   reason is one of Apple's codes for that category (REASONS).
-- The declared categories and reasons are exactly the reviewed ones (DECLARED, maintainer decision P5 on #9):
+- The declared categories and reasons are exactly the reviewed ones (DECLARED, maintainer decision P5 on #2):
   another reason, even one Apple allows for the category, or another category is a change here, on purpose.
 - The Swift sources the target ships (its folder and the library sources of the packages it links; never the
   test-support targets) are searched for the required-reason APIs of SYMBOLS. A category that the code uses but
@@ -21,12 +21,12 @@ comment line. As in scripts/check-logging.py, comment lines (starting with `//`,
 skipped; a mention in a trailing comment or a block comment counts, which fails loudly and is fixed by
 rewording. A folder without any Swift file fails too, so a renamed folder cannot let every rule pass. Every package target
 folder (`Packages/*/Sources/*`) must be one that a manifest scans or one of TEST_SUPPORT_SOURCES, so a new package
-target fails here until it is mapped (review B-N1 on #189). The products each target links are pinned in
+target fails here until it is mapped (review B-N1 on pklnx/dokumentum-legacy#189). The products each target links are pinned in
 scripts/check-project.py (APP_PACKAGE_PRODUCTS, SHARE_PACKAGE_PRODUCTS); the two lists change together.
 That check also rejects explicit target `path:` arguments and `.path` member references in Package.swift and
-Package@swift-*.swift, so custom paths cannot escape discovery (#190). A symlinked folder below a scanned folder is
+Package@swift-*.swift, so custom paths cannot escape discovery (pklnx/dokumentum-legacy#190). A symlinked folder below a scanned folder is
 followed (SwiftPM compiles through one too), and a guard that remembers the folders already scanned keeps a link
-cycle from hanging the walk (#426).
+cycle from hanging the walk (pklnx/dokumentum-legacy#426).
 
 The symbols and reason codes follow Apple's lists ("Describing use of required reason API" and
 NSPrivacyAccessedAPITypeReasons) as of 2026-11-13. Apple requires the declarations for iOS, iPadOS, tvOS,
@@ -100,7 +100,7 @@ TEST_SUPPORT_SOURCES = {
     "Packages/DokumentumKit/Sources/DokumentumTestSupport",
 }
 PACKAGE_SOURCES_GLOB = "Packages/*/Sources/*"
-# P5 on #9: each manifest's categories and reasons, exactly. A change is a change here, on purpose.
+# P5 on #2: each manifest's categories and reasons, exactly. A change is a change here, on purpose.
 DECLARED = {
     "Dokumentum/PrivacyInfo.xcprivacy": {FILE_TIMESTAMP: ["C617.1"], USER_DEFAULTS: ["CA92.1"]},
     "DokumentumShare/PrivacyInfo.xcprivacy": {FILE_TIMESTAMP: ["C617.1"]},
@@ -132,7 +132,7 @@ def uses(root, folders):
         scanned = 0
         visited = set()
         for directory, subfolders, files in os.walk(root / folder, followlinks=True):
-            # SwiftPM compiles through a symlinked folder, so the scan follows it too (#426); the guard
+            # SwiftPM compiles through a symlinked folder, so the scan follows it too (pklnx/dokumentum-legacy#426); the guard
             # keeps a link that points back into the tree from hanging the walk: every physical folder
             # is scanned once, at its first visit, and a later link to it is pruned.
             identity = os.stat(directory)
@@ -175,7 +175,7 @@ def read_manifest(root, name):
         if key not in manifest:
             problems.append(f"{name}: {key} is missing")
         elif manifest[key] != expected or type(manifest[key]) is not type(expected):
-            problems.append(f"{name}: {key} is {manifest[key]!r}, expected {expected!r} (maintainer decision P5 on #9)")
+            problems.append(f"{name}: {key} is {manifest[key]!r}, expected {expected!r} (maintainer decision P5 on #2)")
     entries = manifest.get(ACCESSED)
     if not isinstance(entries, list):
         problems.append(f"{name}: {ACCESSED} must be a list")
@@ -212,7 +212,7 @@ def check_manifest(root, name, folders, reviewed):
     for category in sorted(set(declared) | set(reviewed)):
         if declared.get(category) != reviewed.get(category):
             problems.append(f"{name}: {category} declares {declared.get(category)}, the reviewed reasons are "
-                            f"{reviewed.get(category)} (DECLARED, maintainer decision P5 on #9)")
+                            f"{reviewed.get(category)} (DECLARED, maintainer decision P5 on #2)")
     used = set()
     for categories, where in sorted(found.items(), key=lambda item: sorted(item[0])):
         used |= categories
@@ -395,7 +395,7 @@ def self_test():
          f"declares {FILE_TIMESTAMP}, which no shipped source uses"),
         ("a folder without Swift files", remove("DokumentumShare/Share.swift"),
          "DokumentumShare: no Swift files found"),
-        # A symlinked folder below a target's sources is built by SwiftPM, so the scan follows it (#426).
+        # A symlinked folder below a target's sources is built by SwiftPM, so the scan follows it (pklnx/dokumentum-legacy#426).
         ("a symlinked folder inside the sources is scanned", both(
             write("Linked/Hidden.swift", "let d = UserDefaults.standard\n"),
             link(f"{KIT}/Linked", "../../../../Linked")),
@@ -409,7 +409,7 @@ def self_test():
          # only after the folder was scanned about thirty times ("... and 30 more").
          [f"{share}: the code uses {USER_DEFAULTS} but the manifest does not declare it: "
           f"{KIT}/In/Prefs.swift:1 (UserDefaults)"]),
-        # Package target folders (review B-N1 on #189).
+        # Package target folders (review B-N1 on pklnx/dokumentum-legacy#189).
         ("a new Kit target with UserDefaults", write("Packages/DokumentumKit/Sources/DokumentumKitPrefs/Prefs.swift",
                                                     "let d = UserDefaults.standard\n"),
          "Packages/DokumentumKit/Sources/DokumentumKitPrefs: a package target that no privacy manifest scans"),

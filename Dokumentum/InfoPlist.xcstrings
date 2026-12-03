@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "CFBundleDisplayName" : {
-      "comment" : "The app's name under its icon (CFBundleDisplayName, INFOPLIST_KEY_CFBundleDisplayName in Config/Project.xcconfig). A brand name, the same in German. The name exists twice, here and in the xcconfig; the catalog's copy wins at runtime. The entry stops Xcode adding the key as new on every build (#195).",
+      "comment" : "The app's name under its icon (CFBundleDisplayName, INFOPLIST_KEY_CFBundleDisplayName in Config/Project.xcconfig). A brand name, the same in German. The name exists twice, here and in the xcconfig; the catalog's copy wins at runtime. The entry stops Xcode adding the key as new on every build (pklnx/dokumentum-legacy#195).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -20,7 +20,7 @@
       }
     },
     "CFBundleName" : {
-      "comment" : "The app's short name (CFBundleName, from PRODUCT_NAME). A brand name, the same in German. The name exists twice, here and in the xcconfig; the catalog's copy wins at runtime. The entry stops Xcode adding the key as new on every build (#195).",
+      "comment" : "The app's short name (CFBundleName, from PRODUCT_NAME). A brand name, the same in German. The name exists twice, here and in the xcconfig; the catalog's copy wins at runtime. The entry stops Xcode adding the key as new on every build (pklnx/dokumentum-legacy#195).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -38,7 +38,7 @@
       }
     },
     "NSCameraUsageDescription" : {
-      "comment" : "Shown once by iOS when the document scanner first asks for the camera (NSCameraUsageDescription; the English text here must equal the one in Config/Info-iOS.plist, which scripts/check-project.py pins). Manual: the key comes from the Info.plist file, which Xcode's extraction does not see, so it must not be marked stale (#195).",
+      "comment" : "Shown once by iOS when the document scanner first asks for the camera (NSCameraUsageDescription; the English text here must equal the one in Config/Info-iOS.plist, which scripts/check-project.py pins). Manual: the key comes from the Info.plist file, which Xcode's extraction does not see, so it must not be marked stale (pklnx/dokumentum-legacy#195).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

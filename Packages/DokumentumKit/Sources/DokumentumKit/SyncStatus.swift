@@ -39,7 +39,7 @@ public struct ErrorLink: Hashable, Sendable {
 public enum CloudErrorCategory: Hashable, Sendable {
     case storageFull
     case noAccount
-    /// `accountTemporarilyUnavailable` (36): the account needs attention in Settings (plan of #31, T2).
+    /// `accountTemporarilyUnavailable` (36): the account needs attention in Settings (plan of pklnx/dokumentum-legacy#31, T2).
     case accountUnavailable
     case offline
     case reset
@@ -94,7 +94,7 @@ public enum CloudErrorCategory: Hashable, Sendable {
 
 /// What the sync status view shows.
 public struct SyncStatus: Hashable, Sendable {
-    /// `nil` until CloudKit answered for the first time ("not known yet", plan of #31, T1): a launch must not
+    /// `nil` until CloudKit answered for the first time ("not known yet", plan of pklnx/dokumentum-legacy#31, T1): a launch must not
     /// show "Sync off" while the answer is on its way.
     public var accountState: AccountState?
     /// The end of the last successful import.
@@ -118,7 +118,7 @@ public struct SyncStatus: Hashable, Sendable {
 
     /// `nil` while sync is on or the account is not known yet. A failed event that says the account is gone
     /// (`noAccount`, `accountUnavailable`) turns sync off with that reason until the account is asked again and
-    /// answers otherwise, also while the last answer still says `available` (plan of #31, Revision 1, note 1).
+    /// answers otherwise, also while the last answer still says `available` (plan of pklnx/dokumentum-legacy#31, Revision 1, note 1).
     public var syncOffReason: SyncOffReason? {
         switch accountState {
         case .noAccount: return .noAccount

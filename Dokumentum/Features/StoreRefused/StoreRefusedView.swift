@@ -1,7 +1,7 @@
 import DokumentumCore
 import SwiftUI
 
-/// The refused-store screen (#54, item 1, PR B): shown in place of the library when the launch was refused, on the
+/// The refused-store screen (pklnx/dokumentum-legacy#54, item 1, PR B): shown in place of the library when the launch was refused, on the
 /// iPhone and in the Mac's library and Settings windows. A symbol, a title, a body and, for an unreadable archive, a
 /// button. No sidebar, no import, no toolbar. The texts keep the primary colour. The content scrolls, so that no text
 /// is cut at the largest Dynamic Type sizes and the button stays reachable; a short content stays centred.
@@ -51,7 +51,7 @@ struct StoreRefusedView: View {
                 Text(StoreRefusedText.close)
             }
             .buttonStyle(.borderedProminent)
-            // White sits on the colour here, so the accent's fill role (#9, P4), not the tint (#9791f1 in dark: 2.75:1; #458).
+            // White sits on the colour here, so the accent's fill role (#2, P4), not the tint (#9791f1 in dark: 2.75:1; pklnx/dokumentum-legacy#458).
             .tint(Color(.accentFill))
             .accessibilityIdentifier(AccessibilityID.storeRefusedClose)
         case .refused:
@@ -67,7 +67,7 @@ struct StoreRefusedView: View {
                     Text(StoreRefusedText.tryAgain)
                 }
                 .buttonStyle(.borderedProminent)
-                // White sits on the colour here, so the accent's fill role (#9, P4), not the tint (#9791f1 in dark: 2.75:1; #458).
+                // White sits on the colour here, so the accent's fill role (#2, P4), not the tint (#9791f1 in dark: 2.75:1; pklnx/dokumentum-legacy#458).
                 .tint(Color(.accentFill))
                 .accessibilityIdentifier(AccessibilityID.storeRefusedTryAgain)
             }

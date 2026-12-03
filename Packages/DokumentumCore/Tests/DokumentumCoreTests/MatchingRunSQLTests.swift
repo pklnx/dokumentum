@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// What the bulk run reads (plan of #10, T6): the scan only `Document` rows; a batch its documents, their text rows
+/// What the bulk run reads (plan of pklnx/dokumentum-legacy#10, T6): the scan only `Document` rows; a batch its documents, their text rows
 /// by key and the metadata, never a file or a thumbnail. Each step is one synchronous call, so its SQL is recorded on
 /// one thread. Runs under `swift test` only (`SQLLog.isReadable`).
 struct MatchingRunSQLTests {
@@ -25,7 +25,7 @@ struct MatchingRunSQLTests {
         }
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func theScanSelectsOnlyFromDocument() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -44,7 +44,7 @@ struct MatchingRunSQLTests {
         }
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func aBatchReadsTheTextsByKeyAndNoFileOrThumbnail() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }

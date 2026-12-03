@@ -1,24 +1,24 @@
 import DokumentumKit
 import SwiftUI
 
-/// The Deadlines list's one-line notice (#12, part 3; plan §7, Q4): while the list shows open deadlines, reminders are
+/// The Deadlines list's one-line notice (pklnx/dokumentum-legacy#12, part 3; plan §7, Q4): while the list shows open deadlines, reminders are
 /// on and the system has not been asked yet, "Allow notifications so this Mac can remind you of these deadlines." with
 /// "Allow Notifications". The Mac usually gets its deadlines by sync, so this tap is how it asks. Nothing without the
 /// app's reminders (unit tests that build the list alone).
 ///
-/// **Its height is bounded** (#434, as the take-over bar's in #433): the sentence sits in a bounded scroll view
+/// **Its height is bounded** (pklnx/dokumentum-legacy#434, as the take-over bar's in pklnx/dokumentum-legacy#433): the sentence sits in a bounded scroll view
 /// (`BoundedScroll`, limited by `FallbackTakeoverNotice.textHeightLimit` to half the list column, or what leaves the list
 /// one row in a short one), so the notice never sets the Mac window's minimum size (with the sentence at its fixed
 /// vertical size it asked for 861 pt in English and 996 pt in German) and never covers the list on the iPhone (661 pt of
 /// an 874 pt screen at AccessibilityXXXL). At the accessibility sizes the button sits below the sentence, at the notice's
 /// foot, so it always shows; at the other sizes it stays beside it on the sentence's first line while the sentence
-/// keeps `NoticeRowLayout.minimumSentenceWidth`, and below it otherwise (#439).
+/// keeps `NoticeRowLayout.minimumSentenceWidth`, and below it otherwise (pklnx/dokumentum-legacy#439).
 struct DeadlineReminderNotice: View {
     let model: LibraryModel
     /// The list column's height, measured outside the column's insets.
     var columnHeight: CGFloat = 0
     /// The height the take-over bar takes above the list, 0 without it: the notice shares the column's bound with it
-    /// (#437).
+    /// (pklnx/dokumentum-legacy#437).
     var takeoverBarHeight: CGFloat = 0
     @Environment(Reminders.self) private var reminders: Reminders?
     @Environment(FallbackTakeoverModel.self) private var takeover: FallbackTakeoverModel?
@@ -61,7 +61,7 @@ struct DeadlineReminderNotice: View {
                 } label: {
                     Text(ReminderSettingsText.allow)
                 }
-                // `NoticeRowLayout` proposes the button its ideal width, in full beside the sentence (#439: the Mac's
+                // `NoticeRowLayout` proposes the button its ideal width, in full beside the sentence (pklnx/dokumentum-legacy#439: the Mac's
                 // push button was given part of a narrow column and cut its label, "Allow Notifica…").
                 .onGeometryChange(for: CGFloat.self) {
                     $0.size.height
@@ -80,7 +80,7 @@ struct DeadlineReminderNotice: View {
     }
 }
 
-/// The notice's row (#439): the sentence and the button side by side, the button on the sentence's first line, as long
+/// The notice's row (pklnx/dokumentum-legacy#439): the sentence and the button side by side, the button on the sentence's first line, as long
 /// as the sentence keeps `minimumSentenceWidth` after the button has the width its label needs; below that, or when
 /// `alwaysStacked` (the accessibility text sizes), the button sits below the sentence, leading-aligned. In the Mac's
 /// narrow content column (from 260 pt, about 228 pt inside the notice) a button of 137 pt (English) or 156 pt (German) left the sentence 52 to 76 pt

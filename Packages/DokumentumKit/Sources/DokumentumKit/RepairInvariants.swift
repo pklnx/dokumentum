@@ -12,7 +12,7 @@ public struct RepairInvariantViolation: Hashable, Sendable, CustomStringConverti
     public var description: String { "\(invariant.rawValue.uppercased()): \(detail)" }
 }
 
-/// The invariants of the repair (plan of #2, "Repair passes") that can be read from a before state, a plan
+/// The invariants of the repair (plan of pklnx/dokumentum-legacy#2, "Repair passes") that can be read from a before state, a plan
 /// and an after state:
 /// - I1, never deletes, except the dedupe plan: the `instanceID`s of every entity are the same before and after. A
 ///   copy's delete leaves them as they are, so `DedupeInvariants` checks the dedupe apart.
@@ -21,7 +21,7 @@ public struct RepairInvariantViolation: Hashable, Sendable, CustomStringConverti
 ///   replacement, and a blob's link never changes once set.
 /// - I4, tombstone state comes from one place only: `mergeMetadata` sets it, `revive` clears it.
 /// - I5, decisions use only immutable keys: immutable values stay, and every winner is the one
-///   `keeperOrder` gives. With `relinkable` (#408), no blob outside it is relinked, and no blob of an `id` and kind
+///   `keeperOrder` gives. With `relinkable` (pklnx/dokumentum-legacy#408), no blob outside it is relinked, and no blob of an `id` and kind
 ///   that has an unlinked blob outside it.
 /// - I8, no fallback write-back: the frozen enums' raw values stay.
 ///
@@ -306,7 +306,7 @@ public enum RepairInvariants {
         return found
     }
 
-    /// A relink of a blob that waits for the settle (#408), or of a blob of an `id` and kind that has one that waits.
+    /// A relink of a blob that waits for the settle (pklnx/dokumentum-legacy#408), or of a blob of an `id` and kind that has one that waits.
     private static func waitingBlobs(
         before: RepairSnapshot, plan: RepairPlan, relinkable: Set<UUID>
     ) -> [RepairInvariantViolation] {

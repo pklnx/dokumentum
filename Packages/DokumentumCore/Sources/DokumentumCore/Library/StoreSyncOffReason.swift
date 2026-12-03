@@ -1,8 +1,8 @@
 import Foundation
 
-/// Why the sidebar's footer says "Sync off" (plan of #3, part 2; the "Sync off: <reason>" text is #2's P1).
+/// Why the sidebar's footer says "Sync off" (plan of pklnx/dokumentum-legacy#3, part 2; the "Sync off: <reason>" text is pklnx/dokumentum-legacy#2's P1).
 /// It is derived from the store the app opened, never from a guess about the iCloud account: a CloudKit store
-/// has no reason here and shows #31's sync status instead (`CloudSyncMonitor`). Kit's `SyncOffReason` is the other
+/// has no reason here and shows pklnx/dokumentum-legacy#31's sync status instead (`CloudSyncMonitor`). Kit's `SyncOffReason` is the other
 /// half: the account's state behind a CloudKit store.
 public enum StoreSyncOffReason: String, Sendable, CaseIterable {
     /// A build without the CloudKit entitlement (the unsigned Mac build): a local store.
@@ -27,7 +27,7 @@ public enum StoreSyncOffReason: String, Sendable, CaseIterable {
 }
 
 /// What the library window needs to know about the store of this launch: the footer's reason, whether the
-/// debug command asks before it writes, and whether the launch was refused (#54, PR B). Decided from the launch's
+/// debug command asks before it writes, and whether the launch was refused (pklnx/dokumentum-legacy#54, PR B). Decided from the launch's
 /// choice, the store that opened and the refusal, in one place the tests cover, so no call site passes a flag of
 /// its own.
 public struct LaunchStore: Hashable, Sendable {

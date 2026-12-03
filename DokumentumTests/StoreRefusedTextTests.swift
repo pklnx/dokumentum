@@ -4,7 +4,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The refused-store screen's words, in English and German (#54, PR B; plan §4): every key, one body for `unreadable` on
+/// The refused-store screen's words, in English and German (pklnx/dokumentum-legacy#54, PR B; plan §4): every key, one body for `unreadable` on
 /// both platforms, the "ready" text and the close button per platform, and the intents' error. The texts are the
 /// maintainer's to approve.
 @MainActor

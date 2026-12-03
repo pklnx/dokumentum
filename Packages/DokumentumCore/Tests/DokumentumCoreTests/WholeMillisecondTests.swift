@@ -4,7 +4,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Whole milliseconds at the source (#339, part 1b-W of #281; test 14): `Document.init` gives `createdAt`,
+/// Whole milliseconds at the source (pklnx/dokumentum-legacy#339, part 1b-W of #32; test 14): `Document.init` gives `createdAt`,
 /// `modifiedAt` and `documentDate` one whole-millisecond value, `touch` writes whole milliseconds, and a new document
 /// stays "never edited" under any transfer of the mirroring. Plain objects, no store: the properties are read back
 /// through the readings a transfer can apply.

@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `DedupeFieldRules` (#281, part 2, B10) against `DedupeSnapshot`. The table's other half, against
+/// `DedupeFieldRules` (#32, part 2, B10) against `DedupeSnapshot`. The table's other half, against
 /// `RowState.DocumentRow`, is `DedupeClassificationTests` in `DokumentumCoreTests`.
 struct DedupeFieldRulesTests {
     private static func labels<T>(of value: T) -> Set<String> {

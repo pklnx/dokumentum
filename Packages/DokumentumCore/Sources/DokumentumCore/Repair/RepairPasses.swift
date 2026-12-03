@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The passes of one repair run, in their order (plan of #2, "Repair passes").
+/// The passes of one repair run, in their order (plan of pklnx/dokumentum-legacy#2, "Repair passes").
 public enum RepairPass: String, Sendable, CaseIterable {
     /// 1: references to tombstones go to the chain's live end.
     case repoint
@@ -14,7 +14,7 @@ public enum RepairPass: String, Sendable, CaseIterable {
     case relink
     /// 5: a loop's minimum, or a tombstone whose chain end stayed missing, is revived.
     case revive
-    /// 6: copies of one document (rows that share an `id`) are reduced, when the gate lets a group go (#362,
+    /// 6: copies of one document (rows that share an `id`) are reduced, when the gate lets a group go (pklnx/dokumentum-legacy#362,
     /// `DedupePass`). Its result is `RepairReport.dedupe`, not a `PassResult`.
     case dedupe
 }
@@ -38,7 +38,7 @@ public struct RepairReport: Sendable, Equatable {
     public var failed: [RepairPass] = []
     /// Orphans, documents with two blobs of one kind, `id` groups and tombstones, after the run.
     public var counts = RepairCounts()
-    /// The copies of tags, correspondents and types sharing an `instanceID` (#331), on the planning read: groups,
+    /// The copies of tags, correspondents and types sharing an `instanceID` (pklnx/dokumentum-legacy#331), on the planning read: groups,
     /// tied ones (no unique pick) and differing ones (a conflict: copies that differ in a compared field). Counted,
     /// never resolved: no copy is deleted, overwritten or re-pointed because of a difference.
     public var metadataCopies = MetadataCopies.Counts()
@@ -48,8 +48,8 @@ public struct RepairReport: Sendable, Equatable {
     /// What pass 6, the dedupe, did (`DedupePass`); `ran` is false when an earlier pass applied something, failed or
     /// met another save (G-state).
     public var dedupe = DedupeReport()
-    /// The unlinked blobs pass 4 could link but that wait for the settle (`RelinkSettle`, #408): 0 on a store that does
-    /// not sync; on the synced file opened locally (`DedupeGate.holdsRelink`, #416) every one, since nothing is released
+    /// The unlinked blobs pass 4 could link but that wait for the settle (`RelinkSettle`, pklnx/dokumentum-legacy#408): 0 on a store that does
+    /// not sync; on the synced file opened locally (`DedupeGate.holdsRelink`, pklnx/dokumentum-legacy#416) every one, since nothing is released
     /// there.
     public var relinkWaiting = 0
     /// The blobs pass 4 was allowed to link (`RepairContext.relinkable`; `nil`: every one), for the checks of a run.
@@ -83,13 +83,13 @@ public struct RepairReport: Sendable, Equatable {
 /// I6 then holds except for a save to one of those rows that commits between the check's read and the pass's
 /// commit: it is overwritten in that row. The window is the check's read plus the save, bounded by the rows the
 /// pass writes, not by the archive: measured about 0.06 s for a merge moving 300 documents and 0.24 to 0.40 s for
-/// 1,500 (2026-11-07, #56; docs/development/sync-repair.md, "Concurrent saves", with the setup and the other residual: records
+/// 1,500 (2026-11-07, pklnx/dokumentum-legacy#56; docs/development/sync-repair.md, "Concurrent saves", with the setup and the other residual: records
 /// inserted in the window are not re-checked).
 ///
 /// A pass that applies nothing does not save, so a run on repaired data writes nothing and its own save does not
 /// start another (I7). A pass that throws is logged and skipped; the run goes on with the next.
 ///
-/// **Pass 6, the dedupe** (`DedupePass`, #362), runs last and only if passes 1 to 5 applied nothing, none failed and
+/// **Pass 6, the dedupe** (`DedupePass`, pklnx/dokumentum-legacy#362), runs last and only if passes 1 to 5 applied nothing, none failed and
 /// none met another save (G-state): its plan is made on the same planning read, so the rows it reads must be the
 /// rows the run started from. It is the one pass that deletes, and it deletes only what `gate` lets go (`.never`
 /// deletes nothing).
@@ -101,12 +101,12 @@ public enum RepairRun {
 
     /// - Parameters:
     ///   - gate: what pass 6 may delete (`.never` deletes nothing), and whether pass 4 waits (`gate.relinkMode` is
-    ///     `.importGate`: a CloudKit store, #408, and the synced file opened locally, where no import counts, #416).
+    ///     `.importGate`: a CloudKit store, pklnx/dokumentum-legacy#408, and the synced file opened locally, where no import counts, pklnx/dokumentum-legacy#416).
     ///   - sightings: the dedupe's and pass 4's sightings of this store (`DedupeSightings`); `nil` keeps none, so every
     ///     run is a first sighting: on `.importGate` nothing is deleted, and where pass 4 waits
     ///     (`gate.relinkMode == .importGate`) nothing is relinked.
     ///
-    /// Neither has a default (#363, N1 of the reviews of #384): every caller says which gate and which sightings it
+    /// Neither has a default (pklnx/dokumentum-legacy#363, N1 of the reviews of pklnx/dokumentum-legacy#384): every caller says which gate and which sightings it
     /// passes, so none gets `.never` or no sightings unseen.
     public static func perform(
         in container: ModelContainer,
@@ -167,7 +167,7 @@ public enum RepairRun {
             let broken = run(.cycles, RepairPlanner.breakCycles(in: state))
             changed = merged || broken
         }
-        // Pass 4 waits on a store that syncs (#408) and on the synced file opened locally (#416): `gate.relinkMode`,
+        // Pass 4 waits on a store that syncs (pklnx/dokumentum-legacy#408) and on the synced file opened locally (pklnx/dokumentum-legacy#416): `gate.relinkMode`,
         // never `effectiveMode`, since the CloudKit switch is about deletes, and pass 4 relinks on a CloudKit store also
         // while it is off.
         let relink = relinkSettle(on: state, rows: planning.dedupe, gate: gate, sightings: sightings, now: now)
@@ -192,8 +192,8 @@ public enum RepairRun {
         return report
     }
 
-    /// Pass 4's wait (#408, `RelinkSettle`): where `gate.relinkMode` is `.importGate` (a CloudKit store, and the synced
-    /// file opened locally with no import start, #416), the candidates of `state` with the SHA-256 of their fingerprints
+    /// Pass 4's wait (pklnx/dokumentum-legacy#408, `RelinkSettle`): where `gate.relinkMode` is `.importGate` (a CloudKit store, and the synced
+    /// file opened locally with no import start, pklnx/dokumentum-legacy#416), the candidates of `state` with the SHA-256 of their fingerprints
     /// (the rows of each `id` named by their `DedupeKey`s, from the planning read's every row), decided against the
     /// stored relink sightings, which are then replaced (a write only when they changed). Any other mode links at once
     /// and writes nothing.
@@ -345,10 +345,10 @@ public actor RepairRunner: ModelActor, RepairRunning {
     public nonisolated let modelContainer: ModelContainer
     /// The time of a run; the app's clock unless a test passes its own.
     private let clock: @Sendable () -> Date
-    /// The dedupe's sightings of this store (#363); `nil` keeps none.
+    /// The dedupe's sightings of this store (pklnx/dokumentum-legacy#363); `nil` keeps none.
     private let sightings: DedupeSightings?
 
-    /// `sightings` has no default (#363, N1 of the reviews of #384): `RepairScheduler.start` passes those of a launch
+    /// `sightings` has no default (pklnx/dokumentum-legacy#363, N1 of the reviews of pklnx/dokumentum-legacy#384): `RepairScheduler.start` passes those of a launch
     /// that keeps them, and every other caller says `nil`.
     public init(
         modelContainer: ModelContainer, clock: @escaping @Sendable () -> Date = { Date() },
@@ -362,7 +362,7 @@ public actor RepairRunner: ModelActor, RepairRunning {
 
     /// One run with the dedupe's gate (`RepairScheduler` builds it before the run); `nil` if reading or saving failed
     /// (logged). A failed pass is not saved; the next run tries again. There is no overload without the gate: a
-    /// default once sent the app's runs to `.never` unseen (3b's first attempt, #380).
+    /// default once sent the app's runs to `.never` unseen (3b's first attempt, pklnx/dokumentum-legacy#380).
     @discardableResult
     public func run(hasCompletedImport: Bool, dedupe gate: DedupeGate) -> RepairReport? {
         do {

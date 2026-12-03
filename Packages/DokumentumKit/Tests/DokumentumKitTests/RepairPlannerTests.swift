@@ -605,7 +605,7 @@ struct RepairPlannerTests {
         )
     }
 
-    /// A blob outside `relinkable` (#408: it waits for the settle) is not linked; the others are.
+    /// A blob outside `relinkable` (pklnx/dokumentum-legacy#408: it waits for the settle) is not linked; the others are.
     @Test func aBlobThatWaitsIsNotRelinked() {
         let state = RepairSnapshot(
             documents: [document(1), document(2)],
@@ -619,7 +619,7 @@ struct RepairPlannerTests {
         #expect(RepairPlanner.relinkBlobs(in: state, relinkable: nil).operations.count == 3)
     }
 
-    /// An `id` and kind waits while any of its unlinked blobs waits (#408), so a younger candidate never takes the place
+    /// An `id` and kind waits while any of its unlinked blobs waits (pklnx/dokumentum-legacy#408), so a younger candidate never takes the place
     /// of the older one that waits, and the older one is not linked while a younger one waits.
     @Test func anIDAndKindWaitWhileAnyCandidateWaits() {
         let state = RepairSnapshot(

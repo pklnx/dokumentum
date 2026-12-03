@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// "Try again" (#6, P2; `ProcessingQueue.retry(_:)`): a `failed` document goes back to `pending` with this device's
+/// "Try again" (pklnx/dokumentum-legacy#6, P2; `ProcessingQueue.retry(_:)`): a `failed` document goes back to `pending` with this device's
 /// claim under the write discipline, and this device's failure counter is cleared after the save, so the next run
 /// processes it from attempt 1 without a backoff; nothing is written for a document that is not `failed`, on an edit
 /// in the window, or while a stage of that document runs.
@@ -147,7 +147,7 @@ struct ProcessingRetryTests {
     }
 
     /// The busy check covers the gap after the stage's task ended and before the queue handled its outcome (review N1
-    /// of #135): the queue still writes that stage's result then, so "Try again" must still be refused.
+    /// of pklnx/dokumentum-legacy#135): the queue still writes that stage's result then, so "Try again" must still be refused.
     @Test func aStageThatEndedButIsNotHandledYetStillCountsAsRunning() {
         let suite = TestDefaultsSuite(topic: "StageTracker")
         let store = ProcessingFailures(defaultsSuite: suite.name)

@@ -7,11 +7,11 @@ import Testing
 
 @testable import Dokumentum
 
-/// The app's wiring of the backup import (#293, point 5), as `DokumentumApp.init` calls it: the gate (P8), the repair's
+/// The app's wiring of the backup import (pklnx/dokumentum-legacy#293, point 5), as `DokumentumApp.init` calls it: the gate (P8), the repair's
 /// import events that refresh it, and the mutual exclusion with the export. A real `RepairScheduler` with a stub
 /// runner and an injected import-event stream; the tests wait for the scheduler's `didHandleImport` signal, never for
 /// time. That `DokumentumApp.init` calls `gate` and `follow` is read in review, not tested. The take-over of the second
-/// fallback (#54 item 11, part 2) shares the follow and the exclusion (A4, A6).
+/// fallback (pklnx/dokumentum-legacy#54 item 11, part 2) shares the follow and the exclusion (A4, A6).
 @MainActor
 struct ArchiveImportWiringTests {
     private static let ownStore = "store-A"
@@ -104,7 +104,7 @@ struct ArchiveImportWiringTests {
             ArchiveImportWiring.gate(launchStore: LaunchStore(choice: .local, opened: .local), repair: nil)() == .open)
     }
 
-    /// T7 (#54, PR B): the gate of a refused launch is closed on purpose. Its throwaway in-memory store is `.open` by
+    /// T7 (pklnx/dokumentum-legacy#54, PR B): the gate of a refused launch is closed on purpose. Its throwaway in-memory store is `.open` by
     /// choice (`ArchiveImportGate.decide`), so only the refusal blocks it. Counter-proof: ignore `allowsExternalWork`
     /// in `gate` → the refused case is `.open`.
     @Test func theGateOfARefusedLaunchIsBlocked() {
@@ -161,7 +161,7 @@ struct ArchiveImportWiringTests {
         #expect(runs.count == 1 && exports.count == 1)
     }
 
-    // MARK: - The take-over of the second fallback (#54 item 11, part 2)
+    // MARK: - The take-over of the second fallback (pklnx/dokumentum-legacy#54 item 11, part 2)
 
     private func takeover(
         gate: @escaping @MainActor () -> ArchiveImportGate = { .open },

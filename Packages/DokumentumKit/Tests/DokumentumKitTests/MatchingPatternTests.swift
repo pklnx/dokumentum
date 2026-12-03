@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// How the word modes split a pattern into terms (plan of #10, Approach 2): whitespace separates, double quotes of
+/// How the word modes split a pattern into terms (plan of pklnx/dokumentum-legacy#10, Approach 2): whitespace separates, double quotes of
 /// three kinds hold a phrase, an unclosed quote runs to the end.
 struct MatchingPatternTests {
     @Test(arguments: [

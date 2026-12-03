@@ -6,7 +6,7 @@ import Vision
 public struct RecognizedLine: Equatable, Sendable {
     public var text: String
     /// Where the line is, normalised to the image (0…1) with the origin at the bottom left, as Vision gives it.
-    /// The text layer (#6, part 3) draws the line into it.
+    /// The text layer (pklnx/dokumentum-legacy#6, part 3) draws the line into it.
     public var boundingBox: CGRect
 
     public init(text: String, boundingBox: CGRect = .zero) {
@@ -15,16 +15,16 @@ public struct RecognizedLine: Equatable, Sendable {
     }
 }
 
-/// Recognises the text on a rendered page (#6, part 2). `VisionTextRecognizer` in the app; tests pass a stub, so
+/// Recognises the text on a rendered page (pklnx/dokumentum-legacy#6, part 2). `VisionTextRecognizer` in the app; tests pass a stub, so
 /// only the few real-Vision tests depend on the model.
 public protocol TextRecognizing: Sendable {
     /// The lines on `image`, in Vision's reading order. Throws when the recogniser fails.
     func recognizeText(in image: CGImage) async throws -> [RecognizedLine]
 }
 
-/// Vision's text recognition (T1 of #6): `RecognizeTextRequest`, `.accurate`, German and English, language
+/// Vision's text recognition (T1 of pklnx/dokumentum-legacy#6): `RecognizeTextRequest`, `.accurate`, German and English, language
 /// correction on. `.fast` found no line on the plan's test page (P-c). The only `import Vision` of the processing
-/// queue; #5's corner detection uses Vision outside the queue.
+/// queue; pklnx/dokumentum-legacy#5's corner detection uses Vision outside the queue.
 public struct VisionTextRecognizer: TextRecognizing {
     /// The languages, in order of preference (T1).
     public static let languages = [Locale.Language(identifier: "de-DE"), Locale.Language(identifier: "en-US")]

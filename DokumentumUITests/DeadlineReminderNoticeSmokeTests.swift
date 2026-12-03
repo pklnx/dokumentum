@@ -4,15 +4,15 @@ import XCTest
     import AppKit
 #endif
 
-/// The Deadlines list's "Allow Notifications" notice (#434), on the iPhone and the Mac.
+/// The Deadlines list's "Allow Notifications" notice (pklnx/dokumentum-legacy#434), on the iPhone and the Mac.
 ///
 /// - **At AccessibilityXXXL (iPhone):** with the sentence at its fixed vertical size the notice was 661 pt high on an
 ///   874 pt screen, so the list was covered. Now the sentence scrolls in a bounded view and the button sits below it:
 ///   the notice takes at most half of the screen and "Allow Notifications" is hittable on it.
 /// - **At the default size (both):** the button sits beside the sentence, on its first line, not at the sentence's
-///   bottom edge (review B1 of #436: a scroll view gives the row no first baseline), and on the Mac its label is not
-///   cut (#439).
-/// - **With the take-over bar as well (iPhone, AccessibilityXXXL, #437):** the two notices share the column, and the
+///   bottom edge (review B1 of pklnx/dokumentum-legacy#436: a scroll view gives the row no first baseline), and on the Mac its label is not
+///   cut (pklnx/dokumentum-legacy#439).
+/// - **With the take-over bar as well (iPhone, AccessibilityXXXL, pklnx/dokumentum-legacy#437):** the two notices share the column, and the
 ///   list keeps room.
 final class DeadlineReminderNoticeSmokeTests: XCTestCase {
     override func setUp() {
@@ -68,7 +68,7 @@ final class DeadlineReminderNoticeSmokeTests: XCTestCase {
         XCTAssertTrue(allow.waitForExistence(timeout: UITestApp.timeout(10)), "no “Allow Notifications”")
         #if os(macOS)
             // The Mac's content column is narrow (at least 260 pt): there the button sits below the sentence, so the
-            // sentence keeps a readable width (#439). Where the column is wide enough it would sit on the first line;
+            // sentence keeps a readable width (pklnx/dokumentum-legacy#439). Where the column is wide enough it would sit on the first line;
             // that branch is not reached in the default window. Below: directly under the sentence (at most 12 pt
             // gap) and at its leading edge (within 2 pt).
             let gap = allow.frame.minY - notice.frame.maxY
@@ -87,7 +87,7 @@ final class DeadlineReminderNoticeSmokeTests: XCTestCase {
     }
 
     #if os(macOS)
-        /// On the Mac the button's label is not cut (#439): the push button is wider than the label's text needs, the
+        /// On the Mac the button's label is not cut (pklnx/dokumentum-legacy#439): the push button is wider than the label's text needs, the
         /// bezel's padding on top. The row gave it only part of a narrow column, and it was 104 pt wide for a label of
         /// 108.5 pt in English and 107 pt for 126.2 pt in German ("Allow Notifica…", "Mitteilungen e…"). The label's
         /// width is the string's width at the callout style in the medium weight, the notice's font.
@@ -142,7 +142,7 @@ final class DeadlineReminderNoticeSmokeTests: XCTestCase {
         @MainActor func testNoticeIsBoundedAtAccessibilityXXXLInEnglish() throws { try checkBounded(language: "en") }
         @MainActor func testNoticeIsBoundedAtAccessibilityXXXLInGerman() throws { try checkBounded(language: "de") }
 
-        /// With the take-over bar showing as well (#437), at AccessibilityXXXL in portrait: the two notices share one bound.
+        /// With the take-over bar showing as well (pklnx/dokumentum-legacy#437), at AccessibilityXXXL in portrait: the two notices share one bound.
         /// Measured on the iPhone 18 Pro simulator (column 517 pt, line 61 pt, buttons 91 and 121 pt): each limited to half the
         /// column on its own, the bar took 258 pt and the notice 257 pt, and the first document row started at 840 pt
         /// of 874, and the column (the screen less the 34 pt home-indicator zone) ends at 840: the list had no room (0 pt

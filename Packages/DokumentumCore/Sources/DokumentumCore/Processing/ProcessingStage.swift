@@ -9,13 +9,13 @@ public struct ProcessingResult: Equatable, Sendable {
     /// The document's text and its source; `nil` leaves the text record and `textSource` as they are (a test's
     /// stage that only counts pages).
     public var text: ExtractedText?
-    /// The PDF with the invisible text layer (#6, part 3), which replaces the stored file; `nil` keeps the stored
+    /// The PDF with the invisible text layer (pklnx/dokumentum-legacy#6, part 3), which replaces the stored file; `nil` keeps the stored
     /// bytes as they are.
     public var layeredPDF: Data?
     /// The thumbnail to insert when the document has none (`Thumbnail`): set by the queue, only for a document the
-    /// re-queue pass recorded for the backfill (#6, part 4, N3); `nil` otherwise.
+    /// re-queue pass recorded for the backfill (pklnx/dokumentum-legacy#6, part 4, N3); `nil` otherwise.
     public var thumbnail: Data?
-    /// Where the lines of the first page with text are (#11, part 2; `PageLayoutReader`), for sender detection in
+    /// Where the lines of the first page with text are (pklnx/dokumentum-legacy#11, part 2; `PageLayoutReader`), for sender detection in
     /// the result write; `nil` when no page has text, or from a test's stage that gives none.
     public var firstPageLayout: PageLayout?
 
@@ -32,10 +32,10 @@ public struct ProcessingResult: Equatable, Sendable {
 }
 
 /// What a stage reports as it goes: `completed` of `total` steps (pages). Each call tells the queue's stall
-/// watchdog that the stage is alive (#97 point 3).
+/// watchdog that the stage is alive (pklnx/dokumentum-legacy#97 point 3).
 public typealias ProcessingProgress = @Sendable (_ completed: Int, _ total: Int) -> Void
 
-/// The work on one document's PDF (plan of #4, part 5): it runs off the main actor, with no context open, and
+/// The work on one document's PDF (plan of pklnx/dokumentum-legacy#4, part 5): it runs off the main actor, with no context open, and
 /// throws when the document cannot be processed. The app's stage is `DocumentStage`; tests pass their own.
 ///
 /// A stage reports `progress` at least once per page, and checks for cancellation between pages: the queue cancels
@@ -45,7 +45,7 @@ public protocol ProcessingStage: Sendable {
     func process(pdfData: Data, progress: @escaping ProcessingProgress) async throws -> ProcessingResult
 }
 
-/// The app's stage (#6, part 2): PDFKit opens the PDF (unreadable, locked or page-less throws, as step 3's inspect
+/// The app's stage (pklnx/dokumentum-legacy#6, part 2): PDFKit opens the PDF (unreadable, locked or page-less throws, as step 3's inspect
 /// did) and each page gives its text:
 /// - a page whose own text has at least 16 non-whitespace characters is a text page (T2), its text trimmed;
 /// - every other page is rendered in grayscale at 2400 px on the long side (T3) and recognised (T1,
@@ -56,7 +56,7 @@ public protocol ProcessingStage: Sendable {
 /// stage then builds the invisible text layer (`TextLayer`, part 3): a PDF that passes its rules and its guard is
 /// returned as `layeredPDF`; otherwise the stored bytes stay as they are, and the reason is logged.
 ///
-/// The **layout of the first page with text** (#11, part 2) comes with the result (`PageLayoutReader`): PDFKit's
+/// The **layout of the first page with text** (pklnx/dokumentum-legacy#11, part 2) comes with the result (`PageLayoutReader`): PDFKit's
 /// lines split at column gaps for a text page, Vision's lines for a recognised one. Only that one page is read.
 ///
 /// Before each page the stage checks for cancellation, after it reports progress (page k of n; during the layer's
@@ -97,7 +97,7 @@ public struct DocumentStage: ProcessingStage {
             guard let page = document.page(at: index) else { throw Failure.unreadablePDF }
             if let text = PageText.embeddedText(of: page) {
                 pages.append(text)
-                // The first page with text only (#11): a 20-page PDF costs what a one-page PDF costs.
+                // The first page with text only (pklnx/dokumentum-legacy#11): a 20-page PDF costs what a one-page PDF costs.
                 if layout == nil { layout = PageLayoutReader.layout(ofTextPage: page) }
             } else {
                 // The image goes when the page is recognised: one page image at a time.

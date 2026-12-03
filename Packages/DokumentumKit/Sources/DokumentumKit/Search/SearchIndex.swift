@@ -8,7 +8,7 @@ import Foundation
     import Musl
 #endif
 
-/// The in-memory token index of the search (plan of #7, Approach 3, T1): normalised token → the documents that
+/// The in-memory token index of the search (plan of pklnx/dokumentum-legacy#7, Approach 3, T1): normalised token → the documents that
 /// have it. A plain value, Foundation only; the indexer (part 2) owns one per app and updates it off the main
 /// actor.
 ///
@@ -52,7 +52,7 @@ public struct SearchIndex: Sendable {
 
     /// The overflow is merged when it holds more than this many tokens, or more than a quarter of the sorted
     /// vocabulary, whichever is larger: while a build adds most tokens, merges stay amortised (deviation 2 in the
-    /// PR of #121).
+    /// PR of pklnx/dokumentum-legacy#121).
     public let overflowLimit: Int
 
     // Documents, by slot.
@@ -428,7 +428,7 @@ public struct SearchIndex: Sendable {
 }
 
 /// A byte search with the C library's `memchr` and `memcmp`, which Darwin and Glibc both export (`memmem` is a
-/// GNU extension that Swift's Glibc module does not reliably import; deviation 1 in the PR of #121).
+/// GNU extension that Swift's Glibc module does not reliably import; deviation 1 in the PR of pklnx/dokumentum-legacy#121).
 enum ByteSearch {
     /// The offset of the first occurrence of `needle` in `haystack` at or after `start`.
     static func firstOccurrence(of needle: [UInt8], in haystack: UnsafeRawBufferPointer, from start: Int) -> Int? {

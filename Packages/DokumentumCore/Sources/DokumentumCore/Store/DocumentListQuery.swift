@@ -15,15 +15,15 @@ public struct MetadataReference: Hashable, Sendable {
 
 /// One row of a document list: a value without the extracted text and without the PDF or the thumbnail,
 /// so code that shows a list cannot reach them without a separate fetch. Rows are keyed by `instanceID`:
-/// `id` can repeat until the dedupe of #281. A list that shows documents holds one row per `instanceID`, the pick
-/// (`DocumentCopies.collapse`, #344).
+/// `id` can repeat until the dedupe of #32. A list that shows documents holds one row per `instanceID`, the pick
+/// (`DocumentCopies.collapse`, pklnx/dokumentum-legacy#344).
 public struct DocumentSummary: Hashable, Sendable, Identifiable {
     public var instanceID: UUID
     public var documentID: UUID
     public var title: String
     public var createdAt: Date
     public var modifiedAt: Date
-    /// The copy-order token (#335, V5), which the pick reads after `modifiedAt` (`DocumentCopies.collapse`). **No default
+    /// The copy-order token (pklnx/dokumentum-legacy#335, V5), which the pick reads after `modifiedAt` (`DocumentCopies.collapse`). **No default
     /// value**, as in `RowState`: a row built field by field fails to compile instead of reading `nil`.
     public var tiebreaker: UUID?
     public var documentDate: Date
@@ -39,15 +39,15 @@ public struct DocumentSummary: Hashable, Sendable, Identifiable {
     public var documentType: MetadataReference?
     /// The `instanceID`s of the document's tags.
     public var tagInstanceIDs: Set<UUID>
-    /// The deadline (#12), by the read rule (`Document.deadline`); `nil` for none.
+    /// The deadline (pklnx/dokumentum-legacy#12), by the read rule (`Document.deadline`); `nil` for none.
     public var deadline: DocumentDeadline?
     /// The day up to which due-date suggestions are dismissed (`Document.dismissedSuggestionDay`).
     public var dismissedSuggestionDay: DeadlineDay?
-    /// The notes as stored (#14, part 2; `Document.notes`), `""` for none.
+    /// The notes as stored (pklnx/dokumentum-legacy#14, part 2; `Document.notes`), `""` for none.
     public var notes: String
-    /// A favorite (#14, part 3; `Document.isFavorite`).
+    /// A favorite (pklnx/dokumentum-legacy#14, part 3; `Document.isFavorite`).
     public var isFavorite: Bool
-    /// The archive serial number by the read rule (#14, part 3; `Document.serialNumber`); `nil` for none.
+    /// The archive serial number by the read rule (pklnx/dokumentum-legacy#14, part 3; `Document.serialNumber`); `nil` for none.
     public var serialNumber: SerialNumber?
 
     public var id: UUID { instanceID }
@@ -111,7 +111,7 @@ public struct DocumentSummary: Hashable, Sendable, Identifiable {
     }
 }
 
-/// The only list fetch of documents (plan.md, section 3.2, and #2's DW4): it reads the document rows and the
+/// The only list fetch of documents (plan.md, section 3.2, and pklnx/dokumentum-legacy#2's DW4): it reads the document rows and the
 /// names of correspondent, type and tags, never the text, the PDF or the thumbnail. That holds because of the
 /// model's shape: `Document` holds no large field, and the text, the PDF and the thumbnail are records of
 /// their own that are never prefetched. `DocumentListQuerySQLTests` checks the SQL.
@@ -127,7 +127,7 @@ public enum DocumentListQuery {
     }
 
     /// The scalars a row shows. **SwiftData on 27 ignores `propertiesToFetch`** and selects every column of
-    /// `Document` (measured on #29); it stays as documentation of what a row reads, and nothing relies on it.
+    /// `Document` (measured on pklnx/dokumentum-legacy#29); it stays as documentation of what a row reads, and nothing relies on it.
     public nonisolated(unsafe) static let fetchedProperties: [PartialKeyPath<Document>] = [
         \.id, \.instanceID, \.title, \.createdAt, \.modifiedAt, \.tiebreaker, \.documentDate, \.isInbox,
         \.deletedAt, \.pageCount, \.fileSize, \.originalFileName, \.sourceRaw, \.processingStateRaw, \.deadlineDay,

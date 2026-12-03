@@ -4,24 +4,24 @@ import SwiftData
 /// Something that runs the repair once; `RepairRunner` in the app, a stub in tests.
 ///
 /// The dedupe's gate is part of the requirement, and **no protocol extension gives it a default**: in 3b's first
-/// attempt a default sent every run of the app to `.never` without anyone seeing it (#380). Every runner and every stub
+/// attempt a default sent every run of the app to `.never` without anyone seeing it (pklnx/dokumentum-legacy#380). Every runner and every stub
 /// takes the gate the scheduler built.
 public protocol RepairRunning: Sendable {
     func run(hasCompletedImport: Bool, dedupe: DedupeGate) async -> RepairReport?
 }
 
-/// Decides when the repair runs (plan of #2, part 3, "Triggers"):
+/// Decides when the repair runs (plan of pklnx/dokumentum-legacy#2, part 3, "Triggers"):
 /// - once at launch, after the container opened (`start()`);
 /// - after each debounced store change (`StoreChangeObserver`); the repair's own save is one too, and the run
 ///   it triggers plans nothing and saves nothing (I7);
 /// - at the end of every CloudKit import **of its own store** (`CloudImportEvent.storeIdentifier`), which
 ///   restarts the debounce, as the predecessor's `TagCycleRepair` did. A successful one is recorded in
 ///   `hasCompletedImport`, which the revive rule needs (pass 5), and its start in `lastImportStart`, which the
-///   dedupe's gate needs (#363), by the trash purge's rule (`TrashPurgeScheduler`): the latest start of a successful
+///   dedupe's gate needs (pklnx/dokumentum-legacy#363), by the trash purge's rule (`TrashPurgeScheduler`): the latest start of a successful
 ///   import, dropped when it lies after the clock. An import of another store is ignored, so another container in the
 ///   process (the Debug `DebugSchemaInitializer`) never sets the flag or the start.
 ///
-/// **The dedupe's gate** (pass 6; plan rev 4 on #337, 1.1): each run gets a `DedupeGate` from the launch's
+/// **The dedupe's gate** (pass 6; plan rev 4 on #38, 1.1): each run gets a `DedupeGate` from the launch's
 /// `DedupeLaunch` and `lastImportStart`, built **before** the run starts and so before it reads the store. An import
 /// that ends while the run reads releases nothing in that run; its end queues the next run, which has it.
 ///
@@ -40,7 +40,7 @@ public final class RepairScheduler {
 
     /// Whether a CloudKit import of this store completed successfully in this app session.
     public private(set) var hasCompletedImport = false
-    /// The dedupe's settings of this launch (#363).
+    /// The dedupe's settings of this launch (pklnx/dokumentum-legacy#363).
     public let dedupe: DedupeLaunch
     /// The start of the latest successful import of this store in this app session: the dedupe gate's input. Kept as
     /// `TrashPurgeScheduler.lastImportStart` is: the latest start, never an earlier one, and dropped before a run when it
@@ -166,7 +166,7 @@ public final class RepairScheduler {
             let gate = dedupe.gate(lastImportStart: lastImportStart)
             lastGate = gate
             // Off the main actor: a model actor's default executor runs a job on the thread that enqueues it, so
-            // a call from here would run the whole repair on the main thread (measured on #56).
+            // a call from here would run the whole repair on the main thread (measured on pklnx/dokumentum-legacy#56).
             let (runner, flag) = (runner, hasCompletedImport)
             let report = await Task.detached { await runner.run(hasCompletedImport: flag, dedupe: gate) }.value
             completedRuns += 1

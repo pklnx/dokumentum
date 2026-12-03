@@ -40,7 +40,7 @@ private func rendered(_ resource: LocalizedStringResource?, _ locale: Locale) ->
 private let englishLocale = Locale(identifier: "en")
 private let germanLocale = Locale(identifier: "de")
 
-/// The "Suggestions" settings (#8, part 3; P3–P6, plan review N8): the switch, the availability with its reason, the
+/// The "Suggestions" settings (#1, part 3; P3–P6, plan review N8): the switch, the availability with its reason, the
 /// observation of availability changes, and the texts in English and German.
 @MainActor
 struct SuggestionSettingsTests {
@@ -117,7 +117,7 @@ struct SuggestionSettingsTests {
         #expect(runs == (changeable ? 1 : 0))
     }
 
-    /// The app's choice of suite (review N1 of #159): a store on disk keeps the switch in the processing queue's
+    /// The app's choice of suite (review N1 of pklnx/dokumentum-legacy#159): a store on disk keeps the switch in the processing queue's
     /// suite, the environment's (`UserDefaults.standard` in the app), so the queue reads what the settings write; an
     /// in-memory launch keeps it in a suite of its own, never the device's real one.
     @Test func theAppKeepsTheSwitchWhereTheQueueReadsIt() {

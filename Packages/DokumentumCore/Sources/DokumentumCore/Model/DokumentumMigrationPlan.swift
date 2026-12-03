@@ -28,7 +28,7 @@ public enum DokumentumMigrationPlan: SchemaMigrationPlan {
 
     /// The current schema version: the last of `schemas`. The one place that names it for the store
     /// (`ArchiveStore.schema`), the CloudKit schema initializer (`DebugSchemaInitializer.makeContainer(at:)`) and
-    /// `RowStateTests`, so a new version needs no edit there (review B1 of #10).
+    /// `RowStateTests`, so a new version needs no edit there (review B1 of pklnx/dokumentum-legacy#10).
     public static var current: any VersionedSchema.Type {
         // `schemas` is a literal with at least one element.
         schemas[schemas.count - 1]

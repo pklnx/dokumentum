@@ -1,15 +1,15 @@
 import DokumentumKit
 import Foundation
 
-/// **A frozen copy of the dedupe planner's rule before #388** (#388), before the trash clause of the keepers'
+/// **A frozen copy of the dedupe planner's rule before pklnx/dokumentum-legacy#388** (pklnx/dokumentum-legacy#388), before the trash clause of the keepers'
 /// `instanceID` was added to 4c. It is the previous rule of that change under the rule for planner changes
 /// (`sync-repair.md`, "A rule for every planner change after 3e"): on every view, the union of its plan and the live
 /// plan must change nothing a reader may show and delete no keeper (`DedupePlannerChangeTests`). It differs from
 /// `DedupeFrozenRule337` only in condition 1, which compares `originalFileName` and `sourceRaw` (the maintainer's
-/// decision of 2026-11-22 on #337, question 2). **Never edit it.** A later planner change adds a frozen copy of the
+/// decision of 2026-11-22 on #38, question 2). **Never edit it.** A later planner change adds a frozen copy of the
 /// rule it replaces.
 ///
-/// Like the #337 copy, it reads only Kit's public API (the snapshot's fields, `CopyOrder.precedes` and
+/// Like the #38 copy, it reads only Kit's public API (the snapshot's fields, `CopyOrder.precedes` and
 /// `CopyOrder.pick`, `ProcessingState`), so a later change of the planner's helpers does not change it. It returns the
 /// plan only.
 enum DedupeFrozenRule388 {
@@ -66,7 +66,7 @@ enum DedupeFrozenRule388 {
         CopyOrder.Copy(instanceID: row.instanceID, modifiedAt: row.modifiedAt, tiebreaker: row.tiebreaker)
     }
 
-    /// Whether any condition but 4c fails (the #388 rule named the first; only "any" matters for the plan).
+    /// Whether any condition but 4c fails (the pklnx/dokumentum-legacy#388 rule named the first; only "any" matters for the plan).
     static func firstFailure<Key>(loser: Row<Key>, keeper: Row<Key>) -> Bool {
         guard !loser.contentHash.isEmpty, loser.contentHash == keeper.contentHash,
             loser.originalFileName == keeper.originalFileName, loser.sourceRaw == keeper.sourceRaw

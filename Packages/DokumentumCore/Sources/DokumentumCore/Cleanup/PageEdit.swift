@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// The four corners of a page in a photo (#5, step 4), normalised to 0…1 with the origin at the **top left**,
+/// The four corners of a page in a photo (pklnx/dokumentum-legacy#5, step 4), normalised to 0…1 with the origin at the **top left**,
 /// in the photo's displayed orientation (EXIF orientation applied). Normalised, so the same corners fit the
 /// preview and the full-size page.
 public struct PageQuad: Sendable, Hashable {
@@ -84,7 +84,7 @@ public enum PageFilter: String, Sendable, CaseIterable {
     case blackAndWhite
 }
 
-/// How one photo becomes a page (#5, step 4). Applied in this order, in the photo's displayed coordinates:
+/// How one photo becomes a page (pklnx/dokumentum-legacy#5, step 4). Applied in this order, in the photo's displayed coordinates:
 /// perspective crop to `corners`, `filter`, then `quarterTurns` clockwise.
 public struct PageEdit: Sendable, Hashable {
     public var corners: PageQuad
@@ -108,13 +108,13 @@ public struct PageEdit: Sendable, Hashable {
     private static func normalized(_ turns: Int) -> Int { ((turns % 4) + 4) % 4 }
 }
 
-/// One image picked for the edited import, and the pages it gives, in order (#5, step 4). A photo gives one
+/// One image picked for the edited import, and the pages it gives, in order (pklnx/dokumentum-legacy#5, step 4). A photo gives one
 /// page (`frame` 0); a multi-page TIFF can give a page per frame the user kept. An image whose `pages` is
 /// empty (every page removed) is not in the document and not in its hash.
 public struct EditedImage: Sendable {
-    /// Where the bytes exactly as received are read from, when the import needs them (#73, item 2): a staged file for
+    /// Where the bytes exactly as received are read from, when the import needs them (pklnx/dokumentum-legacy#73, item 2): a staged file for
     /// picked photos, the bytes themselves otherwise. The duplicate hash covers them once per image (finding 2 of the
-    /// plan review on #5).
+    /// plan review on pklnx/dokumentum-legacy#5).
     public var bytes: any ImageBytesSource
     public var pages: [EditedPage]
 

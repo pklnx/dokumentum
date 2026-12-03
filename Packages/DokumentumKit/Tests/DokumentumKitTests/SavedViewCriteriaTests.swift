@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// A saved view's criteria and the search (#15, part 4): "Save View…" turns the search into criteria (the list becomes a
+/// A saved view's criteria and the search (pklnx/dokumentum-legacy#15, part 4): "Save View…" turns the search into criteria (the list becomes a
 /// chip, a view's criteria combine), the stored criteria come back as the search's chips (a missing record, a newer or
 /// unreadable filter), and a selected view lists exactly what its search listed.
 struct SavedViewCriteriaTests {
@@ -164,7 +164,7 @@ struct SavedViewCriteriaTests {
         #expect(LibrarySearch(text: String(repeating: "a", count: 501)).savedViewCriteria(in: .all) == nil)
     }
 
-    /// The text is capped at 2,000 UTF-8 bytes too (review B6 of #249): 500 clusters of an "e" with combining marks are
+    /// The text is capped at 2,000 UTF-8 bytes too (review B6 of pklnx/dokumentum-legacy#249): 500 clusters of an "e" with combining marks are
     /// 500 characters but far more bytes. German text reaches the character cap first.
     @Test func theTextIsCappedInBytes() {
         let stacked = String(repeating: "e" + String(repeating: "\u{0301}", count: 3), count: 286)
@@ -184,7 +184,7 @@ struct SavedViewCriteriaTests {
     // MARK: Stored criteria to chips
 
     /// A chip whose record is gone (or of another kind) makes the view match nothing and say so; a Favorites chip is the
-    /// search's Favorites chip since #14's part 3 (it read as set by a newer version before); chips that resolve to one
+    /// search's Favorites chip since pklnx/dokumentum-legacy#14's part 3 (it read as set by a newer version before); chips that resolve to one
     /// record count once.
     @Test func storedChipsResolveOrMatchNothing() throws {
         let criteria = try #require(

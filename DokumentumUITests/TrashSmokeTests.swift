@@ -1,9 +1,9 @@
 import XCTest
 
-/// The trash on the sample documents (`-UITestSeed`, in memory; plan of #3, part 4): a document moves into the
+/// The trash on the sample documents (`-UITestSeed`, in memory; plan of pklnx/dokumentum-legacy#3, part 4): a document moves into the
 /// trash and back, and Empty Trash asks first and deletes only the trash's documents. On the iPhone the restore swipe
-/// action shows the accent's fill under white, at 4.5:1 or more (#9, P4). After each move the undo notice shows, and its
-/// Undo puts the document back; a trashed document shows its days left (#16, part 2). A `-UITest*` launch keeps the
+/// action shows the accent's fill under white, at 4.5:1 or more (#2, P4). After each move the undo notice shows, and its
+/// Undo puts the document back; a trashed document shows its days left (pklnx/dokumentum-legacy#16, part 2). A `-UITest*` launch keeps the
 /// notice until it is closed, so no step races its 8 seconds.
 final class TrashSmokeTests: XCTestCase {
     // The identifiers and fixed IDs of the app (`AccessibilityID`, `FixtureCatalog`); a UI test cannot see the
@@ -35,7 +35,7 @@ final class TrashSmokeTests: XCTestCase {
         openSidebarRow("sidebar.inbox", ui)
 
         #if os(iOS)
-            // The Move to Trash swipe action is the icon white on the destructive fill (#464), not on the system red
+            // The Move to Trash swipe action is the icon white on the destructive fill (pklnx/dokumentum-legacy#464), not on the system red
             // (3.4 to 3.6:1), measured on its own screenshot. The pin is as the restore swipe action's below.
             row.swipeLeft()
             let swipeAction = ui.element("documentList.swipe.moveToTrash")
@@ -50,7 +50,7 @@ final class TrashSmokeTests: XCTestCase {
         waitForDisappearance(of: row, "the document stayed in the Inbox")
         ui.attachWindowScreenshot("1-moved-to-trash", to: self)
 
-        // The undo notice: Undo puts the document back in the Inbox (#16, part 2).
+        // The undo notice: Undo puts the document back in the Inbox (pklnx/dokumentum-legacy#16, part 2).
         let notice = ui.element("trash.undoNotice")
         XCTAssertTrue(notice.waitForExistence(timeout: 10), "no undo notice after the move")
         XCTAssertTrue(ui.element("trash.undoNotice.close").exists, "the notice has no close button")
@@ -69,19 +69,19 @@ final class TrashSmokeTests: XCTestCase {
         openSidebarRow("sidebar.trash", ui)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "the document is not in the trash")
         XCTAssertFalse(notice.exists, "the notice stayed after the sidebar's change")
-        // The trash's toolbar has only Empty Trash, no Import (#70).
+        // The trash's toolbar has only Empty Trash, no Import (#15).
         XCTAssertTrue(ui.element("trash.empty").waitForExistence(timeout: 10), "no Empty Trash in the trash")
         XCTAssertFalse(ui.element("import.menu").exists, "the trash offers Import")
         ui.attachWindowScreenshot("2-trash", to: self)
         #if os(iOS)
-            // The restore swipe action is the icon white on the accent's fill (#9, P4; #464), measured on its own
+            // The restore swipe action is the icon white on the accent's fill (#2, P4; pklnx/dokumentum-legacy#464), measured on its own
             // screenshot; the title below the capsule is the system's grey caption, not measured (`look.md`). The
             // element's frame also holds the list around the action, and black there reaches 4.5:1 on any light fill
-            // (review of #192). The helper drops it as content connected to the frame's edge (#276), asserts the
-            // measured ratio (#193) and pins the background to the fill (which only this call site can name, and
+            // (review of pklnx/dokumentum-legacy#192). The helper drops it as content connected to the frame's edge (pklnx/dokumentum-legacy#276), asserts the
+            // measured ratio (pklnx/dokumentum-legacy#193) and pins the background to the fill (which only this call site can name, and
             // which also catches a surround misread as the background). The list around the action is dropped in
             // pieces under a tenth of the frame (a dropped share of 0.88 in English and 0.89 in German in the runs of
-            // #287), so the dropped-share check is off in the helper.
+            // pklnx/dokumentum-legacy#287), so the dropped-share check is off in the helper.
             row.swipeLeft()
             let restore = ui.element("documentList.swipe.restore")
             XCTAssertTrue(restore.waitForExistence(timeout: 10), "no restore swipe action")
@@ -121,7 +121,7 @@ final class TrashSmokeTests: XCTestCase {
         moveToTrash(Self.electricityBill, ui)
         waitForDisappearance(of: ui.element(Self.documentRow(Self.electricityBill)), "not moved")
         #if os(iOS)
-            // The open document's menu trashes it, and the stack goes back to the list (#70).
+            // The open document's menu trashes it, and the stack goes back to the list (#15).
             ui.activate(Self.documentRow(Self.medicalInvoice))
             XCTAssertTrue(ui.element("documentDetail.menu").waitForExistence(timeout: 20), "no menu on the document")
             ui.activate("documentDetail.menu")
@@ -131,7 +131,7 @@ final class TrashSmokeTests: XCTestCase {
             ui.activate("documentDetail.moveToTrash")
             XCTAssertTrue(ui.element("documentList").waitForExistence(timeout: 20), "not back on the list")
             XCTAssertFalse(ui.element("documentDetail.menu").exists, "the trashed document stayed open")
-            // The undo notice shows on the list after the pop too (#16, part 2); its close button ends it.
+            // The undo notice shows on the list after the pop too (pklnx/dokumentum-legacy#16, part 2); its close button ends it.
             XCTAssertTrue(
                 ui.element("trash.undoNotice").waitForExistence(timeout: 10), "no undo notice after the detail menu")
             ui.attachWindowScreenshot("5b-undo-notice-after-detail", to: self)
@@ -213,7 +213,7 @@ final class TrashSmokeTests: XCTestCase {
     private func openSidebarRow(_ identifier: String, _ ui: UITestApp) {
         revealSidebarRow(identifier, ui)
         #if os(iOS)
-            // A tap on a list that still moves after a swipe only stops it (measured on iOS 27.0, #46): a second
+            // A tap on a list that still moves after a swipe only stops it (measured on iOS 27.0, pklnx/dokumentum-legacy#46): a second
             // tap, at most, selects the row.
             for _ in 0..<2 where !ui.element("documentList").exists {
                 ui.activate(identifier)
@@ -226,7 +226,7 @@ final class TrashSmokeTests: XCTestCase {
     }
 
     /// Waits until the sidebar row's VoiceOver value ("3 documents", "1 Dokument") starts with `count`. On both
-    /// devices since the Mac's sidebar rows are no longer links, which exposed no value there (#47).
+    /// devices since the Mac's sidebar rows are no longer links, which exposed no value there (pklnx/dokumentum-legacy#47).
     @MainActor
     private func waitForCount(_ count: Int, of identifier: String, in ui: UITestApp) -> Bool {
         revealSidebarRow(identifier, ui)

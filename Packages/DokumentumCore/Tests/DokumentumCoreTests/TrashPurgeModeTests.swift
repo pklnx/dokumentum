@@ -7,7 +7,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The purge's gate decision (#16, part 1b; plan §2, B1 and N4), the whole table: choice × opened store × a `-UITest*`
+/// The purge's gate decision (pklnx/dokumentum-legacy#16, part 1b; plan §2, B1 and N4), the whole table: choice × opened store × a `-UITest*`
 /// launch × a test run. Nothing in a test, a `-UITest*` launch or an in-memory store may purge.
 struct TrashPurgeModeTests {
     static let choices: [StoreChoice] = [.inMemory(seed: false), .inMemory(seed: true), .cloudKit, .local]
@@ -71,7 +71,7 @@ struct TrashPurgeModeTests {
             TrashPurgeMode.decide(choice: .local, opened: .local, arguments: arguments, isRunningTests: false) == nil)
     }
 
-    /// T3b (#54, PR B): a refused launch runs on `refusedLaunchChoice`, which starts no purge whatever store is named
+    /// T3b (pklnx/dokumentum-legacy#54, PR B): a refused launch runs on `refusedLaunchChoice`, which starts no purge whatever store is named
     /// next to it; the requested choice would. Counter-proof: make `refusedLaunchChoice` `.local`, and the first
     /// loop fails.
     @Test func aRefusedChoiceStartsNoTrashPurge() {

@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// A batch that began and did not end successfully (#231 review A, N1; maintainer decision Q5): the header does not say
+/// A batch that began and did not end successfully (pklnx/dokumentum-legacy#231 review A, N1; maintainer decision Q5): the header does not say
 /// that its items were not journaled, so the engine notes its identifiers as in flight before the batch begins, and the
 /// next pass asks for them again. A trashed document must not stay in Spotlight. Each test runs on the in-memory index
 /// both as it stages a batch (`journalsEachCall: false`) and as the header reads literally (`true`: `index` and

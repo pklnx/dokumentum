@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The rules in the text result write (plan of #10, §3, §4, §4a, N6): evaluated before the write on a snapshot of the
+/// The rules in the text result write (plan of pklnx/dokumentum-legacy#10, §3, §4, §4a, N6): evaluated before the write on a snapshot of the
 /// live rules, applied to the row the write fetched, the linked metadata rows in its check. The stage is a stub that
 /// returns the bill's text.
 struct MatchingImportTests {
@@ -136,7 +136,7 @@ struct MatchingImportTests {
 
     /// N6: a rule whose pattern alone is edited between the snapshot and the write is evaluated again in the write,
     /// on the fetched rules; the set of rule records is the same (counter-proofs: apply the snapshot's outcome
-    /// without comparing; compare only the rules' ids; review A N1, review B N4 of #205).
+    /// without comparing; compare only the rules' ids; review A N1, review B N4 of pklnx/dokumentum-legacy#205).
     @Test(arguments: [false, true])
     func aRulePatternEditedBetweenTheSnapshotAndTheWriteIsEvaluatedAgain(toMatch: Bool) async throws {
         let store = try ProcessingStore()
@@ -173,8 +173,8 @@ struct MatchingImportTests {
         #expect(try store.matched(id).tags.isEmpty)
     }
 
-    /// Review A of #205, B1: copies of a rule record sharing an `instanceID` (a merge's loser and its live copy, or two
-    /// live copies) never make the text write back off for ever. Since #331 the pick's rule applies and the pick is
+    /// Review A of pklnx/dokumentum-legacy#205, B1: copies of a rule record sharing an `instanceID` (a merge's loser and its live copy, or two
+    /// live copies) never make the text write back off for ever. Since pklnx/dokumentum-legacy#331 the pick's rule applies and the pick is
     /// linked, which the check reads too; a tombstone pick is no rule; tied copies are no rule and never linked
     /// (counter-proofs: `RowRecords.fetchMetadata` without `MetadataCopies.ordered` backs off in the order where the
     /// check keeps the other copy; the first copy read, which a fetch does not return in a stable order).
@@ -248,7 +248,7 @@ struct MatchingImportTests {
     }
 
     /// A rule edit of the record the write links, saved in its window, makes it back off; the next run decides on
-    /// the edited rule (counter-proof: leave the linked metadata rows out of the check). Asked by both reviews of #203.
+    /// the edited rule (counter-proof: leave the linked metadata rows out of the check). Asked by both reviews of pklnx/dokumentum-legacy#203.
     @Test func aRuleEditInTheWindowMakesTheWriteBackOff() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }

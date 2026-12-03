@@ -4,7 +4,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Empty Trash against a competing save (#247): another context deletes or restores a confirmed document inside
+/// Empty Trash against a competing save (pklnx/dokumentum-legacy#247): another context deletes or restores a confirmed document inside
 /// `emptyTrash`, through its seams (`DocumentTrash.Hooks`). On a store on disk with blobs, as the purge's race tests
 /// (`PurgeStore`).
 @MainActor

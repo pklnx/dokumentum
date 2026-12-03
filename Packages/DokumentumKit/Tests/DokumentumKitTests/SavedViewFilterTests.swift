@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `SavedViewFilter` and `SavedViewCriteria` (#15, part 1 of #14/#15): the stored format version 1 and its read rule.
+/// `SavedViewFilter` and `SavedViewCriteria` (pklnx/dokumentum-legacy#15, part 1 of pklnx/dokumentum-legacy#14/pklnx/dokumentum-legacy#15): the stored format version 1 and its read rule.
 /// What this build cannot read is `.newer` (a higher version, an unknown key or chip kind) or `.unreadable`, and is
 /// never turned back into a string: only `SavedViewCriteria` writes one.
 struct SavedViewFilterTests {

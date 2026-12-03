@@ -52,7 +52,7 @@ private struct TagTreeRow: View {
                 if row.hasChildren {
                     Button(isExpanded ? "Collapse" : "Expand") { toggle() }
                 }
-                // The rule sheet (#10, part 2), as the context menu offers it.
+                // The rule sheet (pklnx/dokumentum-legacy#10, part 2), as the context menu offers it.
                 if model.canEditMatching {
                     Button {
                         model.editMatching(.tag, id, name: row.tag.name)
@@ -64,7 +64,7 @@ private struct TagTreeRow: View {
             .accessibilityAddTraits(.isButton)
             #if os(macOS)
                 // A button to VoiceOver needs the button's action: it selects the tag, as a click does (review of
-                // #74, finding 2). On the iPhone the row is a link, which has its own.
+                // pklnx/dokumentum-legacy#74, finding 2). On the iPhone the row is a link, which has its own.
                 .accessibilityAction { model.selection = .tag(id) }
             #endif
             .accessibilityIdentifier(AccessibilityID.sidebarRow(.tag(id)))
@@ -107,7 +107,7 @@ private struct TagTreeRow: View {
     }
 }
 
-/// A tag row's context menu: "Edit Matching…" (#10, part 2). The named accessibility action is with the row's other
+/// A tag row's context menu: "Edit Matching…" (pklnx/dokumentum-legacy#10, part 2). The named accessibility action is with the row's other
 /// actions, on its label (`TagTreeRow`).
 private struct MatchingRuleContextMenu: ViewModifier {
     let model: LibraryModel

@@ -6,7 +6,7 @@ Production deploy and the device checklist: [release.md](./release.md). The back
 Workflow, roles and review rules: `CLAUDE.md` and
 [`process.md`](./process.md).
 
-The development docs are split by topic (#292). This page only says which file holds what: read the one file your
+The development docs are split by topic (pklnx/dokumentum-legacy#292). This page only says which file holds what: read the one file your
 work concerns, not all of them. Each file describes what exists now and grows with the steps. A reference such as
 `docs/development/testing.md`, "Waiting in tests" names the file and the section or the bold paragraph lead in it.
 
@@ -27,7 +27,7 @@ work concerns, not all of them. Each file describes what exists now and grows wi
 | [search.md](./search.md) | The search index, the indexer, the benchmark and the search field. | Search; The indexer; The benchmark; The search field |
 | [spotlight.md](./spotlight.md) | Spotlight indexing, opening a document from outside, and the App Intents. | Spotlight; Shortcuts |
 | [backup.md](./backup.md) | The archive export and import; the folder format itself is in [archive-format.md](./archive-format.md). | Backup export; Backup import |
-| [checks.md](./checks.md) | The logging rules, the Linux checks, the pre-merge gate, Xcode Cloud, the release gate and the secret scan. | Logging; Checks; The pre-merge gate; Xcode Cloud; Secret scan |
+| [checks.md](./checks.md) | The logging rules, the Linux checks, the pre-merge gate, Xcode Cloud, the release gate and the secret scan. | Logging; Checks; Issue references; The pre-merge gate; Xcode Cloud; Secret scan |
 
 A new section goes into the topic file it belongs to, or into a new file with a row here; this page holds no content
 of its own.

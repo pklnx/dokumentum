@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The import pipeline (plan of #4, part 2): what one import writes, duplicates (PQ3), concurrent imports,
+/// The import pipeline (plan of pklnx/dokumentum-legacy#4, part 2): what one import writes, duplicates (PQ3), concurrent imports,
 /// and the failures that insert nothing.
 struct DocumentImporterTests {
     static let importTime = Date(timeIntervalSinceReferenceDate: 820_000_000)
@@ -60,7 +60,7 @@ struct DocumentImporterTests {
         #expect(document.correspondent == nil)
         #expect(document.documentType == nil)
         #expect(document.tags ?? [] == [])
-        // Page 1's thumbnail, in the same save (#6, part 4; `ThumbnailTests`).
+        // Page 1's thumbnail, in the same save (pklnx/dokumentum-legacy#6, part 4; `ThumbnailTests`).
         #expect(document.thumbnail?.documentID == document.id)
         let context = ModelContext(container)
         #expect(try context.fetchCount(FetchDescriptor<DocumentFile>()) == 1)
@@ -68,7 +68,7 @@ struct DocumentImporterTests {
         #expect(try context.fetchCount(FetchDescriptor<DocumentThumbnail>()) == 1)
     }
 
-    /// Image bytes, so the declared type decides (PDF bytes would be a PDF without it, #86).
+    /// Image bytes, so the declared type decides (PDF bytes would be a PDF without it, pklnx/dokumentum-legacy#86).
     @Test func aDeclaredTypeCountsWithoutAnExtension() async throws {
         let container = try TestSupport.makeContainer()
         let outcome = try await Self.importer(container).importFile(
@@ -152,7 +152,7 @@ struct DocumentImporterTests {
         #expect(stored.modifiedAt == deletedAt)
     }
 
-    // MARK: Retention (#16, part 1a, Q8)
+    // MARK: Retention (pklnx/dokumentum-legacy#16, part 1a, Q8)
 
     static let deletedAt = Date(timeIntervalSinceReferenceDate: 810_000_000)
 
@@ -309,9 +309,9 @@ struct DocumentImporterTests {
         #expect(try Self.documents(in: container).count == 1)
     }
 
-    /// Copies sharing an `instanceID` and the hash (#205): an expired older copy is skipped and the live younger copy is
+    /// Copies sharing an `instanceID` and the hash (pklnx/dokumentum-legacy#205): an expired older copy is skipped and the live younger copy is
     /// the duplicate; once both have expired, nothing is (review A, N2). The younger copy is the pick here (modified last,
-    /// the larger token, #339), so the title and the trash state are its own.
+    /// the larger token, pklnx/dokumentum-legacy#339), so the title and the trash state are its own.
     @Test func theDuplicateCheckSkipsAnExpiredCopyAndFindsTheLiveCopy() throws {
         let container = try TestSupport.makeContainer()
         let hash = ContentHash.sha256(Data("copies".utf8))
@@ -339,7 +339,7 @@ struct DocumentImporterTests {
                 withHash: hash, in: ModelContext(container), at: try Self.moment(daysAfterTrashing: 31)) == nil)
     }
 
-    /// **The edge** (#339, delta N8): the pick has expired in the Trash and the other copy is live. The check finds the live
+    /// **The edge** (pklnx/dokumentum-legacy#339, delta N8): the pick has expired in the Trash and the other copy is live. The check finds the live
     /// copy as the duplicate, and reports the title and the trash state of the pick, a document that no list shows. It is the
     /// mixed-trash case the maintainer accepted; `existingDocument`'s comment names it.
     @Test func theDuplicateCheckReportsAnExpiredPickWhenAnotherCopyIsLive() throws {
@@ -443,7 +443,7 @@ struct DocumentImporterTests {
 
 /// Counts how often an import reaches the commit step (`importWillCommit`, which runs after the work and before
 /// the second duplicate check). The commit's own check gives a duplicate its outcome as well, so only this tells
-/// whether the first check, before the work, caught it (#73, item 1).
+/// whether the first check, before the work, caught it (pklnx/dokumentum-legacy#73, item 1).
 final class CommitCounter: Sendable {
     private let reached = Mutex(0)
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// How far the index is (plan of #7, P5): while texts are being indexed, results cover the metadata of every
+/// How far the index is (plan of pklnx/dokumentum-legacy#7, P5): while texts are being indexed, results cover the metadata of every
 /// document and the texts indexed so far.
 public enum SearchIndexState: Sendable, Hashable {
     /// `indexed` of `total` texts are in the index.
@@ -22,7 +22,7 @@ public struct SearchResult: Sendable, Equatable {
     }
 }
 
-/// What the library asks the search (plan of #7, Approach 1). The in-memory indexer (part 2) conforms; a SQLite
+/// What the library asks the search (plan of pklnx/dokumentum-legacy#7, Approach 1). The in-memory indexer (part 2) conforms; a SQLite
 /// FTS5 index would conform unchanged (T13).
 public protocol DocumentSearching: Sendable {
     /// The documents that match every term of `text` (`SearchTokenizer.terms(of:)`).

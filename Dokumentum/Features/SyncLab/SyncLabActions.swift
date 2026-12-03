@@ -4,7 +4,7 @@
     import Foundation
     import SwiftData
 
-    /// The Sync lab's writes that bypass the app's code paths (plan of #31, T8, Revision 1 note 2). Everything else the
+    /// The Sync lab's writes that bypass the app's code paths (plan of pklnx/dokumentum-legacy#31, T8, Revision 1 note 2). Everything else the
     /// lab writes goes through `DocumentImporter`, `DocumentEditor` and `DocumentTrash`. Debug builds only; Core has no
     /// API for any of these.
     ///
@@ -169,7 +169,7 @@
 
         // MARK: Reading
 
-        /// The lab document with `instanceID` (of copies sharing it, the pick: `DocumentCopies.pick`, #344, the copy the
+        /// The lab document with `instanceID` (of copies sharing it, the pick: `DocumentCopies.pick`, pklnx/dokumentum-legacy#344, the copy the
         /// library list shows), or a refusal. The lab's other writes name a record by `instanceID` and act on this one.
         static func labDocument(_ instanceID: UUID, in context: ModelContext) throws -> Document {
             let documents = try context.fetch(
@@ -179,7 +179,7 @@
             return document
         }
 
-        /// The lab tag with `instanceID` (of copies sharing it, the pick: `MetadataCopies.pick(tags:)`, #331, the copy the
+        /// The lab tag with `instanceID` (of copies sharing it, the pick: `MetadataCopies.pick(tags:)`, pklnx/dokumentum-legacy#331, the copy the
         /// library shows), or a refusal.
         private static func labTag(_ instanceID: UUID, in context: ModelContext) throws -> Tag {
             let tags = try context.fetch(FetchDescriptor<Tag>(predicate: #Predicate { $0.instanceID == instanceID }))

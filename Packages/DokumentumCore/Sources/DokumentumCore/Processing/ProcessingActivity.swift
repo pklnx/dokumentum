@@ -1,6 +1,6 @@
 import Foundation
 
-/// Keeps the system from slowing the app down while the processing queue runs (#130): on the Mac, App Nap would
+/// Keeps the system from slowing the app down while the processing queue runs (pklnx/dokumentum-legacy#130): on the Mac, App Nap would
 /// otherwise throttle a run whose window is hidden or covered. `ProcessingScheduler` begins it at the start of each
 /// drain (the run and the runs queued during it) and ends it when the drain ends, also after `pause()`.
 @MainActor
@@ -11,7 +11,7 @@ public protocol ProcessingActivityHolding: AnyObject {
     func end()
 }
 
-/// The holder where nothing needs to be held: iOS (its background tasks, #117, cover the runs) and tests.
+/// The holder where nothing needs to be held: iOS (its background tasks, pklnx/dokumentum-legacy#117, cover the runs) and tests.
 @MainActor
 public final class NoProcessingActivity: ProcessingActivityHolding {
     public init() {}

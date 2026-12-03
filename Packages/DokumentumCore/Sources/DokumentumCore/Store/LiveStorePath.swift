@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 
-/// Decides whether a path lies where the real archive lives (`ArchiveStore.isLiveStorePath`, #54, item 8). The
+/// Decides whether a path lies where the real archive lives (`ArchiveStore.isLiveStorePath`, pklnx/dokumentum-legacy#54, item 8). The
 /// guard compares two forms of the path with the live folder: the form as written, and the physical form, which
 /// is the path the file system reaches. The physical form follows every link, also one whose target or whose
 /// parts below it do not exist yet (`physicalPath`); `resolvingSymlinksInPath` leaves such a link unresolved.

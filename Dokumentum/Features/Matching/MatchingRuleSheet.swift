@@ -2,14 +2,14 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-/// The rule sheet (plan of #10, §8; #200), from a sidebar row's "Edit Matching…": the record's name as the title, the
+/// The rule sheet (plan of pklnx/dokumentum-legacy#10, §8; pklnx/dokumentum-legacy#200), from a sidebar row's "Edit Matching…": the record's name as the title, the
 /// mode picker with the five names, the pattern field (`MatchingPatternField`), a line under the field for a problem,
 /// and the mode's explanation; Cancel and Save. A record with copies sharing its `instanceID` is edited through its pick
-/// (#331); tied copies (no unique pick), or a record that is gone, show that state instead of the editor.
+/// (pklnx/dokumentum-legacy#331); tied copies (no unique pick), or a record that is gone, show that state instead of the editor.
 ///
 /// The error line and the explanation are primary text in callout medium, as the settings' notes: the Mac audit fails
-/// regular-weight and secondary text in light whatever its contrast (#89, #139). The explanation is in the section's
-/// footer on the Mac and a row without a background on the iPhone, as `SettingsView` does (#139).
+/// regular-weight and secondary text in light whatever its contrast (pklnx/dokumentum-legacy#89, pklnx/dokumentum-legacy#139). The explanation is in the section's
+/// footer on the Mac and a row without a background on the iPhone, as `SettingsView` does (pklnx/dokumentum-legacy#139).
 struct MatchingRuleSheet: View {
     @Bindable var draft: MatchingRuleDraft
     @Environment(\.dismiss) private var dismiss
@@ -45,7 +45,7 @@ struct MatchingRuleSheet: View {
                         .accessibilityIdentifier(AccessibilityID.matchingSave)
                         #if os(macOS)
                             // The Mac sheet's confirmation button is the system accent otherwise (white on blue: 4.02:1); the
-                            // iPhone's is system glass and stays (#458).
+                            // iPhone's is system glass and stays (pklnx/dokumentum-legacy#458).
                             .tint(Color(.accentFill))
                         #endif
                     }
@@ -73,7 +73,7 @@ struct MatchingRuleSheet: View {
             }
             #if os(macOS)
                 // Radio buttons, not a pop-up: the Mac audit reports a SwiftUI pop-up picker as "Action is missing"
-                // (measured on this sheet, as on `cleanup.filter`, #112), and the five names are read at a glance.
+                // (measured on this sheet, as on `cleanup.filter`, pklnx/dokumentum-legacy#112), and the five names are read at a glance.
                 .pickerStyle(.radioGroup)
             #endif
             .accessibilityIdentifier(AccessibilityID.matchingMode)

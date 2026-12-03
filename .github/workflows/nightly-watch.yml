@@ -1,6 +1,6 @@
 name: Nightly watch
 
-# Turns a red (or missing) Xcode Cloud `Nightly` run into an issue labelled `nightly` (#415;
+# Turns a red (or missing) Xcode Cloud `Nightly` run into an issue labelled `nightly` (pklnx/dokumentum-legacy#415;
 # docs/development/checks.md, "A red nightly run"): scripts/nightly-watch.py finds the newest
 # commit on `main` with `Dokumentum | Nightly | …` check runs current (completed within the last
 # 20 hours, or still running) and reports red, missing ("no Nightly run in the last 20 hours") or

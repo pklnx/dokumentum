@@ -6,10 +6,10 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The deadline fields of schema V3 (#12, part 1) read through `Document.deadline` and
+/// The deadline fields of schema V3 (pklnx/dokumentum-legacy#12, part 1) read through `Document.deadline` and
 /// `Document.dismissedSuggestionDay`. **The read rule:** only the first ten characters are read, a value that does
 /// not read as a day reads as none, and reading never rewrites the stored string, so a later build's value survives
-/// this build (review N8 of #12's plan).
+/// this build (review N8 of pklnx/dokumentum-legacy#12's plan).
 @MainActor
 struct DeadlineFieldTests {
     private static let setAt = Date(timeIntervalSinceReferenceDate: 800_000_000)

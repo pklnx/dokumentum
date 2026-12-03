@@ -5,7 +5,7 @@ import DokumentumTestSupport
 import Foundation
 import Testing
 
-/// `S` on disk (#12, part 3; plan §7, re-review N2): a round trip, excluded from backup (the file and its folder), a
+/// `S` on disk (pklnx/dokumentum-legacy#12, part 3; plan §7, re-review N2): a round trip, excluded from backup (the file and its folder), a
 /// missing file is empty, a file that is no list starts empty, and one that cannot be read throws.
 struct ScheduledSetFileTests {
     private static let identifiers: Set<String> = [

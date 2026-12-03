@@ -5,7 +5,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Rendered test pages for the page cleanup (#5, step 4): drawn in the test, never a real photo or camera.
+/// Rendered test pages for the page cleanup (pklnx/dokumentum-legacy#5, step 4): drawn in the test, never a real photo or camera.
 ///
 /// A page has A4's aspect (840 × 1188) and, from its top left: a black marker square, a red band at the top
 /// right, and grey text bars across the middle. `photographed` warps it onto a dark "desk" at known corners,

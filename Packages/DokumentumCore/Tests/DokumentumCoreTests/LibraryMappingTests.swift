@@ -3,7 +3,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The store's values as library rows (plan of #3, part 2), including documents that point at tombstones:
+/// The store's values as library rows (plan of pklnx/dokumentum-legacy#3, part 2), including documents that point at tombstones:
 /// the mapping follows the chain read only, as the repair's pass 1 would.
 struct LibraryMappingTests {
     private static let base = Date(timeIntervalSinceReferenceDate: 800_000_000)
@@ -68,7 +68,7 @@ struct LibraryMappingTests {
         #expect(snapshot.unlistedTagNames.isEmpty)
     }
 
-    /// The deadline and the dismissed day (#12, part 2a) come along unchanged, done or open, so the Deadlines list,
+    /// The deadline and the dismissed day (pklnx/dokumentum-legacy#12, part 2a) come along unchanged, done or open, so the Deadlines list,
     /// its count and the detail read them from the row.
     @Test func aRowCarriesTheDeadline() throws {
         let day = try #require(DeadlineDay(storedValue: "2026-11-27"))
@@ -172,7 +172,7 @@ struct LibraryMappingTests {
         #expect(snapshot.unlistedTagNames == [first.instanceID: "Haus"])
     }
 
-    /// Until the dedupe of #281 several records can share the target `id`: the chain goes to the live one that comes
+    /// Until the dedupe of #32 several records can share the target `id`: the chain goes to the live one that comes
     /// first in `keeperOrder` (oldest `createdAt`, then the smaller `instanceID`), whatever the input order.
     @Test(arguments: 0..<20)
     func aSharedTargetIDResolvesToTheKeeperOrderMinimum(seed: UInt64) throws {

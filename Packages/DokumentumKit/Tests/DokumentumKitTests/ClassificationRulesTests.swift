@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The Kit rules of the classification step (#8, part 1): the checks of a suggestion, the name matcher, the
+/// The Kit rules of the classification step (#1, part 1): the checks of a suggestion, the name matcher, the
 /// emptiness of fields and the wait for a model that is not ready.
 struct SuggestionRulesTests {
     static let now = Date(timeIntervalSince1970: 1_780_000_000)  // 2026-05-28

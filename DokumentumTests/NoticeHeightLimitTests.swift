@@ -3,7 +3,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The bound the take-over bar and the Deadlines notice share (#437), from the figures measured on the iPhone 18 Pro simulator in
+/// The bound the take-over bar and the Deadlines notice share (pklnx/dokumentum-legacy#437), from the figures measured on the iPhone 18 Pro simulator in
 /// portrait at AccessibilityXXXL: column 517 pt, one line 61 pt, one row 203 pt, the notice's stacked button 121 pt and
 /// the take-over bar 258.3 pt high.
 struct NoticeHeightLimitTests {

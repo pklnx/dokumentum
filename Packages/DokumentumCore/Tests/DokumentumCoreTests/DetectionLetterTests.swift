@@ -7,9 +7,9 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Rendered letters through the real `DocumentStage` (#11, part 2; plan Tests part 2): every `SyntheticLetters`
+/// Rendered letters through the real `DocumentStage` (pklnx/dokumentum-legacy#11, part 2; plan Tests part 2): every `SyntheticLetters`
 /// entry rendered as a text PDF (`TestLetter`) gives its expected sender and date from the stage's text and
-/// `firstPageLayout`, and its due dates (#12, part 2b) from the text, evaluated with its recipient among the known correspondents (B1.5). The letters drawn with
+/// `firstPageLayout`, and its due dates (pklnx/dokumentum-legacy#12, part 2b) from the text, evaluated with its recipient among the known correspondents (B1.5). The letters drawn with
 /// real PDF text are text pages, so the stub recogniser is never asked. The recipient is never the sender, neither as
 /// a known record nor as a structural name.
 ///
@@ -24,7 +24,7 @@ struct DetectionLetterTests {
         "din-b-stadtbibliothek", "finanzamt", "probe2-bank-known", "uk-acme", "us-invoice",
     ]
     /// The two scans whose 7 pt return-address line Vision reads a letter or two off, differently per platform
-    /// (reviews of #209): `Stadtbibiothek Musterstadt` and `Finanzamt Musterstact` on macOS 27.2, `Stadtbibliothek
+    /// (reviews of pklnx/dokumentum-legacy#209): `Stadtbibiothek Musterstadt` and `Finanzamt Musterstact` on macOS 27.2, `Stadtbibliothek
     /// Musterstad!` and `Finanzamt Mustorstact` on the iOS 27.0 simulator, each the same in every run there. For them
     /// the test accepts the right name or a structural name **near-equal** to it (`NameSimilarity`, the rule that
     /// links a known sender, `aScannedLetterOfAKnownSenderLinksItAndCreatesNothing`), and nothing else: not `nil`,
@@ -87,7 +87,7 @@ struct DetectionLetterTests {
         #expect(recognizer.count == 0, "a text page")
         #expect(result.text?.source == .pdfText)
         try Self.expectDetected(letter, in: result)
-        // The due dates from the stored text, as the detail reads them (#12, part 2b).
+        // The due dates from the stored text, as the detail reads them (pklnx/dokumentum-legacy#12, part 2b).
         let text = try #require(result.text).joined
         #expect(DueDateDetector.candidates(in: text, createdAt: letter.createdAt) == letter.due, "\(id): \(text)")
     }
@@ -117,7 +117,7 @@ struct DetectionLetterTests {
         return true
     }
 
-    /// Runs through the real Vision stack, one real ML test at a time across suites (`.realML`, #428): the ML
+    /// Runs through the real Vision stack, one real ML test at a time across suites (`.realML`, pklnx/dokumentum-legacy#428): the ML
     /// runtime's deadline for one operation is missed under the plan's own parallel load when two of these run
     /// at once, and the transient timeout is retried by `RetryingVisionRecognizer` alone.
     @Test(.realML, arguments: visionLetters)
@@ -141,10 +141,10 @@ struct DetectionLetterTests {
         try Self.expectDetected(letter, in: result, acceptsNearEqual: Self.returnLineMisreads.contains(id))
     }
 
-    /// Review B2 of #209: the two scans whose return-address line Vision misreads, with their sender **known**,
+    /// Review B2 of pklnx/dokumentum-legacy#209: the two scans whose return-address line Vision misreads, with their sender **known**,
     /// through the queue (`done` path, the real stage with real Vision): the known record is linked, exactly, and no
     /// correspondent is created. Counter-proof: no near-equal exception (round 0's order alone) creates the misread
-    /// name. One real ML test at a time across suites (`.realML`, #428).
+    /// name. One real ML test at a time across suites (`.realML`, pklnx/dokumentum-legacy#428).
     @Test(.realML, arguments: ["din-b-stadtbibliothek", "finanzamt"])
     func aScannedLetterOfAKnownSenderLinksItAndCreatesNothing(id: String) async throws {
         let letter = try #require(SyntheticLetters.letter(id))

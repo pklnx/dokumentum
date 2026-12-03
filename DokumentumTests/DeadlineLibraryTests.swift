@@ -11,7 +11,7 @@ import Testing
     import UIKit
 #endif
 
-/// The Deadlines overview in the app (#12, part 2a): "today" from `AppDay` (`-UITestToday` in Debug), the sample
+/// The Deadlines overview in the app (pklnx/dokumentum-legacy#12, part 2a): "today" from `AppDay` (`-UITestToday` in Debug), the sample
 /// deadlines relative to it, the Deadlines list in its order with Q7's count from the lead time, Done taking a
 /// document out of the list, and the day change. In-memory stores and fixed days only; never the real clock.
 @MainActor
@@ -99,7 +99,7 @@ struct DeadlineLibraryTests {
         #expect(model.documents.contains { $0.instanceID == Self.carInsurance })
     }
 
-    /// The count's lead time comes through `deadlineLeadDays`, this device's reminder lead time in the app (#12, part 3;
+    /// The count's lead time comes through `deadlineLeadDays`, this device's reminder lead time in the app (pklnx/dokumentum-legacy#12, part 3;
     /// `ReminderAppTests.theCountFollowsTheLeadTime`).
     @Test func theCountsLeadTimeComesThroughTheSeam() {
         let longer = LibraryModel(
@@ -156,7 +156,7 @@ struct DeadlineLibraryTests {
         #expect(model.counts.count(for: .upcoming) == 2)
     }
 
-    /// Review N1 of #219: the info panel's label commit is a label-only edit. The library's snapshot is stale (a sync
+    /// Review N1 of pklnx/dokumentum-legacy#219: the info panel's label commit is a label-only edit. The library's snapshot is stale (a sync
     /// moved the water bill's deadline to day +5 and marked it done in the main context, and the library has not read
     /// again), and the label commit must not send the snapshot's day +2 back: the day stays +5, done stays, `setAt`
     /// stays the sync's.
@@ -188,7 +188,7 @@ struct DeadlineLibraryTests {
         #expect(!draft.isChanged)
     }
 
-    /// Review N5 of #219: the bar shows an open deadline, but none for a document in the trash (its edits are refused
+    /// Review N5 of pklnx/dokumentum-legacy#219: the bar shows an open deadline, but none for a document in the trash (its edits are refused
     /// there), a done deadline or none.
     @Test func theBarShowsNoDeadlineOfATrashedDocument() throws {
         let rows = FixtureLibrarySource(today: Self.today).snapshot().documents
@@ -230,7 +230,7 @@ struct DeadlineLibraryTests {
 
     /// `observeDayChanges` follows each of its notifications on the center it is given (a private one, so no other
     /// test's notification reaches it): `NSCalendarDayChanged`, and on the iPhone the significant time change (review N4
-    /// of #219).
+    /// of pklnx/dokumentum-legacy#219).
     @Test(arguments: LibraryModel.dayChangeNotifications)
     func theModelFollowsTheDayChangeNotification(name: Notification.Name) async throws {
         let clock = Clock(Self.today)

@@ -1,6 +1,6 @@
 import Foundation
 
-// The plain values of the classification step (#8): what the classifier is asked with, what it answers, and how
+// The plain values of the classification step (#1): what the classifier is asked with, what it answers, and how
 // it can fail. The classifier itself (Foundation Models, part 2) lives in DokumentumCore; tests use a stub.
 
 /// What a classifier suggests for one document, as it answered: every field optional, nothing checked yet
@@ -55,7 +55,7 @@ public struct KnownMetadata: Equatable, Sendable {
 /// Whether the classifier can run on this device now.
 public enum ClassifierAvailability: Equatable, Sendable {
     case available
-    /// The model is being prepared (downloading). The step waits without counting an attempt (#8, T4).
+    /// The model is being prepared (downloading). The step waits without counting an attempt (#1, T4).
     case notReady
     /// It will not run here: the step finishes the document without suggestions.
     case unavailable(UnavailableReason)
@@ -68,7 +68,7 @@ public enum ClassifierAvailability: Equatable, Sendable {
     }
 }
 
-/// How a classification request can fail in a way the step treats specially (#8, T4). Any other error counts as
+/// How a classification request can fail in a way the step treats specially (#1, T4). Any other error counts as
 /// a failed attempt.
 public enum ClassificationFailure: Error, Equatable, Sendable {
     /// The model declined (a refusal, a guardrail, a language it does not support): the document is finished
@@ -94,7 +94,7 @@ public enum ClassificationFailure: Error, Equatable, Sendable {
     }
 }
 
-/// The numbers of the classification step (plan of #8, Approach 3 and 4).
+/// The numbers of the classification step (plan of #1, Approach 3 and 4).
 public enum ClassificationLimits {
     /// A text with fewer non-whitespace characters is not sent to the model (P-h: it invents values).
     public static let minimumTextCharacters = 50
@@ -110,7 +110,7 @@ public enum ClassificationLimits {
     public static let earliestYear = 1900
     /// How long the step waits after a rate limit without a reset date.
     public static let rateLimitPause: TimeInterval = 15 * 60
-    /// The shortest pause after a rate limit, also when its reset date has passed (review B N-1 of #146).
+    /// The shortest pause after a rate limit, also when its reset date has passed (review B N-1 of pklnx/dokumentum-legacy#146).
     public static let minimumRateLimitPause: TimeInterval = 60
     /// After a request threw "not ready", the next request waits this long (at most until the claim ends).
     public static let notReadyRetry: TimeInterval = 15 * 60

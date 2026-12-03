@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The take-over of the second fallback in the app (#54 item 11, part 2; plan §5, A1–A3, A5, A8–A10): which launches
+/// The take-over of the second fallback in the app (pklnx/dokumentum-legacy#54 item 11, part 2; plan §5, A1–A3, A5, A8–A10): which launches
 /// get a model, its phases, its gate and availability, the session hide, the UI-test fixture and its availability
 /// override. The model tests use a stub inspection and a stub run; the fixture and live tests use the real Core
 /// inspection and take-over on stores in a temporary folder, never the archive's. The tests wait for the model's task,
@@ -386,7 +386,7 @@ struct FallbackTakeoverModelTests {
         #expect(onDevice.availability == .on)
     }
 
-    /// Maintainer decision of 2026-11-24 on #433: while a backup import or export is busy (`isExcluded`), "Take Over"
+    /// Maintainer decision of 2026-11-24 on pklnx/dokumentum-legacy#433: while a backup import or export is busy (`isExcluded`), "Take Over"
     /// is off with its own reason, on a local archive and on a syncing one whose gate is open; the account's reasons
     /// come first; once the import or export is done, it is on again. Counter-proof: drop the `busy` checks from
     /// `availability` → a busy local archive reads `.on`, with no line.
@@ -542,7 +542,7 @@ struct FallbackTakeoverModelTests {
             #expect(try ModelContext(fallback).fetchCount(FetchDescriptor<Document>()) == 3, "the fallback lost rows")
         }
 
-        /// Review B1 of #433: after a run that failed after its first document, the next offer, the next run's progress
+        /// Review B1 of pklnx/dokumentum-legacy#433: after a run that failed after its first document, the next offer, the next run's progress
         /// and its result agree. The fixture's three documents, its `failed` hooks for the first run (the real Core
         /// take-over); the next inspection offers 2, the second run's progress has the total 2 throughout and ends at
         /// 2 of 2, and it takes over 2. Counter-proof: Core hands the importer's progress through unchanged → the

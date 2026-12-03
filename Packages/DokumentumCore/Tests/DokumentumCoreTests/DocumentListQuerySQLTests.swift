@@ -5,8 +5,8 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The automated SQL proof of #2's DW4: the list fetch reads the document rows and never the tables of the
-/// text, the PDF or the thumbnail. SwiftData on 27 ignores `propertiesToFetch` (measured on #29), so this holds
+/// The automated SQL proof of pklnx/dokumentum-legacy#2's DW4: the list fetch reads the document rows and never the tables of the
+/// text, the PDF or the thumbnail. SwiftData on 27 ignores `propertiesToFetch` (measured on pklnx/dokumentum-legacy#29), so this holds
 /// only because those are records of their own; this test is what notices if that changes.
 struct DocumentListQuerySQLTests {
     static let largeTables = ["ZDOCUMENTTEXT", "ZDOCUMENTFILE", "ZDOCUMENTTHUMBNAIL"]
@@ -14,7 +14,7 @@ struct DocumentListQuerySQLTests {
     /// Synchronous on purpose: `SQLLog` records synchronous work on one thread only (reads and writes); it does
     /// not record other threads. Runs under `swift test` on macOS only, where the SQL can be read (`SQLLog.isReadable`); that run is the evidence.
     @Test(
-        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"),
+        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"),
         arguments: [DocumentListQuery.Filter.inbox, .all, .trash])
     func theListFetchReadsNoLargeTable(filter: DocumentListQuery.Filter) async throws {
         let container = try TestSupport.makeContainerOnDisk()
@@ -36,9 +36,9 @@ struct DocumentListQuerySQLTests {
         }
     }
 
-    /// The library's whole read (plan of #3, part 2): the list query for the list and the trash, and every
+    /// The library's whole read (plan of pklnx/dokumentum-legacy#3, part 2): the list query for the list and the trash, and every
     /// tag, correspondent and type, tombstones included. The same proof: no statement names a large table.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func theLibraryReadReadsNoLargeTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         try Self.seed(container)
@@ -84,7 +84,7 @@ struct DocumentListQuerySQLTests {
         for index in 0..<3 {
             let document = Document(title: "Document \(index)")
             if index == 2 { document.deletedAt = .now }
-            // Deadlines (#12, part 2a) are columns of the document row: no table more is read for them.
+            // Deadlines (pklnx/dokumentum-legacy#12, part 2a) are columns of the document row: no table more is read for them.
             (document.deadlineDay, document.deadlineLabel) = ("2026-12-0\(index + 1)", "Pay")
             context.insert(document)
             let file = DocumentFile(documentID: document.id, pdfData: Data(count: 200_000))

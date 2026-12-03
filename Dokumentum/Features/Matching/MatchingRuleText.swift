@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The texts of the rule sheet and the "Matching" settings (#10, part 2; maintainer's P3 and P4, plan review B2).
+/// The texts of the rule sheet and the "Matching" settings (pklnx/dokumentum-legacy#10, part 2; maintainer's P3 and P4, plan review B2).
 enum MatchingRuleText {
     /// The sidebar rows' context menu item and accessibility action.
     static let edit: LocalizedStringResource = "Edit Matching…"
@@ -42,7 +42,7 @@ enum MatchingRuleText {
         }
     }
 
-    /// The line under the field for a problem of `MatchingRuleValidation` (T8, review B of #205, N1).
+    /// The line under the field for a problem of `MatchingRuleValidation` (T8, review B of pklnx/dokumentum-legacy#205, N1).
     static func problem(_ problem: MatchingRuleValidation.Problem) -> LocalizedStringResource {
         switch problem {
         case .tooLong: "The pattern can have at most \(MatchingLimits.patternLength) characters."
@@ -55,7 +55,7 @@ enum MatchingRuleText {
     /// The line under the field when the save failed and was rolled back.
     static let notSaved: LocalizedStringResource = "The rule could not be saved."
 
-    /// Tied copies sharing an `instanceID` (no unique pick, #331): matching never applies their rule (review A of #205,
+    /// Tied copies sharing an `instanceID` (no unique pick, pklnx/dokumentum-legacy#331): matching never applies their rule (review A of pklnx/dokumentum-legacy#205,
     /// N6). A record whose copies have a pick is edited through it and never shows this.
     static func copies(_ name: String) -> LocalizedStringResource {
         "This rule is not applied: “\(name)” exists twice in the archive."

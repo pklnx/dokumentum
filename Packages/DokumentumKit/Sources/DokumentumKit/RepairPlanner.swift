@@ -10,7 +10,7 @@ public enum RepairChainEnd: Hashable, Sendable {
     case loop(minimum: UUID)
 }
 
-/// Counted for diagnostics; nothing acts on them in #2.
+/// Counted for diagnostics; nothing acts on them in pklnx/dokumentum-legacy#2.
 public struct RepairCounts: Hashable, Sendable {
     /// Unlinked, and no present document has their `documentID`.
     public var orphanFiles = 0
@@ -30,7 +30,7 @@ public struct RepairCounts: Hashable, Sendable {
 }
 
 /// Decides what a repair changes. Pure functions over snapshots: the SwiftData layer collects the
-/// snapshots, asks here, and applies the result (plan of #2, "Repair passes"; invariants in
+/// snapshots, asks here, and applies the result (plan of pklnx/dokumentum-legacy#2, "Repair passes"; invariants in
 /// `RepairInvariants`).
 ///
 /// The result never depends on the order of the input and winners depend only on `createdAt` and
@@ -216,7 +216,7 @@ public enum RepairPlanner {
     /// others stay unlinked and are counted. If documents share the `id`, they are served in
     /// `keeperOrder`, one blob each.
     ///
-    /// **`relinkable`** (#408): the blobs that may be linked in this run; `nil`, the default, is every one. A blob
+    /// **`relinkable`** (pklnx/dokumentum-legacy#408): the blobs that may be linked in this run; `nil`, the default, is every one. A blob
     /// outside it is not linked, and an `id` and kind with any unlinked blob outside it links none of its blobs, so the
     /// oldest candidate still wins when it waits (I5). On a store that syncs Core passes what `RelinkSettle` released:
     /// a blob names its owner only by `documentID`, which copies share, so pass 4 cannot tell "this blob's document has
@@ -317,7 +317,7 @@ public enum RepairPlanner {
 }
 
 /// The metadata of one snapshot, indexed for following `mergedIntoID`. Build it once and ask it for many
-/// records: the library's read-only mapping of references to tombstones uses it too (plan of #3, part 2), so
+/// records: the library's read-only mapping of references to tombstones uses it too (plan of pklnx/dokumentum-legacy#3, part 2), so
 /// a row and the repair's pass 1 agree on where a chain ends.
 public struct MetadataChains: Sendable {
     private struct TargetKey: Hashable {

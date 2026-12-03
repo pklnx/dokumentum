@@ -1,6 +1,6 @@
 import Foundation
 
-// Reminders of deadlines (#12, part 3; plan §3, §4, §7). Kit holds the rule and its plain values; the app keeps the
+// Reminders of deadlines (pklnx/dokumentum-legacy#12, part 3; plan §3, §4, §7). Kit holds the rule and its plain values; the app keeps the
 // settings in this device's defaults and talks to the system's notification center.
 
 /// This device's reminder settings (maintainer decisions Q3 and Q4): per device, never synced. On by default, three

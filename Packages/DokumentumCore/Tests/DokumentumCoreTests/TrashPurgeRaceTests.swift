@@ -6,7 +6,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-/// Another context's save inside a purge run (#16, part 1b; plan §1, B4, probes P1 and P6). The run is synchronous
+/// Another context's save inside a purge run (pklnx/dokumentum-legacy#16, part 1b; plan §1, B4, probes P1 and P6). The run is synchronous
 /// (`TrashPurge.perform` on the test's thread), and the other save happens in its seams, so each case is one fixed
 /// interleaving.
 @MainActor

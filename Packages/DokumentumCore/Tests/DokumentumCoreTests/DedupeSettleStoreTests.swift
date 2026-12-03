@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The settle of pass 6 on a store, with its sightings (#281, part 3c, #363; plan rev 4 on #337, 1.3 and 4.3): the
+/// The settle of pass 6 on a store, with its sightings (#32, part 3c, pklnx/dokumentum-legacy#363; plan rev 4 on #38, 1.3 and 4.3): the
 /// first sighting deletes nothing, an import that started the settle length later releases the group, a local store
 /// deletes at once, and any change of a row of the group starts the settle again. The sightings live in a defaults suite
 /// of the test's own, bound to a store identifier of the test's own.
@@ -147,11 +147,11 @@ struct DedupeSettleStoreTests {
         #expect(released.dedupe.applied.map(\.loser.id) == [keys["L"]])
     }
 
-    /// A link that moves restarts the settle (#408, fix A), for every kind: two settled copies K ≺ L, each with its own
+    /// A link that moves restarts the settle (pklnx/dokumentum-legacy#408, fix A), for every kind: two settled copies K ≺ L, each with its own
     /// blobs; another context swaps their files, thumbnails or texts. The snapshots hold the same kinds, but the blobs'
     /// identities moved, so an import that would have released the group holds it, and the sighting is renewed.
     /// *Counter-proofs:* the fingerprint without the identities (`DedupePass` passes no `links`): L goes at the first
-    /// import, every kind; Core reading only the file's identity (review B3 of #414): the thumbnail and text cases fail.
+    /// import, every kind; Core reading only the file's identity (review B3 of pklnx/dokumentum-legacy#414): the thumbnail and text cases fail.
     @Test(arguments: BlobKind.allCases)
     func aMovedLinkStartsTheSettleAgain(kind: BlobKind) throws {
         let store = try DedupeStoreFixture()
@@ -276,7 +276,7 @@ struct DedupeSettleStoreTests {
     }
 
     /// A run in which pass 6 does not run (an earlier pass writes) does not touch the sightings: an empty plan would
-    /// drop every one of them (#363, from the second review of #367). *Counter-proof:* calling the settle with no groups
+    /// drop every one of them (pklnx/dokumentum-legacy#363, from the second review of pklnx/dokumentum-legacy#367). *Counter-proof:* calling the settle with no groups
     /// in such a run, and writing its sightings, empties them.
     @Test func aRunWithoutPassSixKeepsTheSightings() throws {
         let store = try DedupeStoreFixture()
@@ -321,7 +321,7 @@ struct DedupeSettleStoreTests {
     }
 
     /// An `id` stored twice (only a damaged value holds it) keeps its latest sighting, in either order: a later one only
-    /// delays (#363, N5 of the second review of #384). *Counter-proofs:* keeping the first entry read fails the second
+    /// delays (pklnx/dokumentum-legacy#363, N5 of the second review of pklnx/dokumentum-legacy#384). *Counter-proofs:* keeping the first entry read fails the second
     /// order; keeping the last entry read fails the first.
     @Test(arguments: [false, true])
     func anIdStoredTwiceKeepsItsLatestSighting(laterFirst: Bool) throws {
@@ -341,7 +341,7 @@ struct DedupeSettleStoreTests {
         #expect(suite.sightings().all == [id: DedupeSighting(fingerprint: "late", firstSeen: later)])
     }
 
-    /// The sightings are written right after the settle, before any delete (#363, N2 of the reviews of #384): when the
+    /// The sightings are written right after the settle, before any delete (pklnx/dokumentum-legacy#363, N2 of the reviews of pklnx/dokumentum-legacy#384): when the
     /// delete context has read the released group (the bytes step's hook, before the delete and its save), the defaults
     /// already hold the group's sighting. *Counter-proof:* writing the sightings at the end of the pass leaves the hook
     /// with none.
@@ -364,7 +364,7 @@ struct DedupeSettleStoreTests {
         #expect(atTheBytesStep[id]?.firstSeen == dedupeTime, "the sighting was not stored before the deletes")
     }
 
-    /// A run while the clock is set back by more than the settle only delays (#363, N3 of the second review of #384;
+    /// A run while the clock is set back by more than the settle only delays (pklnx/dokumentum-legacy#363, N3 of the second review of pklnx/dokumentum-legacy#384;
     /// the coordinator's decision): the group's fingerprint is unchanged, so the later of the stored and the clamped
     /// sighting is stored. A sighting at t0, one run with the clock 30 days behind, and at t0 + 1 day an import that
     /// started then does not release the group; one that started the settle length after t0 does. *Counter-proof:*
@@ -400,7 +400,7 @@ struct DedupeSettleStoreTests {
     }
 }
 
-/// Which launches may delete (#363; plan rev 4 on #337, 1.3 and 4.3): the mode comes from `TrashPurgeMode.decide`,
+/// Which launches may delete (pklnx/dokumentum-legacy#363; plan rev 4 on #38, 1.3 and 4.3): the mode comes from `TrashPurgeMode.decide`,
 /// never from "the store is on disk", and the CloudKit switch is a constant `false` in a Release build. Each case runs
 /// pass 6 on a store with a gate that would release the group at once if the mode let it (a settle of zero, an import
 /// that started at the run's time).
@@ -414,7 +414,7 @@ struct DedupeLaunchTests {
         var cloudKitAllowed = true
         var imported = true
         var deletes: Bool
-        /// Pass 4 links nothing (#416): only a CloudKit choice opened locally.
+        /// Pass 4 links nothing (pklnx/dokumentum-legacy#416): only a CloudKit choice opened locally.
         var holdsRelink = false
         var testDescription: String { name }
     }
@@ -448,11 +448,11 @@ struct DedupeLaunchTests {
     ]
 
     /// *Counter-proof:* deciding the mode from "on disk" (`.noGate` for every choice on disk) deletes on the
-    /// `-UITestLocalStore` launch, in the test run and on the CloudKit choice opened locally. The hold (#416) is set on
+    /// `-UITestLocalStore` launch, in the test run and on the CloudKit choice opened locally. The hold (pklnx/dokumentum-legacy#416) is set on
     /// the synced file whenever its mode is not `.importGate` (a CloudKit choice opened locally, and a `-UITest*`
     /// launch that leaves the CloudKit choice on the synced file), on the launch and on its gate. *Counter-proofs:* the
     /// hold on every `opened != .cloudKit` fails the fallback's row; the hold from `decided == .never` (before the fix
-    /// of B1 of the second review of #417) fails both `-UITestToday` rows; the hold on every choice on disk fails the
+    /// of B1 of the second review of pklnx/dokumentum-legacy#417) fails both `-UITestToday` rows; the hold on every choice on disk fails the
     /// `-UITestLocalStore` row; `gate(lastImportStart:)` dropping the field fails the three holding rows.
     @Test(arguments: cases)
     func onlyALaunchWhoseModeDeletesDeletes(launchCase: Case) throws {
@@ -495,7 +495,7 @@ struct DedupeLaunchTests {
     }
 
     /// A launch with no mode deletes nothing and keeps no sightings.
-    /// N2 of the second review of #417: the hold turns only `.never` into `.importGate` for pass 4. A hand-built gate
+    /// N2 of the second review of pklnx/dokumentum-legacy#417: the hold turns only `.never` into `.importGate` for pass 4. A hand-built gate
     /// with the field set keeps `.noGate` and `.importGate` (with its import start) as they are. *Counter-proof:*
     /// `relinkMode { holdsRelink ? .importGate : mode }` fails the `.noGate` line.
     @Test func theHoldChangesOnlyNever() {

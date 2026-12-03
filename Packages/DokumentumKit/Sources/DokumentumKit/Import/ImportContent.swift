@@ -1,12 +1,12 @@
 import Foundation
 
-/// What a file's bytes are, whatever its name or declared type says (#86). A sender can label a PDF as an
+/// What a file's bytes are, whatever its name or declared type says (pklnx/dokumentum-legacy#86). A sender can label a PDF as an
 /// image (a share item declared `public.png`, a PDF named `Vertrag.png`); taken by the label, ImageIO would
 /// decode its first page and the import would keep that one page. Foundation only, so it is tested on Linux
 /// and the share extension could use it without linking the archive.
 public enum ImportContent {
     /// How far into the bytes the PDF header may lie: the tolerance PDF readers give it. ImageIO finds it up
-    /// to 3 bytes in (a UTF-8 byte order mark), PDFKit much further (probe on #86), so "starts with" is not
+    /// to 3 bytes in (a UTF-8 byte order mark), PDFKit much further (probe on pklnx/dokumentum-legacy#86), so "starts with" is not
     /// enough.
     public static let pdfHeaderWindow = 1024
 

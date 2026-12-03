@@ -3,7 +3,7 @@
     import DokumentumKit
     import Foundation
 
-    /// `-UITestClassifierAvailability <case>` (Debug builds only; #8, part 3): the app's classifier reports the
+    /// `-UITestClassifierAvailability <case>` (Debug builds only; #1, part 3): the app's classifier reports the
     /// availability of `<case>` instead of the model's, so a UI test and screenshots can show the settings' states
     /// that the test machine cannot produce (the simulator's model is never ready, the Mac's is available). The queue
     /// and the settings both read the injected value. An unknown case is ignored.

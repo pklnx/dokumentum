@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a due date in a letter is for (#12, part 2b; plan §5): the kind of the cue that names it. The app shows it in
+/// What a due date in a letter is for (pklnx/dokumentum-legacy#12, part 2b; plan §5): the kind of the cue that names it. The app shows it in
 /// the suggestion and stores its localized name as the deadline's label when the user adds it.
 public enum DueDateKind: String, CaseIterable, Hashable, Sendable {
     /// `zahlbar bis`, `fällig am`, `Zahlungsziel`, `due`, `payable by` …
@@ -24,7 +24,7 @@ public struct DueDateCandidate: Hashable, Sendable {
     }
 }
 
-/// The due dates in a document's text (#12, part 2b; plan §5): text only, deterministic, never written anywhere. The
+/// The due dates in a document's text (pklnx/dokumentum-legacy#12, part 2b; plan §5): text only, deterministic, never written anywhere. The
 /// detail offers the earliest one as a suggestion (`suggestion(among:today:dismissedThrough:)`), and only the user's
 /// "Add Deadline" sets it (maintainer decision Q2): nothing automatic writes a deadline.
 ///
@@ -42,10 +42,10 @@ public struct DueDateCandidate: Hashable, Sendable {
 ///   date and a range connector (a range split over two lines);
 /// - a bare `bis` / `bis zum` / `bis zur` counts as `deadline` only directly before the date and when no other cue is
 ///   there (`Betrag bis 27.11.2026`; not `Montag bis Freitag, … 20.11.2026`, not `bis auf Weiteres … 01.01.2027`; fix
-///   round 1 of #220, N2).
+///   round 1 of pklnx/dokumentum-legacy#220, N2).
 ///
 /// **A date its own label names as something else is never due**, whatever cue stands earlier on its line (fix round 1
-/// of #220, N1): the text right before it ends with an issue-date label (`IssueDateDetector.labels`: `Rechnungsdatum`,
+/// of pklnx/dokumentum-legacy#220, N1): the text right before it ends with an issue-date label (`IssueDateDetector.labels`: `Rechnungsdatum`,
 /// `ausgestellt am`, `Invoice date`) or with an issue-date cue that is no due cue (`Vertragsbeginn:`, `geboren am`,
 /// `Termin am`). So `Zahlbar bis 14 Tage nach Rechnungsdatum 14.11.2026` gives nothing. `Due to` is no cue (N3).
 ///
@@ -58,12 +58,12 @@ public struct DueDateCandidate: Hashable, Sendable {
 ///
 /// **Window:** from `createdAt` − 60 days to `createdAt` + 1,095 days (`DetectionLimits.dueWindowBefore`,
 /// `dueWindowAfter`), as calendar days in `calendar` (UTC by default, as `IssueDateDetector`). **A two-digit year** is
-/// `20yy` unless that is after the window's last year, then `19yy` (review N4 of #12's plan): `31.12.28` in a 2026
+/// `20yy` unless that is after the window's last year, then `19yy` (review N4 of pklnx/dokumentum-legacy#12's plan): `31.12.28` in a 2026
 /// letter is 2028, where the issue date's pivot (`createdAt`'s year + 1) would read 1928.
 ///
 /// **Result:** one candidate per day (the first in reading order gives its kind), in day order.
 ///
-/// **Out of scope** (plan §5; known limits of the detectors are collected in #206): relative deadlines ("innerhalb von
+/// **Out of scope** (plan §5; known limits of the detectors are collected in #24): relative deadlines ("innerhalb von
 /// 14 Tagen") and appointments (`Termin`).
 public enum DueDateDetector {
     /// German cues by kind (folded before matching; whole words).
@@ -89,7 +89,7 @@ public enum DueDateDetector {
     public static let germanSuffixCues = ["frist"]
     /// A bare `bis` names a deadline only when no other cue is before the date.
     public static let bareCues = ["bis", "bis zum", "bis zur"]
-    /// Phrases that hold a cue but name no due date: `Due to maintenance, …` (fix round 1 of #220, N3).
+    /// Phrases that hold a cue but name no due date: `Due to maintenance, …` (fix round 1 of pklnx/dokumentum-legacy#220, N3).
     public static let notCues = ["due to"]
 
     /// One folded cue.
@@ -134,7 +134,7 @@ public enum DueDateDetector {
 
     /// Whether the detail offers `candidate` for `document` on `today` (maintainer decision Q2): only while the document
     /// has no deadline (open or done), is processed (`done`), is not in the trash, and the day is still ahead of the
-    /// dismissed day and not past. Accepting it then never cuts into the issue date's processing (#8).
+    /// dismissed day and not past. Accepting it then never cuts into the issue date's processing (#1).
     public static func offers(_ candidate: DueDateCandidate, for document: LibraryDocument, today: DeadlineDay) -> Bool
     {
         guard document.deadline == nil, document.processingState == .done, !document.isTrashed else { return false }

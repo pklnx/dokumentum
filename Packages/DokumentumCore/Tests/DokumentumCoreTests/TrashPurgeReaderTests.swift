@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The readers that must follow a purge (#16, part 1b; plan §5, D4): Spotlight, search and matching. A purge is a
+/// The readers that must follow a purge (pklnx/dokumentum-legacy#16, part 1b; plan §5, D4): Spotlight, search and matching. A purge is a
 /// delete like Empty Trash's, so each already handles it; these pin that neither a purge nor what it leaves brings a
 /// document back or fails.
 @MainActor

@@ -5,7 +5,7 @@ import ImageIO
 import SwiftData
 import Synchronization
 
-/// Loads the thumbnail of one document for a list row (#6, part 4), off the main actor, the `DocumentFileLoader`
+/// Loads the thumbnail of one document for a list row (pklnx/dokumentum-legacy#6, part 4), off the main actor, the `DocumentFileLoader`
 /// pattern: one document by key and its thumbnail, in a context of its own that ends with the load, so the list query
 /// never reads a thumbnail (`DocumentListQuerySQLTests`) and no context keeps the images it loaded.
 ///
@@ -14,7 +14,7 @@ import Synchronization
 /// read again on the next load, so a row shows a thumbnail that arrives by sync once the library reads again. A
 /// thumbnail never changes once it exists (`Thumbnail`), so a kept image is never stale.
 ///
-/// **Copies sharing an `instanceID`** (#344, part 1b-R of #281): the pick's thumbnail (`DocumentCopies`: the copy
+/// **Copies sharing an `instanceID`** (pklnx/dokumentum-legacy#344, part 1b-R of #32): the pick's thumbnail (`DocumentCopies`: the copy
 /// modified last), and when the pick has none, or one without data (the other device's copy's blobs arrive later), the
 /// first other copy, in pick order, whose thumbnail has non-empty data; a second copy's thumbnail is read only then. A
 /// fallback image is cached like any other. **The cache is keyed by `instanceID` and can hold an image of a copy that
@@ -62,7 +62,7 @@ public final class ThumbnailLoader: Sendable {
 
     /// The thumbnail's data, in a context that ends with the read: the document by key, then its linked thumbnail.
     /// Synchronous, so `ThumbnailLoaderSQLTests` can record its SQL on one thread. Public for the image of a Shortcuts
-    /// document (#13, part 3), which the system asks for when it shows one.
+    /// document (pklnx/dokumentum-legacy#13, part 3), which the system asks for when it shows one.
     public static func data(for instanceID: UUID, in container: ModelContainer) -> Data? {
         let context = ModelContext(container)
         context.autosaveEnabled = false

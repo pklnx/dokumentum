@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The text of a group's fingerprint (#281, part 3a, #337; plan rev 4, 1.3 and 4.1, N2): every snapshot field but `Key`
+/// The text of a group's fingerprint (#32, part 3a, #38; plan rev 4, 1.3 and 4.1, N2): every snapshot field but `Key`
 /// and the operations change it, the input order and the `Key`s do not, dates are bit-exact, sets are sorted.
 struct DedupeFingerprintTests {
     typealias Row = DedupeRow
@@ -116,7 +116,7 @@ struct DedupeFingerprintTests {
         #expect(Self.text(renamedRows, renamedOperations) == Self.text(rows, operations))
     }
 
-    /// A link that moves (#408): Y's and Z's files swapped, a file replaced by another, a link dropped. `linkedBlobs`
+    /// A link that moves (pklnx/dokumentum-legacy#408): Y's and Z's files swapped, a file replaced by another, a link dropped. `linkedBlobs`
     /// holds the same kinds in each, so only the identities tell them apart. *Counter-proof:* `rowText` without the
     /// identities (every case here reads the same).
     @Test func aMovedLinkChangesTheText() {
@@ -165,10 +165,10 @@ struct DedupeFingerprintTests {
         #expect(Self.text(renamedRows, renamedOperations, links: renamedLinks) == expected)
     }
 
-    /// Tied keepers (first review of #367, B1): two minimal rows with no tokens, in one `instanceID`, precede the loser.
+    /// Tied keepers (first review of pklnx/dokumentum-legacy#367, B1): two minimal rows with no tokens, in one `instanceID`, precede the loser.
     /// The planner names the first of them in `totalOrder`, which ends in `Key`, so renaming the keys moves the named
     /// keeper to the other row. The text must not move with it, in any input order: the tied keepers come in the order
-    /// of the rows, so their texts must be sorted (delta review of #367, B2).
+    /// of the rows, so their texts must be sorted (delta review of pklnx/dokumentum-legacy#367, B2).
     @Test func renamingEveryKeyChangesNothingWhenKeepersAreTied() throws {
         let rows = [
             DedupeFixture.row(1, instance: 1, token: nil),
@@ -237,7 +237,7 @@ struct DedupeFingerprintTests {
         #expect(Self.text([blobsA]) == Self.text([blobsB]))
     }
 
-    /// The sort is by UTF-8 bytes (second review of #367, N1): two titles that are canonically equivalent and differ in
+    /// The sort is by UTF-8 bytes (second review of pklnx/dokumentum-legacy#367, N1): two titles that are canonically equivalent and differ in
     /// bytes sort by their bytes, so the text does not depend on the input order. `String`'s own order would call them
     /// equal and keep the input order.
     @Test func rowsAreSortedByTheirBytes() {

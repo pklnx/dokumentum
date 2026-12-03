@@ -53,7 +53,7 @@ public enum TextSource: Hashable, Sendable, CaseIterable {
 public enum ProcessingState: Hashable, Sendable, CaseIterable {
     case pending
     case processing
-    /// The text is written and the classification step (#8) has not run yet. Added after step 6: an older build
+    /// The text is written and the classification step (#1) has not run yet. Added after step 6: an older build
     /// reads it as `.unknown` and never touches the document.
     case classify
     case done
@@ -87,7 +87,7 @@ public enum ProcessingState: Hashable, Sendable, CaseIterable {
 }
 
 /// How a tag's, correspondent's or document type's matching rule compares its pattern with a document's text
-/// (#10). Stored on the record (`matchModeRaw`), synced. Unknown values read as `.unknown`, which has no stored
+/// (pklnx/dokumentum-legacy#10). Stored on the record (`matchModeRaw`), synced. Unknown values read as `.unknown`, which has no stored
 /// value and never matches, so an older build leaves a newer mode alone.
 public enum MatchMode: Hashable, Sendable, CaseIterable {
     /// No rule: the default of every record.

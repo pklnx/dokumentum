@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Favorites (#14, part 3; plan §4, maintainer decision Q5): the sidebar's Favorites row lists and counts the favorites
+/// Favorites (pklnx/dokumentum-legacy#14, part 3; plan §4, maintainer decision Q5): the sidebar's Favorites row lists and counts the favorites
 /// that are not trashed, the search's Favorites chip filters by the flag (trashed favorites only in the Trash), it is
 /// suggested like the Inbox chip but never in the Trash, and a search in Favorites saves as a view with that chip.
 struct FavoritesSelectionTests {
@@ -84,7 +84,7 @@ struct FavoritesSelectionTests {
     }
 
     /// "Save View…" in Favorites with the scope "this list" stores the Favorites chip; read back, the view lists what the
-    /// search listed (#15, Q6: a Favorites chip, usable from this part on).
+    /// search listed (pklnx/dokumentum-legacy#15, Q6: a Favorites chip, usable from this part on).
     @Test func aSearchInFavoritesSavesAViewWithTheFavoritesChip() throws {
         let search = LibrarySearch(tokens: [.tag(Self.tax)])
         let criteria = try #require(search.savedViewCriteria(in: .favorites))

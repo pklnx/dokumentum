@@ -57,7 +57,7 @@ SNAPSHOT_NAME = re.compile(r"^schema-v(\d+)\.txt$")
 # An export is a few kilobytes; a larger file is not a schema export.
 MAX_BYTES = 1_000_000
 
-# Snapshot type -> CloudKit field type of NSPersistentCloudKitContainer's mirroring (plan of #9, part 3).
+# Snapshot type -> CloudKit field type of NSPersistentCloudKitContainer's mirroring (plan of #2, part 3).
 TYPES = {
     "string": "STRING",
     "uuid": "STRING",

@@ -2,7 +2,7 @@ import DokumentumCore
 import Foundation
 import Observation
 
-/// What the refused-store screen shows and does (#54, item 1, PR B). The launch was refused (`LaunchRefusal`): the
+/// What the refused-store screen shows and does (pklnx/dokumentum-legacy#54, item 1, PR B). The launch was refused (`LaunchRefusal`): the
 /// archive was written by a newer build, matches no model this build knows, or cannot be read. All windows share one
 /// model, so every window shows the same state.
 ///

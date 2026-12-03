@@ -1,7 +1,7 @@
 import Foundation
 
-/// Everything the sidebar and the list show, as plain values (plan of #3, T1): fixtures in Debug tests,
-/// the store from part 2 of #3 on.
+/// Everything the sidebar and the list show, as plain values (plan of pklnx/dokumentum-legacy#3, T1): fixtures in Debug tests,
+/// the store from part 2 of pklnx/dokumentum-legacy#3 on.
 public struct LibrarySnapshot: Sendable, Equatable {
     /// Every document, trashed ones included; `LibrarySelection` filters them.
     public var documents: [LibraryDocument]
@@ -12,10 +12,10 @@ public struct LibrarySnapshot: Sendable, Equatable {
     /// The live document types: the sidebar lists exactly these.
     public var documentTypes: [LibraryDocument.Reference]
     /// Tags that documents refer to but the sidebar does not list: tombstones whose `mergedIntoID` chain
-    /// ends at no live tag here. A row shows them by name; no sidebar entry matches them (plan of #3,
+    /// ends at no live tag here. A row shows them by name; no sidebar entry matches them (plan of pklnx/dokumentum-legacy#3,
     /// part 2, "References to tombstones").
     public var unlistedTagNames: [UUID: String]
-    /// The saved views (#15, part 4) in sidebar order (`SavedViewOrder`), one per `instanceID`, also those this build
+    /// The saved views (pklnx/dokumentum-legacy#15, part 4) in sidebar order (`SavedViewOrder`), one per `instanceID`, also those this build
     /// cannot read: the sidebar lists exactly these.
     public var savedViews: [SavedViewRecord]
 

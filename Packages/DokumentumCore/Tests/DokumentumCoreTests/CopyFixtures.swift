@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-// The copies of #339 (part 1b-W of #281): rows of one `instanceID` with explicit tokens and dates, so a test knows which
+// The copies of pklnx/dokumentum-legacy#339 (part 1b-W of #32): rows of one `instanceID` with explicit tokens and dates, so a test knows which
 // copy `CopyOrder.pick` names, and a site that reads the wrong one shows it.
 
 /// The tokens of the copy tests, in `uuidString` order: `token(1)` is smaller than `token(2)`.

@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Editing a document's notes (#14, part 2; plan §3): stored as typed with only the trailing whitespace cut, refused
+/// Editing a document's notes (pklnx/dokumentum-legacy#14, part 2; plan §3): stored as typed with only the trailing whitespace cut, refused
 /// over either cap of `NoteLimits`, refused for a trashed document, with the editor's usual rules (the same value
 /// writes nothing, `touch()`, one save). The processing queue backs off after a note edit in its window.
 @MainActor
@@ -127,7 +127,7 @@ struct DocumentEditorNotesTests {
     }
 }
 
-/// The processing queue against a note edit in its window (#14, part 2; `RowState.DocumentRow.notes`, part 1): the edit
+/// The processing queue against a note edit in its window (pklnx/dokumentum-legacy#14, part 2; `RowState.DocumentRow.notes`, part 1): the edit
 /// saves only the note, without `touch()`, so only the note's own comparison can make the queue back off. The note
 /// stays, and the next run completes the document.
 struct ProcessingQueueNotesTests {

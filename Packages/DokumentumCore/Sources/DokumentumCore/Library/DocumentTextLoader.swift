@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// Reads one document's text and finds the due-date suggestion in it (#12, part 2b; plan §5, T7): on demand, for the
+/// Reads one document's text and finds the due-date suggestion in it (pklnx/dokumentum-legacy#12, part 2b; plan §5, T7): on demand, for the
 /// document open in the detail, off the main actor, in a context of its own that ends with the load. Nothing is
 /// written: the detector runs again each time, on the synced text, so both devices compute the same suggestion, and a
 /// document processed before this build gets one too.
@@ -14,7 +14,7 @@ import SwiftData
 /// compares the removed day with it, so removing a deadline right after adding the suggestion dismisses that day in the
 /// same save instead of offering it again (review N9).
 ///
-/// **Copies sharing an `instanceID`** (#344, part 1b-R of #281): the pick answers (`DocumentCopies`: the copy modified
+/// **Copies sharing an `instanceID`** (pklnx/dokumentum-legacy#344, part 1b-R of #32): the pick answers (`DocumentCopies`: the copy modified
 /// last). The document-level conditions, `deletedAt`, the processing state, `createdAt` and the dismissed day, are the
 /// pick's, because the loader answers for the shown document. Only the text falls back: when the pick's text is
 /// missing or empty (the other device's copy's text arrives later), the first other copy, in pick order, with a
@@ -30,7 +30,7 @@ public struct DocumentTextLoader: Sendable {
     /// The suggestion for the document with `instanceID` on `today`; `nil` for none (no such document, in the trash,
     /// not processed, no text, no candidate left). A failed fetch is logged and gives none. A read whose task was
     /// cancelled after the fetch (the detail started a newer read) gives none without running the detector, so a burst
-    /// of library reads cannot stack detector runs on a large text (#220, review N6).
+    /// of library reads cannot stack detector runs on a large text (pklnx/dokumentum-legacy#220, review N6).
     @concurrent
     public func deadlineSuggestion(instanceID: UUID, today: DeadlineDay) async -> DueDateCandidate? {
         guard let text = Self.read(instanceID: instanceID, in: container), !Task.isCancelled else { return nil }

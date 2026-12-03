@@ -8,7 +8,7 @@
         import UIKit
     #endif
 
-    // The search benchmark's screen (plan of #7, part 2, Approach 9): Debug builds, or a Release build with
+    // The search benchmark's screen (plan of pklnx/dokumentum-legacy#7, part 2, Approach 9): Debug builds, or a Release build with
     // `SEARCH_BENCHMARK` (T12). Its texts are English and `verbatim`, outside the catalog, like the other debug UI.
 
     /// Runs the benchmark once and shows its progress, then the report with a Copy button. It also logs the summary

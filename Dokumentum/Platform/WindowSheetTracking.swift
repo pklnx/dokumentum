@@ -3,11 +3,11 @@
     import SwiftUI
 
     extension FocusedValues {
-        /// Whether the focused window shows a sheet or an alert, for the File menu items that open a panel (#368).
+        /// Whether the focused window shows a sheet or an alert, for the File menu items that open a panel (pklnx/dokumentum-legacy#368).
         @Entry var windowShowsSheet: Bool?
     }
 
-    /// Whether a library window shows a sheet, an alert or a panel of its own (#368): any of them, SwiftUI's or
+    /// Whether a library window shows a sheet, an alert or a panel of its own (pklnx/dokumentum-legacy#368): any of them, SwiftUI's or
     /// AppKit's. A files or folder panel that is asked for while the window shows one is lost, and the window's panel
     /// then stays stuck (measured under every sheet and alert of the window, the photo cleanup, the archive import's
     /// sheet, the matching rule, the notes editor and Empty Trash… among them). So File › Import Documents…, Import
@@ -15,7 +15,7 @@
     ///
     /// It counts the window's `willBeginSheet` and `didEndSheet` notifications; SwiftUI's sheets and alerts post them
     /// too. It counts, and does not read `attachedSheet` in the handlers: inside both notifications `attachedSheet` is
-    /// still `nil` (measured in the plan review of #368). A sheet shown on a sheet belongs to the sheet's window, so it
+    /// still `nil` (measured in the plan review of pklnx/dokumentum-legacy#368). A sheet shown on a sheet belongs to the sheet's window, so it
     /// counts once. A sheet that is held behind another one and withdrawn posts nothing; one that takes another's place
     /// posts the end, then the begin. The count never goes below 0. At rest `attachedSheet` is right, so the count
     /// starts from it when the view joins a window, and starts again from the new window's when it moves.
@@ -33,7 +33,7 @@
         func reset(to window: NSWindow?) { count = window?.attachedSheet == nil ? 0 : 1 }
     }
 
-    /// Publishes `WindowSheetState.showsSheet` of the window as `windowShowsSheet` (#368). Applied on the library
+    /// Publishes `WindowSheetState.showsSheet` of the window as `windowShowsSheet` (pklnx/dokumentum-legacy#368). Applied on the library
     /// window's content (`LibraryRootView`); the counting view sits in the background, with no size.
     struct WindowSheetTracking: ViewModifier {
         @State private var state: WindowSheetState

@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The due-date suggestion from a stored document's text (#12, part 2b; plan §5, T7): the earliest candidate that is
+/// The due-date suggestion from a stored document's text (pklnx/dokumentum-legacy#12, part 2b; plan §5, T7): the earliest candidate that is
 /// today or later and after the dismissed day (review B3), only for a processed document that is not in the trash; also
 /// while it has a deadline, for review N9's comparison (the detail offers it only without one). Dismissals go through
 /// `DocumentEditor`, so the tax notice's two candidates are offered one after the other and then none. In-memory
@@ -125,7 +125,7 @@ struct DocumentTextLoaderTests {
         #expect(document.deadlineDay.isEmpty && document.deadlineDismissedDay.isEmpty)
     }
 
-    /// A read whose task is cancelled gives none (#220, review N6): the detail started a newer read, and the detector is
+    /// A read whose task is cancelled gives none (pklnx/dokumentum-legacy#220, review N6): the detail started a newer read, and the detector is
     /// not run for a result nobody takes. The same read in a task that is not cancelled gives the suggestion.
     @Test func aCancelledReadDoesNotRunTheDetector() async throws {
         let container = try TestSupport.makeContainer()
@@ -144,7 +144,7 @@ struct DocumentTextLoaderTests {
 
     /// What the loader reads: the one document by `instanceID` and its text row by key, never the file, the thumbnail
     /// or another document's text. Runs under `swift test` only (`SQLLog.isReadable`).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func onlyThatDocumentAndItsTextAreRead() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         try insert("Zahlbar bis 27.11.2026", into: container)

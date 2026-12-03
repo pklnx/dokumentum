@@ -18,21 +18,21 @@ struct UITestApp {
         case localOnDisk(name: String)
         /// `-UITestLocalStore StoreRefused -UITestRefusedStore <reason>`: a store file in the app's temporary directory
         /// that the downgrade guard refuses (`tooNew`, `incompatible` or `unreadable`), so the refused-store screen shows
-        /// (#54, PR B).
+        /// (pklnx/dokumentum-legacy#54, PR B).
         case refused(reason: String)
         /// `-UITestLocalStore Takeover -UITestFallbackArchive <mode>`: an empty local store on disk whose temporary folder
-        /// holds a second fallback with three documents, so the take-over bar shows (#54 item 11, part 2).
+        /// holds a second fallback with three documents, so the take-over bar shows (pklnx/dokumentum-legacy#54 item 11, part 2).
         case fallback(mode: String)
     }
 
     /// `-UITestSeed`: the sample library in an in-memory store (the predecessor's argument; `-UITestEmptyStore`
     /// for an empty one). `-ApplePersistenceIgnoreState YES`: a development Mac keeps stale window
     /// state for the app's bundle ID, under which a build with a different root view type opens no
-    /// window (plan of #3, T5).
+    /// window (plan of pklnx/dokumentum-legacy#3, T5).
     ///
     /// Every argument comes as a `-key value` pair. A bare `-UITestSeed` takes the next argument as its
     /// value, so in `-UITestSeed -ApplePersistenceIgnoreState YES` the `YES` is left over, macOS opens it
-    /// as a document, and SwiftUI then opens no window at all (measured on macOS 27, #43).
+    /// as a document, and SwiftUI then opens no window at all (measured on macOS 27, pklnx/dokumentum-legacy#43).
     static func launchArguments(_ store: Store) -> [String] {
         let storeArguments =
             switch store {
@@ -53,7 +53,7 @@ struct UITestApp {
 
     /// The texts a test accepts in this run, from a table keyed by language code (`"de"`, `"en"`): the run language's
     /// own text when `TEST_RUNNER_DOKUMENTUM_UI_LANGUAGE` is set, every language's text when it is not (the app then
-    /// follows the Mac's language, which a test must not guess, #383). A run language that is not in the table fails
+    /// follows the Mac's language, which a test must not guess, pklnx/dokumentum-legacy#383). A run language that is not in the table fails
     /// the test, so a new language cannot pass unchecked.
     static func acceptedTexts(
         _ table: [String: String], file: StaticString = #filePath, line: UInt = #line
@@ -67,7 +67,7 @@ struct UITestApp {
     }
 
     /// The Dynamic Type size of this run on the iPhone: `TEST_RUNNER_DOKUMENTUM_UI_CONTENT_SIZE=XXXL` gives the
-    /// screenshots at that size (plan of #3, part 5). The name of a `UIContentSizeCategory` without its prefix
+    /// screenshots at that size (plan of pklnx/dokumentum-legacy#3, part 5). The name of a `UIContentSizeCategory` without its prefix
     /// (`XXXL`, `AccessibilityXXXL`); empty: the simulator's setting.
     static var contentSize: String? {
         ProcessInfo.processInfo.environment["DOKUMENTUM_UI_CONTENT_SIZE"].flatMap { $0.isEmpty ? nil : $0 }
@@ -86,7 +86,7 @@ struct UITestApp {
     }
 
     #if os(iOS)
-        /// The preferred font of a text style at the app's content size in this run (#287, N3): the launch size when
+        /// The preferred font of a text style at the app's content size in this run (pklnx/dokumentum-legacy#287, N3): the launch size when
         /// `contentSize` is set, else the simulator's setting, which the app and the runner share. The runner's own
         /// `UIFont.preferredFont(forTextStyle:)` ignores the launch argument.
         static func preferredFont(forTextStyle style: UIFont.TextStyle) -> UIFont {
@@ -114,14 +114,14 @@ struct UITestApp {
     }
 
     /// The appearance of this run on the Mac, set for the app alone; the system's setting stays as it is.
-    /// `TEST_RUNNER_DOKUMENTUM_UI_APPEARANCE=light`: through `-NSRequiresAquaSystemAppearance YES` (plan of #82, T1).
-    /// `TEST_RUNNER_DOKUMENTUM_UI_APPEARANCE=dark`: through the app's `-UITestAppearance dark` (Debug builds, #82).
+    /// `TEST_RUNNER_DOKUMENTUM_UI_APPEARANCE=light`: through `-NSRequiresAquaSystemAppearance YES` (plan of pklnx/dokumentum-legacy#82, T1).
+    /// `TEST_RUNNER_DOKUMENTUM_UI_APPEARANCE=dark`: through the app's `-UITestAppearance dark` (Debug builds, pklnx/dokumentum-legacy#82).
     /// Empty: the system's appearance. The screenshot and audit names then end with `light` or `dark`.
     static var appearance: String? {
         ProcessInfo.processInfo.environment["DOKUMENTUM_UI_APPEARANCE"].flatMap { $0.isEmpty ? nil : $0 }
     }
 
-    /// The runner's local day as `yyyy-MM-dd`, which every launch passes as `-UITestToday` (#12, plan review B2): the
+    /// The runner's local day as `yyyy-MM-dd`, which every launch passes as `-UITestToday` (pklnx/dokumentum-legacy#12, plan review B2): the
     /// app's "today" (`AppDay`), so the sample deadlines' status and the Deadlines count do not depend on the day or the
     /// hour a run starts in, and a run across midnight keeps the day it started with.
     static let today: String = {
@@ -131,7 +131,7 @@ struct UITestApp {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }()
 
-    /// The day `days` after `today` as `yyyy-MM-dd`: what the app's day arithmetic on `-UITestToday` gives (#12, part
+    /// The day `days` after `today` as `yyyy-MM-dd`: what the app's day arithmetic on `-UITestToday` gives (pklnx/dokumentum-legacy#12, part
     /// 2b), computed at noon so no daylight saving change can move it.
     static func day(daysAfterToday days: Int) -> String {
         var calendar = Calendar(identifier: .gregorian)
@@ -143,7 +143,7 @@ struct UITestApp {
         return String(format: "%04d-%02d-%02d", result.year ?? 0, result.month ?? 0, result.day ?? 0)
     }
 
-    /// The status of the app's in-memory notification center in every launch (#12, part 3): `-UITestNotifications
+    /// The status of the app's in-memory notification center in every launch (pklnx/dokumentum-legacy#12, part 3): `-UITestNotifications
     /// authorized`. Every `-UITest*` launch uses that center, never the system's, so no run shows a permission prompt or
     /// writes this device's reminders; with the argument the settings show "allowed" and no "Allow Notifications".
     static let notificationArguments = ["-UITestNotifications", "authorized"]
@@ -170,7 +170,7 @@ struct UITestApp {
     }
 
     /// The first element with this identifier: an identifier on a sidebar row can match more than one
-    /// element (measured on iOS in the plan of #3).
+    /// element (measured on iOS in the plan of pklnx/dokumentum-legacy#3).
     func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
@@ -195,7 +195,7 @@ struct UITestApp {
     /// navigation bar and the footer, and fails the test if it does not get there. On the Mac it does nothing: the
     /// sidebar is a column of its own.
     ///
-    /// Not `isHittable` alone (#168): a row whose centre lies under the status bar counts as hittable, so XCUITest taps
+    /// Not `isHittable` alone (pklnx/dokumentum-legacy#168): a row whose centre lies under the status bar counts as hittable, so XCUITest taps
     /// it there without scrolling it into view. The tap lands on the status bar, which scrolls the list to the top
     /// instead of opening the row. A row the list has not created yet (it creates rows only near the visible part) is
     /// looked for towards `missingTowards`.
@@ -260,7 +260,7 @@ struct UITestApp {
     ]
 
     /// An audit issue on one of the app's own elements that the audit reports although the element is right
-    /// (#82). It matches the exact identifier, the audit type and the issue's description (`compactDescription`,
+    /// (pklnx/dokumentum-legacy#82). It matches the exact identifier, the audit type and the issue's description (`compactDescription`,
     /// in English in every language of the run); any other issue on the same element still fails.
     struct AcceptedAuditIssue {
         let identifier: String
@@ -269,10 +269,10 @@ struct UITestApp {
         /// Why it is accepted, with the measurement; repeated in `docs/development/ui-tests.md` ("Accessibility").
         let reason: String
         /// When true, the issue is accepted only while the element's top lies above the front navigation bar's bottom
-        /// edge plus `underBarMargin` (#285, #287): the element is under the bar or just below it. Elsewhere it fails.
+        /// edge plus `underBarMargin` (pklnx/dokumentum-legacy#285, pklnx/dokumentum-legacy#287): the element is under the bar or just below it. Elsewhere it fails.
         var onlyUnderNavigationBar = false
 
-        /// How far below the bar's bottom edge an element still counts as under it (#287, B1). The audit looks at an
+        /// How far below the bar's bottom edge an element still counts as under it (pklnx/dokumentum-legacy#287, B1). The audit looks at an
         /// element while it scrolls the sheet, but the issue's frame is read after it, at the sheet's final position.
         /// There the "Reminders" footnote stands in full view: its top is 150.33 and the sheet's bar ends at 132 (18.33
         /// pt below, measured at the default size on iPhone 18 Pro, iOS 27.0, with crisp black text from its first
@@ -294,27 +294,27 @@ struct UITestApp {
 
         /// Whether an element's frame lies under the navigation bar or within `underBarMargin` below it: its top above
         /// the bar's bottom edge plus the margin. An empty frame (the element is not laid out, `minY` 0) is never under
-        /// the bar (#287, N2), as it is not on the screen.
+        /// the bar (pklnx/dokumentum-legacy#287, N2), as it is not on the screen.
         static func isUnderBar(_ frame: CGRect, barBottom: CGFloat) -> Bool {
             !frame.isEmpty && frame.minY < barBottom + underBarMargin
         }
     }
 
     #if os(macOS)
-        /// The Mac's accepted issues (plan of #82, T2). Each is still listed in the audit's attachment, marked
+        /// The Mac's accepted issues (plan of pklnx/dokumentum-legacy#82, T2). Each is still listed in the audit's attachment, marked
         /// `ACCEPTED`; one the audit did not report in a run is listed as `ACCEPTED, not reported`, without failing,
-        /// because the audit is not fully stable (a review of #74).
+        /// because the audit is not fully stable (a review of pklnx/dokumentum-legacy#74).
         static let acceptedAuditIssues = [
             AcceptedAuditIssue(
                 identifier: "sidebar.syncOff", auditType: .contrast, description: "Contrast failed",
                 reason:
-                    "text on the .bar material; lowest measured contrast 7.34:1 light (#74) and 10.35:1 dark (#82), "
+                    "text on the .bar material; lowest measured contrast 7.34:1 light (pklnx/dokumentum-legacy#74) and 10.35:1 dark (pklnx/dokumentum-legacy#82), "
                     + "on window PNGs. The bar is translucent, so the values depend on what lies behind the window. "
                     + "The audit fails text over the material whatever its contrast."),
             AcceptedAuditIssue(
                 identifier: "settings.reminders.lead.3", auditType: .action, description: "Action is missing",
                 reason:
-                    "the \"Reminders\" lead-time picker (#12, part 3): SwiftUI's own Picker in a grouped Form, which "
+                    "the \"Reminders\" lead-time picker (pklnx/dokumentum-legacy#12, part 3): SwiftUI's own Picker in a grouped Form, which "
                     + "AppKit draws as a pop-up button; the app adds no gesture. VoiceOver opening it: not verified, "
                     + "maintainer's look."),
             AcceptedAuditIssue(
@@ -322,49 +322,49 @@ struct UITestApp {
                 reason:
                     "the info panel's correspondent picker, SwiftUI's own menu Picker in a grouped Form, which AppKit "
                     + "draws as a pop-up button, as \"settings.reminders.lead.3\"; reported whenever an audit sees the "
-                    + "panel open (EditingSmokeTests closed it before every audit until the notes step, #243). "
+                    + "panel open (EditingSmokeTests closed it before every audit until the notes step, pklnx/dokumentum-legacy#243). "
                     + "VoiceOver opening it: not verified, maintainer's look."),
             AcceptedAuditIssue(
                 identifier: "documentInfo.documentType", auditType: .action, description: "Action is missing",
                 reason:
-                    "the info panel's document type picker, the same Picker as the correspondent's (#243). VoiceOver "
+                    "the info panel's document type picker, the same Picker as the correspondent's (pklnx/dokumentum-legacy#243). VoiceOver "
                     + "opening it: not verified, maintainer's look."),
             AcceptedAuditIssue(
                 identifier: "import.menu", auditType: .action, description: "Action is missing",
                 reason:
                     "the AppKit toolbar menu button of a SwiftUI Menu; none of the 13 SwiftUI variants tried passes "
-                    + "(#82). VoiceOver opening the menu: not verified, #3 Done-when."),
+                    + "(pklnx/dokumentum-legacy#82). VoiceOver opening the menu: not verified, pklnx/dokumentum-legacy#3 Done-when."),
             AcceptedAuditIssue(
                 identifier: "documentInfo.serialNumber.menu", auditType: .action, description: "Action is missing",
                 reason:
-                    "the info panel's archive serial number menu (#14, part 3), a SwiftUI Menu like import.menu and "
+                    "the info panel's archive serial number menu (pklnx/dokumentum-legacy#14, part 3), a SwiftUI Menu like import.menu and "
                     + "cleanup.filter, whose AppKit menu button the audit reports the same. VoiceOver opening it: not "
                     + "verified, maintainer's look."),
             AcceptedAuditIssue(
                 identifier: "cleanup.filter", auditType: .action, description: "Action is missing",
                 reason:
                     "the cleanup sheet's Filter menu, a SwiftUI Menu like import.menu; a pop-up Picker in its place is "
-                    + "reported the same (#112, fix round 1). Its VoiceOver name \"Filter\" is its title, not its "
-                    + "label (ScanSmokeTests, #136). VoiceOver opening it: not verified, device check M2."),
+                    + "reported the same (pklnx/dokumentum-legacy#112, fix round 1). Its VoiceOver name \"Filter\" is its title, not its "
+                    + "label (ScanSmokeTests, pklnx/dokumentum-legacy#136). VoiceOver opening it: not verified, device check M2."),
             AcceptedAuditIssue(
                 identifier: "settings.suggestions.availability", auditType: .contrast, description: "Contrast failed",
                 reason:
                     "the settings' availability note, primary text in callout medium on the grouped form; measured "
                     + "14.13:1 light (#262626 on #f7f7f7) and 10.14:1 dark (#dfdfdf on #302e2d) on its own "
-                    + "screenshot (#139). The audit fails it in light for \"getting ready\" and passes the same "
+                    + "screenshot (pklnx/dokumentum-legacy#139). The audit fails it in light for \"getting ready\" and passes the same "
                     + "element for \"turned off\". LibrarySmokeTests measures its contrast in every run."),
             AcceptedAuditIssue(
                 identifier: "settings.reminders.footnote", auditType: .contrast, description: "Contrast failed",
                 reason:
-                    "the \"Reminders\" footnote in its own Settings tab (maintainer decision on PR #231), primary text "
+                    "the \"Reminders\" footnote in its own Settings tab (maintainer decision on PR pklnx/dokumentum-legacy#231), primary text "
                     + "in callout medium in the grouped form's footer, like the other sections' footnotes; measured "
-                    + "10.48:1 dark (#dfdfdf on #2c2c2c) on its own screenshot (#224, twice). The audit failed it in "
+                    + "10.48:1 dark (#dfdfdf on #2c2c2c) on its own screenshot (pklnx/dokumentum-legacy#224, twice). The audit failed it in "
                     + "both runs of the tab and passed it in the one form before the tabs. LibrarySmokeTests measures "
                     + "its contrast in every run."),
             AcceptedAuditIssue(
                 identifier: "documentList.empty", auditType: .contrast, description: "Contrast failed",
                 reason:
-                    "the Inbox-empty placeholder behind the cleanup sheet (#256): the audit measures the occluding "
+                    "the Inbox-empty placeholder behind the cleanup sheet (pklnx/dokumentum-legacy#256): the audit measures the occluding "
                     + "sheet's pixels where the hidden title lies (its frame straddles the sheet's material and the "
                     + "synthetic photo's dark desk), so it fails the element whatever the title's own contrast. The "
                     + "verdict (\"failed\" here, \"nearly passed\" in the next entry) and the appearance in which it "
@@ -375,7 +375,7 @@ struct UITestApp {
             AcceptedAuditIssue(
                 identifier: "documentList.empty", auditType: .contrast, description: "Contrast nearly passed",
                 reason:
-                    "the same covered placeholder as the entry above (#383): the saved frame changes between runs "
+                    "the same covered placeholder as the entry above (pklnx/dokumentum-legacy#383): the saved frame changes between runs "
                     + "(1100×720 and 1100×853 seen; at 1100×720 the audit reported neither verdict), and at the saved "
                     + "window frame, for example 1100×853, the audit reports it as \"nearly passed\" in light and in "
                     + "dark, where the sheet's white (light) or dark (dark) runs into the photo's dark vignette or "
@@ -387,8 +387,8 @@ struct UITestApp {
                 identifier: "documentDetail.noSelection", auditType: .contrast, description: "Contrast failed",
                 reason:
                     "the \"No document selected\" placeholder behind the cleanup sheet, as \"documentList.empty\" "
-                    + "(#256): the audit measures the occluding sheet's pixels over the hidden title, which failed it "
-                    + "in light and passed it in dark at #256's window frame (the verdict depends on the persisted frame, "
+                    + "(pklnx/dokumentum-legacy#256): the audit measures the occluding sheet's pixels over the hidden title, which failed it "
+                    + "in light and passed it in dark at pklnx/dokumentum-legacy#256's window frame (the verdict depends on the persisted frame, "
                     + "see \"documentList.empty\"); the audit reports the two covered placeholders one after the other, and "
                     + "fails the list's first. Unoccluded the title passes the audit (LibrarySmokeTests and "
                     + "SearchSmokeTests audit it there); ScanSmokeTests measures its contrast in every run, before "
@@ -397,7 +397,7 @@ struct UITestApp {
                 identifier: "documentInfo.notes", auditType: .contrast, description: "Contrast failed",
                 reason:
                     "the note's links in the accent blue, about 4.69:1 in dark (#419cff on #322f2e) by WCAG, "
-                    + "which the audit fails there although 4.5:1 is met, as on earlier elements (#258); "
+                    + "which the audit fails there although 4.5:1 is met, as on earlier elements (pklnx/dokumentum-legacy#258); "
                     + "EditingSmokeTests measures the Markdown link itself in every run, in both appearances. "
                     + "The acceptance covers the whole notes text, plain text included, of which only the links "
                     + "are measured: the plain text is the unstyled system primary (13.28:1 in dark) and no "
@@ -406,7 +406,7 @@ struct UITestApp {
                     + "notes section."),
         ]
     #else
-        /// The iPhone's accepted issues, on the cleanup sheet (#136) and the settings sheet (#139). The
+        /// The iPhone's accepted issues, on the cleanup sheet (pklnx/dokumentum-legacy#136) and the settings sheet (pklnx/dokumentum-legacy#139). The
         /// toolbar's Cancel, Save and Done are the system's own toolbar buttons (a glass capsule; the sheets set no
         /// tint, font or background on them). `ScanSmokeTests` and `LibrarySmokeTests` measure their text contrast
         /// from their screenshots in every run (`assertTextContrast`), so a real contrast loss still fails.
@@ -417,14 +417,14 @@ struct UITestApp {
                         identifier: identifier, auditType: .contrast, description: "Contrast failed",
                         reason:
                             "the system toolbar button of the cleanup sheet; measured 20.65:1 light (#000000 on "
-                            + "#fdfdfd) and 11.18:1 dark (#ffffff on #3b3b3d) on its screenshot (#136). The audit "
+                            + "#fdfdfd) and 11.18:1 dark (#ffffff on #3b3b3d) on its screenshot (pklnx/dokumentum-legacy#136). The audit "
                             + "fails the text on the glass capsule whatever its contrast."),
                     AcceptedAuditIssue(
                         identifier: identifier, auditType: .dynamicType,
                         description: "Dynamic Type font sizes are partially unsupported",
                         reason:
                             "the system toolbar button of the cleanup sheet; navigation bar buttons cap their text "
-                            + "size and offer the large content viewer instead (#136)."),
+                            + "size and offer the large content viewer instead (pklnx/dokumentum-legacy#136)."),
                 ]
             }
             + ["topLeft", "topRight", "bottomRight", "bottomLeft"].map { corner in
@@ -433,7 +433,7 @@ struct UITestApp {
                     description: "Contrast nearly passed",
                     reason:
                         "a corner handle of the cleanup sheet: an accent dot with a white ring over the photo, no "
-                        + "text; its colours behind depend on the photo (#136)."
+                        + "text; its colours behind depend on the photo (pklnx/dokumentum-legacy#136)."
                 )
             }
             + [
@@ -441,7 +441,7 @@ struct UITestApp {
                     identifier: "cleanup.rotate.label", auditType: .contrast,
                     description: "Contrast nearly passed",
                     reason:
-                        "the Rotate title of the cleanup bar (#153): reported in every light run, not in dark; the "
+                        "the Rotate title of the cleanup bar (pklnx/dokumentum-legacy#153): reported in every light run, not in dark; the "
                         + "title measures 7.41:1 (the accent #484aaa on white). The filter, edges and remove titles "
                         + "were never reported. `assertTextContrast` is the gate."
                 )
@@ -453,20 +453,20 @@ struct UITestApp {
                     reason:
                         "the settings sheet's \"Done\", the system toolbar button in a glass capsule like the "
                         + "cleanup sheet's; navigation bar buttons cap their text size and offer the large content "
-                        + "viewer instead (#139)."),
+                        + "viewer instead (pklnx/dokumentum-legacy#139)."),
                 AcceptedAuditIssue(
                     identifier: "settings.done", auditType: .contrast, description: "Contrast failed",
                     reason:
                         "the settings sheet's \"Done\", the system toolbar button in a glass capsule; the audit "
-                        + "fails text on the capsule whatever its contrast (#136). LibrarySmokeTests measures it "
-                        + "in every run (#139)."),
+                        + "fails text on the capsule whatever its contrast (pklnx/dokumentum-legacy#136). LibrarySmokeTests measures it "
+                        + "in every run (pklnx/dokumentum-legacy#139)."),
             ]
             + [
                 AcceptedAuditIssue(
                     identifier: "settings.reminders.footnote", auditType: .textClipped, description: "Text clipped",
                     reason:
-                        "the \"Reminders\" footnote as the audit sees it (#285): the audit scrolls the settings "
-                        + "sheet itself, to its end (\"Backup\" since #279), and there the footnote's first line lies "
+                        "the \"Reminders\" footnote as the audit sees it (pklnx/dokumentum-legacy#285): the audit scrolls the settings "
+                        + "sheet itself, to its end (\"Backup\" since pklnx/dokumentum-legacy#279), and there the footnote's first line lies "
                         + "under the translucent navigation bar, so its top is cut. Accepted only while the element's "
                         + "top is above the bar's bottom edge plus 24 pt (`underBarMargin`); in full view it fails. The "
                         + "test's own position, before the audit, shows it in full (18-settings-reminders).",
@@ -474,8 +474,8 @@ struct UITestApp {
                 AcceptedAuditIssue(
                     identifier: "settings.reminders.footnote", auditType: .contrast, description: "Contrast failed",
                     reason:
-                        "the same footnote under the bar (#285): the audit measures the bar's material behind its "
-                        + "first line; accepted only under the bar and up to 24 pt below its edge (#287: in English the "
+                        "the same footnote under the bar (pklnx/dokumentum-legacy#285): the audit measures the bar's material behind its "
+                        + "first line; accepted only under the bar and up to 24 pt below its edge (pklnx/dokumentum-legacy#287: in English the "
                         + "audit leaves the footnote at 18.33 pt below the bar, in full view, and reported it in some "
                         + "runs). LibrarySmokeTests measures its contrast in full view, before the audit, in every run "
                         + "(`assertTextContrast`).",
@@ -484,7 +484,7 @@ struct UITestApp {
                     identifier: "settings.reminders.status.authorized", auditType: .contrast,
                     description: "Contrast failed",
                     reason:
-                        "the \"Reminders\" status line under the translucent navigation bar (#285), where the "
+                        "the \"Reminders\" status line under the translucent navigation bar (pklnx/dokumentum-legacy#285), where the "
                         + "audit's own scroll to the sheet's end leaves it (reported in English; German reported the "
                         + "footnote instead); accepted only under the bar and its margin. LibrarySmokeTests measures "
                         + "its contrast in full view, before the audit, in every run (`assertTextContrast`).",
@@ -496,14 +496,14 @@ struct UITestApp {
                         identifier: identifier, auditType: .contrast, description: "Contrast failed",
                         reason:
                             "the rule sheet's system toolbar button in a glass capsule, as the cleanup sheet's "
-                            + "(#136); the audit fails text on the capsule whatever its contrast. EditingSmokeTests "
-                            + "measures Cancel and the enabled Save in every run (#200)."),
+                            + "(pklnx/dokumentum-legacy#136); the audit fails text on the capsule whatever its contrast. EditingSmokeTests "
+                            + "measures Cancel and the enabled Save in every run (pklnx/dokumentum-legacy#200)."),
                     AcceptedAuditIssue(
                         identifier: identifier, auditType: .dynamicType,
                         description: "Dynamic Type font sizes are partially unsupported",
                         reason:
                             "the rule sheet's system toolbar button; navigation bar buttons cap their text size and "
-                            + "offer the large content viewer instead (#136, #200)."),
+                            + "offer the large content viewer instead (pklnx/dokumentum-legacy#136, pklnx/dokumentum-legacy#200)."),
                 ]
             }
             + [
@@ -511,21 +511,21 @@ struct UITestApp {
                     identifier: "settings.suggestions.availability", auditType: .textClipped,
                     description: "Text clipped",
                     reason:
-                        "the settings' availability note wraps in full at AccessibilityXXXL (checked on screenshots, #139); "
+                        "the settings' availability note wraps in full at AccessibilityXXXL (checked on screenshots, pklnx/dokumentum-legacy#139); "
                         + "the audit reports the same on the app's other wrapping texts without an identifier "
                         + "(document titles, the status line, sidebar rows)."),
                 AcceptedAuditIssue(
                     identifier: "settings.suggestions.privacy", auditType: .textClipped, description: "Text clipped",
                     reason:
-                        "the settings' privacy statement, laid out as the availability note above it (#139); first "
-                        + "reported once the \"Matching\" section made the form longer than the screen (#200), while "
+                        "the settings' privacy statement, laid out as the availability note above it (pklnx/dokumentum-legacy#139); first "
+                        + "reported once the \"Matching\" section made the form longer than the screen (pklnx/dokumentum-legacy#200), while "
                         + "the statement is shown in full (EditingSmokeTests' settings screenshot)."),
                 AcceptedAuditIssue(
                     identifier: "matching.error", auditType: .textClipped, description: "Text clipped",
                     reason:
                         "the rule sheet's line under the pattern field, laid out as the settings' availability note "
                         + "(a hidden symbol and primary callout medium text that wraps; the note wraps in full at "
-                        + "AccessibilityXXXL, #139). A look at this line at that size is still open (#200, not "
+                        + "AccessibilityXXXL, pklnx/dokumentum-legacy#139). A look at this line at that size is still open (pklnx/dokumentum-legacy#200, not "
                         + "verified)."),
             ]
             + ["notesEditor.cancel", "notesEditor.save"].flatMap { identifier in
@@ -533,15 +533,15 @@ struct UITestApp {
                     AcceptedAuditIssue(
                         identifier: identifier, auditType: .contrast, description: "Contrast failed",
                         reason:
-                            "the notes editor's system toolbar button in a glass capsule, as the rule sheet's (#136, "
-                            + "#200); the audit fails text on the capsule whatever its contrast. EditingSmokeTests "
-                            + "measures Cancel and the enabled Save in every run (#243)."),
+                            "the notes editor's system toolbar button in a glass capsule, as the rule sheet's (pklnx/dokumentum-legacy#136, "
+                            + "pklnx/dokumentum-legacy#200); the audit fails text on the capsule whatever its contrast. EditingSmokeTests "
+                            + "measures Cancel and the enabled Save in every run (pklnx/dokumentum-legacy#243)."),
                     AcceptedAuditIssue(
                         identifier: identifier, auditType: .dynamicType,
                         description: "Dynamic Type font sizes are partially unsupported",
                         reason:
                             "the notes editor's system toolbar button; navigation bar buttons cap their text size and "
-                            + "offer the large content viewer instead (#136, #243)."),
+                            + "offer the large content viewer instead (pklnx/dokumentum-legacy#136, pklnx/dokumentum-legacy#243)."),
                 ]
             }
             + [
@@ -549,22 +549,22 @@ struct UITestApp {
                     identifier: "notesEditor.hint", auditType: .textClipped, description: "Text clipped",
                     reason:
                         "the notes editor's Markdown line, footnote text that wraps; it shows in full on the "
-                        + "notes-editor screenshot at the default size (#243). A look at AccessibilityXXXL is open.")
+                        + "notes-editor screenshot at the default size (pklnx/dokumentum-legacy#243). A look at AccessibilityXXXL is open.")
             ]
             + [
                 AcceptedAuditIssue(
                     identifier: "fallbackTakeover.notice", auditType: .textClipped, description: "Text clipped",
                     reason:
-                        "the take-over bar's notice (#54 item 11, part 2), callout medium text that wraps inside the "
+                        "the take-over bar's notice (pklnx/dokumentum-legacy#54 item 11, part 2), callout medium text that wraps inside the "
                         + "bar's own scroll view, so it is never cut: in German at the default size the audit reports "
                         + "its three lines (frame 370 x 61.33 pt, iPhone 18 Pro, iOS 27.0) as text that \"may be "
                         + "clipped at larger Dynamic Type sizes\", while the screenshot shows them in full; at "
                         + "AccessibilityXXXL the same audit reports nothing (FallbackTakeoverSmokeTests, review B2 of "
-                        + "#433)."),
+                        + "pklnx/dokumentum-legacy#433)."),
                 AcceptedAuditIssue(
                     identifier: "fallbackTakeover.notice", auditType: .contrast, description: "Contrast failed",
                     reason:
-                        "the take-over bar at AccessibilityXXXL in dark (#458): the audit's element for the notice "
+                        "the take-over bar at AccessibilityXXXL in dark (pklnx/dokumentum-legacy#458): the audit's element for the notice "
                         + "is 481 pt high and holds the notice (white on the black window), the whole \"Take Over\" "
                         + "capsule and the empty list's title; the capsule's fill #484aaa against the black window is "
                         + "2.84:1 (the accepted cost of the fill, `look.md`). At the base the same dark run failed on "
@@ -577,27 +577,27 @@ struct UITestApp {
                     identifier: "archiveExport.start", auditType: .dynamicType,
                     description: "Dynamic Type font sizes are unsupported",
                     reason:
-                        "the settings' \"Export Archive\" (#17, part 2), a plain Form button with the default text "
+                        "the settings' \"Export Archive\" (pklnx/dokumentum-legacy#17, part 2), a plain Form button with the default text "
                         + "style, like \"settings.matching.apply\"; reported only while the \"Backup\" section is the "
                         + "last thing in the settings (the form cannot scroll it higher), and not after a result with "
                         + "lists below it. Its text grows with Dynamic Type on the screenshots at AccessibilityXXXL "
-                        + "(#270)."),
+                        + "(pklnx/dokumentum-legacy#270)."),
                 AcceptedAuditIssue(
                     identifier: "archiveExport.start", auditType: .textClipped, description: "Text clipped",
                     reason:
                         "the same button in the same position, reported with the Dynamic Type issue above; it shows in "
-                        + "full on the export screenshots at the default size and at AccessibilityXXXL (#270)."),
+                        + "full on the export screenshots at the default size and at AccessibilityXXXL (pklnx/dokumentum-legacy#270)."),
                 AcceptedAuditIssue(
                     identifier: "archiveExport.start", auditType: .contrast, description: "Contrast failed",
                     reason:
                         "the same button in the same position, in dark: the audit's element screenshot showed only the "
-                        + "black below the form, not the button (#270). The accent's text reaches 4.5:1 by "
+                        + "black below the form, not the button (pklnx/dokumentum-legacy#270). The accent's text reaches 4.5:1 by "
                         + "check-project.py, and ArchiveExportSmokeTests measures the button in every run."),
                 AcceptedAuditIssue(
                     identifier: "archiveExport.withoutPDF", auditType: .contrast,
                     description: "Contrast nearly passed",
                     reason:
-                        "the export result's \"Without PDF\" heading (#283): the system's own section header, on "
+                        "the export result's \"Without PDF\" heading (pklnx/dokumentum-legacy#283): the system's own section header, on "
                         + "which the app sets no colour; measured 3.29:1 light (#85858b on #f2f2f7, iOS 27.0) on "
                         + "its screenshot, below 4.5:1. The audit reported it at rest in one run of five. "
                         + "ArchiveExportSmokeTests measures it in every run against a floor of 3:1, so a heading "
@@ -610,8 +610,8 @@ struct UITestApp {
                     reason:
                         "the settings' \"Matching\" section after a run: its result line (primary callout medium "
                         + "text; reported as a verbatim text, as localized texts and in a stack alike) and, in "
-                        + "another run, the system's own Form button above it (#200). Both use text styles that "
-                        + "follow Dynamic Type; a look at AccessibilityXXXL is still open (#200, not verified)."
+                        + "another run, the system's own Form button above it (pklnx/dokumentum-legacy#200). Both use text styles that "
+                        + "follow Dynamic Type; a look at AccessibilityXXXL is still open (pklnx/dokumentum-legacy#200, not verified)."
                 )
             }
             + [
@@ -619,22 +619,22 @@ struct UITestApp {
                     identifier: "settings.reminders.status.authorized", auditType: .dynamicType,
                     description: "Dynamic Type font sizes are unsupported",
                     reason:
-                        "the settings' \"Reminders\" status line (#12, part 3): primary callout medium text laid "
+                        "the settings' \"Reminders\" status line (pklnx/dokumentum-legacy#12, part 3): primary callout medium text laid "
                         + "out as the availability note (a hidden symbol and the text in a stack); reported as the "
                         + "row's own text, in a stack with its button and in this form alike. It uses a text style "
                         + "that follows Dynamic Type; a look at AccessibilityXL is still open: LibrarySmokeTests at "
-                        + "that size stops earlier, at the Scanned receipt row (PR of #217, not verified)."),
+                        + "that size stops earlier, at the Scanned receipt row (PR of pklnx/dokumentum-legacy#217, not verified)."),
                 AcceptedAuditIssue(
                     identifier: "settings.reminders.status.authorized", auditType: .textClipped,
                     description: "Text clipped",
                     reason:
                         "the same status line, laid out as the availability note, which the audit reports the "
-                        + "same way (#139); it wraps in full on 18-settings-reminders at the default size."),
+                        + "same way (pklnx/dokumentum-legacy#139); it wraps in full on 18-settings-reminders at the default size."),
             ]
     #endif
 
     /// Returns once the app's window shows the same pixels in two screenshots in a row: rows that a form inserts,
-    /// removes or highlights have come to rest. For an audit right after a tap or a change of the rows (#283): the
+    /// removes or highlights have come to rest. For an audit right after a tap or a change of the rows (pklnx/dokumentum-legacy#283): the
     /// audit measures an element's contrast on a screenshot, and one taken while a row fades in or its highlight
     /// fades out was reported "Contrast failed" or "Contrast nearly passed" in one run and not in the next. No fixed
     /// wait: the signal is the window itself; after `attempts` screenshots it returns `false`.
@@ -651,14 +651,14 @@ struct UITestApp {
 
     /// The bottom edge of the front navigation bar, from the bars' frames and whether each is hittable. A bar under a
     /// sheet is covered, so it is not hittable; of the hittable bars the one that starts lowest is the sheet's own (a
-    /// sheet sits below the screen's top). With none hittable the lowest-starting of all; with no bar, 0 (#287, N1).
+    /// sheet sits below the screen's top). With none hittable the lowest-starting of all; with no bar, 0 (pklnx/dokumentum-legacy#287, N1).
     static func frontBarBottom(_ bars: [(frame: CGRect, hittable: Bool)]) -> CGFloat {
         let candidates = bars.filter { $0.hittable && !$0.frame.isEmpty }
         let pool = candidates.isEmpty ? bars.filter { !$0.frame.isEmpty } : candidates
         return pool.max { $0.frame.minY < $1.frame.minY }?.frame.maxY ?? 0
     }
 
-    /// What an audit does with an issue on the element with this identifier (#280).
+    /// What an audit does with an issue on the element with this identifier (pklnx/dokumentum-legacy#280).
     enum AuditCoverage: Equatable {
         /// Not one of the app's identifiers (a system control, an element without one): listed, never failing.
         case notTheApps
@@ -675,7 +675,7 @@ struct UITestApp {
         return .counted
     }
 
-    /// Runs the system's accessibility audit on what is shown now (plan of #3, T12). An issue on an element with
+    /// Runs the system's accessibility audit on what is shown now (plan of pklnx/dokumentum-legacy#3, T12). An issue on an element with
     /// one of the app's own identifiers fails the test, unless it is one of `acceptedAuditIssues`; the others
     /// (system controls, elements without an identifier) are listed in a text attachment named `audit-<name>`, for
     /// the PR body, and do not fail it.
@@ -683,12 +683,12 @@ struct UITestApp {
     /// - Parameters:
     ///   - scope: when given, only issues on elements whose identifier starts with one of these prefixes fail;
     ///   the app's other elements are listed as `OUT OF SCOPE`. For an audit of one section at the end of the iPhone's
-    ///   settings (#270), where the audit also reports the sections above it, which their own tests audit in their own
+    ///   settings (pklnx/dokumentum-legacy#270), where the audit also reports the sections above it, which their own tests audit in their own
     ///   positions ("Contrast failed" on the "Reminders" rows it measures under the translucent navigation bar).
-    ///   - excluding: audit types that are left out. `ArchiveImportSmokeTests` leaves out `.contrast` (#283): in the
+    ///   - excluding: audit types that are left out. `ArchiveImportSmokeTests` leaves out `.contrast` (pklnx/dokumentum-legacy#283): in the
     ///     iPhone's settings in light the audit reported plain primary text on a white row, the section headings and
     ///     the accent's buttons "Contrast failed" or "Contrast nearly passed" in one run and not in the next, on
-    ///     screens that were at rest and showed each element in full (the plan of #89 found the same of regular text
+    ///     screens that were at rest and showed each element in full (the plan of pklnx/dokumentum-legacy#89 found the same of regular text
     ///     in light); `assertTextContrast` measures those elements instead.
     func auditAccessibility(
         _ name: String, in testCase: XCTestCase, scope: [String]? = nil,
@@ -697,7 +697,7 @@ struct UITestApp {
         var listed: [String] = []
         var reported = Set<Int>()
         // The navigation bar's bottom edge as the audit leaves the screen, for the entries accepted only under it
-        // (#285). The bar of what is in front, not the maximum over all bars (#287, N1): XCUI can expose the
+        // (pklnx/dokumentum-legacy#285). The bar of what is in front, not the maximum over all bars (pklnx/dokumentum-legacy#287, N1): XCUI can expose the
         // library's bar under a sheet, and it may reach lower than the sheet's own.
         let bars = app.navigationBars.allElementsBoundByIndex.map { (frame: $0.frame, hittable: $0.isHittable) }
         let barBottom = Self.frontBarBottom(bars)
@@ -722,14 +722,14 @@ struct UITestApp {
                 if let index = Self.acceptedAuditIssues.firstIndex(where: { $0.matches(issue, barBottom: barBottom) }) {
                     reported.insert(index)
                     let accepted = Self.acceptedAuditIssues[index]
-                    // The frame of an element accepted by its position, to measure the margin from (#287).
+                    // The frame of an element accepted by its position, to measure the margin from (pklnx/dokumentum-legacy#287).
                     let position = accepted.onlyUnderNavigationBar ? " | frame: \(issue.element?.frame ?? .zero)" : ""
                     listed.append("ACCEPTED (\(accepted.reason)) " + description + position)
                     return true
                 }
                 listed.append("FAIL " + description)
                 // The test stops at this failure (`continueAfterFailure = false`), before the listing below is
-                // attached, so the failing issue is attached here: its element, type and label (#285).
+                // attached, so the failing issue is attached here: its element, type and label (pklnx/dokumentum-legacy#285).
                 let failure = XCTAttachment(
                     string: "FAIL " + description + " | frame: \(issue.element?.frame ?? .zero)")
                 failure.name = Self.attachmentName("audit-" + name + "-FAIL")
@@ -751,9 +751,9 @@ struct UITestApp {
         testCase.add(attachment)
     }
 
-    /// Measures the text contrast of the element with this identifier on the element's own pixels (#276), from its
-    /// own screenshot, never the screen's (#89). The audit cannot be this check: in light it fails regular-weight
-    /// text whatever its colour (plan of #89, finding 2). The PNG is decoded at its native pixel size and drawn 1:1
+    /// Measures the text contrast of the element with this identifier on the element's own pixels (pklnx/dokumentum-legacy#276), from its
+    /// own screenshot, never the screen's (pklnx/dokumentum-legacy#89). The audit cannot be this check: in light it fails regular-weight
+    /// text whatever its colour (plan of pklnx/dokumentum-legacy#89, finding 2). The PNG is decoded at its native pixel size and drawn 1:1
     /// into sRGB, so a 2× display or a display profile does not blur or shift the stems (plan review N1).
     ///
     /// What is measured (`TextContrast`): the background is the most common pixel; the content is every pixel at
@@ -762,7 +762,7 @@ struct UITestApp {
     /// neighbour; the text is the farthest pixel of what is kept. Four checks, each with its own message:
     /// - something is kept: with nothing clear of the edge there is nothing to measure, and the whole frame is
     ///   never the fallback;
-    /// - the text's ratio reaches `minimum` (#193);
+    /// - the text's ratio reaches `minimum` (pklnx/dokumentum-legacy#193);
     /// - at least `minimumPixels` kept pixels reach it, so one stray pixel cannot pass (N2);
     /// - at least `minimumShare` of the kept components of 4 px or more hold a pixel that reaches it, so one dark
     ///   icon inside a label cannot carry faint text. A call site whose element legitimately holds weaker content
@@ -771,12 +771,12 @@ struct UITestApp {
     /// What it does not see: text that touches the frame's edge is dropped with the edge (a tight frame loses
     /// those glyphs; the rest must carry the checks). When the surround, not the element's fill, is the most
     /// common pixel, the background is misread; a call site that knows its fill pins it (`TrashSmokeTests`).
-    /// Dropped content is judged too (#287): the pixels in dropped components of at most `TextContrast.bulkFraction` of
+    /// Dropped content is judged too (pklnx/dokumentum-legacy#287): the pixels in dropped components of at most `TextContrast.bulkFraction` of
     /// the frame (what could be text joined to the edge; a surround is bigger) against the kept pixels, but only the
-    /// faint ones (#356): a component with `TextContrast.strongComponentPixels` or more pixels at `minimum`:1 is strong
+    /// faint ones (pklnx/dokumentum-legacy#356): a component with `TextContrast.strongComponentPixels` or more pixels at `minimum`:1 is strong
     /// text that joined the edge and does not count. A share above `maximumDroppedShare` (default 0.5, pinned in
     /// `TextContrastTests`; exactly 0.5 passes) fails, so faint text joined to the edge cannot hide behind a dark inner
-    /// icon. Measured on the iPhone before #356 (full `UISmoke`, iPhone 18 Pro, iOS 27.0, light, 2026-11-21): at most
+    /// icon. Measured on the iPhone before pklnx/dokumentum-legacy#356 (full `UISmoke`, iPhone 18 Pro, iOS 27.0, light, 2026-11-21): at most
     /// 0.37 in English (`archiveImport.progress`) and 0.30 in German (the same element), 0.88 and 0.89 for
     /// `documentList.swipe.restore`, whose call site turns the check off with 1 (the list around its capsule is
     /// dropped in pieces, so it is not a surround). The progress figures were the bar's fill, in the app's accent at
@@ -784,7 +784,7 @@ struct UITestApp {
     /// clear of the edge). Those elements now measure 0.00 in light. The iPhone's dark bar is measured too (iPhone
     /// 18 Pro, iOS 27.0, English, dark): the fill is 5.7 to 5.9:1, the track is 1.5:1 and joins the fill into one
     /// component larger than a tenth of the frame, so the bar counts as bulk and is never counted; the share is 0.00
-    /// before and after #356. The
+    /// before and after pklnx/dokumentum-legacy#356. The
     /// Mac's shares are in `docs/development/ui-tests.md`. Faint text joined into a component larger than a tenth of
     /// the frame counts as bulk and is never counted, whatever its colour; a dropped component that mixes strong and
     /// faint pixels counts as strong. If every kept component is under 4 px the majority rule has no voter and
@@ -792,7 +792,7 @@ struct UITestApp {
     /// Inner content that is not text — an icon clear of the edge, a thumbnail — counts as one component and can
     /// supply the farthest pixel, so the ratio is an upper bound where such content is darker than the text.
     ///
-    /// `excludingBottom` (#356) cuts that many points from the foot of the element's screenshot before measuring,
+    /// `excludingBottom` (pklnx/dokumentum-legacy#356) cuts that many points from the foot of the element's screenshot before measuring,
     /// scaled by the screenshot's width over the frame's width. For an element that holds something that is not text
     /// below its text: a `ProgressView`'s bar is one AX element with its label (no text child), its fill starts at the
     /// frame's edge and never reaches 4.5:1. A call site names the band and the gap it lies in. A band as tall as the
@@ -815,7 +815,7 @@ struct UITestApp {
     }
 
     /// The element form of `assertTextContrast`: for an element found by something other than its identifier, such
-    /// as a Markdown link inside a note (#258), whose run has no identifier of its own; `name` stands in for the
+    /// as a Markdown link inside a note (pklnx/dokumentum-legacy#258), whose run has no identifier of its own; `name` stands in for the
     /// identifier in the failure, the log line and the attachments. The element is waited for here as well, so a
     /// missing one fails the same "did not appear" path.
     @discardableResult
@@ -868,13 +868,13 @@ struct UITestApp {
 }
 
 extension UITestApp {
-    /// The accent's fill (`AccentFill`, #9, P4): what white labels sit on.
+    /// The accent's fill (`AccentFill`, #2, P4): what white labels sit on.
     static let accentFill: UInt32 = 0x484AAA
 
-    /// The destructive fill (`DestructiveFill`, #464): what white labels sit on in a destructive swipe action.
+    /// The destructive fill (`DestructiveFill`, pklnx/dokumentum-legacy#464): what white labels sit on in a destructive swipe action.
     static let destructiveFill: UInt32 = 0xD70015
 
-    /// A swipe action's content sits white on its fill (#464; `look.md`): measured on the action's own screenshot, the
+    /// A swipe action's content sits white on its fill (pklnx/dokumentum-legacy#464; `look.md`): measured on the action's own screenshot, the
     /// background pinned to `fill` within `TextContrast.isClose`'s tolerance. What is in the fill depends on the row
     /// (iOS 27): on the document row (Move to Trash, Restore) the icon alone, its title drawn by the system below the
     /// capsule in grey on the list and not measured here (accepted as system-drawn, `look.md`); on the saved view's
@@ -899,7 +899,7 @@ extension UITestApp {
             file: file, line: line)
     }
 
-    /// A button whose white label sits on the accent's fill (#458; `look.md`): the label's contrast is measured on the
+    /// A button whose white label sits on the accent's fill (pklnx/dokumentum-legacy#458; `look.md`): the label's contrast is measured on the
     /// button's own pixels and the background is pinned to the fill within `TextContrast.isClose`'s tolerance. The
     /// measured background is logged and attached (`FILL <name>: ...`) so a tolerance is never widened unseen, and the
     /// button's screenshot is attached as `fill-<name>`. Like the restore swipe action's pin (`TrashSmokeTests`), the
@@ -932,7 +932,7 @@ extension UITestApp {
 }
 
 extension UITestApp {
-    /// The band `assertTextContrast(excludingBottom:)` cuts from the foot of a progress element (#356): 17 pt on the
+    /// The band `assertTextContrast(excludingBottom:)` cuts from the foot of a progress element (pklnx/dokumentum-legacy#356): 17 pt on the
     /// Mac, 0 on the iPhone, whose calls stay as they were. A `ProgressView` is one AX progress indicator with no text
     /// child, so its screenshot holds the label and the bar, and the bar's fill starts at the frame's edge and never
     /// reaches 4.5:1 (4.02:1 in light, 3.65 to 3.75:1 in dark). On the Mac the frame is 35 pt high: the label ends at
@@ -948,7 +948,7 @@ extension UITestApp {
     #endif
 
     /// Before the progress is measured on the Mac, waits until its value reads as a number, so the band is not
-    /// applied to an indeterminate layout (#356). A number, not "above 0": a run can start at "0 of n". The export's
+    /// applied to an indeterminate layout (pklnx/dokumentum-legacy#356). A number, not "above 0": a run can start at "0 of n". The export's
     /// value read 0.2222… in hold mode. If the indeterminate form also reports a number, the wait does nothing and the
     /// guard in `assertTextContrast` is the protection. On the iPhone it returns at once: its band is 0.
     func waitUntilProgressHasANumber(
@@ -973,7 +973,7 @@ extension UITestApp {
     }
 
     /// How many pixels of two rows' leading `width` × `height` pt differ by more than 0.15 in relative luminance
-    /// (#6, part 4: a thumbnail against the placeholder), and the thumbnail's area in pixels at the screenshots'
+    /// (pklnx/dokumentum-legacy#6, part 4: a thumbnail against the placeholder), and the thumbnail's area in pixels at the screenshots'
     /// scale. Each PNG is drawn 1:1 into sRGB; `pointWidths` are the elements' widths in points, for the scale.
     static func leadingBandDifference(
         _ first: XCUIScreenshot, _ second: XCUIScreenshot, width: CGFloat, height: CGFloat,
@@ -1046,7 +1046,7 @@ extension UITestApp {
     extension XCTestCase {
         /// Opens a tab of the Settings window by its position (tests read no localized text) and attaches the window's
         /// own screenshot, `mac-settings-<tab>`. Only the selected pane is in the accessibility tree (one pane per tab
-        /// since #231), so a test that looks for an element of another pane opens that tab first; the click works from
+        /// since pklnx/dokumentum-legacy#231), so a test that looks for an element of another pane opens that tab first; the click works from
         /// whatever pane the window starts on (the Settings scene persists its tab).
         @MainActor
         func openSettingsTab(
@@ -1076,7 +1076,7 @@ extension UITestApp {
         static let importDocuments = ["Import Documents…", "Dokumente importieren …"]
         static let importArchive = ["Import Archive…", "Archiv importieren …"]
         static let exportArchive = ["Export Archive…", "Archiv exportieren …"]
-        /// The three items that open a panel (#368).
+        /// The three items that open a panel (pklnx/dokumentum-legacy#368).
         static let panelItems = [importDocuments, importArchive, exportArchive]
     }
 
@@ -1139,26 +1139,26 @@ extension UITestApp {
 #endif
 
 /// The text contrast of a PNG of one text element (`UITestApp.assertTextContrast`), measured on the element's own
-/// pixels (#276): the background is the most common pixel, the content every pixel at `contentThreshold`:1 or more
+/// pixels (pklnx/dokumentum-legacy#276): the background is the most common pixel, the content every pixel at `contentThreshold`:1 or more
 /// against it, and every 8-connected piece of content that touches the frame's edge is dropped — the desktop behind
 /// a window's rounded corner, the list around a capsule or a selection, a clipped neighbour. The text is the
 /// farthest pixel of what is kept.
 struct TextContrast: CustomStringConvertible {
     /// A pixel is content from this ratio against the background. A material's noise stays under it (below 1.1:1
-    /// on the Mac's sidebar in both appearances, plan of #276).
+    /// on the Mac's sidebar in both appearances, plan of pklnx/dokumentum-legacy#276).
     static let contentThreshold = 1.3
     /// The majority rule counts kept components from this many pixels; smaller ones are dots and antialiasing.
     static let sizedComponentPixels = 4
     /// A dropped component larger than this share of the frame's area is bulk — a surround, a fill, the desktop
-    /// behind a corner — and does not count as a dropped share (#287); a smaller one may be text joined to the edge.
+    /// behind a corner — and does not count as a dropped share (pklnx/dokumentum-legacy#287); a smaller one may be text joined to the edge.
     /// Faint text that is joined into a component over this size is bulk too and is never counted.
     static let bulkFraction = 0.1
     /// A dropped small component is judged strong, and not counted toward the dropped share, when at least this many
-    /// of its pixels reach the minimum on their own (#356): strong text that joined the edge is not faint. The same
+    /// of its pixels reach the minimum on their own (pklnx/dokumentum-legacy#356): strong text that joined the edge is not faint. The same
     /// floor as `minimumPixels` for kept text; the smallest strong dropped component measured had 16.
     static let strongComponentPixels = 10
-    /// `assertTextContrast`'s default for the largest dropped share (#287): above the measured maximum of the
-    /// iPhone's elements before #356 (0.37 in English, 0.30 in German; the progress bar's fill, now exempt), at
+    /// `assertTextContrast`'s default for the largest dropped share (pklnx/dokumentum-legacy#287): above the measured maximum of the
+    /// iPhone's elements before pklnx/dokumentum-legacy#356 (0.37 in English, 0.30 in German; the progress bar's fill, now exempt), at
     /// 0.5 itself a frame still passes. Only faint dropped components count (`strongComponentPixels`).
     static let defaultMaximumDroppedShare = 0.5
 
@@ -1182,17 +1182,17 @@ struct TextContrast: CustomStringConvertible {
     let droppedPixels: Int
     /// Of those, the pixels in dropped components no larger than `bulkFraction` of the frame, with fewer than
     /// `strongComponentPixels` pixels reaching the minimum: what could be faint text that joined the edge, as opposed
-    /// to a surround (#287) or to strong text (#356).
+    /// to a surround (pklnx/dokumentum-legacy#287) or to strong text (pklnx/dokumentum-legacy#356).
     let droppedSmallPixels: Int
     /// The pixels in dropped components no larger than `bulkFraction` of the frame that are strong: at least
-    /// `strongComponentPixels` of their pixels reach the minimum. They do not count toward the dropped share (#356).
+    /// `strongComponentPixels` of their pixels reach the minimum. They do not count toward the dropped share (pklnx/dokumentum-legacy#356).
     let droppedStrongPixels: Int
     /// The rows cut from the foot of the frame before measuring (`excludingBottom`), 0 for none.
     let cutRows: Int
     /// The content pixels in the last row left after the cut. With a cut, content there means the cut slices
-    /// something or leaves the bar's top row, and the check fails (#356).
+    /// something or leaves the bar's top row, and the check fails (pklnx/dokumentum-legacy#356).
     let lastRowContentPixels: Int
-    /// The measure before #276, over every pixel of the frame, for the log line only: it shows what the edge drop
+    /// The measure before pklnx/dokumentum-legacy#276, over every pixel of the frame, for the log line only: it shows what the edge drop
     /// removed. Nothing is asserted on it.
     let frameRatio: Double
     let framePixelsReachingMinimum: Int
@@ -1215,7 +1215,7 @@ struct TextContrast: CustomStringConvertible {
     }
 
     /// The share of the faint small dropped pixels among them and the kept ones: how much of what could be faint text
-    /// was dropped at the edge and so did not vote (#287). Strong dropped components are not in it (#356). 0 when
+    /// was dropped at the edge and so did not vote (pklnx/dokumentum-legacy#287). Strong dropped components are not in it (pklnx/dokumentum-legacy#356). 0 when
     /// there is neither.
     var droppedShare: Double {
         let total = droppedSmallPixels + keptPixels
@@ -1257,14 +1257,14 @@ struct TextContrast: CustomStringConvertible {
     }
 
     /// The rows that `excludingBottom` points cut from a screenshot `pngWidth` px wide of a frame `frameWidth` pt
-    /// wide: the points scaled by the screenshot's width over the frame's, rounded (#356).
+    /// wide: the points scaled by the screenshot's width over the frame's, rounded (pklnx/dokumentum-legacy#356).
     static func rowsCut(points: Double, pngWidth: Int, frameWidth: Double) -> Int? {
         guard points >= 0, frameWidth > 0, pngWidth > 0 else { return nil }
         return Int((points * Double(pngWidth) / frameWidth).rounded())
     }
 
     /// - Parameters:
-    ///   - excludingBottom: points cut from the foot of the frame before measuring (#356), at the screenshot's scale
+    ///   - excludingBottom: points cut from the foot of the frame before measuring (pklnx/dokumentum-legacy#356), at the screenshot's scale
     ///     (`frameWidth`, the element's width in points, is needed for it). Nil when the frame's width is missing or
     ///     the cut is as tall as the frame or taller.
     init?(png: Data, minimum: Double, excludingBottom: Double = 0, frameWidth: Double = 0) {
@@ -1300,7 +1300,7 @@ struct TextContrast: CustomStringConvertible {
     }
 
     /// The measurement of sRGB pixels (0xRRGGBB), top row first, `width` to a row, after `excludingBottomRows` rows
-    /// are cut from the foot (#356). Nil when the cut is negative or as tall as the frame or taller.
+    /// are cut from the foot (pklnx/dokumentum-legacy#356). Nil when the cut is negative or as tall as the frame or taller.
     init?(pixels allPixels: [UInt32], width: Int, minimum: Double, excludingBottomRows: Int = 0) {
         guard width > 0, !allPixels.isEmpty, allPixels.count.isMultiple(of: width) else { return nil }
         guard excludingBottomRows >= 0, excludingBottomRows < allPixels.count / width else { return nil }
@@ -1324,7 +1324,7 @@ struct TextContrast: CustomStringConvertible {
             let luminance = Self.luminance(rgb)
             let measure = (abs(luminance - backgroundLuminance), Self.ratio(luminance, backgroundLuminance))
             measures[rgb] = measure
-            // On a tie the lower value, so the log does not depend on the dictionary's order (#287).
+            // On a tie the lower value, so the log does not depend on the dictionary's order (pklnx/dokumentum-legacy#287).
             if measure.0 > frameFarthest || (measure.0 == frameFarthest && rgb < frameFarthestColour) {
                 frameFarthest = measure.0
                 frameFarthestColour = rgb

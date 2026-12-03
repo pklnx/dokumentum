@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The Sync lab itself (`SyncLab`, plan of #31, Approach 3; reviews A and B of PR #155): the first write of a launch on
+/// The Sync lab itself (`SyncLab`, plan of pklnx/dokumentum-legacy#31, Approach 3; reviews A and B of PR pklnx/dokumentum-legacy#155): the first write of a launch on
 /// a store on disk waits for the question, the lab's "Empty lab trash" deletes lab documents only, and the device
 /// settings (re-queue flag, classification switch) change only with a store on disk. In-memory stores stand in for
 /// the store; the `LaunchStore` decides whether the lab asks.
@@ -144,7 +144,7 @@ struct SyncLabTests {
     }
 
     /// With a store on disk the device settings change after the question: the re-queue flag is cleared and the
-    /// classification switch follows the toggle (#8's `classification.enabled`).
+    /// classification switch follows the toggle (#1's `classification.enabled`).
     @Test func aStoreOnDiskChangesTheDeviceSettingsAfterTheQuestion() async throws {
         let (lab, _, writes) = try makeLab(onDisk: true)
         let defaults = try #require(UserDefaults(suiteName: suite.name))
@@ -175,7 +175,7 @@ struct SyncLabTests {
         #expect(!lab.isRequeueDone)
     }
 
-    /// The lab's "Classify on this device" and the app's own switch (#139, `SuggestionSettings`) are one setting: the
+    /// The lab's "Classify on this device" and the app's own switch (pklnx/dokumentum-legacy#139, `SuggestionSettings`) are one setting: the
     /// lab reads and writes the switch in the suite the app gives it (`DokumentumApp.settingsSuite(isOnDisk:)`, the
     /// processing queue's for a store on disk), apart from the lab's other per-device values. A change in the lab shows
     /// in the app's settings when they open (`refresh()`), and a change in the app's settings shows in the lab's line.
@@ -206,14 +206,14 @@ struct SyncLabTests {
         #expect(lab.isClassificationEnabled, "the lab's line does not follow the app's settings")
 
         // Off in the app's settings, while the lab's own suite still reads the default "on": only a lab that reads the
-        // app's suite shows "off" (review B of #155, N1: "on" alone cannot tell the suites apart).
+        // app's suite shows "off" (review B of pklnx/dokumentum-legacy#155, N1: "on" alone cannot tell the suites apart).
         settings.setEnabled(false)
         _ = await lab.refreshThisDevice()
         #expect(!lab.isClassificationEnabled, "the lab reads its own suite, not the app's")
         #expect(ClassificationSettings(defaultsSuite: suite.name).isEnabled, "the lab's own suite changed")
     }
 
-    /// A change of the classification switch outside the lab (later #8 part 3's settings switch) shows at the "This
+    /// A change of the classification switch outside the lab (later #1 part 3's settings switch) shows at the "This
     /// device" section's next periodic read and when the lab refreshes, so step Z's check never reads a stale value
     /// (review B of round 2, N1).
     @Test func theClassificationLineFollowsAChangeOutsideTheLab() async throws {
@@ -232,7 +232,7 @@ struct SyncLabTests {
 
     /// The lab's restore reads the launch's Trash rule at the launch's moment, as the app's does (`LibraryTrash`): with
     /// a 1-minute rule (`-TrashRetentionMinutes 1`) it refuses a document trashed more than a minute ago, and restores
-    /// it while the minute lasts (resume plan of PR #155, B1 a; case T-D in `sync.md`).
+    /// it while the minute lasts (resume plan of PR pklnx/dokumentum-legacy#155, B1 a; case T-D in `sync.md`).
     @Test func theLabRefusesToRestoreAnExpiredDocument() async throws {
         let movedAt = Date(timeIntervalSince1970: 1_800_000_000)
         var now = movedAt.addingTimeInterval(120)
@@ -256,7 +256,7 @@ struct SyncLabTests {
 
     /// The "This device" section's purge line names the mode, the start of the last successful import of the purge's own
     /// store and the last run's counts, and the event log names each event's store, marked as this store's or another's
-    /// (resume plan of PR #155, item 4: so case T-D (b) can be diagnosed when nothing is purged).
+    /// (resume plan of PR pklnx/dokumentum-legacy#155, item 4: so case T-D (b) can be diagnosed when nothing is purged).
     @Test func thePurgeLineAndTheEventsStoreAreShown() async throws {
         var report = TrashPurgeReport()
         report.trashed = 3
@@ -307,9 +307,9 @@ struct SyncLabTests {
         #expect(SyncLabFormat.event(unknown, ownStore: "OWN-STORE-0001").hasSuffix("· store unknown"))
     }
 
-    /// The dedupe line (#363): the mode, the settle, the gate's import start and the last run. Under `.never`, and under
+    /// The dedupe line (pklnx/dokumentum-legacy#363): the mode, the settle, the gate's import start and the last run. Under `.never`, and under
     /// `.importGate` with the CloudKit switch off, the planned groups are "held by the mode" and the line says the count
-    /// never runs down; with the switch on they are "settling" (#363, N4 and N5 of the reviews of #367).
+    /// never runs down; with the switch on they are "settling" (pklnx/dokumentum-legacy#363, N4 and N5 of the reviews of pklnx/dokumentum-legacy#367).
     @Test func theDedupeLineTellsHeldByTheModeFromSettling() {
         let start = Date(timeIntervalSince1970: 1_800_000_000)
         var report = RepairReport()
@@ -352,7 +352,7 @@ struct SyncLabTests {
                 .contains("last run: failed"))
     }
 
-    /// T7 (#416): on a CloudKit choice whose store opened locally, and on a `-UITest*` launch that leaves the CloudKit
+    /// T7 (pklnx/dokumentum-legacy#416): on a CloudKit choice whose store opened locally, and on a `-UITest*` launch that leaves the CloudKit
     /// choice on the synced file, the dedupe line says that pass 4 links nothing there; the local fallback of a CloudKit
     /// choice stays plain `never`, a test run keeps its "no mode" text. *Counter-proofs:* removing the hold case after
     /// the `.importGate` cases fails the first expectation; removing the one before `(nil, _, _)` fails the `-UITest*`
@@ -382,8 +382,8 @@ struct SyncLabTests {
         #expect(testRun.contains("mode never (no mode: test, in-memory store or -UITest*)"), "\(testRun)")
     }
 
-    /// N3 of the second review of #417: the repair line shows how many blobs pass 4 holds back (`relinkWaiting`, #408's
-    /// wait and #416's hold). *Counter-proof:* dropping the count from `repairCounts` fails it.
+    /// N3 of the second review of pklnx/dokumentum-legacy#417: the repair line shows how many blobs pass 4 holds back (`relinkWaiting`, pklnx/dokumentum-legacy#408's
+    /// wait and pklnx/dokumentum-legacy#416's hold). *Counter-proof:* dropping the count from `repairCounts` fails it.
     @Test func theRepairLineShowsTheWaitingBlobs() {
         var report = RepairReport()
         report.relinkWaiting = 4
@@ -394,7 +394,7 @@ struct SyncLabTests {
         #expect(SyncLab.repairCounts(nil) == "no run yet")
     }
 
-    /// #331, N11: the repair line counts the copies of tags, correspondents and types (groups, tied, differing).
+    /// pklnx/dokumentum-legacy#331, N11: the repair line counts the copies of tags, correspondents and types (groups, tied, differing).
     /// *Counter-proof:* dropping the counts from `repairCounts` fails it.
     @Test func theRepairLineCountsTheMetadataCopies() {
         var report = RepairReport()
@@ -403,7 +403,7 @@ struct SyncLabTests {
         #expect(line.contains("; metadata copies 3, tied 1, differing 2; "), "\(line)")
     }
 
-    /// #331: the lab's tag move writes the pick of a copied lab tag (`MetadataCopies.pick(tags:)`), the copy the library
+    /// pklnx/dokumentum-legacy#331: the lab's tag move writes the pick of a copied lab tag (`MetadataCopies.pick(tags:)`), the copy the library
     /// shows, and leaves the hidden copy as it was, in both insertion orders. *Counter-proof:* the oldest `createdAt`, as
     /// before, is fetch order on copies that share it and moves the hidden copy in one order.
     @Test(arguments: [false, true])
@@ -435,7 +435,7 @@ struct SyncLabTests {
         #expect(parents[larger] == .some(nil), "the hidden copy stays at the top level")
     }
 
-    /// T10 (#54, PR B): the lab of a refused launch runs nothing and says why. With the in-memory store a refusal really
+    /// T10 (pklnx/dokumentum-legacy#54, PR B): the lab of a refused launch runs nothing and says why. With the in-memory store a refusal really
     /// has, `perform` does not run the write; with a store that would otherwise ask (`.local`), it neither asks nor lets
     /// the lab change a device setting, so the refusal alone is what stops it. Counter-proof: remove the guard in
     /// `perform` → the write runs.

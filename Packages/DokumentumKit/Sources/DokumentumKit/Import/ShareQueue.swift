@@ -8,7 +8,7 @@ import Foundation
     import Musl
 #endif
 
-/// The hand-over from the share extension to the app (plan of #4, part 4): a folder in the app group,
+/// The hand-over from the share extension to the app (plan of pklnx/dokumentum-legacy#4, part 4): a folder in the app group,
 /// `ShareQueue/`, that the extension writes and the app reads. The extension never opens the archive; it
 /// links this package only.
 ///
@@ -26,7 +26,7 @@ import Foundation
 ///   Leftovers in `Incoming/` (the extension ended before the rename) are removed after a day.
 /// - **A file name is data, never a path.** The payload is always `payload`. `originalFileName` is used for the
 ///   title only, and only through `fileName(fromShared:)`: `../../x.pdf` gives `x.pdf`.
-/// - **Regular files only, opened once, no symbolic link from the item's folder down** (reviews of #85, #87).
+/// - **Regular files only, opened once, no symbolic link from the item's folder down** (reviews of pklnx/dokumentum-legacy#85, pklnx/dokumentum-legacy#87).
 ///   Every file is opened once (`O_NOFOLLOW`, `O_NONBLOCK`) and checked on the open descriptor (`fstat`): a
 ///   symbolic link, a folder, a FIFO, a socket or a device is refused as `NotARegularFile`, and a link swapped in
 ///   after the open is never followed. The writer copies from that descriptor through one `copyChunkSize` buffer,
@@ -38,16 +38,16 @@ import Foundation
 ///   What this does not cover, by design: a symbolic link at `ShareQueue/` or `Items/` is followed (both are
 ///   reached by path; our own code creates them, and swapping them needs the same group access), so is one among
 ///   the folders above a lent file (`/var` is a link to `/private/var`); and a hard link is a regular file.
-/// - **The payload is mapped, not copied** (#98). `payload(of:)` maps the payload from the descriptor it opened as
+/// - **The payload is mapped, not copied** (pklnx/dokumentum-legacy#98). `payload(of:)` maps the payload from the descriptor it opened as
 ///   a private copy-on-write mapping (`mmap`, `PROT_READ | PROT_WRITE`, `MAP_PRIVATE`; the descriptor itself is read
 ///   only) and never copies it into memory, so a large item does not count toward the app's memory (clean
 ///   file-backed pages). A write to the `Data`, even in place, goes to a private copy of that page and never reaches
-///   the file; with `PROT_READ` alone, an in-place write would crash (review of #106). The mapping stays valid after
+///   the file; with `PROT_READ` alone, an in-place write would crash (review of pklnx/dokumentum-legacy#106). The mapping stays valid after
 ///   the descriptor is closed and after the item is removed, and keeps the removed payload's disk space allocated
 ///   until the `Data` is released, which unmaps it. Limits, accepted because they need write access to the group
-///   (outside the threat model of #85): a payload changed or truncated by another process while it is mapped may
+///   (outside the threat model of pklnx/dokumentum-legacy#85): a payload changed or truncated by another process while it is mapped may
 ///   crash the reader or give it bytes that differ from the file's bytes at the open, and then the hash, PDFKit's
-///   check and the stored bytes may disagree with each other (probes of #98: a truncated mapping read stale or zero
+///   check and the stored bytes may disagree with each other (probes of pklnx/dokumentum-legacy#98: a truncated mapping read stale or zero
 ///   bytes and raised no signal, on macOS and on iOS). The app counts an attempt before it reads, so an item that
 ///   crashes it moves to `Failed/` after `maxAttempts`. The writer's copy has no such limit: `read(2)` of a truncated
 ///   file returns short and never raises a signal. Mapping also relies on the group container having no data protection
@@ -104,7 +104,7 @@ public struct ShareQueue: Sendable {
     ///   when it does not exist, another `POSIXError` (such as `EACCES`) when it cannot be opened;
     /// - once it was opened, `CopyFailed` for every failure: reading it, or writing the queue (`ENOSPC`, `EDQUOT`,
     ///   `EIO`, the folders, `item.json`, the rename). The share extension then does not fall back to the data
-    ///   (`fallsBackToData(afterFileError:)`; #104, the maintainer's decision P1 = A).
+    ///   (`fallsBackToData(afterFileError:)`; pklnx/dokumentum-legacy#104, the maintainer's decision P1 = A).
     @discardableResult
     public func add(
         copyingFileAt source: URL, originalFileName: String, typeIdentifier: String, createdAt: Date = Date()
@@ -142,7 +142,7 @@ public struct ShareQueue: Sendable {
 
     /// `add(copyingFileAt:…)` failed after the lent file was opened as a regular file: reading it or writing the
     /// queue (`ENOSPC`, `EDQUOT`, `EIO`, the folders, `item.json`, the rename); `underlying` is that error. Nothing
-    /// was written. The share extension does not fall back to the data after it (#104, the maintainer's decision
+    /// was written. The share extension does not fall back to the data after it (pklnx/dokumentum-legacy#104, the maintainer's decision
     /// P1 = A): the data would go to the same full or failing volume, and loading it holds the whole attachment in
     /// the extension's memory.
     public struct CopyFailed: Error {
@@ -157,8 +157,8 @@ public struct ShareQueue: Sendable {
     /// could not be copied with `add(copyingFileAt:…)`; `error` is what that threw, `nil` when no file was lent.
     /// Only when no file was lent or the lent file could not be opened (`POSIXError(.ENOENT)` for a file that is
     /// gone, `EACCES`, and the like). Never after `NotARegularFile`: a lent symbolic link, folder, FIFO, socket or
-    /// device is not saved, so the extension never reads through a link (#87, the maintainer's decision on P1).
-    /// Never after `CopyFailed`: once the lent file was opened, a failure ends the attachment unsaved (#104, the
+    /// device is not saved, so the extension never reads through a link (pklnx/dokumentum-legacy#87, the maintainer's decision on P1).
+    /// Never after `CopyFailed`: once the lent file was opened, a failure ends the attachment unsaved (pklnx/dokumentum-legacy#104, the
     /// maintainer's decision P1 = A).
     public static func fallsBackToData(afterFileError error: (any Error)?) -> Bool {
         !(error is NotARegularFile) && !(error is CopyFailed)
@@ -172,7 +172,7 @@ public struct ShareQueue: Sendable {
         case notSaved((any Error)?)
     }
 
-    /// The share extension's order for one attachment (#104): `savingFile` (the lent file, copied with
+    /// The share extension's order for one attachment (pklnx/dokumentum-legacy#104): `savingFile` (the lent file, copied with
     /// `add(copyingFileAt:…)`), then `savingData` (`loadDataRepresentation`, then `add(data:…)`) only when the file
     /// step did not save it and `fallsBackToData(afterFileError:)` allows it: no file lent, or a lent file that could
     /// not be opened. Never after `NotARegularFile` or `CopyFailed`. Each closure runs at most once, one after the
@@ -310,7 +310,7 @@ public struct ShareQueue: Sendable {
     }
 
     /// The item's bytes, mapped copy-on-write from the payload opened once through the item folder's descriptor (never
-    /// through a link, out of the queue), never copied into memory (#98; see the type's "The payload is mapped").
+    /// through a link, out of the queue), never copied into memory (pklnx/dokumentum-legacy#98; see the type's "The payload is mapped").
     /// Writing to the `Data` changes private pages only, never the file. The `Data` stays valid after the item is
     /// removed, and keeps the payload's disk space until it is released; an empty payload is empty `Data`. Throws
     /// `NotARegularFile` when the payload is not a regular file or the item's folder is not a real folder,
@@ -393,7 +393,7 @@ public struct ShareQueue: Sendable {
         return String(scalars).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// The name the share extension gives an item (the rule of #85, round 2), as data (`fileName(fromShared:)`):
+    /// The name the share extension gives an item (the rule of pklnx/dokumentum-legacy#85, round 2), as data (`fileName(fromShared:)`):
     /// - the suggested name, else the lent file's name;
     /// - a name that would give an empty title (none, or only an extension such as ".pdf") is replaced by the
     ///   share's date and time, `yyyy-MM-dd HH:mm`, keeping its extension;
@@ -532,7 +532,7 @@ public struct ShareQueue: Sendable {
     /// Copies the open `input` into a new file at `destination` with `read(2)` and `write(2)` through one reused
     /// buffer of `copyChunkSize`, then `fsync`. Memory stays at one buffer whatever the file's size, on every
     /// platform: no chunk becomes a `Data` (on Apple platforms `FileHandle.read(upToCount:)` returns autoreleased
-    /// data, and a loop without a pool keeps every chunk until it returns; review of #95, B1).
+    /// data, and a loop without a pool keeps every chunk until it returns; review of pklnx/dokumentum-legacy#95, B1).
     private static func copy(from input: FileHandle, to destination: URL, using writeCall: WriteCall) throws {
         let created = try call(destination) { open($0, newFileFlags, 0o644) }
         guard created.result >= 0 else { throw posixError(created.code) }

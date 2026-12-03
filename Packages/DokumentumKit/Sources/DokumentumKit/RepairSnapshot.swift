@@ -108,7 +108,7 @@ public struct MetadataSnapshot: Hashable, Sendable, KeeperOrdered {
         self.mergedIntoID = mergedIntoID
     }
 
-    /// "Live" means not merged away. Tombstones stay hidden and are never deleted in #2.
+    /// "Live" means not merged away. Tombstones stay hidden and are never deleted in pklnx/dokumentum-legacy#2.
     public var isLive: Bool { mergedIntoID == nil }
 }
 
@@ -159,7 +159,7 @@ public struct RepairContext: Hashable, Sendable {
     public var now: Date
     /// Whether this device has completed a successful CloudKit import in the current app session.
     public var hasCompletedImport: Bool
-    /// The unlinked blobs pass 4 may link in this run (#408): `nil`, the default, is every one. On a store that syncs
+    /// The unlinked blobs pass 4 may link in this run (pklnx/dokumentum-legacy#408): `nil`, the default, is every one. On a store that syncs
     /// Core passes what `RelinkSettle` released, so an early blob waits for the settle before it is linked
     /// (`RepairPlanner.relinkBlobs(in:relinkable:)`).
     public var relinkable: Set<UUID>?

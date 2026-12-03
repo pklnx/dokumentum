@@ -5,19 +5,19 @@ The other topics: [index.md](./index.md).
 
 ## Deadlines
 
-#12, part 2a (plan of #12, Revision 2, §6 and §8; maintainer decisions Q1 and Q7): one deadline per document, with an
-optional label, its overview and its editing; #12, part 2b (#216): the due-date suggestion from the text ("Due-date
-suggestions" below). Reminders are part 3 (#217): "Reminders" below. The fields and the read rule:
+pklnx/dokumentum-legacy#12, part 2a (plan of pklnx/dokumentum-legacy#12, Revision 2, §6 and §8; maintainer decisions Q1 and Q7): one deadline per document, with an
+optional label, its overview and its editing; pklnx/dokumentum-legacy#12, part 2b (pklnx/dokumentum-legacy#216): the due-date suggestion from the text ("Due-date
+suggestions" below). Reminders are part 3 (pklnx/dokumentum-legacy#217): "Reminders" below. The fields and the read rule:
 [data-model.md](./data-model.md).
 
 **"Today" is a day** (plan review B2). `AppDay.today()` (`Dokumentum/App/AppDay.swift`) is the local day as a Kit
 `DeadlineDay`, in the device's current time zone; in Debug builds `-UITestToday yyyy-MM-dd` fixes it (`UITestToday`,
 ten characters exactly, otherwise ignored), and `UITestApp` passes the runner's local day in every launch. The status,
-the count, the sample deadlines, "Add Deadline"'s default and the Trash's retention (#16, part 1a,
+the count, the sample deadlines, "Add Deadline"'s default and the Trash's retention (pklnx/dokumentum-legacy#16, part 1a,
 `AppDay.retentionMoment()`, see [sync.md](./sync.md), "The trash and its retention") read it; unit tests pass their own day
 (`LibraryModel(today:)`, `FixtureLibrarySource(today:)`, `FixtureSeeder.write(…today:)`). `LibraryModel` reads it again
 at each read of the library, at `NSCalendarDayChanged` and on the iPhone at `UIApplication.significantTimeChangeNotification`
-(`observeDayChanges`, run by the root view), and when the window's scene becomes active (review N4 of #219: whether iOS
+(`observeDayChanges`, run by the root view), and when the window's scene becomes active (review N4 of pklnx/dokumentum-legacy#219: whether iOS
 delivers the day change to an app suspended across midnight is not documented). Day arithmetic is
 integer arithmetic on the Gregorian day number (`DeadlineDay.dayNumber`, `adding(days:)`, `days(until:)`), so a daylight
 saving change cannot shift a status.
@@ -49,7 +49,7 @@ info panel). Nothing for a done deadline, none, or a document in the trash, whos
 them (`ViewThatFits`), under it otherwise (the iPhone, large text sizes). The two buttons stand side by side up to the
 default text size and one under the other from xLarge on, and their labels wrap: side by side with "Als erledigt
 markieren" the iPhone audit reported "Text clipped", and a row held at full width (`fixedSize`) "Dynamic Type font sizes
-are partially unsupported" (#219 fix round 1). Without a deadline the same bar shows the due-date suggestion (below).
+are partially unsupported" (pklnx/dokumentum-legacy#219 fix round 1). Without a deadline the same bar shows the due-date suggestion (below).
 
 **The info panel's "Deadline" section** (after the correspondent and type): without a deadline "Add Deadline"
 (`documentInfo.deadline.add`: the offered suggestion's day and kind, else 7 days after today with no label,
@@ -57,7 +57,7 @@ are partially unsupported" (#219 fix round 1). Without a deadline the same bar s
 "Due Date" limited to the years 1000–9999 (so the stored day is always ten characters, review N8), the label field
 (saved on Return, on focus loss, on a selection change and when the panel closes, only if changed, as the title:
 `TitleDraft`, through `LibraryModel.commitDeadlineLabel`), the "Completed" switch and "Remove Deadline". The picker
-sends a day-only edit and the label field a label-only edit (review N1 of #219), so neither carries a value from the
+sends a day-only edit and the label field a label-only edit (review N1 of pklnx/dokumentum-legacy#219), so neither carries a value from the
 panel's snapshot that a sync may have changed meanwhile. Identifiers `documentInfo.deadline.date|label|done|remove`.
 A picker date is read as its day in the current time zone; a day is shown as noon of it (`DeadlineText`).
 
@@ -78,7 +78,7 @@ nothing, a gone or trashed document is refused, `touch()`, one save, rolled back
 - **`deadlineDismissedDay` is only ever raised by this device's writes** (re-review N3): every write stores
   `max(stored, new)` (`DocumentEditor.raises`); a stored value that does not read as a day counts as none, and an equal
   day keeps the stored string as it is. A dismissal of a day at or before the stored one writes nothing and does not
-  save. **The limit (#220, review N5):** a CloudKit import does not go through the editor. Two devices that dismiss
+  save. **The limit (pklnx/dokumentum-legacy#220, review N5):** a CloudKit import does not go through the editor. Two devices that dismiss
   different days while apart may end with the earlier one (the last writer wins per field), so the later candidate is
   offered once more; one more Dismiss settles it. A merge rule for the import would be a follow-up.
 
@@ -87,8 +87,8 @@ update only their own column, and that a label edit with a stale view of the day
 `LibraryDocument`) carries `deadline` and `dismissedSuggestionDay`; they are columns of the document row, so the list
 read still names no text, file or thumbnail table (`DocumentListQuerySQLTests`).
 
-**Due-date suggestions** (#12, part 2b; plan §5 and T7; maintainer decision Q2). A due date in the text is only ever
-suggested: nothing automatic (processing, repair, rules, the classifier, detection) writes a deadline, so #11's order
+**Due-date suggestions** (pklnx/dokumentum-legacy#12, part 2b; plan §5 and T7; maintainer decision Q2). A due date in the text is only ever
+suggested: nothing automatic (processing, repair, rules, the classifier, detection) writes a deadline, so pklnx/dokumentum-legacy#11's order
 user > rules > Apple Intelligence > detection is untouched, and **Apple Intelligence proposes no deadlines** (T8).
 - **The detector** (`DueDateDetector`, Kit; its rules are in its doc comment). Text only: the first five pages with
   text (`DetectionLimits.dueDatePages`), `IssueDateDetector`'s folding and date forms (`DateScanner`, `Window`, shared
@@ -99,7 +99,7 @@ user > rules > Apple Intelligence > detection is untouched, and **Apple Intellig
   `cancel by`), expiry (`gültig bis`, `Ablauf`, `Ablaufdatum`, `expires`, `expiry date`, `expiration date`, `valid
   until`) and deadline (`Frist`, `…frist`, `spätestens`, `bis spätestens`, `Abgabe bis`, `einzureichen bis`,
   `Rückmeldung bis`, `deadline`, `respond by`, `reply by`, `no later than`; a bare `bis` only without another cue). A
-  specific kind wins over `deadline`, and among specific ones the cue closest to the date. Fix round 1 of #220: a bare
+  specific kind wins over `deadline`, and among specific ones the cue closest to the date. Fix round 1 of pklnx/dokumentum-legacy#220: a bare
   `bis` counts only right before the date (N2); a date whose own text names it as another date (an issue-date label such
   as `Rechnungsdatum` or `ausgestellt am`, or an issue-date cue that is no due cue, such as `Vertragsbeginn:` or `Termin
   am`) is never due, whatever cue stands earlier on its line (N1); `Due to …` is no cue, and the previous-line cue
@@ -109,7 +109,7 @@ user > rules > Apple Intelligence > detection is untouched, and **Apple Intellig
   (`dueWindowBefore`, `dueWindowAfter`); a two-digit year is `20yy` unless that is after the window's last year, then
   `19yy` (review N4: `31.12.28` in a 2026 letter is 2028). The result is one candidate per day, in day order, each
   with its kind. Out of scope (follow-ups): relative deadlines ("innerhalb von 14 Tagen") and appointments (`Termin`);
-  known detector limits are collected in #206.
+  known detector limits are collected in #24.
 - **The rule** (review B3, `DueDateDetector.suggestion`): the earliest candidate that is today or later and **after**
   `deadlineDismissedDay` ("dismissed up to this day"). So the tax notice's two candidates are offered one after the
   other, and two dismissals leave none; a later day (a new scan) is offered again, an earlier one never.
@@ -117,7 +117,7 @@ user > rules > Apple Intelligence > detection is untouched, and **Apple Intellig
   `StoreLibrarySource` reads the one document and its `DocumentText` by key in a context of its own, off the main actor
   (`DocumentTextLoader`, Core), for a processed (`done`) document outside the trash; `FixtureLibrarySource` uses the
   sample's text. A read whose task was cancelled (the detail started a newer one) stops after the fetch and does not run
-  the detector, so a burst of library reads does not stack detector runs (#220, review N6). Nothing is stored, so both devices compute the same suggestion from the synced text, and documents
+  the detector, so a burst of library reads does not stack detector runs (pklnx/dokumentum-legacy#220, review N6). Nothing is stored, so both devices compute the same suggestion from the synced text, and documents
   processed before this build get one too. The detail reads it again with each read of the library
   (`LibraryModel.deadlineSuggestionKey`: the document, the library's `revision`, the day).
 - **The offer** (`DueDateDetector.offers`, `LibraryModel.deadlineSuggestion`): only while the document has no deadline
@@ -161,7 +161,7 @@ reads its text as the label on the iPhone and as the value on the Mac, so the te
 
 ## Reminders
 
-#12, part 3 (#217; plan of #12, Revision 2, §3, §4, §7–§9; re-review 2's N1–N3; maintainer decisions Q3–Q7): local
+pklnx/dokumentum-legacy#12, part 3 (pklnx/dokumentum-legacy#217; plan of pklnx/dokumentum-legacy#12, Revision 2, §3, §4, §7–§9; re-review 2's N1–N3; maintainer decisions Q3–Q7): local
 notifications of deadlines on the iPhone and the Mac, at most once per deadline and device, with a missed one caught up
 once. Kit holds the rule (`Packages/DokumentumKit/Sources/DokumentumKit/Reminders/`), Core the store's side
 (`…/DokumentumCore/Reminders/`), the app the settings, the permission, the router and the system's center.
@@ -171,7 +171,7 @@ once. Kit holds the rule (`Packages/DokumentumKit/Sources/DokumentumKit/Reminder
 launch's settings suite (keys `reminders.isOn`, `reminders.leadDays`, `reminders.minuteOfDay`). The settings' "Reminders"
 section (`ReminderSettingsSection`, after "Matching") has the switch, the two pickers, the permission's status line
 ("allowed", "Allow Notifications", or turned off with a button to the system's settings; shown with its button only
-while the switch is on, maintainer decision on review B N4 of #222) and the footnote: a reminder
+while the switch is on, maintainer decision on review B N4 of pklnx/dokumentum-legacy#222) and the footnote: a reminder
 shows the document's title, its due day and the deadline's label, never the document's text, and the lock screen follows
 "Show Previews" (Q5). Identifiers `settings.reminders.switch`, `…lead.<days>`, `…time.<HHmm>`,
 `…status.authorized|notDetermined|denied`, `…allow`, `…openSettings`, `…footnote`: the pickers' and the status line's
@@ -198,7 +198,7 @@ device is. A time in the spring-forward gap moves on (02:30 → 03:30, `.nextTim
 repeated hour takes its first occurrence, and the trigger gets the resolved components. **Edge cases:** the clock set
 back changes nothing while the identifier's `S` entry is still there; once a reconcile has pruned it (more than a day
 after its day) and its banner is gone, setting the clock back to before the due day catches it up once more (review A
-N1 of #222; the plan's day of grace). Done before the moment and undone after it catches up once; done or undone after
+N1 of pklnx/dokumentum-legacy#222; the plan's day of grace). Done before the moment and undone after it catches up once; done or undone after
 it fired: nothing; a request that left pending while notifications were turned off counts as fired, though nothing was
 shown (the rule prefers a miss to a second reminder). A failed save of `S` (a full disk) is healed at the next
 reconcile only for identifiers still pending or delivered: one delivered and removed meanwhile can remind once more,
@@ -247,7 +247,7 @@ has open deadlines, reminders are on and the system has not been asked; the Mac 
 relies on it). Never at launch, after a sync or in the background. Allowing later catches up what is inside the lead
 time.
 
-**A tapped reminder** (`DocumentRouter`, #13 part 2's generalisation of the reminder router; see [spotlight.md](./spotlight.md)): the
+**A tapped reminder** (`DocumentRouter`, pklnx/dokumentum-legacy#13 part 2's generalisation of the reminder router; see [spotlight.md](./spotlight.md)): the
 system center's delegate (`ReminderNotificationDelegate`, set at launch for the system center only) hands the
 `instanceID` to the router with the reason `.reminder`; the library window that was active last takes it
 (`LibraryModel.open(_:for:)`: Deadlines and the document, ending a search; a done deadline's document in All

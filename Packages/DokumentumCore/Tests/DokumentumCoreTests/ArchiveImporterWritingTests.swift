@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// How the backup import writes (#268, part 1; plan, Revision 3, "Not atomic, resumable by repetition" and "What
+/// How the backup import writes (pklnx/dokumentum-legacy#268, part 1; plan, Revision 3, "Not atomic, resumable by repetition" and "What
 /// unchanged covers"): whole units per save, a kill and a repetition, a repair run in between, an edit or a delete
 /// of a used record that another context saves between the importer's read and its save, the end of the retry, a
 /// store that changes after the check, cancellation, an error, and what follows the saves. Stores are on disk where a store is opened again or its rows are written by two contexts.
@@ -440,7 +440,7 @@ struct ArchiveImporterWritingTests {
         #expect(document.tags == [uuid(70), uuid(31)])
     }
 
-    // MARK: A group of one id (#381)
+    // MARK: A group of one id (pklnx/dokumentum-legacy#381)
 
     /// The read seam: `document.pdf` of the document `instance` runs `action` first, then every file is read as it is.
     static func onReadingPDF(
@@ -517,7 +517,7 @@ struct ArchiveImporterWritingTests {
         #expect(try F.snapshot(target).documents.map(\.instanceID) == [uuid(9)])
     }
 
-    /// Review N1 of #381: a member is inserted only if it is `.insert` at both decisions. L is a conflict at the first
+    /// Review N1 of pklnx/dokumentum-legacy#381: a member is inserted only if it is `.insert` at both decisions. L is a conflict at the first
     /// (the store has a stray file record with L's file `instanceID`); that record is deleted while K's PDF is read.
     /// L stays a conflict: its files were never read, and inserted it would lack its PDF.
     @Test func aMemberThatTurnsIntoAnInsertAtTheSecondDecisionIsNotInserted() async throws {

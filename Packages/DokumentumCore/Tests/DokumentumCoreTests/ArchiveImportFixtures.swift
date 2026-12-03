@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Shared by the importer's tests (#268, part 1). An archive is what `ArchiveExporter` writes for a source store, so
+/// Shared by the importer's tests (pklnx/dokumentum-legacy#268, part 1). An archive is what `ArchiveExporter` writes for a source store, so
 /// the folders are real ones; a test that needs a folder an export never writes changes the files afterwards.
 enum ArchiveImportFixtures {
     typealias E = ArchiveExportFixtures

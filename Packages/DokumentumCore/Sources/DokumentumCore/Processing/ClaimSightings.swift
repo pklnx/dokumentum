@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-/// When this device first saw each other device's current claim (#97 point 1, T8): per document, in the per-device
+/// When this device first saw each other device's current claim (pklnx/dokumentum-legacy#97 point 1, T8): per document, in the per-device
 /// `UserDefaults` next to `ProcessingFailures`, never synced. The claim rules let a claim expire once this device has
 /// seen it unchanged for the takeover interval (`ProcessingClaimRules`), so a claim written by a fast clock is never
 /// taken over at once and never waited for longer than the interval of this device's time.
@@ -64,7 +64,7 @@ public struct ClaimSightings: Sendable {
                 return ClaimSighting(deviceID: deviceID, claimedAt: claimedAt, seenAt: seenAt)
             }
         }
-        // Empty is written as an empty dictionary, never removed (#251, see `ProcessingFailures`).
+        // Empty is written as an empty dictionary, never removed (pklnx/dokumentum-legacy#251, see `ProcessingFailures`).
         nonmutating set {
             let stored = newValue.mapValues { sighting -> [String: Any] in
                 ["deviceID": sighting.deviceID, "claimedAt": sighting.claimedAt, "seenAt": sighting.seenAt]

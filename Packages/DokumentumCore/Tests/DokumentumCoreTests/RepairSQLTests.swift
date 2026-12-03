@@ -5,7 +5,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The repair never loads a linked blob (plan of #2, part 3, Revision 5): a run's SQL selects from
+/// The repair never loads a linked blob (plan of pklnx/dokumentum-legacy#2, part 3, Revision 5): a run's SQL selects from
 /// `ZDOCUMENTFILE`, `ZDOCUMENTTHUMBNAIL` and `ZDOCUMENTTEXT` only rows without a document
 /// (`WHERE t0.ZDOCUMENT IS NULL`), and reads the linked kinds from the document row without a statement.
 ///
@@ -49,7 +49,7 @@ struct RepairSQLTests {
     }
 
     @Test(
-        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"),
+        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"),
         arguments: [false, true])
     func aRunSelectsOnlyBlobsWithoutADocument(pending: Bool) async throws {
         let store = try TemporaryStore()
@@ -78,10 +78,10 @@ struct RepairSQLTests {
         }
     }
 
-    /// The re-check read of a pass covers what the pass writes, not the archive (#56, review A): of 30
+    /// The re-check read of a pass covers what the pass writes, not the archive (pklnx/dokumentum-legacy#56, review A): of 30
     /// documents, one points at a tombstone. The run's only read of every document is its planning read; the
     /// pass reads the one it re-points (`ZINSTANCEID IN (?)`), and its check reads the same one again before the save.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func aPassReadsOnlyTheDocumentsItWrites() async throws {
         let store = try TemporaryStore()
         defer { store.remove() }
@@ -107,9 +107,9 @@ struct RepairSQLTests {
     }
 
     /// The check before a save reads the documents a merge moves, and with them their links, by identifier
-    /// only: no linked file, thumbnail or text row is selected (review A of #56, D2). The read by identifier is
-    /// required recorded, so an empty recording fails the test instead of passing it (#230).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    /// only: no linked file, thumbnail or text row is selected (review A of pklnx/dokumentum-legacy#56, D2). The read by identifier is
+    /// required recorded, so an empty recording fails the test instead of passing it (pklnx/dokumentum-legacy#230).
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func theCheckReadsBlobLinksWithoutTheBlobs() async throws {
         let store = try TemporaryStore()
         defer { store.remove() }
@@ -133,7 +133,7 @@ struct RepairSQLTests {
         #expect(report.saves == 1)
         // The check's read of the documents it moves, by `instanceID`, is the read that carries their blob
         // links (the document row's `ZFILE`, `ZTEXT` and `ZTHUMBNAIL` columns): required recorded, so an empty
-        // recording fails the test instead of passing its absent statements (#230).
+        // recording fails the test instead of passing its absent statements (pklnx/dokumentum-legacy#230).
         let documentReads = statements.filter { $0.hasPrefix("SELECT") && $0.contains("FROM ZDOCUMENT t0") }
         let byInstance = documentReads.filter { $0.contains("t0.ZINSTANCEID IN") }
         #expect(!byInstance.isEmpty, "the check read no document by instanceID: \(documentReads)")

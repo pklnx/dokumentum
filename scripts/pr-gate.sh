@@ -51,7 +51,7 @@ TARGETS="DokumentumKitTests DokumentumTestSupportTests DokumentumCoreTests Dokum
 KILL_AFTER=5
 CORE_TIMEOUT=1200
 CORE_POLL=1
-# Keep in step with docs/development/testing.md, "The strict-pool step (#174)" (self-test 18a2).
+# Keep in step with docs/development/testing.md, "The strict-pool step (pklnx/dokumentum-legacy#174)" (self-test 18a2).
 CORE_SKIPS=(
     --skip 'FoundationModelsRealModelTests/(theModelClassifiesASyntheticBill|aTextOfTheCapIsCutToTheBudget)'
     --skip 'VisionRecognitionTests'

@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// A list row's thumbnail (#6, part 4): `ThumbnailLoader` decodes one document's thumbnail by key, scaled for a row,
+/// A list row's thumbnail (pklnx/dokumentum-legacy#6, part 4): `ThumbnailLoader` decodes one document's thumbnail by key, scaled for a row,
 /// keeps the images it decoded and nothing for a document without one, so a thumbnail that arrives later is found.
 struct ThumbnailLoaderTests {
     /// A document imported with its thumbnail.
@@ -93,7 +93,7 @@ struct ThumbnailLoaderTests {
 /// What the loader reads: one document by key and its thumbnail by key, never the file or the text. Runs under
 /// `swift test` only (`SQLLog.isReadable`).
 struct ThumbnailLoaderSQLTests {
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func oneThumbnailIsReadByKeyAndNoOtherBlob() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }

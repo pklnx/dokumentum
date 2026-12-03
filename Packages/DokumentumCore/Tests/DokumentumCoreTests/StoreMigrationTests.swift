@@ -207,7 +207,7 @@ struct StoreMigrationTests {
             #expect(savedView.contains(field), "\(field)")
         }
         // The seven rows of the five entities with a token (the document, two tags, two correspondents, the type and
-        // the saved view) hold it in the dump (V5, #335), each with a value, never `nil`. A token that is not stored
+        // the saved view) hold it in the dump (V5, pklnx/dokumentum-legacy#335), each with a value, never `nil`. A token that is not stored
         // fails this count; one that changes on the reopen fails the comparison above.
         let withToken = written.filter { $0.contains(" tiebreaker=Optional(") }
         #expect(withToken.count == 7, "\(written)")
@@ -221,7 +221,7 @@ struct StoreMigrationTests {
         let text = try #require(try ModelContext(reopened).fetch(FetchDescriptor<DocumentText>()).first)
         #expect(text.extractedText == Self.text)
 
-        // V4's read accessors on the reopened records (review B of #249, B1): the number and the criteria read through
+        // V4's read accessors on the reopened records (review B of pklnx/dokumentum-legacy#249, B1): the number and the criteria read through
         // their read rules, from the stored fields.
         let context = ModelContext(reopened)
         let reopenedDocument = try #require(try context.fetch(FetchDescriptor<Document>()).first)
@@ -256,7 +256,7 @@ struct StoreMigrationTests {
         #expect(document.isInbox, "the default written by the model")
     }
 
-    /// V1 → current (#10, part 1a; through every stage since #12, part 1, review N2): a store written with V1's model,
+    /// V1 → current (pklnx/dokumentum-legacy#10, part 1a; through every stage since pklnx/dokumentum-legacy#12, part 1, review N2): a store written with V1's model,
     /// every attribute of every entity set to a value other than its default and every relationship set, opens with the
     /// current version through the migration plan, V1 → V2 → V3 → V4 → V5. Every V1 value and link is kept, and every
     /// field a later version adds reads its default: V2's rule fields `""`, so no rule; V3's deadline fields `""` and
@@ -265,7 +265,7 @@ struct StoreMigrationTests {
     /// Development store is still V1 (release.md, M1).
     ///
     /// SwiftData opens such a store even when V1 is missing from the plan: it then infers the same lightweight
-    /// migration (measured on #198; probe P-1 of #10's plan found the same for a model changed in place). So this
+    /// migration (measured on pklnx/dokumentum-legacy#198; probe P-1 of pklnx/dokumentum-legacy#10's plan found the same for a model changed in place). So this
     /// test checks what the open keeps, not that the stage is listed; `SchemaTests` pins the versions and stages.
     @Test func aV1StoreWithEveryFieldOpensWithTheCurrentVersion() throws {
         SQLLog.enable()
@@ -328,7 +328,7 @@ struct StoreMigrationTests {
             ])
     }
 
-    /// V2 → V3 (#12, part 1): a store written with V2's model, every attribute set to a value other than its default
+    /// V2 → V3 (pklnx/dokumentum-legacy#12, part 1): a store written with V2's model, every attribute set to a value other than its default
     /// and every relationship set, opens with V3 through the migration plan's first two stages (`PlanUpToV3`; since V4
     /// the full plan would open it as the current version, which `aV2StoreWithEveryFieldOpensWithTheCurrentVersion`
     /// covers). Every V2 value and link is kept, the rule fields included, and the five deadline fields read their
@@ -371,7 +371,7 @@ struct StoreMigrationTests {
             ])
     }
 
-    /// V2 → current (#14, part 1): a real V2 store reaches the current version through both later stages, so every
+    /// V2 → current (pklnx/dokumentum-legacy#14, part 1): a real V2 store reaches the current version through both later stages, so every
     /// older version opens with the current one by a test of its own (V1 above; the V3 and V4 tests below pin the next
     /// stage instead, so no V3 store opens with the current version in a test of its own). Every V2 value and link is
     /// kept, and V3's, V4's and V5's fields read their defaults.
@@ -413,10 +413,10 @@ struct StoreMigrationTests {
             ])
     }
 
-    /// V3 → V4 (#14 and #15, part 1): a store written with V3's model, every attribute set to a value other than its
+    /// V3 → V4 (pklnx/dokumentum-legacy#14 and pklnx/dokumentum-legacy#15, part 1): a store written with V3's model, every attribute set to a value other than its
     /// default and every relationship set, opens with V4 through the migration plan's first three stages (`PlanUpToV4`;
     /// since V5 the full plan would open it as V5, and the opened store can no longer be read with V4's models, error
-    /// 134100, measured on #335). Every V3 value and link is kept, the deadline fields included; the three new document
+    /// 134100, measured on pklnx/dokumentum-legacy#335). Every V3 value and link is kept, the deadline fields included; the three new document
     /// fields read their defaults (`""`, `false`, `0`), so no note, no favorite and no number; and there is no
     /// `SavedView` record.
     @Test func aV3StoreWithEveryFieldOpensWithV4() throws {
@@ -451,7 +451,7 @@ struct StoreMigrationTests {
             Self.fields(of: read.added) == ["Document.notes", "Document.isFavorite", "Document.archiveSerialNumber"])
     }
 
-    /// V4 → V5 (#335, part 1a of #281): a store written with V4's model, every attribute set to a value other than its
+    /// V4 → V5 (pklnx/dokumentum-legacy#335, part 1a of #32): a store written with V4's model, every attribute set to a value other than its
     /// default and every relationship set, opens with V5 through the full migration plan, as a device's store does when
     /// the build updates. Every V4 value and link is kept, the notes, the favorite flag, the serial number and the
     /// saved view included, and every migrated row, the saved view too, reads `tiebreaker == nil`: a token is never

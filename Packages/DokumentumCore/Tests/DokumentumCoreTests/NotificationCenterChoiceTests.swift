@@ -3,7 +3,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Which notification center a launch uses (#12, part 3; plan §7, N10, N2; D7): in memory for every test run, every
+/// Which notification center a launch uses (pklnx/dokumentum-legacy#12, part 3; plan §7, N10, N2; D7): in memory for every test run, every
 /// `-UITest*` launch (`-UITestLocalStore` included) and every in-memory store; the system's only otherwise. These run
 /// under `swift test`, before any app launch.
 struct NotificationCenterChoiceTests {

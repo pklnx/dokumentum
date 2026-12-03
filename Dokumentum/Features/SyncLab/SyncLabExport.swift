@@ -6,7 +6,7 @@
     import Foundation
     import SwiftData
 
-    /// "Export state" (plan of #31, Approach 3, T9, Revision 1 B2 and note 5): a canonical text of every synced record
+    /// "Export state" (plan of pklnx/dokumentum-legacy#31, Approach 3, T9, Revision 1 B2 and note 5): a canonical text of every synced record
     /// of the store, so two devices are compared by one short hash and a difference is found per entity.
     ///
     /// - **First lines:** the SHA-256 of the dump, then one line per entity with its record count and SHA-256.
@@ -50,7 +50,7 @@
 
         /// How dates become whole milliseconds. `nearest` (the default) rounds half away from zero; `towardZero`
         /// truncates, for the case that CloudKit truncates and the two devices' dumps differ by 1 ms (review B, N6 of
-        /// PR #155; `sync.md`, step 0). Both devices must use the same; the first line names it.
+        /// PR pklnx/dokumentum-legacy#155; `sync.md`, step 0). Both devices must use the same; the first line names it.
         enum DateRounding: String, CaseIterable, Sendable {
             case nearest
             case towardZero
@@ -364,7 +364,7 @@
                     "sighting \(document.uuidString) device=\(quoted(sighting.deviceID)) "
                         + "claimedAt=\(milliseconds(sighting.claimedAt)) seenAt=\(milliseconds(sighting.seenAt))\n")
             }
-            // The trash purge's first sightings (#16, part 1b): its purge time starts at the later of `deletedAt` and
+            // The trash purge's first sightings (pklnx/dokumentum-legacy#16, part 1b): its purge time starts at the later of `deletedAt` and
             // this, per device, so T-D's timing is read here (resume plan, item 4).
             let trash = TrashSightings(defaultsSuite: defaultsSuite).all.sorted {
                 ($0.key.instanceID.uuidString, $0.key.deletedAt) < ($1.key.instanceID.uuidString, $1.key.deletedAt)
@@ -374,7 +374,7 @@
                     "trashSighting \(key.instanceID.uuidString) deletedAt=\(milliseconds(key.deletedAt)) "
                         + "firstSeen=\(milliseconds(firstSeen))\n")
             }
-            // The dedupe's sightings (#363; plan rev 4 on #337, 1.5): per group `id`, the first 12 characters of the
+            // The dedupe's sightings (pklnx/dokumentum-legacy#363; plan rev 4 on #38, 1.5): per group `id`, the first 12 characters of the
             // fingerprint and the first sighting, with the store they were taken on, so the device check reads the
             // settle's timing here. As stored, also when they belong to another store (the next run replaces them).
             let dedupe = DedupeSightings(defaultsSuite: defaultsSuite, storeIdentifier: nil).stored

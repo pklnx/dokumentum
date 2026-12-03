@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Opens the window's files picker, its Photos picker or the document camera. Two are equal when they belong to the
 /// same window: a window's actions never change, so a new closure must not invalidate the views and menus that read
-/// it, but each window's closures call that window, so the Mac's menu must not take one window's for another's (#353).
+/// it, but each window's closures call that window, so the Mac's menu must not take one window's for another's (pklnx/dokumentum-legacy#353).
 /// The actions keep the window's controller itself, not its address, which can be reused once the window closes.
 struct ImportActions: Equatable {
     /// The window's own `ImportController`, compared with `===`.
@@ -26,7 +26,7 @@ extension FocusedValues {
 }
 
 /// The "+" menu in the list's toolbar, on both devices (PQ7): "Scan…" first where there is a document camera
-/// (#5, part 2, P4), then "Files…" and "Photos…", disabled while the window's picked photos load.
+/// (pklnx/dokumentum-legacy#5, part 2, P4), then "Files…" and "Photos…", disabled while the window's picked photos load.
 struct ImportToolbarMenu: View {
     @Environment(\.importActions) private var actions
 
@@ -53,7 +53,7 @@ struct ImportToolbarMenu: View {
                 Label("Photos…", systemImage: "photo.on.rectangle")
             }
             .accessibilityIdentifier(AccessibilityID.importPhotos)
-            // While picked photos load, a second pick would be refused (#73, item 2).
+            // While picked photos load, a second pick would be refused (pklnx/dokumentum-legacy#73, item 2).
             .disabled(actions == nil || actions?.window.isLoadingPhotos == true)
         } label: {
             Label("Import", systemImage: "plus")
@@ -64,7 +64,7 @@ struct ImportToolbarMenu: View {
 
 #if os(macOS)
     /// File › Import Documents… (⌘O), after New Window, for the focused window (PQ7). Disabled without one, while the
-    /// app's export is shown (#350), and while the window shows any sheet, alert or panel of its own (#368,
+    /// app's export is shown (pklnx/dokumentum-legacy#350), and while the window shows any sheet, alert or panel of its own (pklnx/dokumentum-legacy#368,
     /// `WindowSheetTracking`): a files panel asked for under one is lost and leaves the window's files panel stuck. The
     /// export's state is the focused window's (`ArchiveImportWindow`); without these values the item follows `actions`
     /// alone.

@@ -3,7 +3,7 @@ import CoreText
 import Foundation
 import PDFKit
 
-/// The invisible text layer (#6, part 3; plan Approach 2 with Revision 1, B1, N5, R1-N1): the recognised lines
+/// The invisible text layer (pklnx/dokumentum-legacy#6, part 3; plan Approach 2 with Revision 1, B1, N5, R1-N1): the recognised lines
 /// drawn invisibly into a copy of the PDF, so the stored file itself becomes searchable. The rewrite replaces the
 /// stored PDF and no original is kept (the maintainer's P4), so **it happens only when every rule below holds**;
 /// otherwise the stored bytes stay exactly as they are and the text goes only into `DocumentText`. When a case is
@@ -25,7 +25,7 @@ import PDFKit
 /// crop box, each recognised line drawn invisibly into its bounding box (font size the box height, scaled to the
 /// box width); then a PDFKit pass sets every page's rotation from the source and writes `dataRepresentation()`;
 /// then an incremental update replaces the Info dictionary with the source's entries, each with its type and exact
-/// value, plus `DokumentumTextLayer` = `1` (`TextLayerInfo.swift`; PDFKit's own Info changes values, B1 of PR #134).
+/// value, plus `DokumentumTextLayer` = `1` (`TextLayerInfo.swift`; PDFKit's own Info changes values, B1 of PR pklnx/dokumentum-legacy#134).
 /// An Info entry that cannot be carried exactly (a stream) means no rewrite. Between pages the redraw and the guard
 /// stop when the stage is cancelled (`Kept.cancelled`).
 ///
@@ -69,7 +69,7 @@ public struct TextLayer: Sendable {
         case infoValue
         /// The redraw or the PDFKit pass gave no PDF.
         case rewriteFailed
-        /// The stage was cancelled during the layer (N-1 of PR #134's review B).
+        /// The stage was cancelled during the layer (N-1 of PR pklnx/dokumentum-legacy#134's review B).
         case cancelled
         /// The rewritten PDF did not pass the guard.
         case guardFailed(GuardFailure)
@@ -319,7 +319,7 @@ public struct TextLayer: Sendable {
     /// The redraw with the invisible lines, then the PDFKit pass (rotation), then an incremental update that replaces
     /// the Info dictionary with the source's entries, exactly as CoreGraphics reads them, plus the marker
     /// (`replacingInfo`): PDFKit's own Info rewrites values (Keywords as an array, dates in this device's time zone,
-    /// booleans as integers; B1 of PR #134). `nil` when a step gives no PDF.
+    /// booleans as integers; B1 of PR pklnx/dokumentum-legacy#134). `nil` when a step gives no PDF.
     static func rewrite(
         _ source: CGPDFDocument, document: PDFDocument, lines: [Int: [RecognizedLine]], progress: () -> Void
     ) -> Data? {
@@ -443,7 +443,7 @@ public struct TextLayer: Sendable {
 
     /// The same Info attributes as the source plus the marker, as PDFKit reads them, and **every Info entry the same
     /// as the source's plus the marker, as CoreGraphics reads it: its type and its exact value** (a string's bytes,
-    /// so a date keeps its text and its time zone; B1 of PR #134).
+    /// so a date keeps its text and its time zone; B1 of PR pklnx/dokumentum-legacy#134).
     static func attributesMatch(
         _ output: PDFDocument, _ outputCG: CGPDFDocument, source: CGPDFDocument, document: PDFDocument
     ) -> Bool {

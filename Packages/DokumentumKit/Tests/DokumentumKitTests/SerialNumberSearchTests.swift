@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Searching by the archive serial number (#14, part 3; plan §7): the index finds "42", "ASN 42" and "asn42" through the
+/// Searching by the archive serial number (pklnx/dokumentum-legacy#14, part 3; plan §7): the index finds "42", "ASN 42" and "asn42" through the
 /// number's forms in `SearchFields`, and `LibrarySearch` adds the documents whose number a text like "0042" names; a
 /// text with the "ASN" prefix matches by the number only. "4 2" and "420" do not find ASN 42. The search field, a saved
 /// view's text and Find Documents share this path.

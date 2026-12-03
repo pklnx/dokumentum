@@ -1,6 +1,6 @@
 import XCTest
 
-/// The UI tests' timeout scale (`UITestApp.timeoutScale`, #136), the same rule as `TestSupport.timeoutScale`. No app
+/// The UI tests' timeout scale (`UITestApp.timeoutScale`, pklnx/dokumentum-legacy#136), the same rule as `TestSupport.timeoutScale`. No app
 /// is launched.
 final class UITestTimeoutTests: XCTestCase {
     @MainActor

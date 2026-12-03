@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// "Apply Matching Rules" (plan of #10, §6, T6; P3): which documents it looks at, what it writes, idempotence, the
+/// "Apply Matching Rules" (plan of pklnx/dokumentum-legacy#10, §6, T6; P3): which documents it looks at, what it writes, idempotence, the
 /// batch's fallback to single writes, cancellation between batches and its report.
 struct MatchingRunTests {
     static let text = "Stadtwerke Musterstadt: Ihre Jahresabrechnung Strom"
@@ -215,7 +215,7 @@ struct MatchingRunTests {
         }
     }
 
-    // MARK: Fix round 1 of #205
+    // MARK: Fix round 1 of pklnx/dokumentum-legacy#205
 
     /// Review A, B2: a rename and a rule edit of the correspondent and tag the batch links, saved in the batch's
     /// window, survive: the batch backs off and its documents are written one by one (counter-proof: leave the linked
@@ -279,7 +279,7 @@ struct MatchingRunTests {
     }
 
     /// Review A, B1 (P5): copies of a rule record sharing an `instanceID` never make the run skip a document on every
-    /// run. Since #331 the pick's rule applies: a live pick links on the first run, a tombstone pick (the merge's loser
+    /// run. Since pklnx/dokumentum-legacy#331 the pick's rule applies: a live pick links on the first run, a tombstone pick (the merge's loser
     /// next to its live copy) is no rule, and only tied copies are counted as a rule that never applies
     /// (counter-proofs: the old `withoutCopies`, every copied record no rule, fails the live-pick cases; filtering by
     /// `isLive` before the pick applies the hidden live copy's rule when the tombstone is the pick).
@@ -297,7 +297,7 @@ struct MatchingRunTests {
         let applies = tokens != .tied && !(tombstoneFirst && tokens == .pickFirst)
         #expect(first.skipped == 0)
         #expect(second.skipped == 0)
-        #expect(first.copiedRules == (tokens == .tied ? 1 : 0), "only tied copies are counted (review A of #205, N6)")
+        #expect(first.copiedRules == (tokens == .tied ? 1 : 0), "only tied copies are counted (review A of pklnx/dokumentum-legacy#205, N6)")
         #expect(first.changed == (applies ? 1 : 0), "\(first)")
         #expect(second.changed == 0)
         #expect(try store.matched(id).correspondent == (applies ? "Stadtwerke" : nil))
@@ -318,7 +318,7 @@ struct MatchingRunTests {
         #expect(try store.matched(id).correspondent == "Stadtwerke Musterstadt")
     }
 
-    // MARK: Fix round 2 of #205
+    // MARK: Fix round 2 of pklnx/dokumentum-legacy#205
 
     /// Review A, B3 (probe C): a correspondent rule that times out leaves only that document's correspondent empty;
     /// the later documents of the run still get "Stadtwerke" (counter-proof: skip it for the rest of the run, as tag

@@ -1,4 +1,4 @@
-/// Why a group was not reduced, as the planner and the report name it (#281, part 2). One reason per **group**: a
+/// Why a group was not reduced, as the planner and the report name it (#32, part 2). One reason per **group**: a
 /// group is counted once under each reason that deferred one of its rows. A group that is reduced to one row, or
 /// that has one row, is counted nowhere.
 public enum DedupeDeferral: String, Hashable, Sendable, CaseIterable {
@@ -27,8 +27,8 @@ public enum DedupeDeferral: String, Hashable, Sendable, CaseIterable {
     case lossy
 }
 
-/// What a dedupe plan left alone, counted (#281, part 2). Core's pass 6 reports them in `RepairReport.dedupe` (part 3b,
-/// #362); the Sync lab shows them from part 3c. Each counter is a number of **groups** (rows that share an `id`), see
+/// What a dedupe plan left alone, counted (#32, part 2). Core's pass 6 reports them in `RepairReport.dedupe` (part 3b,
+/// pklnx/dokumentum-legacy#362); the Sync lab shows them from part 3c. Each counter is a number of **groups** (rows that share an `id`), see
 /// `DedupeDeferral`.
 public struct DedupeCounts: Hashable, Sendable {
     public var tiedGroups: Int

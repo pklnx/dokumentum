@@ -1,6 +1,6 @@
 import Foundation
 
-/// Decides for one document which records' rules match its text (plan of #10, Approach 2).
+/// Decides for one document which records' rules match its text (plan of pklnx/dokumentum-legacy#10, Approach 2).
 ///
 /// - **The text** is the document's extracted text only (T9), never the title or the file name.
 /// - `none` and `unknown` (a newer build's mode) never match; neither does an empty pattern (or one of only quotes
@@ -73,7 +73,7 @@ public enum MatchingRules {
 
         /// The outcome for `text`. Rules in `skipping` are left out: the bulk run's rules that timed out earlier.
         ///
-        /// **A correspondent or type rule that timed out or is skipped makes its kind ambiguous** (review A of #205,
+        /// **A correspondent or type rule that timed out or is skipped makes its kind ambiguous** (review A of pklnx/dokumentum-legacy#205,
         /// N4): whether it matches is unknown, so none of that kind is set, as for several matches (P2). Otherwise a
         /// slower device would set the other record alone where a faster one leaves the field empty, and the value
         /// would depend on the device's speed.

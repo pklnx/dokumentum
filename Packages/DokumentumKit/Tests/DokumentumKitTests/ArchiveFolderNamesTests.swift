@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `ArchiveFolderNames` (#17, part 1; plan §1, N5): `<date> <title> (<8 hex>)`, the title made safe for every file
+/// `ArchiveFolderNames` (pklnx/dokumentum-legacy#17, part 1; plan §1, N5): `<date> <title> (<8 hex>)`, the title made safe for every file
 /// system, cut by bytes at grapheme boundaries, clashes detected case- and normalization-insensitively.
 struct ArchiveFolderNamesTests {
     static let utc = TimeZone(identifier: "UTC")!

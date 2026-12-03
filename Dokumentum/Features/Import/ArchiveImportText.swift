@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The texts of the backup import (#268, part 2; plan P7): the Mac's File menu item, its folder panel and sheet, the
+/// The texts of the backup import (pklnx/dokumentum-legacy#268, part 2; plan P7): the Mac's File menu item, its folder panel and sheet, the
 /// iPhone's row in the settings' "Backup" section, the summary the user confirms, the result with its lists, the
 /// refusals, the gate's text, and the system's progress of the iPhone's continued processing.
 enum ArchiveImportText {

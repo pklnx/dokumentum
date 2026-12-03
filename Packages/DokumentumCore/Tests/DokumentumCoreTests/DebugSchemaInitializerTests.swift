@@ -6,7 +6,7 @@
     import Testing
 
     /// The schema initializer works on a throwaway store, never the live one. It never runs in tests: that
-    /// needs a signed build and an iCloud account (#2, part 4's Sync lab).
+    /// needs a signed build and an iCloud account (pklnx/dokumentum-legacy#2, part 4's Sync lab).
     struct DebugSchemaInitializerTests {
         @Test func itsStoreIsNeverTheLiveStoreOrInItsFolder() {
             let url = DebugSchemaInitializer.makeStoreURL()
@@ -22,7 +22,7 @@
         /// The container it would load mirrors the app's model to the app's CloudKit container. Building it loads
         /// nothing and contacts nothing.
         @Test func itMirrorsTheCurrentModelToTheAppsContainer() throws {
-            // Creating a persistent container makes Core Data read the SQL log setting for the whole process (#275).
+            // Creating a persistent container makes Core Data read the SQL log setting for the whole process (pklnx/dokumentum-legacy#275).
             SQLLog.enable()
             let url = DebugSchemaInitializer.makeStoreURL()
             let container = try DebugSchemaInitializer.makeContainer(at: url)

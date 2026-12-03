@@ -146,7 +146,7 @@ struct SeededGenerator: RandomNumberGenerator {
     private var state: UInt64
 
     /// The seed is mixed with one SplitMix step, so two seeds start far apart on the generator's cycle instead of one
-    /// stream shifted by the seed's draws (the review of #367, N1; #378): with a plain shift, seed 337 began exactly
+    /// stream shifted by the seed's draws (the review of pklnx/dokumentum-legacy#367, N1; pklnx/dokumentum-legacy#378): with a plain shift, seed 337 began exactly
     /// where seed 0 stands after 337 draws, and seeds 1 and 2 gave the dedupe oracles nearly the pinned figures of
     /// seed 337. The step is a bijection, so distinct seeds give distinct states. Seed 0 gives state 0, and `next()`
     /// increments before it mixes, so seed 0 is a normal stream. The seeds keep their numbers (337, 355, 356, 362,

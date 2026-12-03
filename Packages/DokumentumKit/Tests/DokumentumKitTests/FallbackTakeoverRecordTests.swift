@@ -24,7 +24,7 @@ struct FallbackTakeoverRecordTests {
         #expect(FallbackTakeoverRecord.read(nil, fallbackStore: "fallback", archiveStore: "archive").status == .missing)
     }
 
-    /// A record written before `firstExportAccount` existed (the amendment for N2 of the review of #438) still decodes
+    /// A record written before `firstExportAccount` existed (the amendment for N2 of the review of pklnx/dokumentum-legacy#438) still decodes
     /// as valid, its mark kept and its account `nil`, so the gate starts that entry over; a record written now carries the
     /// key.
     @Test func aRecordWrittenBeforeTheAccountDecodes() throws {

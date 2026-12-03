@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-/// "Open Document" (#13, part 3; plan §4, §6): the app comes to the front and the library window that was active last
+/// "Open Document" (pklnx/dokumentum-legacy#13, part 3; plan §4, §6): the app comes to the front and the library window that was active last
 /// opens the document, through the same router as a tapped Spotlight result or reminder (`DocumentRouter`, reason
 /// `.shortcut`): All Documents, or the Trash for a document trashed meanwhile; a gone one opens nothing (Q5).
 struct OpenDocumentIntent: OpenIntent {

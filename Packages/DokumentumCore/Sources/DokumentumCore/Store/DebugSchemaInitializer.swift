@@ -6,7 +6,7 @@
 
     /// Creates every record type and field of the current schema in the CloudKit **Development**
     /// environment, so the CloudKit Console shows the complete schema before step 8 deploys it to
-    /// Production (a maintainer step). DEBUG builds only; the Sync lab (#2, part 4) calls `run()`, never the
+    /// Production (a maintainer step). DEBUG builds only; the Sync lab (pklnx/dokumentum-legacy#2, part 4) calls `run()`, never the
     /// launch.
     ///
     /// It opens its own store in a new temporary folder, never the live store, and removes the folder

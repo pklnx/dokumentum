@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-/// The texts of the "Reminders" settings and the Deadlines list's notice (#12, part 3; maintainer decisions Q3–Q5). The
+/// The texts of the "Reminders" settings and the Deadlines list's notice (pklnx/dokumentum-legacy#12, part 3; maintainer decisions Q3–Q5). The
 /// device's name differs per platform: "this iPhone" and "Settings" on iOS, "this Mac" and "System Settings" on macOS.
 enum ReminderSettingsText {
     static let section: LocalizedStringResource = LocalizedStringResource(

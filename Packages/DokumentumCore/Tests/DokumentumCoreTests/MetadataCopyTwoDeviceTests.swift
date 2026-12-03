@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The issue's three-step scenario of #331 on two stores (test 3; `sync-repair.md`, "Metadata copies"): A and B import
+/// The issue's three-step scenario of pklnx/dokumentum-legacy#331 on two stores (test 3; `sync-repair.md`, "Metadata copies"): A and B import
 /// one folder whose documents carry tag T, correspondent C and type Y, so each holds its own copy of each. B uploads
 /// only its tag, correspondent and type and sleeps before its documents; A receives them one by one and runs the repair,
 /// pass 6 with `.noGate` included, on every partial view. B then links T on a document that lacked it (a link to T_B
@@ -153,7 +153,7 @@ struct MetadataCopyTwoDeviceTests {
         try await world.endCheck(World.Expected())
     }
 
-    /// Test 3's counter-proof (N4 of the plan review of #331), a variant of the schedule: A deletes T_B, the copy no
+    /// Test 3's counter-proof (N4 of the plan review of pklnx/dokumentum-legacy#331), a variant of the schedule: A deletes T_B, the copy no
     /// document on A links at that time, and the delete reaches B. B's d3, which links T_B, loses T on both stores (and
     /// so does every document whose shown copy is B's): the B5 loss. Pinned for a few seeds, so the scenario keeps
     /// showing what a delete would cost.

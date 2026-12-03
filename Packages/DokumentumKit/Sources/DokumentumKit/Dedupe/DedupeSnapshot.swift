@@ -1,6 +1,6 @@
 import Foundation
 
-/// One document row as the dedupe planner reads it (#281, part 2, #336). Core fills it from a row (part 3, #337); Kit
+/// One document row as the dedupe planner reads it (#32, part 2, pklnx/dokumentum-legacy#336). Core fills it from a row (part 3, #38); Kit
 /// knows no model. `Key` is opaque to Kit, as in `TrashPurgeRow`: Core passes the row's `persistentModelID` (wrapped so
 /// that it has an order), so a plan, its re-check and its delete meet the same row, also among copies sharing an
 /// `instanceID`. `Comparable` is used for one thing only: to name a keeper and to order the operations the same way
@@ -21,7 +21,7 @@ public struct DedupeSnapshot<Key: Hashable & Comparable & Sendable>: Hashable, S
     /// SHA-256 of the original bytes; `""` is unknown.
     public var contentHash: String
     /// The file name the document was imported with. Set once by the importer and copied by `ArchiveImporter`; no
-    /// editor, queue or repair writes it. **Must be equal** (the maintainer's decision of 2026-11-22 on #337): a copy
+    /// editor, queue or repair writes it. **Must be equal** (the maintainer's decision of 2026-11-22 on #38): a copy
     /// with another name came from another import, and the group is deferred as `inconsistent`.
     public var originalFileName: String
     /// Frozen enum `DocumentSource` (scan, file, share, ...), as stored. Set once, like `originalFileName`, and under

@@ -28,7 +28,7 @@ struct ContainerTests {
     }
 
     /// The kept stores' files stay open, and the iOS simulator starts a test process with a soft limit of 2,560 open
-    /// files, which the Core tests' stores used up (#384, fix round 2). Once a container is kept, the process may open
+    /// files, which the Core tests' stores used up (pklnx/dokumentum-legacy#384, fix round 2). Once a container is kept, the process may open
     /// `openFileLimit` files. *Counter-proof (iOS simulator):* without the raise the soft limit stays at 2,560.
     @Test func aKeptContainerRaisesTheOpenFileLimit() throws {
         try TestSupport.makeContainer()

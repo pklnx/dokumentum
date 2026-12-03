@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The copy that is shown is protected (#281, part 2, #336; the maintainer's rule on B1 of the first review of #355).
+/// The copy that is shown is protected (#32, part 2, pklnx/dokumentum-legacy#336; the maintainer's rule on B1 of the first review of pklnx/dokumentum-legacy#355).
 /// If L differs from its keeper K in a user field or in its tags and a reader may show L over K (`CopyOrder.pick`: the
 /// copy edited last), the pair is deferred as a conflict: what the user removed on L would come back from K. If K is
 /// the copy that is shown, L may go as before. Dates never change which row is the keeper, and they may decide whether a
@@ -218,7 +218,7 @@ struct DedupeShownCopyTests {
         #expect(DedupeInvariants.violations(before: equal, plan: plan, after: [equal[0]]).isEmpty)
     }
 
-    // MARK: shown per instanceID (4c; the second review of #355, B1)
+    // MARK: shown per instanceID (4c; the second review of pklnx/dokumentum-legacy#355, B1)
 
     /// The second reviewer's probe (a): L is the only row of instance 2, at the defaults; K is instance 1, holds a tag
     /// and notes, and was modified later. A reader lists both instances, so deleting L would remove an instance entry
@@ -302,7 +302,7 @@ struct DedupeShownCopyTests {
         }
     }
 
-    /// Both reviews of #355, B1: an `instanceID` with several equal rows. K is instance 1, holds a tag and notes and was
+    /// Both reviews of pklnx/dokumentum-legacy#355, B1: an `instanceID` with several equal rows. K is instance 1, holds a tag and notes and was
     /// modified later. S and L are two equal rows of instance 2 at the defaults. The shown one (S, whose token is the
     /// smaller at equal dates) passes the sibling check because L equals it, and L passes because it is not shown; K was
     /// never compared, so both went and the entry of instance 2 was gone. Now S is deferred as a conflict (it differs
@@ -389,7 +389,7 @@ struct DedupeShownCopyTests {
         #expect(found.contains { $0.invariant == .d4 && $0.detail.contains("shown for its instance") })
     }
 
-    /// Residual, pinned (second review of #355, N2; for #337): copies from before #339 can be read one millisecond apart
+    /// Residual, pinned (second review of pklnx/dokumentum-legacy#355, N2; for #38): copies from before pklnx/dokumentum-legacy#339 can be read one millisecond apart
     /// by two devices. K (instance 1) is shown and holds tag T; A (plain) and B (with T) are instance 2. Device 1 reads B
     /// one millisecond after A, so B is shown; B holds what K holds, and both A and B go. Device 2 reads B at A's
     /// millisecond, so A (the smaller token) is shown and held back (K differs), and B goes. Each plan is safe on its
@@ -503,7 +503,7 @@ struct DedupeShownCopyTests {
         }
     }
 
-    // MARK: what a reader may show, against the whole plan (second review of #355, B1)
+    // MARK: what a reader may show, against the whole plan (second review of pklnx/dokumentum-legacy#355, B1)
 
     /// K and K2 are instance 1. K2 holds tag T and was modified later, so a reader shows K2 for instance 1, not K.
     static let hiddenKeeper = DedupeFixture.row(1, instance: 1, token: 1)
@@ -513,7 +513,7 @@ struct DedupeShownCopyTests {
     }
 
     /// The second reviewer's probe (f): K and K2 as above; L is the only row of instance 2, plain and equal to K. An
-    /// earlier plan of #281 deleted L: it compared L with K, but after the delete a reader shows K2 for the document, and T
+    /// earlier plan of #32 deleted L: it compared L with K, but after the delete a reader shows K2 for the document, and T
     /// is back. L stays now, whatever its date and in every input order (K2, holding a tag K lacks, is lossy). D4
     /// reports the old plan. Where K is shown for instance 1 (modified after K2), the entry that stays shows what L
     /// showed: L goes, and D4 is quiet.
@@ -554,7 +554,7 @@ struct DedupeShownCopyTests {
 
     /// (f2): the same with two equal plain rows of instance 2, S (token 1, the one shown at equal dates) and L (token
     /// 2). Each delete alone leaves a row of instance 2, and both together leave none, so the plan is judged as a
-    /// whole: S stays (a conflict) and L goes, and instance 2 keeps its entry. D4 reports an earlier plan of #281, which
+    /// whole: S stays (a conflict) and L goes, and instance 2 keeps its entry. D4 reports an earlier plan of #32, which
     /// deleted both. Where K is shown for instance 1, both go.
     @Test func twoDeletesThatTogetherRemoveAnEntryAreJudgedTogether() {
         let shownRow = DedupeFixture.row(3, instance: 2, token: 1)
@@ -598,9 +598,9 @@ struct DedupeShownCopyTests {
             DedupeInvariants.violations(before: [keeper, shownRow, plain], plan: plan, after: [keeper, plain]).isEmpty)
     }
 
-    // MARK: the reviews of #355: I7, two devices, and the residual of a row not yet received
+    // MARK: the reviews of pklnx/dokumentum-legacy#355: I7, two devices, and the residual of a row not yet received
 
-    /// The first review's I7 case of #355: K is instance 1, holds tag T and was edited last; L is instance 2, holds
+    /// The first review's I7 case of pklnx/dokumentum-legacy#355: K is instance 1, holds tag T and was edited last; L is instance 2, holds
     /// T and is the row shown for it; X is instance 2 and plain. One plan deletes X and L, and a second plan has nothing
     /// to do, in every input order. Before, L was held back by X, which the same plan deleted, so L went only in a
     /// second run. Where X holds a tag K lacks, X stays (lossy), and L stays with it.
@@ -643,7 +643,7 @@ struct DedupeShownCopyTests {
         }
     }
 
-    /// The second review's split of #355: K and K2 are instance 1, and K2 holds tag T and was edited later, so a
+    /// The second review's split of pklnx/dokumentum-legacy#355: K and K2 are instance 1, and K2 holds tag T and was edited later, so a
     /// reader shows K2 for it; L and S are instance 2, plain and equal to K, and L (the smaller token) is shown.
     static let splitRows = [
         DedupeFixture.row(1, instance: 1, token: 1), DedupeShownCopyTests.taggedSibling,
@@ -683,7 +683,7 @@ struct DedupeShownCopyTests {
         Self.expectNoSplit { $0.processingStateRaw = "processing" }
     }
 
-    /// Residual, pinned (for #337; the maintainer's decision on fix round 5): a row one device has not received yet.
+    /// Residual, pinned (for #38; the maintainer's decision on fix round 5): a row one device has not received yet.
     /// K is instance 1 and plain; L (token 1, shown) and X (token 2, with tag T) are instance 2. A device that has X
     /// keeps L: X stays (K lacks T) and differs from L. A device without X sees L as the only row of instance 2, equal
     /// to K, and deletes it; once X arrives, a reader shows X for instance 2, with T. No rule that reads only the view
@@ -703,7 +703,7 @@ struct DedupeShownCopyTests {
     static let trashedAt = DedupeFixture.epoch.addingTimeInterval(86_400)
 
     /// Expects `rows` to delete nothing, in every input order, with the deferrals `deferrals`; and D4 to report the
-    /// plan `old` (what an earlier plan of #281 planned) with a D4 detail that ends in `field`.
+    /// plan `old` (what an earlier plan of #32 planned) with a D4 detail that ends in `field`.
     static func expectKept(
         _ rows: [Row], _ deferrals: [DedupeDeferral: Set<UUID>], old: [DedupeOperation<Int>], field: String,
         sourceLocation: SourceLocation = #_sourceLocation

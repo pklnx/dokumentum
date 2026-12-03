@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Pass 4's wait on a store that syncs (#408): a blob is linked only once it could have been linked for the settle
+/// Pass 4's wait on a store that syncs (pklnx/dokumentum-legacy#408): a blob is linked only once it could have been linked for the settle
 /// length and an import started after that; a blob with no free document holds no sighting; a copy that arrives, or a
 /// new pick of the same `instanceID`, starts the wait again; `.noGate` and `.never` link at once.
 struct RelinkSettleTests {
@@ -155,7 +155,7 @@ struct RelinkSettleTests {
         #expect(next.settle.sightings[uuid(10)]?.firstSeen == later)
     }
 
-    /// The free documents alone (first review of #414, N2): Y and Z of one `id` are free, a stray file waits; Z's own
+    /// The free documents alone (first review of pklnx/dokumentum-legacy#414, N2): Y and Z of one `id` are free, a stray file waits; Z's own
     /// file then gets linked, with the same rows of the `id`. The free set changed, so the wait starts again, and the
     /// import that would have released the old sighting releases nothing. Defence in depth: in a real store a change of
     /// the free set with the same rows needs every row to have been there for the whole wait. *Counter-proof:* the text

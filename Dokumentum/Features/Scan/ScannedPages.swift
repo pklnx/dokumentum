@@ -7,7 +7,7 @@ import Foundation
     import VisionKit
 #endif
 
-/// The pages of one scan, upright (#5, part 2). The seam between VisionKit and the import: the camera's
+/// The pages of one scan, upright (pklnx/dokumentum-legacy#5, part 2). The seam between VisionKit and the import: the camera's
 /// `VNDocumentCameraScan` cannot be created in a test, so everything behind this protocol (encoding, import,
 /// title, notice, selection) is tested with rendered pages, and the camera itself is the device check (M2).
 protocol ScannedPages: Sendable {
@@ -58,7 +58,7 @@ enum ScanEncoder {
     enum ScannedImage {
         /// The pixels of `image` as it displays. VisionKit's pages are `.up`, so this is their `cgImage`; any other
         /// orientation (or an image without a `CGImage`) is drawn upright first, so it is never dropped silently
-        /// (plan review of #5, finding 6).
+        /// (plan review of pklnx/dokumentum-legacy#5, finding 6).
         static func upright(_ image: UIImage) -> CGImage? {
             if image.imageOrientation == .up, let cgImage = image.cgImage { return cgImage }
             let format = UIGraphicsImageRendererFormat()

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Opens a document from outside the library (#13, part 2; generalised from #12's `ReminderRouter`, plan §4, T9): a
+/// Opens a document from outside the library (pklnx/dokumentum-legacy#13, part 2; generalised from pklnx/dokumentum-legacy#12's `ReminderRouter`, plan §4, T9): a
 /// tapped reminder, a Spotlight result, and part 3's Open Document shortcut. The library window that was active last
 /// takes the request (`LibraryModel.open(_:for:)`); on the Mac, with no library window open, a new one opens and takes
 /// it. On a cold start the request waits until the first library window registers.

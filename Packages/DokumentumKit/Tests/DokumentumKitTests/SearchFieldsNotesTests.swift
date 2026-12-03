@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// A document's notes in the search (#14, part 2; plan §7): the note's words are metadata, found the way a title's words
+/// A document's notes in the search (pklnx/dokumentum-legacy#14, part 2; plan §7): the note's words are metadata, found the way a title's words
 /// are (prefix, infix from 4 characters, ä/ae), and an edit of the note replaces its words.
 struct SearchFieldsNotesTests {
     static func id(_ number: Int) -> UUID {

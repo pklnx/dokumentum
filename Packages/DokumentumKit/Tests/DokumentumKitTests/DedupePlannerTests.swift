@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `DedupePlanner` (#281, part 2, #336): which copy of a document may be deleted, and the keeper rule (B9). The
+/// `DedupePlanner` (#32, part 2, pklnx/dokumentum-legacy#336): which copy of a document may be deleted, and the keeper rule (B9). The
 /// conditions of the table are in `DedupeConditionTests`, the invariants in `DedupeInvariantsTests`, the property test
 /// in `DedupePropertyTests`.
 struct DedupePlannerTests {

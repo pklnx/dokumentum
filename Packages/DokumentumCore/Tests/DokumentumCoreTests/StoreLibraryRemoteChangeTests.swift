@@ -6,9 +6,9 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The library follows what arrives without a context of the app (plan of #3, part 5): the remote changes the
+/// The library follows what arrives without a context of the app (plan of pklnx/dokumentum-legacy#3, part 5): the remote changes the
 /// CloudKit mirroring saves into the store, and the end of each CloudKit import of its own store, through the
-/// app's shared `StoreChangeObserver` (#30). The observer listens on a center of the test's own and its
+/// app's shared `StoreChangeObserver` (pklnx/dokumentum-legacy#30). The observer listens on a center of the test's own and its
 /// debounce is ended by the test (`ManualDebounce`), so nothing waits for time.
 @MainActor
 struct StoreLibraryRemoteChangeTests {

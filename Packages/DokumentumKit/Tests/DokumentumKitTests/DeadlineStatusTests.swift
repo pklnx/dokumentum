@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `DeadlineStatus` (#12, part 2a): overdue, today or in N days, from "today" as a calendar day. Around local midnight
+/// `DeadlineStatus` (pklnx/dokumentum-legacy#12, part 2a): overdue, today or in N days, from "today" as a calendar day. Around local midnight
 /// the status changes exactly when the day does, and a daylight saving change does not shift it. Fixed instants only.
 struct DeadlineStatusTests {
     private static func day(_ year: Int, _ month: Int, _ day: Int) throws -> DeadlineDay {

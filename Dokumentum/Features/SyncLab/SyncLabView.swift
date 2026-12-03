@@ -10,7 +10,7 @@
         import UIKit
     #endif
 
-    // The Sync lab's screen (plan of #31, part 2). Debug builds only; its texts are English and `verbatim`, outside the
+    // The Sync lab's screen (plan of pklnx/dokumentum-legacy#31, part 2). Debug builds only; its texts are English and `verbatim`, outside the
     // catalog, like the other debug UI. The protocol that uses it: `docs/development/sync.md`.
 
     /// The lab's sections: this device, create, documents, metadata, search probe, export state, CloudKit schema.
@@ -43,7 +43,7 @@
         @ViewBuilder
         private var content: some View {
             if let refused = lab.refusedLine {
-                // A refused launch runs on a throwaway store: no action, only the reason (#54, PR B).
+                // A refused launch runs on a throwaway store: no action, only the reason (pklnx/dokumentum-legacy#54, PR B).
                 Form {
                     Section {
                         Text(verbatim: refused)
@@ -117,7 +117,7 @@
     enum SyncLabID {
         static let root = "syncLab.root"
         static let message = "syncLab.message"
-        /// The line of a refused launch, in place of the lab (#54, PR B).
+        /// The line of a refused launch, in place of the lab (pklnx/dokumentum-legacy#54, PR B).
         static let refused = "syncLab.refused"
         static let copyHash = "syncLab.copyHash"
         static let menuItem = "debug.syncLab"
@@ -159,7 +159,7 @@
                 Toggle(
                     isOn: Binding(get: { lab.isClassificationEnabled }, set: { lab.setClassification($0) })
                 ) {
-                    Text(verbatim: "Classify on this device (#8; off for run 1 except M1/M2)")
+                    Text(verbatim: "Classify on this device (#1; off for run 1 except M1/M2)")
                 }
                 .disabled(!lab.canChangeDeviceSettings)
                 HStack {
@@ -638,7 +638,7 @@
             return "\(seconds / 3600) h"
         }
 
-        /// One event of the log: kind, start, end, outcome, and its store (`CloudSyncEvent.storeIdentifier`, #265),
+        /// One event of the log: kind, start, end, outcome, and its store (`CloudSyncEvent.storeIdentifier`, pklnx/dokumentum-legacy#265),
         /// marked as this store's or another's, so the second container's events after "Initialize CloudKit schema" are
         /// told apart and T-D (b) shows whether its own store imported (resume plan, item 4).
         static func event(_ event: CloudSyncEvent, ownStore: String?) -> String {

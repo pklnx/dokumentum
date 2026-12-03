@@ -3,10 +3,10 @@ import DokumentumKit
 import Foundation
 import Observation
 
-/// A library source whose documents can go into the trash (plan of #3, part 4). Separate from `LibrarySource`
+/// A library source whose documents can go into the trash (plan of pklnx/dokumentum-legacy#3, part 4). Separate from `LibrarySource`
 /// so the trash and the editing of part 3 stay out of each other's lines; `nil` for a source that cannot write.
 protocol DocumentTrashSource {
-    /// The trash, whose restore checks `retention` at `moment` (#16, part 1a): the library's own rule and moment.
+    /// The trash, whose restore checks `retention` at `moment` (pklnx/dokumentum-legacy#16, part 1a): the library's own rule and moment.
     @MainActor func documentTrash(
         retention: TrashRetention, moment: @escaping @MainActor () -> TrashRetention.Moment
     ) -> DocumentTrash?
@@ -21,7 +21,7 @@ extension StoreLibrarySource: DocumentTrashSource {
     }
 }
 
-/// The window's trash actions (plan of #3, part 4): move the open document to the trash, restore it, and empty
+/// The window's trash actions (plan of pklnx/dokumentum-legacy#3, part 4): move the open document to the trash, restore it, and empty
 /// the trash after a confirmation that names how many documents it deletes (PQ8, PQ9).
 ///
 /// Moving needs no confirmation: it can be undone with Restore. Emptying asks first, and deletes only the
@@ -29,11 +29,11 @@ extension StoreLibrarySource: DocumentTrashSource {
 /// is read again at once; a document that leaves the shown list is deselected by `LibraryModel`, so on the
 /// iPhone the stack goes back to the list.
 ///
-/// The restore reads the Trash's retention at the library's moment (`LibraryModel.retentionMoment()`, #16, part 1a),
+/// The restore reads the Trash's retention at the library's moment (`LibraryModel.retentionMoment()`, pklnx/dokumentum-legacy#16, part 1a),
 /// so a document the library still lists after its expiry (the day changed while it was shown) is refused, and the
 /// library is read again: the row leaves, with no alert (Q2).
 ///
-/// **The undo notice** (#16, part 2; Q3, Q4; N5): every move through `moveToTrash` shows a notice for the latest move
+/// **The undo notice** (pklnx/dokumentum-legacy#16, part 2; Q3, Q4; N5): every move through `moveToTrash` shows a notice for the latest move
 /// (`undoNotice`), whose Undo restores that document through `DocumentTrash.restore`. It ends after its time (8 s), with
 /// Undo, its close button, Esc, another sidebar selection, the next move or Empty Trash. Its timer is held while it has
 /// the focus or the pointer is over it, and while VoiceOver or Switch Control runs (`TrashUndoNoticeHold`).
@@ -78,7 +78,7 @@ final class LibraryTrash {
         self.logError = logError
         trash = (model.source as? any DocumentTrashSource)?.documentTrash(
             retention: model.retention, moment: { model.retentionMoment() })
-        // Another sidebar selection ends the notice here, whether or not the list view is on screen (review of #241).
+        // Another sidebar selection ends the notice here, whether or not the list view is on screen (review of pklnx/dokumentum-legacy#241).
         model.selectionDidChange = { [weak self] in self?.closeUndoNotice() }
     }
 
@@ -140,7 +140,7 @@ final class LibraryTrash {
         }
     }
 
-    // MARK: The undo notice (#16, part 2)
+    // MARK: The undo notice (pklnx/dokumentum-legacy#16, part 2)
 
     /// Restores the notice's document and ends the notice; the selection stays. A document that is gone (Empty Trash
     /// on the other device, the purge), restored elsewhere or past its expiry is not restored: `restore` reads the
@@ -178,9 +178,9 @@ final class LibraryTrash {
     }
 
     /// A new move replaces the notice. The bar stays on screen, so a focus or hover hold on it stays too (review of
-    /// #241): its `.onHover` and focus change do not fire again for the new notice.
+    /// pklnx/dokumentum-legacy#241): its `.onHover` and focus change do not fire again for the new notice.
     /// Without a notice on screen there is no bar, so a focus or hover hold left from an earlier one is stale and ends
-    /// (delta review of #241).
+    /// (delta review of pklnx/dokumentum-legacy#241).
     private func showUndoNotice(_ notice: TrashUndoNotice) {
         if undoNotice == nil { undoNoticeHolds.subtract([.focus, .hover]) }
         endUndoNotice()
@@ -205,7 +205,7 @@ final class LibraryTrash {
         let sleep = timing.sleep
         undoNoticeTimer = Task { [weak self] in
             do { try await sleep(duration) } catch { return }
-            // A hold that began after the sleep returned but before this job ran cancelled the task (review of #241).
+            // A hold that began after the sleep returned but before this job ran cancelled the task (review of pklnx/dokumentum-legacy#241).
             guard !Task.isCancelled, let self, self.undoNotice?.id == notice.id, self.undoNoticeHolds.isEmpty
             else { return }
             self.closeUndoNotice()

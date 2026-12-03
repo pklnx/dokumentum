@@ -3,7 +3,7 @@
     import DokumentumKit
     import SwiftUI
 
-    /// The Mac's trash commands (plan of #3, part 4; PQ15): Edit › Move to Trash (⌘⌫) for the open document, and
+    /// The Mac's trash commands (plan of pklnx/dokumentum-legacy#3, part 4; PQ15): Edit › Move to Trash (⌘⌫) for the open document, and
     /// File › Empty Trash… (⌘⇧⌫), which asks first. Each is disabled when it has nothing to act on.
     struct TrashCommands: Commands {
         @FocusedValue(\.libraryTrash) private var trash

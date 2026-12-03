@@ -1,12 +1,12 @@
 import XCTest
 
-/// The backup export (#17, part 2; plan §4): File › Export Archive… on the Mac, Settings › Export Archive on the
+/// The backup export (pklnx/dokumentum-legacy#17, part 2; plan §4): File › Export Archive… on the Mac, Settings › Export Archive on the
 /// iPhone. `-UITestArchiveExport <mode>` (Debug builds, in-memory stores) exports into a folder of the app's own
 /// temporary directory without the system's folder picker, which shows the device's own files: `folder` is the real
 /// export, `missing` the real export into a folder that does not exist, `hold` the progress (2 of 9) until Cancel.
 /// With the samples, the medical invoice has lost its text record and the scanned receipt is in the Trash before the
 /// export, so the result lists the water bill (no file) without its PDF and the medical invoice without its text.
-/// On the Mac a second window (⌘N) shows the running export's sheet too, and "Done" closes it in both (#280).
+/// On the Mac a second window (⌘N) shows the running export's sheet too, and "Done" closes it in both (pklnx/dokumentum-legacy#280).
 /// Without the argument, the Mac's command opens the folder panel, and ⌘O still opens the import's files panel.
 ///
 /// Screenshots (`export-*`) are of the app's window, and of the Mac's open File menu and the panel's own button and
@@ -69,13 +69,13 @@ final class ArchiveExportSmokeTests: XCTestCase {
             closeSheet(ui)
         #else
             // Back to where the export started, "Export Archive" just below the navigation bar, so the lists stand as
-            // high as they can: with the import's row and text in the section (#283) the last list's row, at the
+            // high as they can: with the import's row and text in the section (pklnx/dokumentum-legacy#283) the last list's row, at the
             // screen's foot after `reveal`, was reported "Dynamic Type unsupported".
             scrollBackToStart(ui)
             ui.assertTextContrast("archiveExport.result", in: self)
             // At AccessibilityXXXL the long result pushes the list below the screen, and the form does not create
             // what is far from the visible part: the list is brought in for its measurements, then the button is
-            // scrolled back to for the audit (#280).
+            // scrolled back to for the audit (pklnx/dokumentum-legacy#280).
             let listIsInView = withoutPDF.exists && withoutPDF.isHittable
             if !listIsInView {
                 reveal(withoutPDF, ui)
@@ -122,7 +122,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
         XCTAssertTrue(cancel.waitForExistence(timeout: 10), "no Cancel")
         attach("export-4-progress", ui)
         // Measured, not audited, on both devices: on the iPhone the audit of the running progress could not finish in
-        // two runs out of three ("Failed to get matching snapshot", #270); the Mac's sheet is not audited (above).
+        // two runs out of three ("Failed to get matching snapshot", pklnx/dokumentum-legacy#270); the Mac's sheet is not audited (above).
         ui.waitUntilProgressHasANumber(progress, name: "archiveExport.progress")
         ui.assertTextContrast("archiveExport.progress", excludingBottom: UITestApp.progressBarBand, in: self)
         ui.activate("archiveExport.cancel")
@@ -147,16 +147,16 @@ final class ArchiveExportSmokeTests: XCTestCase {
         XCTAssertTrue(failed.waitForExistence(timeout: 60), "no failure line")
         XCTAssertFalse(ui.element("archiveExport.result").exists, "a result for a failed export")
         // The system's line names the folder that was chosen ("missing"), not the exporter's own `….partial` in it
-        // (#280); the name is the same in every language.
+        // (pklnx/dokumentum-legacy#280); the name is the same in every language.
         let text = [failed.label, failed.value as? String ?? ""].joined(separator: " ")
         XCTAssertTrue(text.contains("missing"), "the failure does not name the chosen folder: \(text)")
         XCTAssertFalse(text.contains(".partial"), "the failure names the exporter's internal folder: \(text)")
         // What VoiceOver reads: both sentences, joined with a space; the combined texts of the children would be joined
-        // with a comma ("…werden., Die Datei…", #280). Counter-proof: `.accessibilityElement(children: .combine)` in
+        // with a comma ("…werden., Die Datei…", pklnx/dokumentum-legacy#280). Counter-proof: `.accessibilityElement(children: .combine)` in
         // `EndLineStyle` instead of the label → the label holds ".," and the first assertion fails.
         let spoken = failed.label
         // The first sentence of the run's language; with no run language the app follows the Mac's, so either one
-        // (#383: the test took an unset language for English and failed on a German Mac).
+        // (pklnx/dokumentum-legacy#383: the test took an unset language for English and failed on a German Mac).
         let firsts = UITestApp.acceptedTexts([
             "de": "Das Archiv konnte nicht exportiert werden.", "en": "The archive could not be exported.",
         ])
@@ -237,7 +237,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
             XCTAssertTrue(filesPanel.waitForNonExistence(timeout: 10), "the files panel stayed open")
         }
 
-        /// One export for the whole app (#280): a second window shows the running export's sheet too, with the note that
+        /// One export for the whole app (pklnx/dokumentum-legacy#280): a second window shows the running export's sheet too, with the note that
         /// it did not start it, the File menu item is off, and "Done" in one window closes the result in both. The
         /// first window starts the export (`hold` needs no panel); `⌘N` opens the second window, which is in front and
         /// whose sheet and buttons need no click to raise it, whatever place macOS gives it. Counter-proofs: remove
@@ -246,7 +246,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
         /// "the window that started the export has the note" fails; remove `.onChange` in `ArchiveExportSheet` → one
         /// sheet stays after "Done".
         ///
-        /// Then the File menu acts on the key window (#353): round 2 starts the next export from the second window,
+        /// Then the File menu acts on the key window (pklnx/dokumentum-legacy#353): round 2 starts the next export from the second window,
         /// which is key, and its note is in the first; round 3 raises the first window and starts the next one there,
         /// and its note is in the second. Counter-proofs: `ArchiveExportAction.==` always `true` → the menu keeps the
         /// first window's closure, and round 2 fails ("the window that did not start the export has no note"); remove
@@ -312,7 +312,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
             waitForCount(ui, "archiveExport.sheet", is: 0, "round 3: “Done” did not close the sheet in both windows")
         }
 
-        /// ⌘O and File › Import Archive… act on the key window (#353), not on the first window that used them. A
+        /// ⌘O and File › Import Archive… act on the key window (pklnx/dokumentum-legacy#353), not on the first window that used them. A
         /// second window (⌘N) is key: ⌘O opens the files panel in it, and in the first window nothing. Then the second
         /// window imports an archive and "Done" closes it; the first window is raised and the next Import Archive…
         /// shows its sheet there, not in the second. Counter-proofs: `ImportActions.==` always `true` → "the files
@@ -359,7 +359,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
             XCTAssertEqual(archiveImportSheets(in: secondWindow), 0, "the import's sheet is in the other window")
         }
 
-        /// File › Import Documents… (⌘O) and File › Import Archive… are off while the export's sheet is up (#350): while
+        /// File › Import Documents… (⌘O) and File › Import Archive… are off while the export's sheet is up (pklnx/dokumentum-legacy#350): while
         /// the export runs and while its end is shown, and on again after "Done". Under the sheet ⌘O's panel was lost
         /// and left the window's files panel stuck, and an archive import started unseen behind the sheet. After "Done"
         /// ⌘O opens the files panel; Esc closes it. Counter-proofs: `ImportCommands` without
@@ -379,7 +379,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
             XCTAssertTrue(ui.element("archiveExport.cancelled").waitForExistence(timeout: 30), "no line after Cancel")
             ui.assertFileMenuItems(Self.importItems, areOn: false, "with the export's end shown")
 
-            // The sheet's default button is the accent's fill under a white label, whatever the system accent (#458).
+            // The sheet's default button is the accent's fill under a white label, whatever the system accent (pklnx/dokumentum-legacy#458).
             ui.assertFilledButton("archiveExport.done", in: self)
             ui.activate("archiveExport.done")
             XCTAssertTrue(
@@ -404,7 +404,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
             window.descendants(matching: .any).matching(identifier: "archiveImport.sheet").count
         }
 
-        /// The export's sheet is the outermost presentation of a window (#280, D-B1): a window that shows the import's
+        /// The export's sheet is the outermost presentation of a window (pklnx/dokumentum-legacy#280, D-B1): a window that shows the import's
         /// result keeps it when another window starts an export, and shows the export's sheet after the import's "Done".
         /// With `ArchiveExportWindow` above `ArchiveImportWindow` in `LibraryRootView` SwiftUI closes the import's sheet
         /// when the export starts, and its `onDismiss` clears the result for the app. Counter-proof: that order → the
@@ -487,7 +487,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
             element.click()
         }
 
-        /// The two import items of the File menu, off while the export's sheet is up (#350).
+        /// The two import items of the File menu, off while the export's sheet is up (pklnx/dokumentum-legacy#350).
         private static let importItems = [FileMenu.importDocuments, FileMenu.importArchive]
 
         /// The panel's button and message as the catalog has them, in English and German.
@@ -525,7 +525,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
                 ui.element("settings").swipeUp(velocity: .slow)
             }
             XCTAssertTrue(start.waitForExistence(timeout: 10), "no “Export Archive” in the settings")
-            // Just below the navigation bar, as `LibrarySmokeTests` does with the "Reminders" section (#224): no row
+            // Just below the navigation bar, as `LibrarySmokeTests` does with the "Reminders" section (pklnx/dokumentum-legacy#224): no row
             // of the section above lies under the translucent bar, which the audit fails ("Contrast failed"), and the
             // section stands high enough for the audit's larger text sizes (at the sheet's foot it reported the button
             // "Text clipped" and its Dynamic Type "unsupported").
@@ -596,7 +596,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
                 thenHoldForDuration: 0.5)
         }
 
-        /// "Export Archive" just below the navigation bar, brought back first if the form has dropped it (#280).
+        /// "Export Archive" just below the navigation bar, brought back first if the form has dropped it (pklnx/dokumentum-legacy#280).
         @MainActor
         private func scrollBackToStart(_ ui: UITestApp) {
             revealStart(ui)
@@ -607,10 +607,10 @@ final class ArchiveExportSmokeTests: XCTestCase {
             }
         }
 
-        /// Scrolls the settings up until "Export Archive" exists again (#280). After `reveal` of a list's row the form
+        /// Scrolls the settings up until "Export Archive" exists again (pklnx/dokumentum-legacy#280). After `reveal` of a list's row the form
         /// has dropped the button from its tree: at AccessibilityXXXL the long result lies between them, and a lazy
         /// form creates only the rows near the visible part. At that size a swipe in the middle starts on the compact
-        /// time picker of the reminders and does not scroll, so the drag runs along the left margin (#306,
+        /// time picker of the reminders and does not scroll, so the drag runs along the left margin (pklnx/dokumentum-legacy#306,
         /// `ArchiveImportSmokeTests.reveal`).
         @MainActor
         private func revealStart(_ ui: UITestApp) {
@@ -646,7 +646,7 @@ final class ArchiveExportSmokeTests: XCTestCase {
     /// "Export Archive" is measured first: its contrast is accepted in the audit (`UITestApp.acceptedAuditIssues`).
     @MainActor
     private func audit(_ name: String, _ ui: UITestApp) {
-        // At rest first: with the import's row below it (#283), "Export Archive" was reported "Contrast nearly
+        // At rest first: with the import's row below it (pklnx/dokumentum-legacy#283), "Export Archive" was reported "Contrast nearly
         // passed" in an audit that ran while the rows still changed after Cancel.
         XCTAssertTrue(ui.waitUntilWindowSettles(), "the settings did not come to rest before the audit")
         ui.assertTextContrast("archiveExport.start", in: self)

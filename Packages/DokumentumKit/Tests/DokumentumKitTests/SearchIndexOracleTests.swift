@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The index against a brute-force oracle (plan of #7, Tests): the same normalised words per document, but every
+/// The index against a brute-force oracle (plan of pklnx/dokumentum-legacy#7, Tests): the same normalised words per document, but every
 /// term checked against every word, without vocabulary, buffer, overflow or postings.
 struct SearchIndexOracleTests {
     /// Each document's words, as the index should have them: normalised, plus the *a/o/u* form of *ae/oe/ue*.

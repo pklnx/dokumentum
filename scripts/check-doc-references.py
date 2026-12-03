@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks that the references between the development docs, and from code comments to them, resolve, so a
-renamed file or heading fails on the pull request and not months later (#295).
+renamed file or heading fails on the pull request and not months later (pklnx/dokumentum-legacy#295).
 
 Scanned: docs/**/*.md, CLAUDE.md, README.md and .claude/*.md (all text), and the comments of other files: in Swift
 files the text after `//` and the `/* */` blocks, in Python files the text after `#` and the docstrings, in

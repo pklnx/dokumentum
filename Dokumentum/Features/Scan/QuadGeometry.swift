@@ -19,8 +19,8 @@ enum QuadCorner: Int, CaseIterable, Sendable {
     static func normalized(_ turns: Int) -> Int { ((turns % 4) + 4) % 4 }
 }
 
-/// The cleanup sheet's geometry (#5, part 3): the large page shows the whole photo **turned by the edit's quarter
-/// turns** (what Save gives, finding 5 of the plan review on #5), fitted into the view with letterboxing; the
+/// The cleanup sheet's geometry (pklnx/dokumentum-legacy#5, part 3): the large page shows the whole photo **turned by the edit's quarter
+/// turns** (what Save gives, finding 5 of the plan review on pklnx/dokumentum-legacy#5), fitted into the view with letterboxing; the
 /// corners stay in the unturned photo's normalised coordinates (`PageQuad`, top left origin), as the edit applies
 /// them. `QuadGeometry` maps between a point in the view and a normalised corner, through the fit and the turns.
 struct QuadGeometry {
@@ -83,7 +83,7 @@ struct QuadGeometry {
 
     /// `quad` with `corner` at `point`, or `nil` when that quad is not convex (a crossed or collapsed page; the
     /// sheet keeps the last convex quad). The new quad goes through `PageQuad`'s `init`, which clamps every point to
-    /// the photo (finding N3 of a review of #118), never through its `var` corners.
+    /// the photo (finding N3 of a review of pklnx/dokumentum-legacy#118), never through its `var` corners.
     static func moving(_ corner: QuadCorner, of quad: PageQuad, to point: CGPoint) -> PageQuad? {
         var points = quad.points
         points[corner.rawValue] = point

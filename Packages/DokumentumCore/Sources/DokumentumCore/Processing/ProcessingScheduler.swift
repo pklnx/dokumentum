@@ -2,36 +2,36 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// Decides when the processing queue runs (plan of #4, part 5):
+/// Decides when the processing queue runs (plan of pklnx/dokumentum-legacy#4, part 5):
 /// - at launch (`start()`);
 /// - after each import: a save of the app's container that inserts a `Document` (`documentInsertions`), whichever
 ///   context saved it (the importer of any window, the share queue);
 /// - on `scenePhase == .active` (`ProcessingLifecycle` calls `resume()`);
-/// - after each debounced store change (`StoreChangeObserver`, #56): edits, a restore from the trash, a text record
+/// - after each debounced store change (`StoreChangeObserver`, pklnx/dokumentum-legacy#56): edits, a restore from the trash, a text record
 ///   that arrived, another device's changes. The queue's own saves are store changes too; the run they trigger
 ///   finds nothing to write, so the chain ends there;
 /// - at the next expiry of another device's claim or the end of a backoff that a run waited for, while the app runs
 ///   (`ProcessingReport.nextWake`; the sleep is injected, so tests end it with `ManualDebounce`);
-/// - on each change of the classifier's availability (`DocumentClassifying.availabilityChanges()`, #8 T17): a model
+/// - on each change of the classifier's availability (`DocumentClassifying.availabilityChanges()`, #1 T17): a model
 ///   that becomes ready classifies the documents that waited for it, one that becomes unavailable finishes them;
 /// - on `resume()`.
 ///
-/// At most one run at a time: a request during a run queues exactly one more run, however many arrive (#56's
+/// At most one run at a time: a request during a run queues exactly one more run, however many arrive (pklnx/dokumentum-legacy#56's
 /// `RepairScheduler`). Only for stores on disk (`StoreChoice.isOnDisk`): the app's in-memory stores of tests and
 /// UI tests never start one.
 ///
-/// **Pause and resume (#97 point 4).** `pause()` interrupts the run that is going on (`ProcessingRunning.interruptNow`,
+/// **Pause and resume (pklnx/dokumentum-legacy#97 point 4).** `pause()` interrupts the run that is going on (`ProcessingRunning.interruptNow`,
 /// which gives the attempt back synchronously) and cancels it, and no run starts until `resume()`, which starts one.
 /// The app pauses when the scene goes to the background on iOS and when the Mac app quits, and resumes on
 /// `scenePhase == .active` (`ProcessingLifecycle`).
 ///
-/// **The hold (#31, T14; the Sync lab's "Hold processing on this device", Debug builds).** A flag of its own, apart
+/// **The hold (pklnx/dokumentum-legacy#31, T14; the Sync lab's "Hold processing on this device", Debug builds).** A flag of its own, apart
 /// from the pause: a run starts only when neither is set. `hold()` interrupts a running run as `pause()` does;
 /// `releaseHold()` clears only the hold and `resume()` only the pause, so a scene activation or a background task
 /// (which call `resume()`) never ends a hold, and a background pause during a hold is neither lost nor kept too long.
 /// The hold writes nothing and lives in memory: it ends with the process.
 ///
-/// **App Nap (#130).** Each drain (a run and the runs queued during it) holds one activity (`ProcessingActivityHolding`,
+/// **App Nap (pklnx/dokumentum-legacy#130).** Each drain (a run and the runs queued during it) holds one activity (`ProcessingActivityHolding`,
 /// `SystemProcessingActivity` on the Mac), from its start until it ends, also when `pause()` ended it. The wake timer
 /// between runs holds none.
 @MainActor
@@ -54,7 +54,7 @@ public final class ProcessingScheduler {
     public private(set) var isQueued = false
     /// Whether `pause()` holds the runs until `resume()`.
     public private(set) var isPaused = false
-    /// Whether `hold()` holds the runs until `releaseHold()` (the Sync lab, #31 T14). Apart from `isPaused`.
+    /// Whether `hold()` holds the runs until `releaseHold()` (the Sync lab, pklnx/dokumentum-legacy#31 T14). Apart from `isPaused`.
     public private(set) var isHeld = false
     /// The report of the last run that ended, if any (the Sync lab shows it).
     public private(set) var lastReport: ProcessingReport?
@@ -70,11 +70,11 @@ public final class ProcessingScheduler {
     /// to be handled instead of polling.
     public var didRequestRun: (@MainActor () -> Void)?
     /// Called on the main actor when the runs end and none follows: no run queued, not paused and not held (a run
-    /// ended by `pause()` or `hold()` is not drained). The app's background tasks (`BackgroundProcessing`, plan of #6, part 5) complete
+    /// ended by `pause()` or `hold()` is not drained). The app's background tasks (`BackgroundProcessing`, plan of pklnx/dokumentum-legacy#6, part 5) complete
     /// on it; a timer for the next claim expiry or backoff end may still be set.
     public var didDrain: (@MainActor () -> Void)?
 
-    /// - Parameter availabilityChanges: the classifier's availability changes (#8, T17); each requests a run.
+    /// - Parameter availabilityChanges: the classifier's availability changes (#1, T17); each requests a run.
     public init(
         runner: any ProcessingRunning, observer: StoreChangeObserver, insertions: AsyncStream<Void>,
         availabilityChanges: AsyncStream<ClassifierAvailability>? = nil,
@@ -95,23 +95,23 @@ public final class ProcessingScheduler {
     ///   - observer: the app's shared store observer (the repair and the library follow it too).
     ///   - deviceID: this device's `processingDeviceID`.
     ///   - takeoverInterval: 6 hours; Debug builds can pass `-ProcessingTakeoverSeconds` (M4).
-    ///   - classifier: the classification step's model (#8): the on-device model (`FoundationModelsClassifier`).
+    ///   - classifier: the classification step's model (#1): the on-device model (`FoundationModelsClassifier`).
     ///     The queue records the cut-off of P9 when it is created here, at launch, before the launch imports
-    ///     anything (review A N-c of #146).
+    ///     anything (review A N-c of pklnx/dokumentum-legacy#146).
     public static func start(
         for container: ModelContainer, observer: StoreChangeObserver, deviceID: String,
         takeoverInterval: TimeInterval? = nil, classifier: any DocumentClassifying
     ) -> ProcessingScheduler {
         let failures = ProcessingFailures()
-        // The text stage with Vision (#6, part 2), this device's one-time re-queue of step 3's documents, and the
-        // classification step (#8).
+        // The text stage with Vision (pklnx/dokumentum-legacy#6, part 2), this device's one-time re-queue of step 3's documents, and the
+        // classification step (#1).
         let queue = ProcessingQueue(
             container: container, deviceID: deviceID, failures: failures,
             stage: DocumentStage(recognizer: VisionTextRecognizer()),
             requeue: ProcessingRequeue(defaultsSuite: failures.defaultsSuite), classifier: classifier,
             takeoverInterval: takeoverInterval ?? ProcessingClaimRules.takeoverInterval)
         #if os(macOS)
-            // App Nap would slow a run down while the window is hidden (#130).
+            // App Nap would slow a run down while the window is hidden (pklnx/dokumentum-legacy#130).
             let activity: any ProcessingActivityHolding = SystemProcessingActivity()
         #else
             let activity: any ProcessingActivityHolding = NoProcessingActivity()
@@ -172,12 +172,12 @@ public final class ProcessingScheduler {
         isPaused = true
         isQueued = false
         // The run first: a stage the run is about to start then sees the cancellation, and one already started is
-        // interrupted (review B1 of #120).
+        // interrupted (review B1 of pklnx/dokumentum-legacy#120).
         running?.cancel()
         runner.interruptNow()
     }
 
-    /// Holds processing on this device (#31, T14): interrupts the running run as `pause()` does (the attempt is given
+    /// Holds processing on this device (pklnx/dokumentum-legacy#31, T14): interrupts the running run as `pause()` does (the attempt is given
     /// back) and starts no run until `releaseHold()`, whatever `resume()` says. Writes nothing.
     public func hold() {
         isHeld = true
@@ -192,7 +192,7 @@ public final class ProcessingScheduler {
         requestRun()
     }
 
-    /// "Try again" (#6, P2) through the runner (`ProcessingQueue.retry(_:)`), then a run, which processes the document
+    /// "Try again" (pklnx/dokumentum-legacy#6, P2) through the runner (`ProcessingQueue.retry(_:)`), then a run, which processes the document
     /// at once. `.failed` when the runner cannot retry (a test's stub).
     public func retry(_ instanceID: UUID) async -> ProcessingRetryOutcome {
         guard let retrying = runner as? any ProcessingRetrying else { return .failed }
@@ -209,7 +209,7 @@ public final class ProcessingScheduler {
     }
 
     private func drain() async {
-        // One activity per drain (#130); the `defer` ends it on every way out, also after `pause()`.
+        // One activity per drain (pklnx/dokumentum-legacy#130); the `defer` ends it on every way out, also after `pause()`.
         activity.begin()
         defer { activity.end() }
         repeat {

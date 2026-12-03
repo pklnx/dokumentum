@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The release in the app (#54 item 11, part 3; plan §5, R7): the model runs Core's pass quietly, never on the UI-test
+/// The release in the app (pklnx/dokumentum-legacy#54 item 11, part 3; plan §5, R7): the model runs Core's pass quietly, never on the UI-test
 /// fixture's launch, and never beside a run; the Sync lab's fallback line; the Debug seed of the device checks. The live
 /// tests use the real Core inspection, take-over and release on stores in a temporary folder, never the archive's.
 @MainActor
@@ -82,7 +82,7 @@ struct FallbackReleaseModelTests {
         #expect(passes.count == 0)
     }
 
-    /// The account each release pass goes by (the amendment for N2 of the review of #438): the monitor's CloudKit user
+    /// The account each release pass goes by (the amendment for N2 of the review of pklnx/dokumentum-legacy#438): the monitor's CloudKit user
     /// while the account is available; none without a monitor or while it is not available.
     @Test func thePassGoesByTheAvailableAccount() async {
         #expect(Model.currentAccount(nil) == nil)
@@ -99,7 +99,7 @@ struct FallbackReleaseModelTests {
         }
     }
 
-    /// D2 of the delta review of #438: an answer without a user (a failed fetch after a switch) leaves no account,
+    /// D2 of the delta review of pklnx/dokumentum-legacy#438: an answer without a user (a failed fetch after a switch) leaves no account,
     /// although the monitor keeps the earlier user for the Sync lab; the next answer with a user gives that one.
     /// Counter-proof: go by `lastKnownUserRecordID` (the earlier account A stands for the new one).
     @Test func anAnswerWithoutAUserLeavesNoAccount() async {

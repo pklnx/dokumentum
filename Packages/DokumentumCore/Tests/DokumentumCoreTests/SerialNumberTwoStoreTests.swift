@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// No automatic renumbering (#14, part 3; plan §5, R3): two devices that assign the next number offline both give out
+/// No automatic renumbering (pklnx/dokumentum-legacy#14, part 3; plan §5, R3): two devices that assign the next number offline both give out
 /// 42. Once both documents are in one store (the shape after sync), the collision is reported, and no code path
 /// rewrites either number: a repair run, a processing queue run and a reload of the library leave both at 42.
 @MainActor

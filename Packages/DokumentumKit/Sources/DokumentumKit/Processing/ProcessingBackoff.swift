@@ -1,6 +1,6 @@
 import Foundation
 
-/// The retry backoff of one document on one device (#97 point 2, B-N4; T9 in the plan of #6): after a failed
+/// The retry backoff of one document on one device (pklnx/dokumentum-legacy#97 point 2, B-N4; T9 in the plan of pklnx/dokumentum-legacy#6): after a failed
 /// attempt (thrown or timed out), the next one does not start before 1 minute after the failed one started, the
 /// third not before 10 minutes after the second. So two runs from one trigger (an import's insertion and its store
 /// change) spend one attempt, and three failures take at least 11 minutes. All on this device's clock; an

@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import Synchronization
 
-/// Keeps this device's Spotlight index in step with the store (#13, plan §3, T3, T4). An actor on the app's container
+/// Keeps this device's Spotlight index in step with the store (pklnx/dokumentum-legacy#13, plan §3, T3, T4). An actor on the app's container
 /// that only reads the store, with fresh contexts and no `await` while a context is in use; one pass runs at a time and
 /// one more waits (events are coalesced, as `SearchIndexer`'s).
 ///
@@ -57,7 +57,7 @@ public actor SpotlightIndexer {
         /// The identity of the store the app opened: what `ArchiveStore.opened` says and the file, so the local fallback
         /// and the archive never mix their items. The file is named by its path **relative to Application Support**
         /// (by its name when it lies elsewhere), never by its absolute path: the iOS data container's path can change
-        /// across app updates, and each change would otherwise cost a full pass (#226 review, N3).
+        /// across app updates, and each change would otherwise cost a full pass (pklnx/dokumentum-legacy#226 review, N3).
         public static func storeIdentity(
             opened: ArchiveStore.OpenedStore, url: URL?, applicationSupport: URL = .applicationSupportDirectory
         ) -> String {
@@ -198,7 +198,7 @@ public actor SpotlightIndexer {
     /// The setting: stored, a running pass stops without writing, and the next pass removes everything (off) or runs a
     /// full pass (on).
     ///
-    /// A value equal to the stored one changes nothing (#226 review, N3): turning it "on" while it is on would otherwise
+    /// A value equal to the stored one changes nothing (pklnx/dokumentum-legacy#226 review, N3): turning it "on" while it is on would otherwise
     /// run a full pass with `deleteAll`.
     public func setEnabled(_ enabled: Bool) {
         guard enabled != settings.isEnabled else { return }
@@ -270,7 +270,7 @@ public actor SpotlightIndexer {
     // MARK: A pass
 
     /// One pass, as every event runs it. Tests call it directly (`@testable`) when they need no event.
-    /// Internal (#226 review, N2): only `start`'s loop runs passes in the app, one at a time, so two passes never
+    /// Internal (pklnx/dokumentum-legacy#226 review, N2): only `start`'s loop runs passes in the app, one at a time, so two passes never
     /// interleave at their `await`s with stale copies of the state.
     @discardableResult
     func runPass() async -> PassReport {
@@ -316,7 +316,7 @@ public actor SpotlightIndexer {
             return
         }
         // A batch that began and did not end successfully may have reached Spotlight anyway (the header does not say it
-        // was dropped): its identifiers are asked for again, so each is pushed when live and deleted otherwise (#231
+        // was dropped): its identifiers are asked for again, so each is pushed when live and deleted otherwise (pklnx/dokumentum-legacy#231
         // review A, N1).
         if let inFlight = stored?.inFlight {
             requested.formUnion(inFlight.compactMap(UUID.init(uuidString:)))
@@ -513,7 +513,7 @@ public actor SpotlightIndexer {
         let new = state.nextClientState
         let what = deletes.isEmpty ? "push a batch" : "delete a batch"
         // Before the batch begins, its identifiers are noted as in flight: if its end fails, it is abandoned or the app
-        // quits in between, the next pass asks for them again (#231 review A, N1). Not a committed write: no hook.
+        // quits in between, the next pass asks for them again (pklnx/dokumentum-legacy#231 review A, N1). Not a committed write: no hook.
         let batchIDs = Set(deletes.map(\.uuidString)).union(items.map(\.identifier))
         let noted = Set(state.inFlight ?? [])
         if !batchIDs.isSubset(of: noted) {

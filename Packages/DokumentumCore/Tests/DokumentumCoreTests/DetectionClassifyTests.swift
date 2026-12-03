@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Detection on the `classify` path (#11, part 2; plan Approach 5; the maintainer's Q3: Apple Intelligence wins):
+/// Detection on the `classify` path (pklnx/dokumentum-legacy#11, part 2; plan Approach 5; the maintainer's Q3: Apple Intelligence wins):
 /// the text write fills nothing detected and stashes the sender on this device; both exits of the classification
 /// step apply the classifier first, then fill what is still empty (the date recomputed from the text, the sender
 /// from the stash, re-resolved). Stub classifier and stub stages; tests wait for reports.
@@ -20,7 +20,7 @@ struct DetectionClassifyTests {
 
     /// The classifier's answer without a correspondent and a date.
     static let typeOnly = ClassificationSuggestion(documentType: "Abrechnung")
-    /// The classifier's own correspondent and a date it may take: both occur in `answerText` (#8's checks), and
+    /// The classifier's own correspondent and a date it may take: both occur in `answerText` (#1's checks), and
     /// neither is what detection finds there (the date has a cue, `Vertragsbeginn`).
     static let answerName = "Musterstadt Energie AG"
     static let answerText = stadtwerkeLetter.text + "\nIm Auftrag der Musterstadt Energie AG\nVertragsbeginn 14.01.2026"
@@ -340,7 +340,7 @@ struct DetectionClassifyTests {
         #expect(row.correspondentID != known)
     }
 
-    /// Review A B1 of #209: the hinted record renamed by the user in the classification write's window. Detection's
+    /// Review A B1 of pklnx/dokumentum-legacy#209: the hinted record renamed by the user in the classification write's window. Detection's
     /// link is in that write's check (`fill.related` merged), so the write backs off and the rename stays; the next
     /// run resolves the name again (counter-proof: drop the merge, and the write saves over the rename).
     @Test func aHintedCorrespondentRenamedInTheClassificationWindowBacksOff() async throws {

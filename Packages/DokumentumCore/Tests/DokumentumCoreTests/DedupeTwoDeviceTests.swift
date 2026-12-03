@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The dedupe on two devices (#281, part 3d, #364; `sync-repair.md`, "The two-device simulation"): two stores on disk
+/// The dedupe on two devices (#32, part 3d, pklnx/dokumentum-legacy#364; `sync-repair.md`, "The two-device simulation"): two stores on disk
 /// and a simulated cloud between them (`DedupeTwoDeviceFixtures.swift`). H1 to H4 guard the harness against being kind
 /// by mistake; S1 and S1b show two devices that import one folder keep the same row; S2 to S6 and S8 the settle's bound
 /// on two stores; S7, race (d) and N18 the residuals, pinned.
@@ -262,7 +262,7 @@ extension DedupeTwoDeviceTests {
         return try await ArchiveImportFixtures.archive(of: source.container)
     }
 
-    /// S1's schedule for the world's seed: A and B import the folder at day 0, before either receives anything (#381);
+    /// S1's schedule for the world's seed: A and B import the folder at day 0, before either receives anything (pklnx/dokumentum-legacy#381);
     /// by seed each runs or not before its first export; then 6 to 10 seeded steps, each an export of a seeded subset of
     /// one device's records or an import of a seeded subset of its queue in seeded order followed by that device's
     /// runs. Step k is at `stepDay(k)`. Then `rounds` (`nil`: until a round changes nothing, at day 0).
@@ -351,7 +351,7 @@ extension DedupeTwoDeviceTests {
         defer { world.remove() }
         try await Self.s1Play(world, stepDay: { Double($0) / 1_000 }, rounds: nil)
         try Self.s1End(world)
-        // Pass 4 writes in the measured seeds only; `RepairInvariants` reports I5 on some of those writes (#408).
+        // Pass 4 writes in the measured seeds only; `RepairInvariants` reports I5 on some of those writes (pklnx/dokumentum-legacy#408).
         #expect((world.repairWrites > 0) == Self.s1WritingSeeds.contains(seed), "repair writes \(world.repairWrites)")
         let reported = world.runs.flatMap(\.repairViolations).map(\.invariant.rawValue)
         #expect(
@@ -361,10 +361,10 @@ extension DedupeTwoDeviceTests {
     }
 
     /// The S1 seeds in which pass 4 links a blob that arrived before its document to a sibling copy of its `id`
-    /// (measured; #408). Like every pinned seed here, they rest on the standard library's seeded `shuffle(using:)` and
+    /// (measured; pklnx/dokumentum-legacy#408). Like every pinned seed here, they rest on the standard library's seeded `shuffle(using:)` and
     /// `random(in:using:)`, whose algorithms are not promised across toolchains: a new Xcode may move them.
     static let s1WritingSeeds: Set<Int> = [14, 24, 27, 28]
-    /// The writing seeds whose writes `RepairInvariants` reports as I5 (measured; #408).
+    /// The writing seeds whose writes `RepairInvariants` reports as I5 (measured; pklnx/dokumentum-legacy#408).
     static let s1SeedsWithI5: Set<Int> = [14, 24, 28]
 
     /// S1b: the same set-up and steps with the settle (`.importGate`, seven days), step k on day k/2, then daily rounds
@@ -419,7 +419,7 @@ extension DedupeTwoDeviceTests {
     }
 
     /// S2 and S7's schedule. A imported K(i1, t1, m −30) and L(i2, t1, m −30), equal, at day 0; B made X(i1, t2,
-    /// m −0.5) with tag T while offline (it imported the same folder before it synced, #381's residual): X is shown for
+    /// m −0.5) with tag T while offline (it imported the same folder before it synced, pklnx/dokumentum-legacy#381's residual): X is shown for
     /// i1, later than K. A runs at 0.0 (sighting 0.0) and syncs daily 1 to 14; B's exports are held until `heldFor`,
     /// then it exports X and T; B syncs daily from 8.
     static func s2Schedule(heldFor: Double) -> [Step] {
@@ -732,7 +732,7 @@ extension DedupeTwoDeviceTests {
         var until: [String: [String: Date]] = [:]
     }
 
-    /// The mirror's faulted seeds, as measured (#364): 9 of 20. Seeded draws: see `s1WritingSeeds`.
+    /// The mirror's faulted seeds, as measured (pklnx/dokumentum-legacy#364): 9 of 20. Seeded draws: see `s1WritingSeeds`.
     static let s8MirrorFaulted = [1, 2, 5, 7, 9, 14, 15, 17, 19]
 }
 
@@ -904,7 +904,7 @@ extension DedupeTwoDeviceTests {
 // MARK: The import gate, not a clock
 
 extension DedupeTwoDeviceTests {
-    /// The settle counts from the start of a successful import, not from the clock (second review of #407, N1): S2's
+    /// The settle counts from the start of a successful import, not from the clock (second review of pklnx/dokumentum-legacy#407, N1): S2's
     /// rows, A's last import starts at 0.0, then A's imports fail until 9.5 while it runs daily; X reaches the server at
     /// 0.5. No run without a new import releases, and the import of 9.5 brings X, so nothing is deleted.
     /// *Counter-proof:* `DedupeSettle.plan` takes `now` as the import start (A deletes L at day 7).
@@ -936,10 +936,10 @@ extension DedupeTwoDeviceTests {
     }
 }
 
-// MARK: B1, pass 4's wait keeps the kept document's PDF (#408)
+// MARK: B1, pass 4's wait keeps the kept document's PDF (pklnx/dokumentum-legacy#408)
 
 extension DedupeTwoDeviceTests {
-    /// The schedule of the second review of #407, B1 (probe P4). B holds two equal copies Y ≺ Z of one `id`, runs at 0.0
+    /// The schedule of the second review of pklnx/dokumentum-legacy#407, B1 (probe P4). B holds two equal copies Y ≺ Z of one `id`, runs at 0.0
     /// (sighting 0.0), exports everything and syncs daily. A is a new device: its first import (6.0) brings Y without its
     /// file and Z's file without Z, pass 4 links Z's file to Y, and A exports Y. A's second import (6.1) brings Y's file
     /// and Z, so A pairs each with its own file again; with `aExportsWait`, A sends that only from its sync of 7.1 on.
@@ -975,11 +975,11 @@ extension DedupeTwoDeviceTests {
         return steps
     }
 
-    /// B1 with pass 4's wait (#408): A's first import brings Y without its file and Z's file without Z. Pass 4 could link
+    /// B1 with pass 4's wait (pklnx/dokumentum-legacy#408): A's first import brings Y without its file and Z's file without Z. Pass 4 could link
     /// Z's file to Y, but on a store that syncs it waits for the settle; A's second import brings Z with its own file
     /// before the wait ends. So nothing is relinked on either device, B deletes Z at 7.0 with Z's own blobs, and Y keeps
     /// its own PDF on both devices, with A's re-pairing sent before B's release (`aExportsWait: false`, the control of
-    /// #407) or after it (`true`, the schedule that lost the PDF before #408). *Counter-proofs:* without the wait
+    /// pklnx/dokumentum-legacy#407) or after it (`true`, the schedule that lost the PDF before pklnx/dokumentum-legacy#408). *Counter-proofs:* without the wait
     /// (`RepairRun` passes `nil` as `relinkable`) the `true` schedule loses the PDF on both devices (`file == nil`,
     /// `[0, 1, 1]`, D3 on each device's rows); with fix A alone (the link identities in the fingerprint, no wait) B
     /// deletes nothing by day 10.
@@ -1004,7 +1004,7 @@ extension DedupeTwoDeviceTests {
 
     // MARK: Seed 144: an early relink that never reaches the other device
 
-    /// Probe P2 of the plan of #408 (seed 144 of B1's family), written out. B holds Y ≺ Z, settled since 0.0. A's first
+    /// Probe P2 of the plan of pklnx/dokumentum-legacy#408 (seed 144 of B1's family), written out. B holds Y ≺ Z, settled since 0.0. A's first
     /// import (6.0) brings Z with its file and Y's file, text and thumbnail, but not Y and not Z's text and thumbnail; A's
     /// exports wait until 8.1. B releases at 7.0 and deletes Z with its own blobs. A receives that delete at 7.4 (Y still
     /// held). Without the wait A's pass 4 linked Y's text and thumbnail to Z at 6.0, A's cascade then took them with Z,
@@ -1064,7 +1064,7 @@ extension DedupeTwoDeviceTests {
 
     // MARK: A stray blob and an arriving copy
 
-    /// Probe P4 of the plan of #408 (B1 of its review). B holds Y and H of one `id`; at -0.5 B unlinks H's file and
+    /// Probe P4 of the plan of pklnx/dokumentum-legacy#408 (B1 of its review). B holds Y and H of one `id`; at -0.5 B unlinks H's file and
     /// deletes H, so H's file stays as a stray unlinked file of the `id`, with no free document (Y has its file). Both
     /// devices sync daily. At 10.0 A makes a copy Z of the group and exports it without its file, which A sends only from
     /// 12.0 on; B imports Z at 10.3. Z is free from then on, but its own file is on its way: pass 4 must not take the
@@ -1134,7 +1134,7 @@ extension DedupeTwoDeviceTests {
 
     // MARK: A new copy of the same instance
 
-    /// Delta review dB1 of the plan of #408 (its probe `pickChange`). B holds Y (instance 1, token 2) without its file for
+    /// Delta review dB1 of the plan of pklnx/dokumentum-legacy#408 (its probe `pickChange`). B holds Y (instance 1, token 2) without its file for
     /// good, and a stray file of its `id` (H's, H deleted at -0.5): Y is free from B's run at 0.0. At 3.0 A makes W, a
     /// copy of instance 1 with token 1, and exports it without its file, which A sends only from 9.0 on; B imports W at
     /// 3.3, where W becomes the pick of instance 1. The free set still reads `{1}`, but the rows of the `id` changed, so
@@ -1204,7 +1204,7 @@ extension DedupeTwoDeviceTests {
 
     // MARK: B1's family
 
-    /// Probe P1 of the plan of #408, as the probe played it: B holds two equal copies Y ≺ Z, of two `instanceID`s or
+    /// Probe P1 of the plan of pklnx/dokumentum-legacy#408, as the probe played it: B holds two equal copies Y ≺ Z, of two `instanceID`s or
     /// (`sameInstance`) of one with two tokens, settled since 0.0. A is new: at 6.0 it imports a seeded subset in a seeded
     /// order, runs and exports a seeded subset; two to six seeded steps until 6.9 (a device exports a seeded subset, or
     /// imports one and runs); B syncs at 7.0; two to six seeded steps until 7.6; then both sync daily to 25. The counts

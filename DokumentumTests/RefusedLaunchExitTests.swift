@@ -7,7 +7,7 @@
     @testable import Dokumentum
 
     /// A refused launch that nobody can see ends at once, decided at `UIApplication.didFinishLaunchingNotification`
-    /// (#54, PR B, C1). A private `NotificationCenter` and spies: no process ends, no real notification is used. Delivery
+    /// (pklnx/dokumentum-legacy#54, PR B, C1). A private `NotificationCenter` and spies: no process ends, no real notification is used. Delivery
     /// to an observer on the main queue is synchronous when the notification is posted on the main thread, so the checks
     /// follow the post directly. That `init` calls `install`, and `install`'s defaults, are read in review.
     @MainActor

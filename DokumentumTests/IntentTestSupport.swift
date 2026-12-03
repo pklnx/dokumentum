@@ -8,11 +8,11 @@ import UniformTypeIdentifiers
 
 @testable import Dokumentum
 
-/// The App Intents' tests (#13, part 3) run `perform()` through the task-local `IntentServices.override` against an
+/// The App Intents' tests (pklnx/dokumentum-legacy#13, part 3) run `perform()` through the task-local `IntentServices.override` against an
 /// in-memory container: never through Shortcuts, Siri or the system, so nothing is donated or registered.
 @MainActor
 enum IntentTestSupport {
-    /// The fixed moment the intents' importer reads the Trash's retention at (#16, part 1a): 2026-11-15 12:00 UTC. `trash`
+    /// The fixed moment the intents' importer reads the Trash's retention at (pklnx/dokumentum-legacy#16, part 1a): 2026-11-15 12:00 UTC. `trash`
     /// moves documents 10 days before it, so they are in the Trash whatever day the tests run.
     nonisolated static let now = Date(timeIntervalSince1970: 1_794_744_000)
     nonisolated static let trashedAt = now.addingTimeInterval(-10 * 86_400)

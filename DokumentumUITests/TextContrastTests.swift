@@ -2,7 +2,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import XCTest
 
-/// `TextContrast` on synthetic bitmaps (#276): the measurement is taken on the element's own pixels, so content
+/// `TextContrast` on synthetic bitmaps (pklnx/dokumentum-legacy#276): the measurement is taken on the element's own pixels, so content
 /// connected to the frame's edge cannot carry it, and one dark component cannot carry faint text. No app is
 /// launched.
 final class TextContrastTests: XCTestCase {
@@ -71,11 +71,11 @@ final class TextContrastTests: XCTestCase {
     }
 
     private static let light: UInt32 = 0xfcfbfb
-    /// The footer's mutated grey of #276, 3.99:1 on `light`.
+    /// The footer's mutated grey of pklnx/dokumentum-legacy#276, 3.99:1 on `light`.
     private static let faint: UInt32 = 0x7d7d7d
     private static let dark: UInt32 = 0x262626
 
-    /// The sidebar footer of #276: faint text, and the desktop behind the window's rounded corner inside the frame.
+    /// The sidebar footer of pklnx/dokumentum-legacy#276: faint text, and the desktop behind the window's rounded corner inside the frame.
     private func footerWithCornerWedge() -> Canvas {
         var canvas = Canvas(width: 120, height: 42, fill: Self.light)
         canvas.glyphs(12, x: 30, y: 16, Self.faint)
@@ -100,7 +100,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertEqual(contrast.keptComponents, 12)
         XCTAssertEqual(contrast.keptPixels, 12 * 24)
         XCTAssertEqual(contrast.droppedPixels, 21, "the wedge is 21 px in this bitmap")
-        // The whole frame's measure, the one before #276, passed on the wedge.
+        // The whole frame's measure, the one before pklnx/dokumentum-legacy#276, passed on the wedge.
         XCTAssertGreaterThan(contrast.frameRatio, 4.5)
         XCTAssertGreaterThanOrEqual(contrast.framePixelsReachingMinimum, 10)
         XCTAssertEqual(
@@ -108,7 +108,7 @@ final class TextContrastTests: XCTestCase {
             "only 0 px reach 4.5:1, 10 needed")
     }
 
-    /// The constructed case of #193's review: white on a light fill, with the black list around the capsule.
+    /// The constructed case of pklnx/dokumentum-legacy#193's review: white on a light fill, with the black list around the capsule.
     func testACapsulesSurroundIsDroppedAndTheTextIsMeasuredOnTheFill() throws {
         var canvas = Canvas(width: 100, height: 60, fill: 0x000000)
         canvas.fill(x: 10, y: 5, width: 80, height: 50, 0xd9c2ff)
@@ -223,7 +223,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertEqual(contrast.keptPixels, 0)
     }
 
-    /// Content at 1.35:1 is content: the threshold's upper side (#287, 2). Raised to 1.55 the glyphs are background.
+    /// Content at 1.35:1 is content: the threshold's upper side (pklnx/dokumentum-legacy#287, 2). Raised to 1.55 the glyphs are background.
     func testContentJustAboveTheThresholdIsKept() throws {
         var canvas = Canvas(width: 120, height: 42, fill: Self.light)
         canvas.glyphs(12, x: 30, y: 16, 0xdbdbdb)
@@ -236,7 +236,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertEqual(contrast.text, 0xdbdbdb)
     }
 
-    /// Half of the sized components reaching the minimum passes, one less fails (#287, 3): `>=` in the share.
+    /// Half of the sized components reaching the minimum passes, one less fails (pklnx/dokumentum-legacy#287, 3): `>=` in the share.
     func testTheShareBoundaryIsInclusive() throws {
         var canvas = Canvas(width: 120, height: 42, fill: Self.light)
         canvas.glyphs(6, x: 4, y: 4, Self.dark)
@@ -257,7 +257,7 @@ final class TextContrastTests: XCTestCase {
     }
 
     /// With every kept component under 4 px the majority rule has no voter and passes; the ratio and the pixel
-    /// count still apply (#287, 4).
+    /// count still apply (pklnx/dokumentum-legacy#287, 4).
     func testWithNoSizedComponentTheMajorityRulePassesVacuously() throws {
         var canvas = Canvas(width: 120, height: 42, fill: Self.light)
         for index in 0..<12 {
@@ -275,7 +275,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertNotNil(try XCTUnwrap(faint.contrast()).failure(minimum: 4.5, minimumPixels: 10, minimumShare: 0.5))
     }
 
-    /// The false pass of #287, 1: faint text joined to the frame's edge is dropped, and a dark inner icon passes the
+    /// The false pass of pklnx/dokumentum-legacy#287, 1: faint text joined to the frame's edge is dropped, and a dark inner icon passes the
     /// ratio, the count and the share (1 of 1). The dropped share flags it; a surround does not count.
     func testFaintTextJoinedToTheEdgeBesideADarkIconFailsOnTheDroppedShare() throws {
         var canvas = Canvas(width: 120, height: 42, fill: Self.light)
@@ -304,7 +304,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertEqual(capsuleContrast.droppedShare, 0)
 
         let wedge = try XCTUnwrap(footerWithCornerWedge().contrast())
-        // The wedge is strong (5.4 to 12.8:1), so it is not faint text joined to the edge (#356).
+        // The wedge is strong (5.4 to 12.8:1), so it is not faint text joined to the edge (pklnx/dokumentum-legacy#356).
         XCTAssertEqual(wedge.droppedPixels, 21)
         XCTAssertEqual(wedge.droppedStrongPixels, 21)
         XCTAssertEqual(wedge.droppedSmallPixels, 0)
@@ -312,13 +312,13 @@ final class TextContrastTests: XCTestCase {
     }
 
     /// `assertTextContrast` passes its default to every call site that does not name a share: a pin, because the
-    /// tests below hand 0.5 in explicitly (#287, review N4).
+    /// tests below hand 0.5 in explicitly (pklnx/dokumentum-legacy#287, review N4).
     func testTheDefaultMaximumDroppedShareIsAHalf() {
         XCTAssertEqual(TextContrast.defaultMaximumDroppedShare, 0.5)
         XCTAssertEqual(TextContrast.bulkFraction, 0.1)
     }
 
-    /// A dropped share of exactly 0.5 passes, one pixel more fails: `>` in the share (#287, review N4).
+    /// A dropped share of exactly 0.5 passes, one pixel more fails: `>` in the share (pklnx/dokumentum-legacy#287, review N4).
     func testTheDroppedShareBoundaryIsInclusive() throws {
         // A dark 12 × 12 block clear of the edge (144 px kept) and a faint one of the same size on the right edge.
         func canvas(extraDroppedPixels: Int) -> Canvas {
@@ -349,7 +349,7 @@ final class TextContrastTests: XCTestCase {
     }
 
     /// A dropped component of exactly a tenth of the frame still counts; one pixel more is bulk and never counts
-    /// (#287, review N3 and N4).
+    /// (pklnx/dokumentum-legacy#287, review N3 and N4).
     func testADroppedComponentOfExactlyATenthOfTheFrameCounts() throws {
         func canvas(extraPixel: Bool) -> Canvas {
             var canvas = Canvas(width: 100, height: 100, fill: Self.light)
@@ -380,7 +380,7 @@ final class TextContrastTests: XCTestCase {
                 maximumDroppedShare: TextContrast.defaultMaximumDroppedShare))
     }
 
-    /// An empty frame is never under the bar; a frame above its bottom edge is (#287, N2).
+    /// An empty frame is never under the bar; a frame above its bottom edge is (pklnx/dokumentum-legacy#287, N2).
     func testAnEmptyFrameIsNotUnderTheNavigationBar() {
         typealias Accepted = UITestApp.AcceptedAuditIssue
         XCTAssertFalse(Accepted.isUnderBar(.zero, barBottom: 100))
@@ -390,7 +390,7 @@ final class TextContrastTests: XCTestCase {
     }
 
     /// Where the English audit leaves the settings' "Reminders" footnote: its top 150.33 under a bar that ends at
-    /// 132 (#287, B1: measured on iPhone 18 Pro, iOS 27.0). The margin is 24 pt and holds up to, not including, it.
+    /// 132 (pklnx/dokumentum-legacy#287, B1: measured on iPhone 18 Pro, iOS 27.0). The margin is 24 pt and holds up to, not including, it.
     func testTheFootnoteWhereTheAuditLeavesItIsUnderTheBar() {
         typealias Accepted = UITestApp.AcceptedAuditIssue
         XCTAssertEqual(Accepted.underBarMargin, 24)
@@ -402,7 +402,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertFalse(Accepted.isUnderBar(justOutside, barBottom: 132))
     }
 
-    /// The sheet's own bar, not the lowest bottom edge of all (#287, N1).
+    /// The sheet's own bar, not the lowest bottom edge of all (pklnx/dokumentum-legacy#287, N1).
     @MainActor
     func testTheFrontBarIsTheSheetsOwn() {
         let library = (frame: CGRect(x: 0, y: 0, width: 400, height: 140), hittable: false)
@@ -422,7 +422,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertEqual(UITestApp.frontBarBottom([(frame: .zero, hittable: true)]), 0, "an empty frame is no bar")
     }
 
-    /// The scope of `auditAccessibility(scope:)` (#280): an issue on another section's element of the app does not
+    /// The scope of `auditAccessibility(scope:)` (pklnx/dokumentum-legacy#280): an issue on another section's element of the app does not
     /// fail the export's audit, which at the end of the iPhone's settings also reports the "Reminders" rows. The
     /// audit's own runs could not show it (with the filter off, two runs still passed: the issues are not reported
     /// in every run), so the filter is pinned here. Counter-proof: make `auditCoverage` ignore `scope` → the
@@ -474,7 +474,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertEqual(fromPNG.framePixelsReachingMinimum, fromPixels.framePixelsReachingMinimum)
     }
 
-    // MARK: Strong dropped text and the band (#356)
+    // MARK: Strong dropped text and the band (pklnx/dokumentum-legacy#356)
 
     /// The failure `assertTextContrast` reports with the default share.
     private func failure(_ contrast: TextContrast) -> String? {
@@ -499,7 +499,7 @@ final class TextContrastTests: XCTestCase {
     }
 
     /// (a) Strong text joined to the edge is not faint: the group is dropped but does not count, in light on dark
-    /// and dark on light. Before #356 its share was above 0.5 and failed.
+    /// and dark on light. Before pklnx/dokumentum-legacy#356 its share was above 0.5 and failed.
     func testStrongGlyphsOnTheLeftAndTopEdgeHaveNoDroppedShare() throws {
         for (background, text) in [(Self.dark, Self.light), (Self.light, Self.dark)] {
             let contrast = try XCTUnwrap(tightFrame(background: background, text: text).contrast())

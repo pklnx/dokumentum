@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// R1 (#54 item 11, part 3; plan §2, B4): the release gate over observation sequences, by the order of observation only.
+/// R1 (pklnx/dokumentum-legacy#54 item 11, part 3; plan §2, B4): the release gate over observation sequences, by the order of observation only.
 struct FallbackReleaseGateTests {
     typealias Gate = FallbackReleaseGate
     typealias O = FallbackReleaseGate.Observation
@@ -109,7 +109,7 @@ struct FallbackReleaseGateTests {
                 [Self.start(1, 2, store: "OTHER"), Self.end(1, 3, store: "OTHER")], firstExport: Self.earlier)
                 == .waitForExport)
         // A failed end closes its start: a later successful end of the same identifier counts for nothing (N2 of the
-        // second review of #438).
+        // second review of pklnx/dokumentum-legacy#438).
         #expect(
             Self.decide([Self.written(1), Self.start(1, 2), Self.end(1, 3, ok: false), Self.end(1, 4)])
                 == .waitForExport)
@@ -124,7 +124,7 @@ struct FallbackReleaseGateTests {
                 == .waitForExport)
     }
 
-    /// The amendment for N2 of the review of #438: both exports under one iCloud account. No current account (none yet,
+    /// The amendment for N2 of the review of pklnx/dokumentum-legacy#438: both exports under one iCloud account. No current account (none yet,
     /// or not available): wait. A mark of another account, or one without an account (written before the amendment):
     /// start over. An export observed before the process saw the account change does not count. A local archive needs
     /// no account. Counter-proofs: ignore the mark's account; treat an unknown account as any; ignore `accountChanged`.

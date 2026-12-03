@@ -5,7 +5,7 @@ import SwiftUI
     import UIKit
 #endif
 
-/// The settings' "Reminders" section (#12, part 3; plan §7; maintainer decisions Q3–Q5), after "Matching": the switch,
+/// The settings' "Reminders" section (pklnx/dokumentum-legacy#12, part 3; plan §7; maintainer decisions Q3–Q5), after "Matching": the switch,
 /// the lead time and the time of day (this device's, never synced), the permission's status with "Allow
 /// Notifications" or, when it was refused, a button to the system's settings (both only while reminders are on), and
 /// what a reminder shows (the footnote names "Show Previews"). As the other sections: the texts below it in the footer on the Mac and in a row without a
@@ -37,7 +37,7 @@ struct ReminderSettingsSection: View {
             }
             .disabled(!settings.isOn)
             .accessibilityIdentifier(AccessibilityID.settingsRemindersTime(settings.minuteOfDay))
-            // The status and its button only while reminders are on (maintainer decision on review B N4 of #222).
+            // The status and its button only while reminders are on (maintainer decision on review B N4 of pklnx/dokumentum-legacy#222).
             if reminders.showsPermissionStatus {
                 statusLine
             }

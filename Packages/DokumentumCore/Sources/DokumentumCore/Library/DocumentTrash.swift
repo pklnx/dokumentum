@@ -2,13 +2,13 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The trash (plan of #3, part 4): moves documents into it, restores them, and empties it. With the automatic purge
-/// (`TrashPurger`, #16 part 1b) **the only code outside DEBUG tools that deletes a `Document`.**
+/// The trash (plan of pklnx/dokumentum-legacy#3, part 4): moves documents into it, restores them, and empties it. With the automatic purge
+/// (`TrashPurger`, pklnx/dokumentum-legacy#16 part 1b) **the only code outside DEBUG tools that deletes a `Document`.**
 ///
 /// - **Move and restore** set or clear `deletedAt` and call `touch()`; every other field stays as it was, the
 ///   inbox flag included, so a restored document comes back where it was. One save per call, none if nothing
 ///   changed. They work in the main context, so the library's read sees them at once.
-/// - **Copies** (#339, #281): a document can have copies, rows that share its `instanceID`. Move and restore set
+/// - **Copies** (pklnx/dokumentum-legacy#339, #32): a document can have copies, rows that share its `instanceID`. Move and restore set
 ///   `deletedAt` on every copy they set it on (the filters: live for a move, trashed and not expired for a restore),
 ///   but call `touch` **only on the pick**, chosen among **all** copies before any filter, and only if the pick is
 ///   among the rows that change. Touching every copy would give them one `modifiedAt` and leave the token to decide,
@@ -16,20 +16,20 @@ import SwiftData
 ///   `instanceID` is still returned, because rows changed and the undo notice needs it. **Mixed trash:** a trashed
 ///   pick hides a live copy; when the purge or Empty Trash deletes the pick, the live copy is the pick and the
 ///   document is back in the library (the maintainer's decision, 2026-11-21; nothing is lost).
-/// - **Retention** (#16, part 1a; `TrashRetention`): a trashed document leaves the Trash on the local day
+/// - **Retention** (pklnx/dokumentum-legacy#16, part 1a; `TrashRetention`): a trashed document leaves the Trash on the local day
 ///   `day(deletedAt) + 30`. **Restore refuses it from that day on**, for every caller, so no device on this build
-///   brings back a document that the purge (part 1b, #237) may delete: on day 37 at the earliest, only on a device
+///   brings back a document that the purge (part 1b, pklnx/dokumentum-legacy#237) may delete: on day 37 at the earliest, only on a device
 ///   whose purge can run, and on a CloudKit store only after a later import (`TrashPurger`). Until then an expired
 ///   document stays in the store, unseen.
 /// - **Empty Trash** takes the set of `instanceID`s the confirmation showed. Right before deleting, it reads
 ///   them again from the store, in a context of its own, and deletes only those that are still in the trash: a
 ///   document restored meanwhile (on this device, or on another one and imported since) stays, and so does one
 ///   trashed after the confirmation was shown. The delete runs in a second fresh context, as the purge's does
-///   (`TrashPurge`, #247). One save.
+///   (`TrashPurge`, pklnx/dokumentum-legacy#247). One save.
 /// - **What goes with a document:** its linked `DocumentFile`, `DocumentThumbnail` and `DocumentText`, by the
 ///   model's cascade. Tags, correspondents and types stay. A file, thumbnail or text that is not linked to its
 ///   document at that moment (still arriving by sync) is not deleted: it stays as an orphan the repair counts,
-///   until #32 (plan of #3, T7).
+///   until #4 (plan of pklnx/dokumentum-legacy#3, T7).
 @MainActor
 public struct DocumentTrash {
     public let context: ModelContext
@@ -38,7 +38,7 @@ public struct DocumentTrash {
     private let moment: @MainActor () -> TrashRetention.Moment
     private let hooks: Hooks
 
-    /// Test seams for Empty Trash (#247); empty in the app. Each runs synchronously inside `emptyTrash`.
+    /// Test seams for Empty Trash (pklnx/dokumentum-legacy#247); empty in the app. Each runs synchronously inside `emptyTrash`.
     public struct Hooks {
         /// After the read, before the delete context fetches the documents, with those documents.
         public var beforeDeleteFetch: (@MainActor ([PersistentIdentifier]) -> Void)?
@@ -130,7 +130,7 @@ public struct DocumentTrash {
     /// fetch did see another context's saved restore in tests; the own context keeps the check independent of
     /// that, e.g. of when a CloudKit import is merged.)
     ///
-    /// **The delete runs in a second fresh context** (#247, the pattern of `TrashPurge`, #246): it fetches each
+    /// **The delete runs in a second fresh context** (pklnx/dokumentum-legacy#247, the pattern of `TrashPurge`, pklnx/dokumentum-legacy#246): it fetches each
     /// document the read found by its `persistentModelID`, with its file, thumbnail and text rows loaded, checks
     /// once more that it is still in the trash, deletes and saves once, in one synchronous step with nothing
     /// awaited. When another save deletes the same document and its blobs inside that step (the other device's

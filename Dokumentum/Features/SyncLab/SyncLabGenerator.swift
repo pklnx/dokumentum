@@ -5,7 +5,7 @@
     import Foundation
     import UniformTypeIdentifiers
 
-    /// The Sync lab's synthetic documents (plan of #31, Approach 3, "Create"). Nothing is read from disk, and nothing
+    /// The Sync lab's synthetic documents (plan of pklnx/dokumentum-legacy#31, Approach 3, "Create"). Nothing is read from disk, and nothing
     /// is a real document. Every document carries a fresh random line, so the importer's duplicate check never matches
     /// two of them, and a fresh unique word (`syncw` plus 6 letters) that search can find.
     ///
@@ -48,7 +48,7 @@
         /// The lines of page `index` (from 0) of a lab document with `word`: every page has the word and a random
         /// line. With `letter`, page 1 reads like a letter (sender, date, amount) for the classification cases M1/M2;
         /// without it, no page gives the classifier a correspondent, a type or a date to suggest (review A, B3 of
-        /// PR #155).
+        /// PR pklnx/dokumentum-legacy#155).
         static func lines(word: String, page index: Int, letter: Bool = false) -> [String] {
             let random = "Zufall \(UUID().uuidString)"
             if index == 0, letter {

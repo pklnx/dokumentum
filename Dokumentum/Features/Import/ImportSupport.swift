@@ -5,7 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Everything one library window needs to import: the files picker (the "+" menu and ⌘O open it), the Photos
-/// picker (the "+" menu) and the cleanup of the picked photos (#5, part 3), the document camera (the "+" menu,
+/// picker (the "+" menu) and the cleanup of the picked photos (pklnx/dokumentum-legacy#5, part 3), the document camera (the "+" menu,
 /// iPhone), dropping files onto the window (Mac), and the notice. Applied once, on the window's root.
 struct ImportSupport: ViewModifier {
     @Bindable var controller: ImportController
@@ -14,7 +14,7 @@ struct ImportSupport: ViewModifier {
     /// The photos just picked, in selection order; emptied as soon as they are handed to the controller.
     @State private var pickedPhotos: [PhotosPickerItem] = []
     #if os(macOS)
-        /// The window's export, to hold the cleanup back while the export's sheet is on screen (#350).
+        /// The window's export, to hold the cleanup back while the export's sheet is on screen (pklnx/dokumentum-legacy#350).
         @Environment(\.archiveExportWindow) private var exportWindow
     #endif
     #if os(iOS)
@@ -64,14 +64,14 @@ struct ImportSupport: ViewModifier {
                 .interactiveDismissDisabled()
             }
             // A window closed while its sheet animated out after Save: its pages are still imported (a review
-            // of #133, finding 3). The task keeps the controller until then.
+            // of pklnx/dokumentum-legacy#133, finding 3). The task keeps the controller until then.
             .onDisappear { [controller] in Task { await controller.importSavedCleanup() } }
             #if os(macOS)
                 .dropDestination(for: ImportedFile.self) { files, _ in
                     Task { await controller.importDropped(files) }
                 }
             #else
-                // The document camera (#5, part 2). The app closes it in each of its three ends (VisionKit leaves
+                // The document camera (pklnx/dokumentum-legacy#5, part 2). The app closes it in each of its three ends (VisionKit leaves
                 // that to the app); a finished scan is encoded and imported after it closed.
                 .fullScreenCover(isPresented: $controller.isScanning) {
                     DocumentScannerView(
@@ -150,7 +150,7 @@ struct ImportSupport: ViewModifier {
 
     /// The cleanup's sheet binding. On the Mac the cleanup sits between the inspector and the export's modifier, so it
     /// would take the place of the window's export sheet, and the export sheet's `onDismiss` would clear a shown
-    /// result for the whole app (#350). While the export's sheet is on screen the getter returns `nil`: the cleanup
+    /// result for the whole app (pklnx/dokumentum-legacy#350). While the export's sheet is on screen the getter returns `nil`: the cleanup
     /// waits, `controller.cleanup` stays set, and it shows once the export's sheet is gone. The getter reads the flag
     /// live, and SwiftUI reads it again when the flag changes. The setter stays as it is: SwiftUI does not write `nil`
     /// through it for a held cleanup (measured), and only Cancel and Save close the cleanup. The flag is false while the

@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Re-import after the dedupe (body test 13 of #337; #281, part 3b, #362; fixed by #381). An archive holds two documents
+/// Re-import after the dedupe (body test 13 of #38; #32, part 3b, pklnx/dokumentum-legacy#362; fixed by pklnx/dokumentum-legacy#381). An archive holds two documents
 /// of one `id` with different `instanceID`s (an export of a store that held both). After an import and the dedupe, a
 /// second import skips both: the keeper's `instanceID` is present, and the deleted loser is another copy of an `id` the
 /// store holds (`ArchiveImportPlan.Unit.anotherCopy`), listed with the present ones, also when it differs from the
@@ -132,8 +132,8 @@ struct DedupeReimportTests {
         #expect(report.anotherCopies == 1 && report.imported == 0)
     }
 
-    /// T2 in the store layer, the Trash side (#391): the store holds two rows of instance 3, one `instanceID` of the
-    /// `id`, the newer one the pick (#339) and trashed, the older one live. The trash state of the `id` is read from the
+    /// T2 in the store layer, the Trash side (pklnx/dokumentum-legacy#391): the store holds two rows of instance 3, one `instanceID` of the
+    /// `id`, the newer one the pick (pklnx/dokumentum-legacy#339) and trashed, the older one live. The trash state of the `id` is read from the
     /// picks, one entry per `instanceID` (`DocumentCopies`), not from every row: the copy the list shows is trashed, so
     /// the archive's live L is listed under "In the Trash here". The live M2 is written before the pick M, so the store's
     /// first row of the `instanceID` is not the pick: a rule that took the first row in fetch order would fail here.
@@ -170,7 +170,7 @@ struct DedupeReimportTests {
     }
 
     /// T6, a regression guard: once the purge removed every row of the `id`, the archive restores both copies (P5).
-    /// Removing the grouping of #381 fails it: decided and saved one member at a time, the second member would meet the
+    /// Removing the grouping of pklnx/dokumentum-legacy#381 fails it: decided and saved one member at a time, the second member would meet the
     /// first one's saved row of the `id` and stay out.
     @Test func afterAPurgeOfEveryRowBothAreRestored() async throws {
         let folder = try await Self.archive([Self.keeper, Self.loser])

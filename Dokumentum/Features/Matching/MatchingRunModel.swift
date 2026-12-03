@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// "Apply Matching Rules to All Documents…" in the settings (plan of #10, §9; maintainer's P3): the confirmation, the
+/// "Apply Matching Rules to All Documents…" in the settings (plan of pklnx/dokumentum-legacy#10, §9; maintainer's P3): the confirmation, the
 /// run with its progress and Cancel, and the result. The app holds one, so the Mac's Settings window and the iPhone's
 /// settings sheet show the same run; `MatchingRun` itself runs one at a time per instance.
 ///

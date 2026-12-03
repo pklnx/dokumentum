@@ -6,7 +6,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The light list query (#2, DW4): the rows the list shows, and nothing large.
+/// The light list query (pklnx/dokumentum-legacy#2, DW4): the rows the list shows, and nothing large.
 @MainActor
 struct DocumentListQueryTests {
     private static let day: TimeInterval = 86_400
@@ -33,8 +33,8 @@ struct DocumentListQueryTests {
         for forbidden in ["extractedText", "text", "pdfData", "imageData", "file", "thumbnail"] {
             #expect(!labels.contains(forbidden), "\(forbidden)")
         }
-        // 17, the deadline and the dismissed day of #12, the notes of #14 (plain values, capped by `NoteLimits`), the
-        // favorite flag and the archive serial number of #14's part 3, and the copy-order token of #344.
+        // 17, the deadline and the dismissed day of pklnx/dokumentum-legacy#12, the notes of pklnx/dokumentum-legacy#14 (plain values, capped by `NoteLimits`), the
+        // favorite flag and the archive serial number of pklnx/dokumentum-legacy#14's part 3, and the copy-order token of pklnx/dokumentum-legacy#344.
         #expect(labels.count == 22)
     }
 
@@ -62,7 +62,7 @@ struct DocumentListQueryTests {
         inbox.originalFileName = "strom.pdf"
         inbox.source = .scan
         inbox.processingState = .done
-        // A deadline with a later build's suffix (#12, part 2a): the row reads the day by the read rule.
+        // A deadline with a later build's suffix (pklnx/dokumentum-legacy#12, part 2a): the row reads the day by the read rule.
         (inbox.deadlineDay, inbox.deadlineLabel, inbox.deadlineSetAt) = ("2026-11-27T14:00", "Pay", Self.base)
         inbox.deadlineDismissedDay = "2026-11-20"
         let filed = Document(title: "Vertrag", createdAt: Self.base)

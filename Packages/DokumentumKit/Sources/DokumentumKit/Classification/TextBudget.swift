@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which part of a document's text the model gets (plan of #8, Approach 3, T8): the head, at most
+/// Which part of a document's text the model gets (plan of #1, Approach 3, T8): the head, at most
 /// `ClassificationLimits.textTokens` tokens and never more than the context leaves.
 ///
 /// The text is first cut by bytes (`ClassificationLimits.bytesPerToken`), at the last line break within the cut

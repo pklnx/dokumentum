@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The fifth synced schema (5.0.0): V4 with the copy-order token `tiebreaker` (#281, part 1a, #335). It adds one
+/// The fifth synced schema (5.0.0): V4 with the copy-order token `tiebreaker` (#32, part 1a, pklnx/dokumentum-legacy#335). It adds one
 /// field, `tiebreaker` (`UUID?`), to `Document`, `Tag`, `Correspondent`, `DocumentType` and `SavedView`; nothing
 /// else changes. The blob models (`DocumentFile`, `DocumentThumbnail`, `DocumentText`) get none: they are never
 /// compared, and a blob follows its document. `DokumentumMigrationPlan` reaches it from V4 by one lightweight stage,
@@ -33,17 +33,17 @@ public enum DokumentumSchemaV5: VersionedSchema {
 
     /// One archived document: its metadata only. The PDF, the thumbnail and the extracted text are records of
     /// their own (`file`, `thumbnail`, `text`), so a list never loads them: SwiftData on 27 reads every column
-    /// of a fetched entity and ignores `propertiesToFetch` (measured on #29), so a large field here would load
+    /// of a fetched entity and ignores `propertiesToFetch` (measured on pklnx/dokumentum-legacy#29), so a large field here would load
     /// with every list.
     @Model
     public final class Document {
-        /// Not unique (CloudKit). Duplicates by `id` are counted by the repair, not merged, until the dedupe of #281.
+        /// Not unique (CloudKit). Duplicates by `id` are counted by the repair, not merged, until the dedupe of #32.
         public var id: UUID = UUID()
         public var instanceID: UUID = UUID()
         public var title: String = ""
         public var createdAt: Date = Date()
         /// Touched (`touch()`) by every user edit, trash and restore of the shown copy, and repair change. Whole
-        /// milliseconds (#339); `init` gives it, `createdAt` and `documentDate` one value.
+        /// milliseconds (pklnx/dokumentum-legacy#339); `init` gives it, `createdAt` and `documentDate` one value.
         public var modifiedAt: Date = Date()
         public var documentDate: Date = Date()
         public var isInbox: Bool = true
@@ -64,31 +64,31 @@ public enum DokumentumSchemaV5: VersionedSchema {
         public var sourceRaw: String = "file"
         /// Set while the document is in the trash (step 2).
         public var deletedAt: Date?
-        /// The deadline's day (#12) as ISO 8601 `yyyy-MM-dd`; `""` is no deadline. Read it through `deadline`, which
+        /// The deadline's day (pklnx/dokumentum-legacy#12) as ISO 8601 `yyyy-MM-dd`; `""` is no deadline. Read it through `deadline`, which
         /// reads only the first ten characters (a later build may append a time) and never writes back a value it
         /// cannot read. A calendar day, not a `Date`: it has no time zone.
         public var deadlineDay: String = ""
         /// The deadline's optional short text ("Pay").
         public var deadlineLabel: String = ""
-        /// When a user last set the day (#12, §3): a reminder never fires at the moment of entry.
+        /// When a user last set the day (pklnx/dokumentum-legacy#12, §3): a reminder never fires at the moment of entry.
         public var deadlineSetAt: Date?
         /// When the deadline was marked done; `nil` while it is open.
         public var deadlineDoneAt: Date?
         /// Due-date suggestions are dismissed up to this day (`yyyy-MM-dd`, the read rule of `deadlineDay`); `""` is
         /// none. Read it through `dismissedSuggestionDay`.
         public var deadlineDismissedDay: String = ""
-        /// The user's notes (#14), as Markdown typed by hand; `""` is none. Capped by `NoteLimits` (10,000 characters
+        /// The user's notes (pklnx/dokumentum-legacy#14), as Markdown typed by hand; `""` is none. Capped by `NoteLimits` (10,000 characters
         /// and 20,000 UTF-8 bytes) when it is saved; a longer stored value (another build) is shown as it is and
         /// never cut or written back. The one capped text field of `Document`: every list read loads it (DW4), so its
-        /// cost is measured (gate G1 of #14's plan, `ListQueryNotesMeasurement`).
+        /// cost is measured (gate G1 of pklnx/dokumentum-legacy#14's plan, `ListQueryNotesMeasurement`).
         public var notes: String = ""
-        /// Marked as a favorite (#14).
+        /// Marked as a favorite (pklnx/dokumentum-legacy#14).
         public var isFavorite: Bool = false
-        /// The archive serial number (#14); `0` is none. Read it through `serialNumber`: a value outside
+        /// The archive serial number (pklnx/dokumentum-legacy#14); `0` is none. Read it through `serialNumber`: a value outside
         /// `SerialNumber.range` reads as none, and reading never writes it back. Not unique in the store (CloudKit
         /// allows no constraint): a number used twice after sync is shown, never rewritten.
         public var archiveSerialNumber: Int = 0
-        /// The copy-order token (#335): see the type's comment. Assigned in `init`, never set again; `nil` for a row
+        /// The copy-order token (pklnx/dokumentum-legacy#335): see the type's comment. Assigned in `init`, never set again; `nil` for a row
         /// of V4.
         public var tiebreaker: UUID?
 
@@ -107,7 +107,7 @@ public enum DokumentumSchemaV5: VersionedSchema {
         @Relationship(deleteRule: .cascade, inverse: \DocumentText.document)
         public var text: DocumentText?
 
-        /// **Rounds once** (#339): `createdAt`, `modifiedAt` and `documentDate` all get the one whole-millisecond
+        /// **Rounds once** (pklnx/dokumentum-legacy#339): `createdAt`, `modifiedAt` and `documentDate` all get the one whole-millisecond
         /// value `CopyDates.wholeMilliseconds(createdAt)` (at or just above the millisecond, so it survives any
         /// rounding of the CloudKit mirroring). Equal values travel equally, so the exact `modifiedAt == createdAt`
         /// of "never edited" (`ClassificationFields`, `MetadataFill`) holds on every device. A caller that wants a
@@ -200,11 +200,11 @@ public enum DokumentumSchemaV5: VersionedSchema {
         public var colorHex: String = "#3B82F6"
         public var createdAt: Date = Date()
         /// Set when the repair merged this tag into another (that tag's `id`): a hidden tombstone, never
-        /// deleted in #2. Only the repair's revive rule clears it.
+        /// deleted in pklnx/dokumentum-legacy#2. Only the repair's revive rule clears it.
         public var mergedIntoID: UUID?
         /// When it became a tombstone.
         public var mergedAt: Date?
-        /// Frozen enum `MatchMode` of this record's matching rule (#10); `""` is no rule. Read and write it
+        /// Frozen enum `MatchMode` of this record's matching rule (pklnx/dokumentum-legacy#10); `""` is no rule. Read and write it
         /// through `matchMode`.
         public var matchModeRaw: String = ""
         /// The rule's words, phrase or regular expression, as the user typed it.
@@ -281,7 +281,7 @@ public enum DokumentumSchemaV5: VersionedSchema {
         }
     }
 
-    /// A saved search (#15): its criteria as versioned JSON in `filter`, read through `SavedViewFilter(storedValue:)`,
+    /// A saved search (pklnx/dokumentum-legacy#15): its criteria as versioned JSON in `filter`, read through `SavedViewFilter(storedValue:)`,
     /// and its place in the sidebar. No relationships: the criteria name tags, correspondents and types by
     /// `instanceID` inside `filter`, so a deleted one is handled on read. A rename or a move writes only `name` or
     /// `sortOrder`, so a filter set by a newer build stays byte for byte.

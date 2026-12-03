@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-// The counter-proofs of `RealML.swift` (#428), all with stubs — no real ML runs here:
+// The counter-proofs of `RealML.swift` (pklnx/dokumentum-legacy#428), all with stubs — no real ML runs here:
 //
 // - The lane holds one case at a time: a case queued behind an active one does not enter until the active case
 //   ended, and a cancelled queued case gives the lane back instead of wedging it.

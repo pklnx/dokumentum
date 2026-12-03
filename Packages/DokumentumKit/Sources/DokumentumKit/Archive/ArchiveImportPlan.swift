@@ -1,13 +1,13 @@
 import Foundation
 
-/// The decisions of the backup import (#268, part 1), pure: what happens to each record of an archive folder
+/// The decisions of the backup import (pklnx/dokumentum-legacy#268, part 1), pure: what happens to each record of an archive folder
 /// (`ArchiveFolder`) in a store that holds the given records. The store layer (DokumentumCore `ArchiveImporter`) reads
 /// the snapshots, asks here, and inserts; it asks again in the same synchronous step as each save, because sync can
 /// change the store between the summary and the write.
 ///
 /// **Restore = insert what is missing; never change a field of an existing record.**
-/// - **Presence is by `instanceID`, and for documents also by `id`** (#381). An archive document whose `id` the store
-///   holds under another `instanceID` is a copy of a document the store has (#281's model): skipped and listed, also
+/// - **Presence is by `instanceID`, and for documents also by `id`** (pklnx/dokumentum-legacy#381). An archive document whose `id` the store
+///   holds under another `instanceID` is a copy of a document the store has (#32's model): skipped and listed, also
 ///   when its values differ (maintainer decision of 2026-11-22), so a re-import never brings back a copy the dedupe
 ///   deleted. Tags, correspondents, document types and saved views stay by `instanceID` only (the dedupe never deletes
 ///   them).
@@ -162,7 +162,7 @@ public enum ArchiveImportPlan {
         /// Present, in the Trash here, while the archive's document is not trashed: skipped, with a count of its own.
         case presentInTrash
         /// The store has no document with this `instanceID` but one with this `id`: another copy of the same document
-        /// (#381). Skipped, also when it differs, and listed with `present`.
+        /// (pklnx/dokumentum-legacy#381). Skipped, also when it differs, and listed with `present`.
         case anotherCopy
         /// `anotherCopy`, while every entry of the `id` is in the Trash here and the archive's document is not
         /// trashed: listed with `presentInTrash`.
@@ -196,7 +196,7 @@ public enum ArchiveImportPlan {
     /// One archive document in import order, with whether it is the first of its `instanceID`.
     public typealias OrderedDocument = (document: ArchiveFolder.Document, isFirst: Bool)
 
-    /// The archive's documents in the order they are imported, as groups of one `id` (#381).
+    /// The archive's documents in the order they are imported, as groups of one `id` (pklnx/dokumentum-legacy#381).
     ///
     /// - **The plain order** is oldest first: `createdAt`, then `instanceID`, then the folder's path. `isFirst` is set
     ///   on it: of two folders with one `instanceID`, the older one counts and the other is a duplicate, even when
@@ -365,7 +365,7 @@ private struct MetadataResolver {
 
         // A tombstone whose chain ends at a mapped record is decided by its chain alone, before its parent is looked
         // at: it is not inserted, so its parent does not matter, and a parent cycle is never entered through it. Its
-        // children are then decided under the record the chain ends at, by the same-name rule, in either order (#289).
+        // children are then decided under the record the chain ends at, by the same-name rule, in either order (pklnx/dokumentum-legacy#289).
         if !record.isLive, case .live(let end)? = chainEnds[record.instanceID], let live = archiveByInstance[end],
             !visiting.contains(end)
         {
@@ -419,7 +419,7 @@ private struct MetadataResolver {
 
 // MARK: - Integrity
 
-/// The checks of an archive folder before the import (#268, part 1). Pure: the store layer reads the files and
+/// The checks of an archive folder before the import (pklnx/dokumentum-legacy#268, part 1). Pure: the store layer reads the files and
 /// hashes them.
 public enum ArchiveIntegrity {
     /// Why a folder is not imported at all.
@@ -586,7 +586,7 @@ public struct ArchiveImportDamage: Hashable, Sendable {
     }
 }
 
-/// What an import of a folder would do, for the user to confirm (#268, part 1): counted from the folder and the store
+/// What an import of a folder would do, for the user to confirm (pklnx/dokumentum-legacy#268, part 1): counted from the folder and the store
 /// as the check read them. The write decides again, so its result can differ when sync changed the store meanwhile.
 public struct ArchiveImportSummary: Sendable, Equatable {
     /// Documents that would be inserted.

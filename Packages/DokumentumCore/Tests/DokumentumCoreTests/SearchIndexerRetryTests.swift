@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// A failed read of text rows does not lose the change with the history token (#132, N-c): the rows go into a
+/// A failed read of text rows does not lose the change with the history token (pklnx/dokumentum-legacy#132, N-c): the rows go into a
 /// retry set and are read again with the next history read, a failing group is read again id by id, the build's
 /// failed groups are read again in its step 4, and a failed read of relinked texts is retried the same way. The
 /// reads fail through the `readTexts` and `readLinkedTexts` hooks.

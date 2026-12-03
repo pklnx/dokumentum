@@ -7,7 +7,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-// The classification tests' tools (#8, part 1): a stub classifier, documents waiting for classification with a
+// The classification tests' tools (#1, part 1): a stub classifier, documents waiting for classification with a
 // text, and a queue with the stub. The model never runs in these tests.
 
 /// A synthetic bill (the plan's P-b), long enough for the model (50 non-whitespace characters).

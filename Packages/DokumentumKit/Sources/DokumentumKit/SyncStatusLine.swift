@@ -1,6 +1,6 @@
 import Foundation
 
-/// The one line the sidebar footer shows for a CloudKit store (plan of #31, Approach 1, T1). The app turns each case
+/// The one line the sidebar footer shows for a CloudKit store (plan of pklnx/dokumentum-legacy#31, Approach 1, T1). The app turns each case
 /// into its catalog text; a store that does not sync shows its own "Sync off" line instead (`StoreSyncOffReason`).
 public enum SyncStatusLine: Hashable, Sendable {
     /// "iCloud storage is full: new documents are not uploaded".

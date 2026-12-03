@@ -1,12 +1,12 @@
 import XCTest
 
-/// The search field on the sample documents (`-UITestSeed`; #7, part 3): a word from one document's text, the scope
+/// The search field on the sample documents (`-UITestSeed`; pklnx/dokumentum-legacy#7, part 3): a word from one document's text, the scope
 /// switch, a filter chip, and on the Mac Edit › Find… (⌘F) and a sidebar change that keeps the search (P7). The index
 /// is held after its first text batch (`-UITestHoldSearchIndex`), which holds every sample text, so the "Indexing
-/// texts…" line shows and is audited. A word of the car insurance's note finds it (#14, part 2), and so does its archive
-/// serial number "ASN 2" (#14, part 3). The search with a word
-/// and a chip is saved as a view and opened from the sidebar (#15, part 4). A second launch opens a Spotlight result
-/// (#13, part 2).
+/// texts…" line shows and is audited. A word of the car insurance's note finds it (pklnx/dokumentum-legacy#14, part 2), and so does its archive
+/// serial number "ASN 2" (pklnx/dokumentum-legacy#14, part 3). The search with a word
+/// and a chip is saved as a view and opened from the sidebar (pklnx/dokumentum-legacy#15, part 4). A second launch opens a Spotlight result
+/// (pklnx/dokumentum-legacy#13, part 2).
 final class SearchSmokeTests: XCTestCase {
     // The identifiers and fixed IDs of the app (`AccessibilityID`, `FixtureCatalog`); a UI test cannot see the
     // app's code.
@@ -23,7 +23,7 @@ final class SearchSmokeTests: XCTestCase {
     private static let electricityBill = 1
     private static let carInsurance = 7
     private static let golfInspection = 8
-    /// Account statement: ASN 1 (#14, part 3).
+    /// Account statement: ASN 1 (pklnx/dokumentum-legacy#14, part 3).
     private static let accountStatement = 4
     private static let auto = 3
     private static let golf = 4
@@ -67,7 +67,7 @@ final class SearchSmokeTests: XCTestCase {
         XCTAssertFalse(ui.element(Self.documentRow(Self.electricityBill)).exists)
         XCTAssertTrue(ui.element("search.indexing").exists, "no “Indexing texts…” line")
         #if os(macOS)
-            // The line's own pixels reach 4.5:1 (the audit is not stable on text contrast in light, #89).
+            // The line's own pixels reach 4.5:1 (the audit is not stable on text contrast in light, pklnx/dokumentum-legacy#89).
             ui.assertTextContrast("search.indexing", in: self)
         #endif
         ui.attachWindowScreenshot("search-1-no-results", to: self)
@@ -87,7 +87,7 @@ final class SearchSmokeTests: XCTestCase {
             ui.element(Self.documentRow(Self.electricityBill)).waitForExistence(timeout: 10), "clearing kept a filter")
         XCTAssertFalse(ui.element(Self.documentRow(Self.golfInspection)).exists, "clearing left All Documents")
 
-        // A word of a note (#14, part 2), with the scope still All Documents: the car insurance, and only it.
+        // A word of a note (pklnx/dokumentum-legacy#14, part 2), with the scope still All Documents: the car insurance, and only it.
         field.typeText(Self.noteWord)
         XCTAssertTrue(
             ui.element(Self.documentRow(Self.carInsurance)).waitForExistence(timeout: 10),
@@ -99,7 +99,7 @@ final class SearchSmokeTests: XCTestCase {
         XCTAssertTrue(
             ui.element(Self.documentRow(Self.electricityBill)).waitForExistence(timeout: 10), "clearing kept a filter")
 
-        // The archive serial number (#14, part 3): "ASN 2" is the car insurance's, and only it; the Golf inspection has
+        // The archive serial number (pklnx/dokumentum-legacy#14, part 3): "ASN 2" is the car insurance's, and only it; the Golf inspection has
         // ASN 3, the account statement ASN 1.
         field.typeText("ASN 2")
         XCTAssertTrue(
@@ -144,7 +144,7 @@ final class SearchSmokeTests: XCTestCase {
         assertOpensASpotlightResult()
     }
 
-    /// "Save View…" (#15, part 4): a word added to the Golf chip, saved under the prefilled name; the new view appears
+    /// "Save View…" (pklnx/dokumentum-legacy#15, part 4): a word added to the Golf chip, saved under the prefilled name; the new view appears
     /// under "Views", after the sample one, and selecting it lists the match only. The alert's Save is found by its
     /// identifier, or by its title where the system's alert does not carry one.
     @MainActor
@@ -201,7 +201,7 @@ final class SearchSmokeTests: XCTestCase {
             "the view does not list the Golf inspection")
         XCTAssertFalse(ui.element(Self.documentRow(Self.carInsurance)).exists, "the view lists the car insurance")
         XCTAssertFalse(ui.element(Self.documentRow(Self.electricityBill)).exists, "the view lists the electricity bill")
-        // The list's title is the view's name (review N2 of #253). On the Mac the list's label carries it; on the
+        // The list's title is the view's name (review N2 of pklnx/dokumentum-legacy#253). On the Mac the list's label carries it; on the
         // iPhone the list has no label, the navigation bar's title does, and its large title must be drawn: the
         // indexing line's band over the results once painted over it, while the title was in the bar.
         #if os(macOS)
@@ -214,7 +214,7 @@ final class SearchSmokeTests: XCTestCase {
             XCTAssertTrue(title.waitForExistence(timeout: 10), "no navigation title with the view's name")
             let drawn = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: title)
             XCTAssertEqual(XCTWaiter.wait(for: [drawn], timeout: 10), .completed, "the title is not on screen")
-            // Drawn: at least 10 of the title's own pixels, those clear of the frame's edge (#276), reach 4.5:1 on its
+            // Drawn: at least 10 of the title's own pixels, those clear of the frame's edge (pklnx/dokumentum-legacy#276), reach 4.5:1 on its
             // background (a covered title is one colour).
             let isDrawn = NSPredicate { element, _ in
                 // A title with an empty frame has no screenshot (measured without the fix): not drawn either.
@@ -229,7 +229,7 @@ final class SearchSmokeTests: XCTestCase {
         ui.auditAccessibility("saved-view", in: self)
     }
 
-    /// A tapped Spotlight result (#13, part 2; plan §4): a launch with `-UITestOpenDocument spotlight:<id>`, which hands
+    /// A tapped Spotlight result (pklnx/dokumentum-legacy#13, part 2; plan §4): a launch with `-UITestOpenDocument spotlight:<id>`, which hands
     /// the system's activity to the app's continuation at launch, opens the Golf inspection (not in the Inbox, where the
     /// library starts): on the iPhone the stack has pushed its detail, on the Mac the third column shows it with All
     /// Documents listing it and the info panel naming it. The launch uses the in-memory index like every UI-test
@@ -244,7 +244,7 @@ final class SearchSmokeTests: XCTestCase {
         #if os(macOS)
             // All Documents lists it (the Inbox, where the library starts, does not), and the open document is it: the
             // info panel's title field holds the sample document's title (not localized). A row's `isSelected` does not
-            // report the List's selection on the Mac (measured on #224).
+            // report the List's selection on the Mac (measured on pklnx/dokumentum-legacy#224).
             XCTAssertTrue(
                 ui.element(Self.documentRow(Self.golfInspection)).waitForExistence(timeout: 10),
                 "All Documents does not list the result")

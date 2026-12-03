@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 
-/// A defaults suite of the test's own (#387): a unique name for a suite the test reads and writes through
+/// A defaults suite of the test's own (pklnx/dokumentum-legacy#387): a unique name for a suite the test reads and writes through
 /// `UserDefaults(suiteName:)` or a type that takes a `defaultsSuite`, and `remove()` in a `defer`. Clearing
 /// the domain with `removePersistentDomain(forName:)` alone leaves the suite's plist behind on macOS, in
 /// `~/Library/Preferences` — one file per suite and run, which adds up over thousands of runs. `remove()`
@@ -29,7 +29,7 @@ public struct TestDefaultsSuite: Sendable {
 
     public init(topic: String) {
         #if os(macOS)
-            // The process's first suite use runs the janitor (#397): it sweeps the plists earlier test
+            // The process's first suite use runs the janitor (pklnx/dokumentum-legacy#397): it sweeps the plists earlier test
             // processes left in ~/Library/Preferences before this one writes its own.
             SuitePlistJanitor.shared.sweepOnce()
         #endif
@@ -97,7 +97,7 @@ final class RemovedSuitePlists: Sendable {
     var hasInstalledExitHook: Bool { state.withLock { $0.exitHookInstalled } }
 
     /// Registers the name of a removed suite; the first registration installs the exit hook. The claim
-    /// and the `atexit` call share one lock (#397, delta review N2): with the install outside it, a
+    /// and the `atexit` call share one lock (pklnx/dokumentum-legacy#397, delta review N2): with the install outside it, a
     /// parallel registration could claim first and leave `hasInstalledExitHook` false for the moment
     /// in between, a possible flake of `removalRegistersTheSuiteAndInstallsTheExitHook`. `atexit`
     /// does not touch this mutex, so calling it under the lock is safe.
@@ -133,7 +133,7 @@ final class RemovedSuitePlists: Sendable {
 }
 
 #if os(macOS)
-    /// The janitor (#397): `cfprefsd` writes a removed suite's empty plist back even after the process has
+    /// The janitor (pklnx/dokumentum-legacy#397): `cfprefsd` writes a removed suite's empty plist back even after the process has
     /// ended, so the exit hook of `RemovedSuitePlists` — it runs when the process ends — catches only what
     /// came back before that, and a short or filtered run still leaves about one file per written suite.
     /// A later test process sweeps them up: once per process, at its first `TestDefaultsSuite` use, the

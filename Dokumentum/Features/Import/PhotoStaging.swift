@@ -1,7 +1,7 @@
 import DokumentumCore
 import Foundation
 
-/// Picked photos wait on disk between their uses (#73, item 2): `importPhotos` loads one photo, stages it here off the
+/// Picked photos wait on disk between their uses (pklnx/dokumentum-legacy#73, item 2): `importPhotos` loads one photo, stages it here off the
 /// main actor and lets its bytes go before it loads the next, so the picked photos' bytes in memory do not grow with
 /// the selection. The folder of a pick is `<root>/<UUID>/` (`StagingFolder`).
 enum PhotoStaging {

@@ -2,13 +2,13 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The documents processing has not finished yet, for the app's background tasks (plan of #6, part 5): whether the
+/// The documents processing has not finished yet, for the app's background tasks (plan of pklnx/dokumentum-legacy#6, part 5): whether the
 /// app asks for a processing task when it goes to the background, and how far a continued-processing task got.
 public enum OpenDocuments {
-    /// How many documents are `pending`, `processing` or `classify` (waiting for the classification step, #8 review N2)
+    /// How many documents are `pending`, `processing` or `classify` (waiting for the classification step, #1 review N2)
     /// and not trashed (a trashed one waits for its restore, so it
     /// is no work for a background task), counted by `instanceID`: copies that share one count once, and **by the
-    /// pick** (`DocumentCopies`, #339): a document counts only if its pick is open and not trashed, so a hidden open
+    /// pick** (`DocumentCopies`, pklnx/dokumentum-legacy#339): a document counts only if its pick is open and not trashed, so a hidden open
     /// copy that nothing will process adds no work. With `instanceIDs`, only those documents count; one that is gone
     /// counts as finished.
     ///

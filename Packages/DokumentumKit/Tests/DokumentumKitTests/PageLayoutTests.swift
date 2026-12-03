@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The page geometry in DIN 5008 millimetres (N-r4) and the layout's line cap (N5) of #11, part 1.
+/// The page geometry in DIN 5008 millimetres (N-r4) and the layout's line cap (N5) of pklnx/dokumentum-legacy#11, part 1.
 struct PageLayoutTests {
     // MARK: Geometry
 
@@ -23,11 +23,11 @@ struct PageLayoutTests {
     }
 
     @Test func theFooterIsMeasuredFromTheBottomEdge() {
-        // Review N4 of #204: 250 mm, or 47 mm above the bottom edge when that is lower.
+        // Review N4 of pklnx/dokumentum-legacy#204: 250 mm, or 47 mm above the bottom edge when that is lower.
         #expect(abs(PageGeometry(width: 612, height: 792).footerTop - 250) < 0.01, "US Letter: 250 mm, not 232.4")
         #expect(abs(PageGeometry(width: 612, height: 1008).footerTop - 308.6) < 0.01, "US Legal")
         #expect(abs(PageGeometry(width: 1000, height: 2000).footerTop - 373) < 0.01, "a tall photo: 420 − 47 mm")
-        // On US Letter, a body line at 236 mm is not footer (review F6 of #204).
+        // On US Letter, a body line at 236 mm is not footer (review F6 of pklnx/dokumentum-legacy#204).
         let letterBody = [
             SyntheticLetter.Line("John Smith", x: 25.4, top: 50, size: 11),
             SyntheticLetter.Line("123 Main Street", x: 25.4, top: 55, size: 11),

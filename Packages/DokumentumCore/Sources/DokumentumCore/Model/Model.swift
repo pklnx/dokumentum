@@ -45,7 +45,7 @@ extension Document {
         }
     }
 
-    /// The document's deadline (#12), or `nil` when it has none. **The read rule:** only the first ten characters of
+    /// The document's deadline (pklnx/dokumentum-legacy#12), or `nil` when it has none. **The read rule:** only the first ten characters of
     /// `deadlineDay` are read, as `yyyy-MM-dd` (`DeadlineDay(storedValue:)`), so a later build may append a time; a
     /// value that does not read as a day reads as no deadline, and reading never writes the stored string back.
     public var deadline: DocumentDeadline? {
@@ -53,13 +53,13 @@ extension Document {
         return DocumentDeadline(day: day, label: deadlineLabel, setAt: deadlineSetAt, doneAt: deadlineDoneAt)
     }
 
-    /// The day up to which due-date suggestions are dismissed (#12), by the read rule of `deadline`; `nil` for none
+    /// The day up to which due-date suggestions are dismissed (pklnx/dokumentum-legacy#12), by the read rule of `deadline`; `nil` for none
     /// or a value it cannot read.
     public var dismissedSuggestionDay: DeadlineDay? {
         DeadlineDay(storedValue: deadlineDismissedDay)
     }
 
-    /// The document's archive serial number (#14), or `nil` when it has none. **The read rule:** `0` is none, and a
+    /// The document's archive serial number (pklnx/dokumentum-legacy#14), or `nil` when it has none. **The read rule:** `0` is none, and a
     /// stored value outside `SerialNumber.range` (from another build) reads as none too; reading never writes the
     /// stored value back (`SerialNumber(storedValue:)`).
     public var serialNumber: SerialNumber? {
@@ -72,7 +72,7 @@ extension Document {
 
     /// Marks a change: every user edit, the trash and restore of the shown copy, and every repair change to the
     /// document calls it. It writes **whole milliseconds** (`CopyDates`), and, for a document with copies, the later
-    /// of `now` and `latestCopy` plus 1 ms, so the written copy is the pick (the clock rule, #339). `latestCopy` is the
+    /// of `now` and `latestCopy` plus 1 ms, so the written copy is the pick (the clock rule, pklnx/dokumentum-legacy#339). `latestCopy` is the
     /// latest `modifiedAt` among **all** copies of this `instanceID`, this row included; `nil` without copies.
     public func touch(_ now: Date = Date(), latestCopy: Date? = nil) {
         modifiedAt = CopyDates.writeDate(now: now, latestCopy: latestCopy)
@@ -83,7 +83,7 @@ extension Tag {
     /// Not merged away by the repair. Tombstones are hidden from every list and picker.
     public var isLive: Bool { mergedIntoID == nil }
 
-    /// How this record's matching rule compares its pattern (#10). An unknown stored value reads as `.unknown`;
+    /// How this record's matching rule compares its pattern (pklnx/dokumentum-legacy#10). An unknown stored value reads as `.unknown`;
     /// setting `.unknown`, or the value it already reads as, writes nothing.
     public var matchMode: MatchMode {
         get { MatchMode(storedValue: matchModeRaw) }
@@ -98,7 +98,7 @@ extension Correspondent {
     /// Not merged away by the repair. Tombstones are hidden from every list and picker.
     public var isLive: Bool { mergedIntoID == nil }
 
-    /// How this record's matching rule compares its pattern (#10). An unknown stored value reads as `.unknown`;
+    /// How this record's matching rule compares its pattern (pklnx/dokumentum-legacy#10). An unknown stored value reads as `.unknown`;
     /// setting `.unknown`, or the value it already reads as, writes nothing.
     public var matchMode: MatchMode {
         get { MatchMode(storedValue: matchModeRaw) }
@@ -113,7 +113,7 @@ extension DocumentType {
     /// Not merged away by the repair. Tombstones are hidden from every list and picker.
     public var isLive: Bool { mergedIntoID == nil }
 
-    /// How this record's matching rule compares its pattern (#10). An unknown stored value reads as `.unknown`;
+    /// How this record's matching rule compares its pattern (pklnx/dokumentum-legacy#10). An unknown stored value reads as `.unknown`;
     /// setting `.unknown`, or the value it already reads as, writes nothing.
     public var matchMode: MatchMode {
         get { MatchMode(storedValue: matchModeRaw) }
@@ -125,7 +125,7 @@ extension DocumentType {
 }
 
 extension SavedView {
-    /// The view's criteria by the read rule of `SavedViewFilter(storedValue:)` (#15): `.newer` for a version or a
+    /// The view's criteria by the read rule of `SavedViewFilter(storedValue:)` (pklnx/dokumentum-legacy#15): `.newer` for a version or a
     /// criterion this build does not know, `.unreadable` for anything else it cannot read. Reading never writes the
     /// stored string back, so a filter set by a newer build stays byte for byte.
     public var savedFilter: SavedViewFilter {

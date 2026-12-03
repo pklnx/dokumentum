@@ -1,12 +1,12 @@
 import Foundation
 
-/// Whether a rule may be saved (plan of #10, §8, T8). The editor (part 2) shows the problem in its own words and
+/// Whether a rule may be saved (plan of pklnx/dokumentum-legacy#10, §8, T8). The editor (part 2) shows the problem in its own words and
 /// disables Save while there is one.
 ///
 /// - `check`, synchronous, on every change: at most `MatchingLimits.patternLength` characters, and a regular
 ///   expression must compile and must not use a back-reference (`\1`–`\9`, `\k<name>`): one back-reference step
 ///   compares a whole capture, so on a long run of one character ICU's steps between two progress callbacks take
-///   seconds and the guard stops far beyond its budget (review B of #205, N1: 1.4 s on 20,000 × "a", 20 s on
+///   seconds and the guard stops far beyond its budget (review B of pklnx/dokumentum-legacy#205, N1: 1.4 s on 20,000 × "a", 20 s on
 ///   100,000).
 /// - `probe`, debounced and off the main actor (review N3 b): the regular expression runs on fixed probe texts
 ///   (the adversarial strings of the plan's P-2 and R-1, and ordinary German and English text) within the run

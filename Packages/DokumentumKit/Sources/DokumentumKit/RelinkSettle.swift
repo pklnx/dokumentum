@@ -28,14 +28,14 @@ public struct RelinkSettlePlan: Hashable, Sendable {
     public var sightings: [UUID: DedupeSighting]
 }
 
-/// The wait of pass 4 on a store that syncs (#408). Pure, like `DedupeSettle`, whose gate it is: the clock, the
+/// The wait of pass 4 on a store that syncs (pklnx/dokumentum-legacy#408). Pure, like `DedupeSettle`, whose gate it is: the clock, the
 /// sightings, the mode and the gate's import start are inputs; Core keeps the sightings (`DedupeSightings`, the relink
 /// map) and hashes the fingerprints.
 ///
 /// **Why it waits.** A blob names its owner only by `documentID`, which copies share, and no field of it names the row it
 /// was made for. So pass 4 cannot tell "this blob's document has not arrived yet" from "this blob's link was lost", and
 /// on a store that syncs a guess can pair the blobs of copies differently from the other device; the dedupe's cascade
-/// then deletes a kept document's blob on both devices (#408, B1 of the second review of #407).
+/// then deletes a kept document's blob on both devices (pklnx/dokumentum-legacy#408, B1 of the second review of pklnx/dokumentum-legacy#407).
 ///
 /// **The rule.** On `.importGate` (a CloudKit store, also with the dedupe's CloudKit switch off: Core passes
 /// `DedupeGate.relinkMode`, never `effectiveMode`), an unlinked blob may be linked only once pass 4 **could have linked
@@ -51,9 +51,9 @@ public struct RelinkSettlePlan: Hashable, Sendable {
 ///   least the settle length after it.
 ///
 /// `.noGate` (a local store) and `.never` (tests, in-memory stores, a `-UITest*` launch on a store of its own, the local
-/// fallback's own file) link at once, as before #408, and keep no sightings. The synced file whose mode is not
+/// fallback's own file) link at once, as before pklnx/dokumentum-legacy#408, and keep no sightings. The synced file whose mode is not
 /// `.importGate` (a CloudKit choice opened locally, a `-UITest*` launch on the synced file) reaches this type as
-/// `.importGate` with no import start (Core's `DedupeGate.relinkMode` and `relinkImportStart`, #416), so it links
+/// `.importGate` with no import start (Core's `DedupeGate.relinkMode` and `relinkImportStart`, pklnx/dokumentum-legacy#416), so it links
 /// nothing and keeps the sightings it is given.
 public enum RelinkSettle {
     /// The version of `canonicalText`'s format. A new one restarts every wait once.

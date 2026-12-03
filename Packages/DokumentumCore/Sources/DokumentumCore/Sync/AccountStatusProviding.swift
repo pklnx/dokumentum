@@ -2,7 +2,7 @@ import CloudKit
 import DokumentumKit
 import Foundation
 
-/// The two questions the sync status asks CloudKit about the account (plan of #31, T3, T4). Tests use a stub; the app
+/// The two questions the sync status asks CloudKit about the account (plan of pklnx/dokumentum-legacy#31, T3, T4). Tests use a stub; the app
 /// uses `CloudKitAccountStatus`, which is created only for a CloudKit store.
 public protocol AccountStatusProviding: Sendable {
     /// `CKContainer.accountStatus()`; an error answers `couldNotDetermine`.
@@ -19,7 +19,7 @@ public struct CloudKitAccountStatus: AccountStatusProviding {
 
     /// The notifications after which the account is asked again: CloudKit's account change, and the iCloud identity
     /// change (sign-in, sign-out). The identity token itself is not read: it is the iCloud Drive identity, which these
-    /// builds do not have (plan of #31, Revision 1, B1).
+    /// builds do not have (plan of pklnx/dokumentum-legacy#31, Revision 1, B1).
     public static let accountChangeNotifications: [Notification.Name] = [
         .CKAccountChanged, .NSUbiquityIdentityDidChange,
     ]

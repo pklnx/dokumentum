@@ -6,7 +6,7 @@ import SwiftUI
     import AppKit
 #endif
 
-/// The rule sheet's pattern field (plan of #10, §8, N8): no autocorrection, no auto-capitalisation, no smart quotes
+/// The rule sheet's pattern field (plan of pklnx/dokumentum-legacy#10, §8, N8): no autocorrection, no auto-capitalisation, no smart quotes
 /// and no smart dashes, so a regular expression is stored exactly as typed (`("--` stays `("--`). SwiftUI's
 /// `TextField` offers modifiers for the first two only, so the field is the platform's own text field, set up by
 /// `makeField()`: on the iPhone a `UITextField` with its text input traits, on the Mac an `NSTextField` whose field
@@ -42,7 +42,7 @@ import SwiftUI
 
         /// Monospaced, as large as body text at the traits' text size: body's own font with the monospaced design, so
         /// it keeps body's text style and size and follows Dynamic Type. Not `UIFontMetrics.scaledFont` on a base taken
-        /// from body at the current size: that scales twice (review of #210, B1: 149 pt for a 53 pt body at
+        /// from body at the current size: that scales twice (review of pklnx/dokumentum-legacy#210, B1: 149 pt for a 53 pt body at
         /// AccessibilityXXXL), and its own scaling from Large differs from body's sizes by a point (22 pt for 23 pt).
         static func patternFont(compatibleWith traits: UITraitCollection? = nil) -> UIFont {
             let body = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits)

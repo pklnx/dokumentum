@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The one place that writes saved views (#15, part 4): create, rename, move and delete, in the main context, which
+/// The one place that writes saved views (pklnx/dokumentum-legacy#15, part 4): create, rename, move and delete, in the main context, which
 /// the library reads, like `DocumentEditor`.
 ///
 /// - **Only the fields that change.** CloudKit's last writer wins per field, so a rename writes only `name` and a move

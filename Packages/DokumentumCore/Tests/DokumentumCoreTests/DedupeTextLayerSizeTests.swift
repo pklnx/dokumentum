@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// N5 of plan rev 4 on #337, a measurement (#281, part 3b, #362): two devices that each process their importer copy
+/// N5 of plan rev 4 on #38, a measurement (#32, part 3b, pklnx/dokumentum-legacy#362): two devices that each process their importer copy
 /// write the text layer on the same PDF with the same recognition result. Condition 2 of the planner (B10) defers a pair
 /// whose `fileSize` differs, so whether two such writes give the same size decides whether two processed copies can be
 /// deduped. The stub recogniser stands for a fixed OCR result.

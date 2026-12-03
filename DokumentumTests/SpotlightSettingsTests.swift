@@ -7,8 +7,8 @@ import Testing
 
 @testable import Dokumentum
 
-/// The "Spotlight" settings' model (#13, part 2; plan §2; Q2): on by default, the switch writes the launch's suite and
-/// reaches the indexer (off removes every item of the in-memory index), "on" while on changes nothing (#226 review, N3),
+/// The "Spotlight" settings' model (pklnx/dokumentum-legacy#13, part 2; plan §2; Q2): on by default, the switch writes the launch's suite and
+/// reaches the indexer (off removes every item of the in-memory index), "on" while on changes nothing (pklnx/dokumentum-legacy#226 review, N3),
 /// and a device without indexing gets a disabled switch with a note. Only in-memory indexes.
 @MainActor
 struct SpotlightSettingsTests {
@@ -61,7 +61,7 @@ struct SpotlightSettingsTests {
     }
 
     /// "On" while on (the binding's setter with the same value) does not reach the indexer, so no full pass with
-    /// `deleteAll` runs (#226 review, N3).
+    /// `deleteAll` runs (pklnx/dokumentum-legacy#226 review, N3).
     @Test func onWhileOnDoesNotReachTheIndexer() throws {
         let suite = Self.suite()
         defer { suite.remove() }
@@ -100,7 +100,7 @@ struct SpotlightSettingsTests {
         #expect(text(SpotlightSettingsText.unavailable, german) == "Spotlight ist auf diesem Gerät nicht verfügbar.")
         #expect(text(SpotlightSettingsText.footnote, german).hasPrefix("Spotlight findet deine Dokumente"))
         #expect(text(SpotlightSettingsText.footnote, german).contains("Wenn du das ausschaltest"))
-        // The notes and the archive serial number are named (#14, part 3; from the review of #254, N3).
+        // The notes and the archive serial number are named (pklnx/dokumentum-legacy#14, part 3; from the review of pklnx/dokumentum-legacy#254, N3).
         #expect(text(SpotlightSettingsText.footnote, english).contains("notes, archive serial number"))
         #expect(text(SpotlightSettingsText.footnote, german).contains("Notizen, Archiv-Seriennummer"))
     }

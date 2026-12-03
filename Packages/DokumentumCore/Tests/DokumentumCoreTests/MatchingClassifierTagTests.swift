@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The classifier's tags next to rule tags (plan of #10, T13; maintainer's P1; re-review N1–N3): the classifier adds
+/// The classifier's tags next to rule tags (plan of pklnx/dokumentum-legacy#10, T13; maintainer's P1; re-review N1–N3): the classifier adds
 /// its tags unless the document has a user tag, a tag whose own rule does not explain it on the document's text. The
 /// stub answers the bill with the tag "Strom", a live tag without a rule; "Energie"'s rule matches the bill.
 struct MatchingClassifierTagTests {

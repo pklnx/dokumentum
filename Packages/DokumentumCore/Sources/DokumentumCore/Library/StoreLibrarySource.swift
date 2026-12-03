@@ -3,17 +3,17 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The library on the store (plan of #3, part 2): the app's `LibrarySource` from part 2 on. It reads the
+/// The library on the store (plan of pklnx/dokumentum-legacy#3, part 2): the app's `LibrarySource` from part 2 on. It reads the
 /// documents only through `DocumentListQuery` (no text, no PDF, no thumbnail) and the metadata through light
 /// fetches, and maps them with `LibraryMapping`. The PDF of the open document comes from `DocumentFileLoader`,
-/// a row's thumbnail from `ThumbnailLoader` (#6, part 4), its due-date suggestion from `DocumentTextLoader` (#12,
+/// a row's thumbnail from `ThumbnailLoader` (pklnx/dokumentum-legacy#6, part 4), its due-date suggestion from `DocumentTextLoader` (pklnx/dokumentum-legacy#12,
 /// part 2b), all off the main actor.
 ///
 /// **Changes:** `changes` fires at once after any context of this container saves (`ModelContext.didSave`), so a
 /// local edit, trash move or import shows without delay. It also fires for every element of `storeChanges`: the
-/// app passes a stream of its shared `StoreChangeObserver` (#30), which adds what arrives without a context of
+/// app passes a stream of its shared `StoreChangeObserver` (pklnx/dokumentum-legacy#30), which adds what arrives without a context of
 /// the app, the remote changes the CloudKit mirroring saves into the store (`NSPersistentStoreRemoteChange`) and
-/// the end of each CloudKit import (through `RepairScheduler`), debounced (plan of #3, part 5). That observer
+/// the end of each CloudKit import (through `RepairScheduler`), debounced (plan of pklnx/dokumentum-legacy#3, part 5). That observer
 /// sees local saves too, so a local save reads the library once more after the debounce; a read is light.
 public final class StoreLibrarySource: Sendable {
     public let container: ModelContainer
@@ -72,18 +72,18 @@ public final class StoreLibrarySource: Sendable {
         await thumbnails.image(for: instanceID)
     }
 
-    /// The due-date suggestion in one document's text (#12, part 2b), off the main actor (`DocumentTextLoader`).
+    /// The due-date suggestion in one document's text (pklnx/dokumentum-legacy#12, part 2b), off the main actor (`DocumentTextLoader`).
     public func loadDeadlineSuggestion(instanceID: UUID, today: DeadlineDay) async -> DueDateCandidate? {
         await texts.deadlineSuggestion(instanceID: instanceID, today: today)
     }
 
     /// The library in `context`: the list query's rows (trashed ones included) and every tag, correspondent
     /// and type, tombstones included, so references to tombstones can be followed (`LibraryMapping`); of metadata
-    /// copies the pick (`metadata(in:)`, #331). **One row per
+    /// copies the pick (`metadata(in:)`, pklnx/dokumentum-legacy#331). **One row per
     /// `instanceID`**: `DocumentCopies.collapse` keeps the pick of the union of `.all` and `.trash` before the
-    /// mapping (#344), so a document with copies shows once, the copy modified last, on every device; the mapping
+    /// mapping (pklnx/dokumentum-legacy#344), so a document with copies shows once, the copy modified last, on every device; the mapping
     /// itself stays one to one. With
-    /// `includingSavedViews`, also the saved views (#15, part 4): the sidebar's read; the search's and the intents'
+    /// `includingSavedViews`, also the saved views (pklnx/dokumentum-legacy#15, part 4): the sidebar's read; the search's and the intents'
     /// readers need none.
     public static func read(in context: ModelContext, includingSavedViews: Bool = false) throws -> LibrarySnapshot {
         let documents = DocumentCopies.collapse(
@@ -103,7 +103,7 @@ public final class StoreLibrarySource: Sendable {
     }
 
     /// Every tag, correspondent and document type as the repair sees them, without their documents: **one per
-    /// `instanceID`, the pick** (`MetadataCopies.picks`, #331), tombstone or not, so liveness is read from the pick.
+    /// `instanceID`, the pick** (`MetadataCopies.picks`, pklnx/dokumentum-legacy#331), tombstone or not, so liveness is read from the pick.
     /// The sidebar (`LibraryMapping`), `TagTree`, the search's and Spotlight's metadata, the saved views' chips and the
     /// editor's tag removal all name the pick, the copy the repair and matching meet, on every device.
     public static func metadata(in context: ModelContext) throws -> [MetadataSnapshot] {
@@ -129,7 +129,7 @@ public final class StoreLibrarySource: Sendable {
 }
 
 extension StoreLibrarySource {
-    /// The rule of the live pick of `kind` with `instanceID` in `context`, for the rule sheet (#10, part 2); `nil`
+    /// The rule of the live pick of `kind` with `instanceID` in `context`, for the rule sheet (pklnx/dokumentum-legacy#10, part 2); `nil`
     /// when there is no live unique pick (`MatchingRuleEditor.live`).
     public static func matchingRule(of kind: MetadataKind, _ instanceID: UUID, in context: ModelContext) throws
         -> MatchingRuleValue?

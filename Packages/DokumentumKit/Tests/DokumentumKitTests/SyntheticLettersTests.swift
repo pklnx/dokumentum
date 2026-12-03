@@ -2,8 +2,8 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The `SyntheticLetters` corpus as layouts (#11, part 1; plan Tests part 1): every letter, evaluated with its
-/// recipient among the known correspondents (B1.5), gives its expected sender and date, and its due dates (#12,
+/// The `SyntheticLetters` corpus as layouts (pklnx/dokumentum-legacy#11, part 1; plan Tests part 1): every letter, evaluated with its
+/// recipient among the known correspondents (B1.5), gives its expected sender and date, and its due dates (pklnx/dokumentum-legacy#12,
 /// part 2b).
 struct SyntheticLettersTests {
     @Test func theCorpusHasEveryFixtureOfThePlan() {
@@ -49,7 +49,7 @@ struct SyntheticLettersTests {
         #expect(date == letter.date, "\(id)")
     }
 
-    /// Every letter gives its due dates (#12, part 2b): the candidates with their kinds, or none.
+    /// Every letter gives its due dates (pklnx/dokumentum-legacy#12, part 2b): the candidates with their kinds, or none.
     @Test(arguments: SyntheticLetters.all.map(\.id))
     func aLetterGivesItsDueDates(id: String) throws {
         let letter = try #require(SyntheticLetters.letter(id))

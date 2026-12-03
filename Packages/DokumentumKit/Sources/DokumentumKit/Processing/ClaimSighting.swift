@@ -1,6 +1,6 @@
 import Foundation
 
-/// When this device first saw another device's claim on a document (#97 point 1, T8): kept per device and per
+/// When this device first saw another device's claim on a document (pklnx/dokumentum-legacy#97 point 1, T8): kept per device and per
 /// document, never synced, so the claim rules can let a claim that this device has seen unchanged for the takeover
 /// interval expire, whatever time the claim carries.
 public struct ClaimSighting: Equatable, Sendable {

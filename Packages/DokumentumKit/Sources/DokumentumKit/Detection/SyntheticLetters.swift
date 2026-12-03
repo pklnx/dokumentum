@@ -44,7 +44,7 @@ public struct SyntheticLetter: Sendable {
     public let createdAt: Date
     public let sender: ExpectedSender
     public let date: SuggestedDate?
-    /// What `DueDateDetector` must find in `text` (#12, part 2b): the candidates in day order, with their kinds; empty
+    /// What `DueDateDetector` must find in `text` (pklnx/dokumentum-legacy#12, part 2b): the candidates in day order, with their kinds; empty
     /// for a letter that names no due date.
     public let due: [DueDateCandidate]
 
@@ -77,7 +77,7 @@ public struct SyntheticLetter: Sendable {
     }
 }
 
-/// Synthetic German and English letters for the detectors (plan of #11, Tests part 1; review S1–S9, S3a–c,
+/// Synthetic German and English letters for the detectors (plan of pklnx/dokumentum-legacy#11, Tests part 1; review S1–S9, S3a–c,
 /// probe 2; re-review N-r2, N-r3, N-r4): values only, as `SyntheticCorpus` is. Every name, address, number and
 /// account in them is invented. Part 2 renders them as text PDFs and image-only pages.
 ///
@@ -170,7 +170,7 @@ public enum SyntheticLetters {
         L("IBAN DE12 3456 7890 1234 5678 90", x: 148.2, top: 282.2, size: 7),
     ]
 
-    /// A collection agency's letter (review B4 of #209): its letterhead and a correctly read return-address line,
+    /// A collection agency's letter (review B4 of pklnx/dokumentum-legacy#209): its letterhead and a correctly read return-address line,
     /// the owner's recipient block, and `extra`, which names the creditor, known. The sender is the agency.
     static func inkasso(_ id: String, _ summary: String, _ extra: L) -> SyntheticLetter {
         letter(
@@ -255,7 +255,7 @@ public enum SyntheticLetters {
             ] + germanRecipient + germanBody),
         letter(
             "finanzamt-known-misread-return-line",
-            "review B2 of #209: the authority known, its return-address line misread by OCR (`Musterstact`); the "
+            "review B2 of pklnx/dokumentum-legacy#209: the authority known, its return-address line misread by OCR (`Musterstact`); the "
                 + "known name in the letterhead beats the return line's structural name",
             recipient: owner, known: ["Finanzamt Musterstadt"], sender: .known("Finanzamt Musterstadt"),
             date: november13,
@@ -268,18 +268,18 @@ public enum SyntheticLetters {
                 L("Bescheid für 2025 über Einkommensteuer", x: 25, top: 95, size: 12),
             ] + germanRecipient + germanBody),
         inkasso(
-            "inkasso-creditor-info-block", "review B4 of #209: `Gläubiger: <known creditor>` in the info block",
+            "inkasso-creditor-info-block", "review B4 of pklnx/dokumentum-legacy#209: `Gläubiger: <known creditor>` in the info block",
             L("Gläubiger: Stadtwerke Musterstadt GmbH", x: 125, top: 40, size: 9)),
         inkasso(
-            "inkasso-on-behalf-info-block", "review B4 of #209: `im Auftrag der <known creditor>` in the info block",
+            "inkasso-on-behalf-info-block", "review B4 of pklnx/dokumentum-legacy#209: `im Auftrag der <known creditor>` in the info block",
             L("im Auftrag der Stadtwerke Musterstadt GmbH", x: 125, top: 45, size: 9)),
         inkasso(
             "inkasso-partner-letterhead",
-            "review B4 of #209: `Ihr Inkassopartner der <known creditor>` in the letterhead",
+            "review B4 of pklnx/dokumentum-legacy#209: `Ihr Inkassopartner der <known creditor>` in the letterhead",
             L("Ihr Inkassopartner der Stadtwerke Musterstadt GmbH", x: 25, top: 20, size: 9)),
         letter(
             "footer-known-parent-return-line",
-            "review N4 of #209: a correct return-address line, and a known parent company in a footer column without "
+            "review N4 of pklnx/dokumentum-legacy#209: a correct return-address line, and a known parent company in a footer column without "
                 + "a bank or register cue: the return line wins",
             recipient: owner, known: ["Muster Holding AG"], sender: .structural("Stadtwerke Musterstadt GmbH"),
             date: november13,
@@ -292,7 +292,7 @@ public enum SyntheticLetters {
             ] + germanRecipient + germanBody),
         letter(
             "near-known-not-on-the-page",
-            "review B6/A DN3 of #209: a correct return line `Stadtwerke Freiberg GmbH`; a near-equal `Stadtwerke "
+            "review B6/A DN3 of pklnx/dokumentum-legacy#209: a correct return line `Stadtwerke Freiberg GmbH`; a near-equal `Stadtwerke "
                 + "Freiburg GmbH` is known but not on the page: the return line's own name",
             recipient: owner, known: ["Stadtwerke Freiburg GmbH"], sender: .structural("Stadtwerke Freiberg GmbH"),
             date: november13,
@@ -304,7 +304,7 @@ public enum SyntheticLetters {
             ] + germanRecipient + germanBody),
         letter(
             "two-near-known-in-the-letterhead",
-            "review B6 of #209: a misread return line `Finanzamt Musterstact`, and two known names near-equal to it in "
+            "review B6 of pklnx/dokumentum-legacy#209: a misread return line `Finanzamt Musterstact`, and two known names near-equal to it in "
                 + "the letterhead: ambiguous, so the return line's name, no link",
             recipient: owner, known: ["Finanzamt Musterstadt", "Finanzamt Musterstedt"],
             sender: .structural("Finanzamt Musterstact"), date: november13,
@@ -317,7 +317,7 @@ public enum SyntheticLetters {
             ] + germanRecipient + germanBody),
         letter(
             "truncated-misread-return-line",
-            "review B7 of #209: the return line read `Finanzamt Musterstad` (a truncated misread, as the iOS simulator "
+            "review B7 of pklnx/dokumentum-legacy#209: the return line read `Finanzamt Musterstad` (a truncated misread, as the iOS simulator "
                 + "reads `Musterstad!`), the letterhead `Finanzamt Musterstadt`, known: the known record",
             recipient: owner, known: ["Finanzamt Musterstadt"], sender: .known("Finanzamt Musterstadt"),
             date: november13,
@@ -329,7 +329,7 @@ public enum SyntheticLetters {
             ] + germanRecipient + germanBody),
         letter(
             "correct-return-line-in-the-letterhead",
-            "review B N6 of #209: `Elektro Meier GmbH` in the return line and the letterhead, a known `Elektro Meyer "
+            "review B N6 of pklnx/dokumentum-legacy#209: `Elektro Meier GmbH` in the return line and the letterhead, a known `Elektro Meyer "
                 + "GmbH` in the info block: Meier",
             recipient: owner, known: ["Elektro Meyer GmbH"], sender: .structural("Elektro Meier GmbH"),
             date: november13,
@@ -389,11 +389,11 @@ public enum SyntheticLetters {
                 L("Zahlungserinnerung vom 13.11.2026", x: 25, top: 95, size: 12),
                 L("Der Betrag von 49,99 EUR ist fällig am 27.11.2026.", x: 25, top: 105, size: 11),
             ] + germanRecipient),
-        // The due-date letters of #12, part 2b (plan §5, Tests): a contract, an ID renewal, a tax notice with two
+        // The due-date letters of pklnx/dokumentum-legacy#12, part 2b (plan §5, Tests): a contract, an ID renewal, a tax notice with two
         // candidates, and a reminder.
         letter(
             "vertrag-kuendigung",
-            "#12 part 2b: a contract's term as a range (no due date) and `Kündigung bis zum 30.09.2027`",
+            "pklnx/dokumentum-legacy#12 part 2b: a contract's term as a range (no due date) and `Kündigung bis zum 30.09.2027`",
             recipient: owner, sender: .structural("Muster Fitness GmbH"), date: november13,
             due: [due("2027-09-30", .cancellation)],
             [
@@ -406,7 +406,7 @@ public enum SyntheticLetters {
             ] + germanRecipient),
         letter(
             "ausweis-gueltig-bis",
-            "#12 part 2b: an ID renewal, `gültig bis 31.12.28` (a two-digit year, review N4) and a birth date",
+            "pklnx/dokumentum-legacy#12 part 2b: an ID renewal, `gültig bis 31.12.28` (a two-digit year, review N4) and a birth date",
             recipient: owner, sender: .structural("Bürgerbüro Musterstadt"), date: november13,
             due: [due("2028-12-31", .expiry)],
             [
@@ -421,7 +421,7 @@ public enum SyntheticLetters {
             ] + germanRecipient),
         letter(
             "steuerbescheid-zwei-fristen",
-            "#12 part 2b: a tax notice with two candidates, `zahlbar bis 27.11.2026` and `Einspruchsfrist … bis 15.12.2026`",
+            "pklnx/dokumentum-legacy#12 part 2b: a tax notice with two candidates, `zahlbar bis 27.11.2026` and `Einspruchsfrist … bis 15.12.2026`",
             recipient: owner, sender: .structural("Finanzamt Musterstadt"), date: november13,
             due: [due("2026-11-27", .payment), due("2026-12-15", .deadline)],
             [
@@ -435,7 +435,7 @@ public enum SyntheticLetters {
                 L("Einspruchsfrist: Ein Einspruch ist bis 15.12.2026 möglich.", x: 25, top: 112, size: 11),
             ] + germanRecipient),
         letter(
-            "mahnung-bis-spaetestens", "#12 part 2b: a reminder, `bis spätestens 30.11.2026`",
+            "mahnung-bis-spaetestens", "pklnx/dokumentum-legacy#12 part 2b: a reminder, `bis spätestens 30.11.2026`",
             recipient: owner, sender: .structural("Muster Energie GmbH"), date: november13,
             due: [due("2026-11-30", .deadline)],
             [
@@ -657,10 +657,10 @@ public enum SyntheticLetters {
                 L("Kanzlei Beispiel Rechtsanwälte", x: 21, top: 273.2, size: 7),
                 L("Amtsgericht München PR 1234", x: 84, top: 273.2, size: 7),
             ]),
-        // Fix round 1 of #204 (review B1, B2, N3, N11).
+        // Fix round 1 of pklnx/dokumentum-legacy#204 (review B1, B2, N3, N11).
         swissWindow(at: 125, letterhead: "Muster", returnLine: true, id: "swiss-right-window-125"),
         swissWindow(at: 130, letterhead: "Muster AG", returnLine: false, id: "swiss-right-window-130"),
-        // Fix round 2 of #204 (DB2): left lines in the field area, but none with a postcode.
+        // Fix round 2 of pklnx/dokumentum-legacy#204 (DB2): left lines in the field area, but none with a postcode.
         swissWindow(
             at: 125, letterhead: "Muster AG", returnLine: false, id: "swiss-left-references",
             left: [
@@ -728,7 +728,7 @@ public enum SyntheticLetters {
             ]),
     ]
 
-    /// A US letterhead with a small town line in form A's zone (review A5 of #204).
+    /// A US letterhead with a small town line in form A's zone (review A5 of pklnx/dokumentum-legacy#204).
     static let springfieldLines: [L] = [
         L("Contoso Supplies", x: 25.4, top: 12, size: 18), L("100 Industrial Way", x: 25.4, top: 20.5, size: 8),
         L("Springfield, IL 62701", x: 25.4, top: 25, size: 8), L("November 13, 2026", x: 25.4, top: 40, size: 11),
@@ -736,7 +736,7 @@ public enum SyntheticLetters {
         L("Portland, OR 97201", x: 25.4, top: 60, size: 11), L("Dear Mr. Smith,", x: 25.4, top: 72, size: 11),
     ]
 
-    /// A Swiss right-window letter (review B1 of #204): the recipient block at `x`, nothing in the left field.
+    /// A Swiss right-window letter (review B1 of pklnx/dokumentum-legacy#204): the recipient block at `x`, nothing in the left field.
     static func swissWindow(
         at x: Double, letterhead: String, returnLine: Bool, id: String,
         left: [L] = [L("Zürich, 13. November 2026", x: 20, top: 90, size: 11)], note: String = ""

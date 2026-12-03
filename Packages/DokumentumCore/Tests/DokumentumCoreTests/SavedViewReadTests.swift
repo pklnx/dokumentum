@@ -6,7 +6,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Reading saved views from the store (#15, part 4): the sidebar's snapshot lists one view per `instanceID`, the oldest,
+/// Reading saved views from the store (pklnx/dokumentum-legacy#15, part 4): the sidebar's snapshot lists one view per `instanceID`, the oldest,
 /// in the synced order; a chip of a merged record follows its chain; a chip whose record is unknown makes the view
 /// match nothing; views this build cannot read are listed too. Reading never writes.
 @MainActor
@@ -90,7 +90,7 @@ struct SavedViewReadTests {
 
     /// A view a newer build set, an unreadable one and one that came back holding only its name (deleted on one device
     /// while renamed on the other, Revision 1 N5) are listed; the mapping gives them no chips. A Favorites chip is this
-    /// build's own since #14's part 3, read as the search's chip.
+    /// build's own since pklnx/dokumentum-legacy#14's part 3, read as the search's chip.
     @Test func viewsThisBuildCannotReadAreListed() throws {
         let container = try TestSupport.makeContainer()
         let context = ModelContext(container)

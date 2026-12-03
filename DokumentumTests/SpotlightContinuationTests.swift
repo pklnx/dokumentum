@@ -3,7 +3,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Reading a tapped Spotlight result (#13, part 2; plan §4): the `instanceID` of a valid activity, `nil` for anything
+/// Reading a tapped Spotlight result (pklnx/dokumentum-legacy#13, part 2; plan §4): the `instanceID` of a valid activity, `nil` for anything
 /// else. The constants are checked against CoreSpotlight's in `SystemSpotlightIndexMappingTests`.
 struct SpotlightContinuationTests {
     private static let id = UUID(uuidString: "5EED0000-0000-4000-8000-000000000008")!

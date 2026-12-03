@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where a deadline stands on a day (#12, part 2a): what the Deadlines list's rows and the detail's bar show next to
+/// Where a deadline stands on a day (pklnx/dokumentum-legacy#12, part 2a): what the Deadlines list's rows and the detail's bar show next to
 /// the day. Computed from "today" as a calendar day (`AppDay` in the app), never from an instant, so it changes exactly
 /// at local midnight and a daylight saving change cannot shift it.
 public enum DeadlineStatus: Hashable, Sendable {

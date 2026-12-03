@@ -1,7 +1,7 @@
 import DokumentumKit
 import Testing
 
-/// Near-equal names (review B4 and B5 of #209): an OCR misread of a small line, and nothing else. The boundaries of
+/// Near-equal names (review B4 and B5 of pklnx/dokumentum-legacy#209): an OCR misread of a small line, and nothing else. The boundaries of
 /// the per-word edit allowance: 0 up to 3 characters, 1 for 4–7, 2 from 8.
 struct NameSimilarityTests {
     @Test(arguments: [
@@ -25,7 +25,7 @@ struct NameSimilarityTests {
         ("Inkasso Beispiel GmbH", "Stadtwerke Musterstadt GmbH"),
         ("Finanzamt Musterstadt", "Finanzamt Musterstadt Nord"),  // another word count
         ("Stadtwerke Musterstadt GmbH", "Stadtwerke Musterstadt"),
-        ("Fitness 2000 GmbH", "Fitness 3000 GmbH"),  // numbers must be equal (review B N7 of #209)
+        ("Fitness 2000 GmbH", "Fitness 3000 GmbH"),  // numbers must be equal (review B N7 of pklnx/dokumentum-legacy#209)
         ("Fitness 2000 GmbH", "Fitness 200O GmbH"),
         ("", ""),
     ])

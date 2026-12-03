@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Test 9 of #336: 500 seeds of random groups and views. Both devices plan; the union applies with delete-wins; a
+/// Test 9 of pklnx/dokumentum-legacy#336: 500 seeds of random groups and views. Both devices plan; the union applies with delete-wins; a
 /// minimal row survives, and **for every deleted row some survivor holds what it held**; the plans break no invariant
 /// and do not depend on the input order; dates never change which row is the keeper, and they may decide whether a
 /// pair is deferred; a second plan is empty (I7); and a group that meets every condition ends as exactly one row. The
@@ -156,7 +156,7 @@ struct DedupePropertyTests {
         }
     }
 
-    // MARK: The reader-view oracle (second review of #355, B1)
+    // MARK: The reader-view oracle (second review of pklnx/dokumentum-legacy#355, B1)
 
     /// What a reader shows of a row: the user fields and the tags, whether it is in the Trash, and its bytes. How long it
     /// stays in the Trash is checked apart (`readerViewChange`), because a later trash date is allowed.
@@ -214,7 +214,7 @@ struct DedupePropertyTests {
     ///
     /// `vanishedDatesOf`, if given, limits the trash date of a vanished entry to the shown rows it names: the union of
     /// the live plan and a previous rule's plan keeps that date only where the live plan, which holds 4c's trash clause
-    /// of the keepers' `instanceID` (#388), deleted the shown row (`DedupePlannerChangeTests`). Everything else is
+    /// of the keepers' `instanceID` (pklnx/dokumentum-legacy#388), deleted the shown row (`DedupePlannerChangeTests`). Everything else is
     /// checked as always.
     static func readerViewChange(
         _ rows: [Row], _ operations: [DedupeOperation<Int>], vanishedDatesOf checked: Set<Int>? = nil
@@ -237,7 +237,7 @@ struct DedupePropertyTests {
                 }
             }
             if !left.isEmpty {
-                // Equality, not a subset (open point 1 of #355, first review N1 of the fifth delta and N2 of the sixth):
+                // Equality, not a subset (open point 1 of pklnx/dokumentum-legacy#355, first review N1 of the fifth delta and N2 of the sixth):
                 // a delete that takes away a state a reader could show is a change too.
                 if Set(Self.mayShow(left).map(Shown.init)) != shownBefore {
                     return "instance \(instance): what a reader may show after the plan is not what it may have shown"
@@ -374,7 +374,7 @@ struct DedupePropertyTests {
         #expect(result.reach.hashes > 1_000, "two hashes in one instanceID: \(result.reach.hashes) groups")
     }
 
-    // MARK: The I7 oracle (fourth delta review of #355, first review, B1)
+    // MARK: The I7 oracle (fourth delta review of pklnx/dokumentum-legacy#355, first review, B1)
 
     /// Whether `rows` has the shape of the first review's I7 case, in the oracle's words: a row L that a reader may
     /// show for its `instanceID` (not the smallest) and that holds what every minimal row and every row shown for the
@@ -425,11 +425,11 @@ struct DedupePropertyTests {
         #expect(result.shapeI7 > 100, "the generator reaches the I7 case in \(result.shapeI7) groups")
     }
 
-    // MARK: The two-device oracle (second review of #355, B1)
+    // MARK: The two-device oracle (second review of pklnx/dokumentum-legacy#355, B1)
 
     /// How one device's view can differ from the true rows: one row still downloading its file, one still being
     /// processed, or one that has not arrived. Every value a device has is the true one. The oracle runs with the first
-    /// two only: a row that has not arrived is a residual for #337, bounded by the settle like a legacy date read one
+    /// two only: a row that has not arrived is a residual for #38, bounded by the settle like a legacy date read one
     /// millisecond apart and an edit not yet received; no rule that reads only the view can avoid it, and
     /// `DedupeShownCopyTests.aRowThatHasNotArrivedIsTheResidual` pins it.
     enum Lag: CaseIterable {
@@ -549,7 +549,7 @@ struct DedupePropertyTests {
         return (deleting, changing, splitDownloading, splitProcessing, first)
     }
 
-    /// A group aimed at the trash-date gap of #388 (plan, section 1, case (b)), with the rows that lag on one device:
+    /// A group aimed at the trash-date gap of pklnx/dokumentum-legacy#388 (plan, section 1, case (b)), with the rows that lag on one device:
     /// every row is trashed, at one date or an hour earlier. Instance 1 holds the keeper k (token 1, the oldest
     /// `modifiedAt`, trashed at the later date, so every row may pass condition 5 against it) and three rows of
     /// distinct `modifiedAt`, each plain, being processed or of another source; instance 2 holds one or two rows. The
@@ -557,12 +557,12 @@ struct DedupePropertyTests {
     /// stays on both devices and the lagging row stays on one only, the union of two plans can delete every row shown
     /// for instance 1 and the entry of instance 2 with it, and a reader then shows the row trashed earlier.
     ///
-    /// With `sibling` (B1 of the first review of #401), instance 2 always holds two rows, both trashed at the later
+    /// With `sibling` (B1 of the first review of pklnx/dokumentum-legacy#401), instance 2 always holds two rows, both trashed at the later
     /// date: the first edited later, so it is the one shown, and its sibling plain (one chance in two), being processed
     /// or of another source; a plain one of them lags too. Then a sibling of the
     /// deleted row of instance 2 can stay in the plan that deletes it, on one device or by one rule only. With
-    /// `deadlines` (a source of views of the change test, the second review of #401, N3), each of instance 1's three
-    /// rows carries a `deadlineDoneAt` with a chance of one in three, as in #388's shape. Without either, the draws are
+    /// `deadlines` (a source of views of the change test, the second review of pklnx/dokumentum-legacy#401, N3), each of instance 1's three
+    /// rows carries a `deadlineDoneAt` with a chance of one in three, as in pklnx/dokumentum-legacy#388's shape. Without either, the draws are
     /// those of the generator before them.
     static func trashGapGroup(_ generator: inout SeededGenerator, sibling: Bool = false, deadlines: Bool = false) -> (
         rows: [Row], busy: [Int]
@@ -657,9 +657,9 @@ struct DedupePropertyTests {
     /// The two-device oracle: over 40,000 random groups, the union of two devices' plans, on views that differ by a
     /// download or a processing state, changes nothing a reader may show. The generator reaches the second review's
     /// split at least 20 times by a download and 20 times by a processing state. A third source of groups,
-    /// `trashGapGroup` (#388), reaches the trash-date gap: 20,000 groups, in at least 20 of which the rule without
+    /// `trashGapGroup` (pklnx/dokumentum-legacy#388), reaches the trash-date gap: 20,000 groups, in at least 20 of which the rule without
     /// 4c's trash clause of the keepers' `instanceID` would make the entry leave the Trash sooner; and 20,000 groups
-    /// with a sibling in instance 2 (B1 of the first review of #401), in at least 8 of which that happens while a
+    /// with a sibling in instance 2 (B1 of the first review of pklnx/dokumentum-legacy#401), in at least 8 of which that happens while a
     /// sibling of the deleted row stays in the plan that deletes it (28 at seed 3883, 15 to 33 at twelve other seeds;
     /// a changed draw moves the count only within the threshold's bounds, as in `DedupeLegacyDateTests`).
     @Test func twoDevicesTogetherDoNotChangeWhatAReaderMayShow() {

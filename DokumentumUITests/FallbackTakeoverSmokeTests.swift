@@ -6,7 +6,7 @@ import XCTest
     import UIKit
 #endif
 
-/// The take-over bar of the second fallback (#54 item 11, part 2), on the iPhone and the Mac. `-UITestLocalStore
+/// The take-over bar of the second fallback (pklnx/dokumentum-legacy#54 item 11, part 2), on the iPhone and the Mac. `-UITestLocalStore
 /// Takeover -UITestFallbackArchive <mode>` (Debug builds) writes a second fallback with three documents, one of them in
 /// the Trash, into the launch's temporary folder, and the main archive there starts empty; the inspection and the
 /// take-over are the real ones (`UITestFallbackArchive`): `pending` takes over all three, `hold` holds before the third
@@ -16,7 +16,7 @@ import XCTest
 ///
 /// Screenshots (`takeover-*`) are of the app's window, for the maintainer's string check; the bar's texts are measured
 /// for contrast and the bar is audited (scope `fallbackTakeover.`, every audit type). On the Mac the window must lie
-/// within the screen once the bar shows (review B1 of #433); on the iPhone at AccessibilityXXXL "Take Over" must be
+/// within the screen once the bar shows (review B1 of pklnx/dokumentum-legacy#433); on the iPhone at AccessibilityXXXL "Take Over" must be
 /// hittable and the list must keep room (review B2).
 final class FallbackTakeoverSmokeTests: XCTestCase {
     // The identifiers of the app (`AccessibilityID`); a UI test cannot see the app's code.
@@ -63,7 +63,7 @@ final class FallbackTakeoverSmokeTests: XCTestCase {
         XCTAssertTrue(texts.contains { text.contains($0) }, "\(identifier): “\(text)”", file: file, line: line)
     }
 
-    /// On the Mac, fails unless the app's window lies within the screen (review B1 of #433): with the bar's texts at
+    /// On the Mac, fails unless the app's window lies within the screen (review B1 of pklnx/dokumentum-legacy#433): with the bar's texts at
     /// their fixed size the window grew past the screen or its content rose above it. Nothing on the iPhone.
     @MainActor
     private func assertWindowOnScreen(
@@ -209,7 +209,7 @@ final class FallbackTakeoverSmokeTests: XCTestCase {
         assertBarWithinHalfColumn(ui, "offer")
         ui.attachWindowScreenshot("takeover-1-offer", to: self)
         ui.assertTextContrast(notice, in: self)
-        // White on the accent's fill, in every appearance (#458): the tint is #9791f1 in dark, 2.75:1 under white.
+        // White on the accent's fill, in every appearance (pklnx/dokumentum-legacy#458): the tint is #9791f1 in dark, 2.75:1 under white.
         ui.assertFilledButton(takeOver, in: self)
         ui.auditAccessibility("takeover-offer", in: self, scope: ["fallbackTakeover."])
 
@@ -234,7 +234,7 @@ final class FallbackTakeoverSmokeTests: XCTestCase {
     }
 
     #if os(iOS)
-        /// The Sync lab's line "Fallback" (#54 item 11, part 3; Debug builds): after the take-over on the fixture's
+        /// The Sync lab's line "Fallback" (pklnx/dokumentum-legacy#54 item 11, part 3; Debug builds): after the take-over on the fixture's
         /// launch it shows the inspection's verdict, the counts, the record's state and "release off on this launch",
         /// since this launch never releases. The screenshot `takeover-10-synclab` shows the line (a developer line, in
         /// English in every language).
@@ -367,7 +367,7 @@ final class FallbackTakeoverSmokeTests: XCTestCase {
             XCTAssertTrue(ui.element(notice).waitForExistence(timeout: UITestApp.timeout(60)), "\(mode): no notice")
             XCTAssertTrue(ui.element(availability).exists, "\(mode): no line")
             // The reason starts on the screen, is never cut, and the bar stays within half the column at every text
-            // size (review A's and review B's delta reviews of #433).
+            // size (review A's and review B's delta reviews of pklnx/dokumentum-legacy#433).
             let reason = ui.element(availability)
             let window = ui.app.windows.firstMatch.frame
             XCTAssertTrue(
@@ -391,7 +391,7 @@ final class FallbackTakeoverSmokeTests: XCTestCase {
     #if os(iOS)
         /// At AccessibilityXXXL (or `TEST_RUNNER_DOKUMENTUM_UI_CONTENT_SIZE`) the bar keeps "Take Over" on the screen and
         /// hittable, with the sentences scrolling inside the bar, and leaves the list room: after the take-over a
-        /// document row can be reached. Review B2 of #433: with fixed-size sentences the bar covered the title, the
+        /// document row can be reached. Review B2 of pklnx/dokumentum-legacy#433: with fixed-size sentences the bar covered the title, the
         /// search field and the list, and "Übernehmen" lay below the screen.
         @MainActor
         func testTakeOverIsReachableAtAccessibilityXXXL() throws {

@@ -2,14 +2,14 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// Loads the PDF of one document, off the main actor (plan of #3, part 2): only the open document's file
+/// Loads the PDF of one document, off the main actor (plan of pklnx/dokumentum-legacy#3, part 2): only the open document's file
 /// is ever read, so a large PDF never loads on the main actor or with a list.
 ///
 /// Each load uses a context of its own that ends with the load, so no context keeps the PDFs it loaded
-/// registered. (A kept context did find a file another context saved later, measured on #44; memory is the
+/// registered. (A kept context did find a file another context saved later, measured on pklnx/dokumentum-legacy#44; memory is the
 /// reason, not staleness.)
 ///
-/// **Copies sharing an `instanceID`** (#344, part 1b-R of #281): the pick's file (`DocumentCopies`), the copy modified
+/// **Copies sharing an `instanceID`** (pklnx/dokumentum-legacy#344, part 1b-R of #32): the pick's file (`DocumentCopies`), the copy modified
 /// last. On each device the pick is the other device's copy for about half the documents, and that copy's blobs arrive
 /// later, so when the pick has no file, or a file without data, the first other copy, in pick order, with a file
 /// with non-empty data gives it, as the exporter does. A second copy's file is read only then. When no copy has data,

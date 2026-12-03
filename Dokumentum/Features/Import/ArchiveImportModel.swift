@@ -4,7 +4,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The backup import in the app (#268, part 2): File › Import Archive… on the Mac, Settings › Import Archive on the
+/// The backup import in the app (pklnx/dokumentum-legacy#268, part 2): File › Import Archive… on the Mac, Settings › Import Archive on the
 /// iPhone. The user picks an archive folder; the import (`ArchiveImporter`, part 1) checks it, the user confirms the
 /// summary, and the import inserts what the archive holds and the store does not, with its progress and Cancel, and
 /// ends with its result. The app holds one, so one import runs at a time and every window shows the same one.
@@ -25,7 +25,7 @@ import SwiftData
 ///
 /// The check and the import run off the main actor; their progress arrives through a stream and is shown in order.
 /// Cancel cancels the task: the importer stops between two groups of documents (one document each, unless the archive
-/// holds copies of one `id`, #381), and what it saved stays (there is no rollback; importing the folder again
+/// holds copies of one `id`, pklnx/dokumentum-legacy#381), and what it saved stays (there is no rollback; importing the folder again
 /// continues). On the iPhone the import asks for its own continued processing (`ArchiveImportBackground`), whose expiry
 /// cancels it the same way.
 @MainActor @Observable

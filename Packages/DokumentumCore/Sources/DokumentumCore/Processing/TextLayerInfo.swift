@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-// The Info dictionary of a text layer rewrite (#6, part 3, fix round 1 of PR #134, B1): PDFKit's
+// The Info dictionary of a text layer rewrite (pklnx/dokumentum-legacy#6, part 3, fix round 1 of PR pklnx/dokumentum-legacy#134, B1): PDFKit's
 // `dataRepresentation()` rewrites Info values (Keywords as an array, dates in this device's time zone, booleans as
 // integers), so the rewrite carries the source's Info itself. It reads every entry as CoreGraphics does, by type
 // and exact value (a string's bytes, a name's bytes), writes them back as they were into an incremental update that

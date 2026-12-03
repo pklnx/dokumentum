@@ -6,9 +6,9 @@ import Foundation
 import SwiftData
 import Testing
 
-/// What a refused launch runs on and what it switches off (#54, item 1, PR B): the effective choice, the deciders that
+/// What a refused launch runs on and what it switches off (pklnx/dokumentum-legacy#54, item 1, PR B): the effective choice, the deciders that
 /// key on it, the launch store's flags, and the background rule. Every test that makes a container turns the SQL log on
-/// first (#275).
+/// first (pklnx/dokumentum-legacy#275).
 @MainActor
 struct RefusedLaunchTests {
     private static let reasons: [StoreRefused.Reason] = [.tooNew, .incompatible, .unreadable]

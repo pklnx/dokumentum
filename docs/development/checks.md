@@ -15,8 +15,8 @@ and the packages' library code.
 
 | Check | Where | What it does |
 |---|---|---|
-| `lint` | GitHub Actions (hosted runner `ubuntu-latest`), `checks.yml` | Python only. Runs the self-tests of the check scripts, validates `.github/labels.json` (`scripts/check-labels.py`) and the project's invariants (`scripts/check-project.py`, also: only the classifier imports `FoundationModels`; only `SystemSpotlightIndex` and its mapping test import `CoreSpotlight`, only `STORE_OPEN_FILES` (the store, its compatibility check, the Sync lab's schema initializer, the refused-store fixture and `TestStores.swift`) open or touch a store file directly (`ModelContainer(`, `ModelConfiguration(`, `addPersistentStore(`, the Core Data containers and descriptions, store metadata, migrate, replace and destroy; #54, item 8), and both app Info.plists list exactly `NSUserActivityTypes = [com.apple.corespotlightitem]` (#13, part 2); the app icon's layers and the brand files in `docs/brand/` are pinned SVG files from the pinned design-system release, and `icon.json`'s order, opacities, ground and overrides are pinned (no plain key next to a `-specializations` list); the accent's colour sets reach 4.5:1 in both roles; every prominent or default button of `Dokumentum/` that reaches the Mac takes `.tint(Color(.accentFill))`, no tint colour outside the list, and `.white` only where listed, and the extension has neither (#458); every `.swipeActions` block takes an explicit fill per button (`Color(.accentFill)` or `Color(.destructiveFill)`), a destructive one `Color(.destructiveFill)`, no red fill (`Color.red`, `.background(.red)` ...), `DestructiveFill` reaches 4.5:1, and the extension has none of these (#464); no tracked file is binary, see [look.md](./look.md)), keeps the privacy manifests matched to the required-reason APIs the shipped code uses (`scripts/check-privacy-manifest.py`), flags tests that wait for time (`scripts/check-test-waits.py`), checks the logging rules (`scripts/check-logging.py`), checks the references between the docs (`scripts/check-doc-references.py`, see "Doc references"), that `LICENSE` is the pinned copy of the design system's licence and that `NOTICE`, `BRAND-ASSETS.md` and the License section of `README.md` carry what they must, with every app icon file and every image outside the test folders listed as a brand asset, that no tracked text file, tracked path or tracked symlink's link text holds a path of the build machine, a model name, a personal e-mail address or an App Store Connect account URL, also when escaped, percent-encoded or split by invisible characters (T1, with `--text <label>` for a text on stdin such as an issue's; empty input fails) and that no handover is tracked, `.claude/HANDOVER.md` or any other path naming one (T2), all in `scripts/check-public-tree.py` (#472); and that the schema snapshots are additive and meet the CloudKit rules (`scripts/check-schema-snapshots.py --base`, with the full history checked out). The self-tests include `scripts/check-cloudkit-schema.py`, which compares an exported CloudKit schema with a snapshot before a Production deploy ([release.md](./release.md), M3); it runs on an export only in M3, not in `lint`. |
-| `localization` | GitHub Actions, `checks.yml` | `scripts/check-localization.py --catalog`: every entry of `Dokumentum/Localizable.xcstrings`, of the share extension's `DokumentumShare/Localizable.xcstrings` and of `Dokumentum/InfoPlist.xcstrings` (the camera permission text, #5) has a finished German translation (a plural `one` and `other`), and none is stale. The build mode skips `InfoPlist.xcstrings`: it has no `.stringsdata`. |
+| `lint` | GitHub Actions (hosted runner `ubuntu-latest`), `checks.yml` | Python only. Runs the self-tests of the check scripts, validates `.github/labels.json` (`scripts/check-labels.py`) and the project's invariants (`scripts/check-project.py`, also: only the classifier imports `FoundationModels`; only `SystemSpotlightIndex` and its mapping test import `CoreSpotlight`, only `STORE_OPEN_FILES` (the store, its compatibility check, the Sync lab's schema initializer, the refused-store fixture and `TestStores.swift`) open or touch a store file directly (`ModelContainer(`, `ModelConfiguration(`, `addPersistentStore(`, the Core Data containers and descriptions, store metadata, migrate, replace and destroy; pklnx/dokumentum-legacy#54, item 8), and both app Info.plists list exactly `NSUserActivityTypes = [com.apple.corespotlightitem]` (pklnx/dokumentum-legacy#13, part 2); the app icon's layers and the brand files in `docs/brand/` are pinned SVG files from the pinned design-system release, and `icon.json`'s order, opacities, ground and overrides are pinned (no plain key next to a `-specializations` list); the accent's colour sets reach 4.5:1 in both roles; every prominent or default button of `Dokumentum/` that reaches the Mac takes `.tint(Color(.accentFill))`, no tint colour outside the list, and `.white` only where listed, and the extension has neither (pklnx/dokumentum-legacy#458); every `.swipeActions` block takes an explicit fill per button (`Color(.accentFill)` or `Color(.destructiveFill)`), a destructive one `Color(.destructiveFill)`, no red fill (`Color.red`, `.background(.red)` ...), `DestructiveFill` reaches 4.5:1, and the extension has none of these (pklnx/dokumentum-legacy#464); no tracked file is binary, see [look.md](./look.md)), keeps the privacy manifests matched to the required-reason APIs the shipped code uses (`scripts/check-privacy-manifest.py`), flags tests that wait for time (`scripts/check-test-waits.py`), checks the logging rules (`scripts/check-logging.py`), checks the references between the docs (`scripts/check-doc-references.py`, see "Doc references"), that a bare issue or PR number can be one of this repository (`scripts/check-issue-references.py`, see "Issue references"), that `LICENSE` is the pinned copy of the design system's licence and that `NOTICE`, `BRAND-ASSETS.md` and the License section of `README.md` carry what they must, with every app icon file and every image outside the test folders listed as a brand asset, that no tracked text file, tracked path or tracked symlink's link text holds a path of the build machine, a model name, a personal e-mail address or an App Store Connect account URL, also when escaped, percent-encoded or split by invisible characters (T1, with `--text <label>` for a text on stdin such as an issue's; empty input fails) and that no handover is tracked, `.claude/HANDOVER.md` or any other path naming one (T2), all in `scripts/check-public-tree.py` (pklnx/dokumentum-legacy#472); and that the schema snapshots are additive and meet the CloudKit rules (`scripts/check-schema-snapshots.py --base`, with the full history checked out). The self-tests include `scripts/check-cloudkit-schema.py`, which compares an exported CloudKit schema with a snapshot before a Production deploy ([release.md](./release.md), M3); it runs on an export only in M3, not in `lint`. |
+| `localization` | GitHub Actions, `checks.yml` | `scripts/check-localization.py --catalog`: every entry of `Dokumentum/Localizable.xcstrings`, of the share extension's `DokumentumShare/Localizable.xcstrings` and of `Dokumentum/InfoPlist.xcstrings` (the camera permission text, pklnx/dokumentum-legacy#5) has a finished German translation (a plural `one` and `other`), and none is stale. The build mode skips `InfoPlist.xcstrings`: it has no `.stringsdata`. |
 | `kit-linux` | GitHub Actions, `checks.yml` | The only job with the Swift toolchain (`.github/actions/install-swift`, pinned with a SHA-256 per Ubuntu release, one download per run): `swift format lint --strict` with the committed `.swift-format`, then the `DokumentumKit` tests, which include `DokumentumTestSupportTests`. |
 | `secret-scan` | GitHub Actions, `secrets.yml` | Installs the pinned gitleaks, runs the scan's self-test (`scripts/secret-scan-test.sh`), then scans the commits the PR adds (`scripts/secret-scan-range.sh` prints the range). |
 | `app-tests` | Commit status, posted by `scripts/pr-gate.sh run` on the build machine (the coordinator) | Required. The PR check for build and app tests, run at the pre-merge step: the `Dokumentum` scheme, test plan `Default` on a fresh iPhone simulator and on macOS, the localisation check on the derived data, `UISmoke` compiled, and Core on a one-thread pool when in scope; a docs-only pull request gets it without a build. See "The pre-merge gate". |
@@ -25,8 +25,8 @@ and the packages' library code.
 
 **Actions minutes.** The repository is public, and standard GitHub-hosted runners cost no minutes on a public
 repository. The four Linux checks take about 10 minutes per run (each job rounded up to a whole minute: `lint` 2,
-`localization` 1, `kit-linux` 6, `secret-scan` 1), about 36 per merged PR (3.6 runs; #449). The minutes per job come
-from one run each on the hosted runners (2026-11-25); the PR text of #450 has the durations.
+`localization` 1, `kit-linux` 6, `secret-scan` 1), about 36 per merged PR (3.6 runs; pklnx/dokumentum-legacy#449). The minutes per job come
+from one run each on the hosted runners (2026-11-25); the PR text of pklnx/dokumentum-legacy#450 has the durations.
 
 Run the Python checks from the repository root:
 
@@ -69,16 +69,40 @@ text, not only a paragraph lead) in that file. The quotes may be straight or cur
 lines. References with words between the file and the quote (`release.md, M1: "..."`) and sections named without a file
 are not checked; the script's header lists the rules.
 
+**Issue references.** `python3 scripts/check-issue-references.py` (from anywhere in the repository; `--self-test` for
+its own cases) reads every tracked text file, all of it: code, comments, strings, docs and the `"comment"` values of the
+string catalogs (#47). A bare `#<n>` means an issue or PR of this repository; one of the private previous repository,
+`pklnx/dokumentum-legacy`, is written `pklnx/dokumentum-legacy#<n>`, and any other repository `<owner>/<repo>#<n>`. The
+check fails a bare `#<n>`, `pklnx/dokumentum#<n>` or `github.com/pklnx/dokumentum/(issues|pull)/<n>` with `<n>` above
+the ceiling and prints the fix; the qualified forms of other repositories pass whatever the number. A reference is `#`
+and 1 to 4 digits without a leading zero, with no word character, `&`, `#`, `/`, `{` or `$` before the `#` (a `/` is
+allowed after `#<digits>/`, as in `#14/#15`) and no word character or `-` after the number, so hex colours, anchors,
+`${#2}`, `&#38;` and `page#12` are not references. The ceiling is `max(FLOOR, H) + SLACK`: `FLOOR` (47) is the highest
+number this repository had when the check was written, `H` the highest `(#<n>)` that ends the subject of the last 300
+first-parent commits of `HEAD` (squash merges are named after their PR, and issues and PRs share one number sequence),
+`SLACK` (40) covers issues and PRs that exist but are not merged yet. No network: without readable history (a shallow
+clone) `H` is `FLOOR`, and the summary line (`scanned F files, R references: B bare, Q qualified; ceiling C ...`) says so.
+The run fails when it scans fewer than 500 files or finds fewer than 100 references, so a broken pattern cannot pass,
+and a file with a NUL byte in its first 8 KB is skipped and named. If a real issue above the ceiling is cited, raise
+`FLOOR`; an `ALLOWED` entry (path, exact line, reason) is for a line that must stay as it is and is none today. The
+self-test builds its fixtures at run time, so the script's own text holds no number above the ceiling.
+*The known weakness:* a bare number of the previous repository that is at or below the ceiling is also a valid number
+here, so the check cannot catch it. At the start the ceiling is 87 and catches most of the previous repository's
+numbers (it reached 480); but it grows with this repository, at about the pace the previous one grew (some 90 numbers
+a week), and passes the previous repository's highest number (480) in roughly five weeks. From then on it catches only
+typos and numbers above the ceiling. So in the first weeks a reviewer reads the references a PR adds; the likeliest
+source of a stale bare number is a note outside the repository that an agent copies from.
+
 **Release gate.** No GitHub Actions workflow builds or tests the app; the release gate is in
 [release.md](./release.md), "Gates before a TestFlight build". The by-hand macOS release workflow and its composite
-action were removed (#475): they named a hosted macOS runner label, and a workflow of a public repository should name
-no label that a self-hosted machine could ever answer; the workflow had been red since 2026-11-12 (#173, #191), and its
+action were removed (pklnx/dokumentum-legacy#475): they named a hosted macOS runner label, and a workflow of a public repository should name
+no label that a self-hosted machine could ever answer; the workflow had been red since 2026-11-12 (pklnx/dokumentum-legacy#173, pklnx/dokumentum-legacy#191), and its
 job is covered by Xcode Cloud `Release`, `scripts/pr-gate.sh check <release sha>` and the local `UISmoke` and Release
 builds of the release gate.
 
 ### The pre-merge gate
 
-The PR check for build and app tests (#394, maintainer's decision D+ of 2026-11-22). There is no app build in the pull
+The PR check for build and app tests (pklnx/dokumentum-legacy#394, maintainer's decision D+ of 2026-11-22). There is no app build in the pull
 request's own pipeline: before the merge, the coordinator runs `scripts/pr-gate.sh` from the repository on the build machine,
 and only a green run posts the commit status `app-tests`, which the ruleset `main` requires. The Linux checks stay
 required, and the ruleset requires branches to be up to date with `main` (strict). `scripts/pr-gate.sh` and
@@ -139,7 +163,7 @@ before the verdict writes no summary.
    derived data, `test-without-building -testPlan Default` with a result bundle, and `build-for-testing -testPlan
    UISmoke` (compiled, not run). Full logs go to the run's `logs/`.
 9a. Only after both platforms passed, after the device is deleted, under the lock: the Core tests on a one-thread
-    pool (#399; command in [testing.md](./testing.md), "The strict-pool step (#174)"). The command alone gets
+    pool (pklnx/dokumentum-legacy#399; command in [testing.md](./testing.md), "The strict-pool step (pklnx/dokumentum-legacy#174)"). The command alone gets
     `LIBDISPATCH_COOPERATIVE_POOL_STRICT=1`, `DOKUMENTUM_PLIST_JANITOR=0` and `DOKUMENTUM_TEST_TIMEOUT_SCALE=1`;
     `--scratch-path <run>/spm-core` keeps build products outside the worktree, fresh for each run. Build and test
     share a 20-minute bound. The gate polls every second and stops the step's tree at the bound itself; "timed out"
@@ -149,7 +173,7 @@ before the verdict writes no summary.
     can be dropped too: a lost summary line makes the run red. This is the only automated run of the SQL evidence
     tests (`.enabled(if: SQLLog.isReadable)`, skipped in Default).
     An out-of-scope PR reads "skipped by scope"; `check <sha>` always runs it. A docs-only head has no step or row.
-    After a failed Default run the row reads "not run". The bound stays 20 minutes independently of #420;
+    After a failed Default run the row reads "not run". The bound stays 20 minutes independently of pklnx/dokumentum-legacy#420;
     changing it needs its own gate PR.
 10. The verdict, from `xcrun xcresulttool get test-results summary` and `tests`: result `Passed`, 0 failed, and each of
     the four `Default` targets (`DokumentumKitTests`, `DokumentumTestSupportTests`, `DokumentumCoreTests`,
@@ -217,19 +241,19 @@ section 5), approves (`process.md` section 2, item 1).
 - **Before the merge:** `verify <pr>` shows the head's `app-tests` statuses, their creator (`robert-dot-pklnx-bot`)
   and the summary comment the latest one points to; its output goes into the pre-merge comment.
 
-**Mac time** (#394, #399, a lower bound until the first ten in-scope runs are measured): the platform steps take
-about 7–8 minutes. Before #420, two cold Core measurements on the build machine added 461 s (35 s build, 426 s tests) and
+**Mac time** (pklnx/dokumentum-legacy#394, pklnx/dokumentum-legacy#399, a lower bound until the first ten in-scope runs are measured): the platform steps take
+about 7–8 minutes. Before pklnx/dokumentum-legacy#420, two cold Core measurements on the build machine added 461 s (35 s build, 426 s tests) and
 576 s (30 s build, 546 s tests, including about 30 s of sampling), both with 1,119 tests passing: the SQL log reads
-held the pool's one thread. With #420 (#423), the one-thread run took 117–133 s in all (85–104 s of tests, 1,121
+held the pool's one thread. With pklnx/dokumentum-legacy#420 (pklnx/dokumentum-legacy#423), the one-thread run took 117–133 s in all (85–104 s of tests, 1,121
 tests passing). An in-scope gate now takes about 9–10 minutes, about 2 minutes more; out-of-scope runs keep their
 cost. With 26 of the last 40 merged PRs touching `Packages/`, the average code run grows about 1.4 minutes (+18 %).
-Including strict and red runs as in #394, the old 1.5 and 2.9 hours a day become about 1.8 and 3.4 hours under the
+Including strict and red runs as in pklnx/dokumentum-legacy#394, the old 1.5 and 2.9 hours a day become about 1.8 and 3.4 hours under the
 lock; agents' runs come on top. The first real `check` is the measurement of record: these measurements split build
 and `--skip-build`, whereas the gate uses one invocation. Re-measure after ten in-scope runs. The 20-minute bound
 stays as it is; changing it is its own gate PR. A hang costs
 20 minutes under the lock plus escalation, then a red row.
 
-**Known limits** (accepted by the maintainer on 2026-11-22, #394; to be taken up if the nightly run shows a problem):
+**Known limits** (accepted by the maintainer on 2026-11-22, pklnx/dokumentum-legacy#394; to be taken up if the nightly run shows a problem):
 - **The status is provenance by process.** `app-tests` counts because only the coordinator posts it, from a green gate
   run, and `verify` checks its creator before every merge (`process.md` section 2, items 10 and 11).
 - **A PR can switch tests off and stay green.** "At least one passed test per target" still passes when a PR adds
@@ -240,26 +264,26 @@ stays as it is; changing it is its own gate PR. A hang costs
 
 **Rollback.** In the ruleset `main`: add `Dokumentum | PR | Default - iOS` and `Dokumentum | PR | Default - macOS` back,
 remove `app-tests`, and restore the Write role's bypass for pull requests (the old file filter skips docs-only pull
-requests again, as `process.md` section 2 described before #394). Strict stays on: it was decided on its own and does
+requests again, as `process.md` section 2 described before pklnx/dokumentum-legacy#394). Strict stays on: it was decided on its own and does
 not depend on the gate. In App Store Connect: rename `Nightly` back to `PR` (the check names carry the
 workflow's name), with the start condition Pull Request Changes to `main`, auto-cancel and the old file filter
 (`docs/**`, `*.md`, `.github/**`), and disable or delete the workflow `Release`: after the revert,
 `ci_post_clone.sh` no longer treats `Release` as a test workflow, so its macOS test action would fail with the ad hoc
-signed test host. The coordinator reverts the PRs of #404 and #394, newest first; `ci_post_clone.sh` still treats `PR`
+signed test host. The coordinator reverts the PRs of pklnx/dokumentum-legacy#404 and pklnx/dokumentum-legacy#394, newest first; `ci_post_clone.sh` still treats `PR`
 as a test workflow.
 
 ### Xcode Cloud
 
-Xcode Cloud runs the `Default` plan on Apple's machines, nightly on `main` and before each release (#394; until then
-it was the PR check, decided 2026-11-20, #324).
+Xcode Cloud runs the `Default` plan on Apple's machines, nightly on `main` and before each release (pklnx/dokumentum-legacy#394; until then
+it was the PR check, decided 2026-11-20, pklnx/dokumentum-legacy#324).
 History: it was the check until 2026-11-12, when the monthly quota (25 hours) ran out, then GitHub Actions macOS took
-over while the repository was public, then Xcode Cloud again from 2026-11-20 to #394. TestFlight uploads stay manual
-from the maintainer's Mac (#9, P2; [release.md](./release.md), M6), not an Xcode Cloud workflow. The repository holds the
+over while the repository was public, then Xcode Cloud again from 2026-11-20 to pklnx/dokumentum-legacy#394. TestFlight uploads stay manual
+from the maintainer's Mac (#2, P2; [release.md](./release.md), M6), not an Xcode Cloud workflow. The repository holds the
 shared scheme and `ci_scripts/`; the workflows themselves are set up in Xcode Cloud (App Store Connect).
 
 - **Workflow `Nightly`**: start condition On a Schedule, branch `main`, daily at 03:00 CET, no file
   filter. Test action, scheme `Dokumentum`, test plan `Default`, once for one iPhone simulator and once for macOS.
-  Xcode 27.2 (the one in `.xcode-version`), macOS Latest. The first run (on `main` after #432, 2026-11-24) was green. It shows
+  Xcode 27.2 (the one in `.xcode-version`), macOS Latest. The first run (on `main` after pklnx/dokumentum-legacy#432, 2026-11-24) was green. It shows
   whether `main` went wrong despite the pre-merge gate (a state of the build machine the gate depends on, a flake, a
   difference of Apple's machines).
 - **Workflow `Release`**: start condition Branch Changes on `release/*`, the same two test actions, Xcode 27.2, macOS
@@ -269,7 +293,7 @@ shared scheme and `ci_scripts/`; the workflows themselves are set up in Xcode Cl
   `Release` run.
 - **Not required** by the ruleset; the PR check is `app-tests` (see "The pre-merge gate").
 - **Results**: `gh api repos/pklnx/dokumentum/commits/<sha>/check-runs` on the built commit lists `Dokumentum | Nightly
-  | …` (or `| Release |`) with the failed tests in `output.text`, as on #349. The full logs, the test report and the
+  | …` (or `| Release |`) with the failed tests in `output.text`, as on pklnx/dokumentum-legacy#349. The full logs, the test report and the
   `.xcresult` bundles are only in App Store Connect.
 - **A red nightly run**: the GitHub Actions workflow `nightly-watch` (`.github/workflows/nightly-watch.yml`,
   `scripts/nightly-watch.py`, daily at 05:00 UTC plus `workflow_dispatch`, only on `main`) turns it into an issue
@@ -283,12 +307,12 @@ shared scheme and `ci_scripts/`; the workflows themselves are set up in Xcode Cl
   `started_at`, so `id`, not `started_at`, tells them apart); green comments "green again on
   <sha>" and closes the issue. A hidden marker keeps a second run of the same day from commenting twice; the label
   is in `.github/labels.json`, and the script creates it when it is missing. The job runs on the GitHub-hosted
-  `ubuntu` runner, like the Linux checks (#449).
+  `ubuntu` runner, like the Linux checks (pklnx/dokumentum-legacy#449).
   A red `Nightly watch` run itself (an API error) shows in the Actions tab; the coordinator looks at the
   `Nightly watch` runs at the start of a work block, the same way it reads the nightly itself. The
   coordinator then reads the issue at the start of the next work block and runs `pr-gate.sh check <main sha>`. If
   that is red too, code merges stop until a fix or a revert is merged. If it is green, the failure is specific to
-  Xcode Cloud's machines (like #128 or #135): an issue, and merges go on.
+  Xcode Cloud's machines (like pklnx/dokumentum-legacy#128 or pklnx/dokumentum-legacy#135): an issue, and merges go on.
 - **Budget**: `Nightly` 30 × 21 minutes = 10.5 hours a month, `Release` 21 minutes per release commit (about 1.4 hours
   at four a month), together about 12 hours a month. The usage (App Store Connect, Xcode Cloud, Usage) is
   read at every session start and put on the board. Pushes to pull requests no longer cost Xcode Cloud time.
@@ -301,7 +325,7 @@ shared scheme and `ci_scripts/`; the workflows themselves are set up in Xcode Cl
   refuses to launch an ad hoc test host with `com.apple.developer.*` keys ("Runningboard has returned
   error 5", "Launchd job spawn failed"). So for the test workflows `Nightly` and `Release` (and `PR`, `Main` or
   `main`, kept for a rollback), `ci_post_clone.sh` copies `Config/Unsigned.xcconfig` to `Config/Local.xcconfig`, and prints that it
-  did. Any other workflow, such as an archive workflow if one is ever added (#9, P2 b), keeps the real signing settings, and the script
+  did. Any other workflow, such as an archive workflow if one is ever added (#2, P2 b), keeps the real signing settings, and the script
   prints that it left them alone. Under Xcode Cloud without `CI_WORKFLOW` it fails.
 - `ci_scripts/ci_post_xcodebuild.sh` runs the localisation check's build mode on
   `$CI_DERIVED_DATA_PATH` after `build`, `build-for-testing` and `archive`, unless `xcodebuild` failed.

@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The archive folder is byte for byte what it was before the copy-order token (#335, schema V5): a seeded store is
+/// The archive folder is byte for byte what it was before the copy-order token (pklnx/dokumentum-legacy#335, schema V5): a seeded store is
 /// exported and compared with the committed folder `ArchiveGolden/`, which was made by the build before V5, so a
 /// field a later schema adds never reaches the format by accident. A deliberate format change replaces the golden
 /// folder: run this test with `DOKUMENTUM_ARCHIVE_GOLDEN_DIRECTORY=<folder>`, which writes the export's files there

@@ -2,7 +2,7 @@
 
 The Dokumentum symbol is two sheets of paper with text lines and a coloured bookmark at the top: a front sheet, a back
 sheet turned a little behind it, a folded corner, three long lines and a short one. It is indigo, one hue like the
-rest of the app (#427; it replaced the owl of #232).
+rest of the app (pklnx/dokumentum-legacy#427; it replaced the owl of pklnx/dokumentum-legacy#232).
 
 | File | Use |
 |---|---|

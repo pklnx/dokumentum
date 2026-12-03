@@ -5,7 +5,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Page corners found by Vision (#5, step 4, plan tests 1 and 2) on rendered pages, never a real photo. The
+/// Page corners found by Vision (pklnx/dokumentum-legacy#5, step 4, plan tests 1 and 2) on rendered pages, never a real photo. The
 /// tests assert accuracy, not which request answered: on the iOS simulator the segmentation request returns
 /// the whole image with confidence 0, and the rectangle request answers (T1).
 struct PageCornerDetectorTests {

@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// T6 of #268's plan, measured and pinned: **what a save writes of a tag, correspondent or document type that
+/// T6 of pklnx/dokumentum-legacy#268's plan, measured and pinned: **what a save writes of a tag, correspondent or document type that
 /// already is in the store when a new record is linked to it** (a document naming it, a tag taking it as its parent).
 /// The import (`ArchiveImporter`) links the documents it inserts to records it must leave unchanged, and a context
 /// that saves over a row changed since it read it writes back the whole row (`RowStates.swift`), so whether the
@@ -78,7 +78,7 @@ struct ArchiveImportLinkMeasurement {
     }
 
     /// A new document linked to an existing correspondent, type and tag.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func linkingADocumentWritesTheMetadataRows() async throws {
         let measured = try await Self.measure { context, tag, correspondent, type in
             let document = Document(title: "Brief")
@@ -98,7 +98,7 @@ struct ArchiveImportLinkMeasurement {
     }
 
     /// A new tag whose parent is an existing tag.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func aNewChildWritesItsParentsRow() async throws {
         let measured = try await Self.measure { context, tag, _, _ in
             let child = DokumentumCore.Tag(name: "Garten")

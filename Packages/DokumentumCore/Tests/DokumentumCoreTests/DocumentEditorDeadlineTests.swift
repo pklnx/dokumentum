@@ -7,9 +7,9 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Editing a document's deadline (#12, part 2a; plan §6): a new day is a new deadline (`deadlineSetAt` now,
+/// Editing a document's deadline (pklnx/dokumentum-legacy#12, part 2a; plan §6): a new day is a new deadline (`deadlineSetAt` now,
 /// `deadlineDoneAt` cleared); a label edit and a done toggle write only their own field and never the stored day
-/// (review N8); removing it empties the four deadline fields and may dismiss a day; dismissing a suggestion (#12, part
+/// (review N8); removing it empties the four deadline fields and may dismiss a day; dismissing a suggestion (pklnx/dokumentum-legacy#12, part
 /// 2b) writes only the dismissed day; and `deadlineDismissedDay` is only ever raised (`max(stored, new)`, re-review N3). The editor's usual rules hold: the same value writes nothing,
 /// `touch()`, one save, a trashed or gone document is refused, a failed save is rolled back.
 @MainActor
@@ -152,7 +152,7 @@ struct DocumentEditorDeadlineTests {
         #expect(library.saves.count == 3)
     }
 
-    // MARK: Day-only and label-only edits (review N1 of #219)
+    // MARK: Day-only and label-only edits (review N1 of pklnx/dokumentum-legacy#219)
 
     /// The info panel's label field sends `.deadlineLabel`, which carries no day. When the panel's snapshot is stale
     /// (sync merged a new day, done, into the main context before the library read again), the label edit still writes
@@ -291,7 +291,7 @@ struct DocumentEditorDeadlineTests {
         #expect(try unreadable.stored().dismissed == "2026-11-27")
     }
 
-    // MARK: Dismissing a suggestion (#12, part 2b)
+    // MARK: Dismissing a suggestion (pklnx/dokumentum-legacy#12, part 2b)
 
     /// Dismiss writes only `deadlineDismissedDay`, with one save and `touch()`; the deadline fields stay as they are.
     @Test func dismissingASuggestionWritesOnlyTheDismissedDay() throws {
@@ -345,7 +345,7 @@ struct DocumentEditorDeadlineTests {
     }
 
     /// A later local write of an earlier day lowers nothing (re-review N3): the editor reads the stored day, also one
-    /// another context saved, before it writes. A CloudKit import is not covered by the rule (#220, review N5).
+    /// another context saved, before it writes. A CloudKit import is not covered by the rule (pklnx/dokumentum-legacy#220, review N5).
     @Test func aLaterLocalWriteOfAnEarlierDayLowersNothing() throws {
         let library = try makeLibrary()
         defer { NotificationCenter.default.removeObserver(library.observer) }
@@ -418,10 +418,10 @@ struct DocumentEditorDeadlineTests {
 
     // MARK: SQL
 
-    /// The SQL of a label edit, a done toggle and a dismissal (#12, part 2b): one `UPDATE ZDOCUMENT` each, of its own
+    /// The SQL of a label edit, a done toggle and a dismissal (pklnx/dokumentum-legacy#12, part 2b): one `UPDATE ZDOCUMENT` each, of its own
     /// column, `modifiedAt` and Core Data's optimistic-locking counter; never `ZDEADLINEDAY` (review N8). Runs under `swift test` on macOS only
     /// (`SQLLog`).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
     func labelAndDoneEditsUpdateOnlyTheirColumns() async throws {
         let library = try makeLibrary(
             container: TestSupport.makeContainerOnDisk(), day: "2026-11-27T14:00", label: "Pay", setAt: Self.setAt)

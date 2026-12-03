@@ -1,7 +1,7 @@
 import Foundation
 
 /// An archive folder read back (format 1.x, `ArchiveFormat`): the records of every file, with the references it
-/// cannot resolve reported instead of refused. The import is `ArchiveImportPlan` (#268; the dedupe by `id` is #281);
+/// cannot resolve reported instead of refused. The import is `ArchiveImportPlan` (pklnx/dokumentum-legacy#268; the dedupe by `id` is #32);
 /// this reader only reads.
 ///
 /// **What is refused** (`ReadError`): a folder named `….partial`, one without `manifest.json` or whose manifest is

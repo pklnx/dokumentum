@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `SavedViewOrder` (#15, part 1 of #14/#15): the sidebar order of saved views, the same on every device, and the
+/// `SavedViewOrder` (pklnx/dokumentum-legacy#15, part 1 of pklnx/dokumentum-legacy#14/pklnx/dokumentum-legacy#15): the sidebar order of saved views, the same on every device, and the
 /// numbers a new or moved view gets.
 struct SavedViewOrderTests {
     typealias Entry = SavedViewOrder.Entry
@@ -106,7 +106,7 @@ struct SavedViewOrderTests {
         #expect(singleWrites == 10)
     }
 
-    /// A synced number near `Int.max` or `Int.min` (another build, a damaged record) never traps (review B of #249,
+    /// A synced number near `Int.max` or `Int.min` (another build, a damaged record) never traps (review B of pklnx/dokumentum-legacy#249,
     /// N1): an append past `Int.max` takes the highest number and sorts last by its later `createdAt`; a move between
     /// the extremes takes their midpoint; a move past either end renumbers.
     @Test func extremeNumbersNeverOverflow() {
@@ -135,7 +135,7 @@ struct SavedViewOrderTests {
         }
     }
 
-    /// `createdAt` breaks a tie at millisecond precision (#15, part 4; review B2 of #249): the CloudKit mirroring brings a
+    /// `createdAt` breaks a tie at millisecond precision (pklnx/dokumentum-legacy#15, part 4; review B2 of pklnx/dokumentum-legacy#249): the CloudKit mirroring brings a
     /// date back cut to the millisecond while the creating device keeps the full value, so two views with equal numbers
     /// created within one millisecond must sort by `instanceID` on both devices.
     @Test func creationBreaksTiesAtMillisecondPrecision() {
@@ -162,7 +162,7 @@ struct SavedViewOrderTests {
         #expect(SavedViewOrder.milliseconds(Date(timeIntervalSince1970: 1_794_571_200.122_9)) == 1_794_571_200_122)
     }
 
-    /// The one-microsecond tolerance (review A N3 of #253): at today's dates a `Double` holds about a quarter of a
+    /// The one-microsecond tolerance (review A N3 of pklnx/dokumentum-legacy#253): at today's dates a `Double` holds about a quarter of a
     /// microsecond, so `…122.999_9` ms is already stored as `…123` and does not reach the tolerance. A value a quarter of
     /// a microsecond below a whole millisecond still counts as it; one more than a microsecond below does not.
     @Test func aValueWithinAMicrosecondBelowAMillisecondCountsAsIt() {

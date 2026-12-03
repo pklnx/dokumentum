@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The Spotlight indexer's reads of the store (#13, plan §3), each synchronous in the context it is given, so
+/// The Spotlight indexer's reads of the store (pklnx/dokumentum-legacy#13, plan §3), each synchronous in the context it is given, so
 /// `SpotlightIndexerSQLTests` can record their SQL. The metadata comes from the light list query, never a blob; texts
 /// and thumbnails are read by key, through the copy that is kept.
 enum SpotlightStoreReader {
@@ -17,7 +17,7 @@ enum SpotlightStoreReader {
     }
 
     /// Every document that is not in the trash, through the light list query (`StoreLibrarySource.read`'s fetches and
-    /// mapping: no text, no blob). Of copies sharing an `instanceID`, the pick wins (`DocumentCopies.collapse`, #344):
+    /// mapping: no text, no blob). Of copies sharing an `instanceID`, the pick wins (`DocumentCopies.collapse`, pklnx/dokumentum-legacy#344):
     /// the copy modified last, and among equal dates the smaller token. The collapse is made among all rows, `.all` and
     /// `.trash`, before the mapping, so a document whose pick is trashed is not live, and an item holds the title, the
     /// dates and the `modifiedAt` of its own pick, which is also the copy `contents(of:)` reads first.
@@ -78,8 +78,8 @@ enum SpotlightStoreReader {
     }
 
     /// The text and thumbnail of each of `ids` (at most `groupSize`) as the pick holds them **now** (`DocumentCopies`,
-    /// #339: the copy modified last), read through its own relationships, by key (never cached per text row: when the
-    /// pick goes, the next read gives the other copy's). **Each slot on its own falls back** (#344, N14, N8): when the
+    /// pklnx/dokumentum-legacy#339: the copy modified last), read through its own relationships, by key (never cached per text row: when the
+    /// pick goes, the next read gives the other copy's). **Each slot on its own falls back** (pklnx/dokumentum-legacy#344, N14, N8): when the
     /// pick's text is empty, or its thumbnail is missing or has no data, the first other copy, in pick order, with a
     /// non-empty text, or with a thumbnail with non-empty data, gives that slot, as the exporter does. A copy's blob is
     /// read only for an empty slot of the pick. When no copy has the slot, it is the pick's. A document that is gone is

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which Spotlight index a launch uses (#13, plan §5, T7, T8). Decided at launch together with the settings suite and
+/// Which Spotlight index a launch uses (pklnx/dokumentum-legacy#13, plan §5, T7, T8). Decided at launch together with the settings suite and
 /// the state, so a run either touches all of this device's Spotlight state or none of it:
 /// - **in memory** whenever tests run (`TestEnvironment.isRunningTests`), whenever any launch argument starts with
 ///   `-UITest` (`-UITestLocalStore` included, which is on disk and which `StoreChoice.isUITestLaunch` does not cover),
@@ -9,7 +9,7 @@ import Foundation
 /// - **system** otherwise: the system's index, this device's settings and `SpotlightStateFile`.
 ///
 /// So no test, no `-UITest*` launch and no in-memory launch reaches `CSSearchableIndex`. The rule repeats
-/// `NotificationCenterChoice`'s (#12, part 3) in a type of its own, so the two do not depend on each other (T8), and it
+/// `NotificationCenterChoice`'s (pklnx/dokumentum-legacy#12, part 3) in a type of its own, so the two do not depend on each other (T8), and it
 /// holds in every build, not only in Debug.
 public enum SpotlightIndexChoice: Sendable, Equatable {
     case inMemory

@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The texts of the backup export (#17, part 2; plan §4): the Mac's File menu item, its folder panel and sheet, its
+/// The texts of the backup export (pklnx/dokumentum-legacy#17, part 2; plan §4): the Mac's File menu item, its folder panel and sheet, its
 /// note for a second window, the iPhone's settings section, the result, the errors, and the system's progress of the
 /// iPhone's continued processing.
 enum ArchiveExportText {
@@ -21,7 +21,7 @@ enum ArchiveExportText {
     static let panelConfirmation: LocalizedStringResource = "Export"
     /// The Mac's "Show in Finder" after an export.
     static let showInFinder: LocalizedStringResource = "Show in Finder"
-    /// The note in the sheet of a Mac window that did not start the running export (#280).
+    /// The note in the sheet of a Mac window that did not start the running export (pklnx/dokumentum-legacy#280).
     static let alreadyRunning: LocalizedStringResource = "An export is already running."
 
     /// The progress line: before the first document, then documents handled of all.
@@ -66,14 +66,14 @@ enum ArchiveExportText {
     /// The first line of a failure; the system's description of the error follows it.
     static let failed: LocalizedStringResource = "The archive could not be exported."
 
-    /// The sentences of an end line as one text for VoiceOver: joined with a space, as they stand on the screen (#280).
+    /// The sentences of an end line as one text for VoiceOver: joined with a space, as they stand on the screen (pklnx/dokumentum-legacy#280).
     static func spoken(_ sentences: [String]) -> String {
         sentences.joined(separator: " ")
     }
 
     /// The system's description of a failed export, for the failure's second line. When the folder the user chose does
     /// not exist, the exporter fails to create its own `<name>.partial` directly in it, and the system's text would name
-    /// that internal folder; this names the chosen folder instead, in the system's wording and language (#280). Any
+    /// that internal folder; this names the chosen folder instead, in the system's wording and language (pklnx/dokumentum-legacy#280). Any
     /// other error keeps its own description, a `.partial` elsewhere included.
     static func failureDescription(of error: any Error, in folder: URL) -> String {
         guard let cocoa = error as? CocoaError, cocoa.code == .fileNoSuchFile || cocoa.code == .fileReadNoSuchFile,

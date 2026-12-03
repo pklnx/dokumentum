@@ -2,13 +2,13 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The one place that edits a document's metadata (plan of #3, part 3): title, document date, inbox flag,
+/// The one place that edits a document's metadata (plan of pklnx/dokumentum-legacy#3, part 3): title, document date, inbox flag,
 /// correspondent, type and tags, on the document with a given `instanceID`, in the main context.
 ///
-/// - **One field per edit.** CloudKit's last writer wins per field (#2, I6), so an edit writes only the field
+/// - **One field per edit.** CloudKit's last writer wins per field (pklnx/dokumentum-legacy#2, I6), so an edit writes only the field
 ///   that changed: setting a value the document already has writes nothing and does not save. A change sets
 ///   its field, calls `touch()` and saves once.
-/// - **The pick** (#339): of the rows that share the document's `instanceID` (copies the importer made on two
+/// - **The pick** (pklnx/dokumentum-legacy#339): of the rows that share the document's `instanceID` (copies the importer made on two
 ///   devices), the editor writes the one `CopyOrder.pick` names, the last modified, never whichever row the store
 ///   returns first, and only that row. `touch` takes its date from all copies (the clock rule: the later of now and
 ///   the latest copy's `modifiedAt` plus 1 ms), so the edited copy stays the pick.
@@ -18,24 +18,24 @@ import SwiftData
 ///   `MetadataName.normalized` name, a tag only with the same parent and normalized name, the key of the
 ///   repair's pass 2. Among several such records the first in `keeperOrder` is used, the one pass 2 keeps.
 ///   So the editor creates none of the duplicates pass 2 would merge later.
-/// - **Deadlines** (#12, part 2a; plan §6): a new day is a new deadline, so it also sets `deadlineSetAt` and clears
+/// - **Deadlines** (pklnx/dokumentum-legacy#12, part 2a; plan §6): a new day is a new deadline, so it also sets `deadlineSetAt` and clears
 ///   `deadlineDoneAt` in the same save; a label edit or a done toggle writes only its own field and never rewrites
 ///   `deadlineDay` (review N8), so a suffix a later build appended to the day survives it. `deadlineDismissedDay` is
 ///   only ever raised by this device's own writes: every write stores `max(stored, new)` (re-review N3), so a later
 ///   local dismissal of an earlier day, or a removal that dismisses, never lowers it; `.dismissDeadlineSuggestion` (part
 ///   2b) writes it by the same rule. A CloudKit import does not go through this rule: two devices that dismiss different
-///   days while apart may end with the earlier one (the last writer wins), which costs at most one more Dismiss (#220,
+///   days while apart may end with the earlier one (the last writer wins), which costs at most one more Dismiss (pklnx/dokumentum-legacy#220,
 ///   review N5).
-/// - **Notes** (#14, part 2): stored as typed, Markdown and line breaks included, with only the trailing whitespace and
+/// - **Notes** (pklnx/dokumentum-legacy#14, part 2): stored as typed, Markdown and line breaks included, with only the trailing whitespace and
 ///   newlines cut (`NoteLimits.stored`), so a blank note is `""`. A note over either cap of `NoteLimits` is refused
 ///   (`.tooLong`) and nothing is written. Two devices editing the same note: the last writer wins, for the whole note.
-/// - **Favorites** (#14, part 3): `.favorite` writes only `isFavorite`. A trashed favorite keeps the flag.
-/// - **Archive serial numbers** (#14, part 3; plan §5, Revision 1 R1.5, Q8): set by hand only, never on import.
+/// - **Favorites** (pklnx/dokumentum-legacy#14, part 3): `.favorite` writes only `isFavorite`. A trashed favorite keeps the flag.
+/// - **Archive serial numbers** (pklnx/dokumentum-legacy#14, part 3; plan §5, Revision 1 R1.5, Q8): set by hand only, never on import.
 ///   Numbers are not unique in the store (CloudKit allows no constraint), so the editor guards them:
 ///   1. **"Assign Next Number"** takes the highest number in the store plus one, trashed and expired documents included,
 ///      read with one fetch (`archiveSerialNumber` from 1 to 999,999, highest first, limit 1): a stored value outside
 ///      the range, which reads as no number, never makes the next one invalid. Past 999,999, `.noSerialNumberLeft`.
-///      **Every row counts, a hidden copy's number too** (#339, maintainer, 2026-11-21): it can only raise the next
+///      **Every row counts, a hidden copy's number too** (pklnx/dokumentum-legacy#339, maintainer, 2026-11-21): it can only raise the next
 ///      number, never cause a clash, and a number that could come back when that copy becomes the pick is never
 ///      handed out twice.
 ///   2. **A typed number** another document has is refused. Records with the document's own `instanceID` are skipped:
@@ -65,16 +65,16 @@ public struct DocumentEditor {
         /// Adds (`true`) or removes (`false`) the live tag with this `instanceID`. Removing it also removes the
         /// document's references to tombstones merged into it, which the library shows as that tag.
         case tag(UUID, Bool)
-        /// Sets the deadline's day and label (#12), the label without the whitespace around it. A day other than the
+        /// Sets the deadline's day and label (pklnx/dokumentum-legacy#12), the label without the whitespace around it. A day other than the
         /// one the document reads is a new deadline: it also sets `deadlineSetAt` to now and clears `deadlineDoneAt`.
         /// The day it already reads writes only a changed label, and leaves the stored day string as it is.
         case deadline(DeadlineDay, label: String)
-        /// Sets only the deadline's day (the info panel's date picker; review N1 of #219): a day other than the one the
+        /// Sets only the deadline's day (the info panel's date picker; review N1 of pklnx/dokumentum-legacy#219): a day other than the one the
         /// document reads is a new deadline (`deadlineSetAt` now, `deadlineDoneAt` cleared); the label stays as stored.
         /// A document without a deadline gets one with an empty label.
         case deadlineDay(DeadlineDay)
         /// Sets only the deadline's label, without the whitespace around it (the info panel's label field; review N1 of
-        /// #219). It never carries a day, so a caller's stale day can never be written back: it writes only
+        /// pklnx/dokumentum-legacy#219). It never carries a day, so a caller's stale day can never be written back: it writes only
         /// `deadlineLabel`, never the day, `deadlineSetAt` or `deadlineDoneAt`. `.noDeadline` without a deadline.
         case deadlineLabel(String)
         /// Removes the deadline: empties `deadlineDay`, `deadlineLabel`, `deadlineSetAt` and `deadlineDoneAt`. With a
@@ -84,20 +84,20 @@ public struct DocumentEditor {
         /// Marks the deadline done (`true`, `deadlineDoneAt` = now) or open again (`false`); writes only
         /// `deadlineDoneAt`. A document without a deadline reports `.noDeadline`.
         case deadlineDone(Bool)
-        /// Dismisses due-date suggestions up to this day (#12, part 2b; plan §5, review B3): writes only
+        /// Dismisses due-date suggestions up to this day (pklnx/dokumentum-legacy#12, part 2b; plan §5, review B3): writes only
         /// `deadlineDismissedDay`, by the `max` rule, so a day at or before the stored one writes nothing. It syncs, so
         /// the other device offers that suggestion no more either (maintainer decision Q2).
         case dismissDeadlineSuggestion(DeadlineDay)
-        /// Sets the notes (#14, part 2): the text as typed, with the trailing whitespace and newlines cut
+        /// Sets the notes (pklnx/dokumentum-legacy#14, part 2): the text as typed, with the trailing whitespace and newlines cut
         /// (`NoteLimits.stored`). Over either cap of `NoteLimits`, `.tooLong` and nothing is written.
         case notes(String)
-        /// Adds the document to the favorites (`true`) or removes it (#14, part 3); writes only `isFavorite`.
+        /// Adds the document to the favorites (`true`) or removes it (pklnx/dokumentum-legacy#14, part 3); writes only `isFavorite`.
         case favorite(Bool)
-        /// Sets the archive serial number (#14, part 3), or clears it (`nil`, stored as `0`). A number outside
+        /// Sets the archive serial number (pklnx/dokumentum-legacy#14, part 3), or clears it (`nil`, stored as `0`). A number outside
         /// `SerialNumber.range` is `.invalidSerialNumber`; one another document has is `.serialNumberInUse` or
         /// `.serialNumberReserved`. Nothing is written then.
         case serialNumber(Int?)
-        /// "Assign Next Number" (#14, part 3): the highest number in the store plus one.
+        /// "Assign Next Number" (pklnx/dokumentum-legacy#14, part 3): the highest number in the store plus one.
         case assignNextSerialNumber
     }
 
@@ -115,7 +115,7 @@ public struct DocumentEditor {
         case noMetadata
         /// A done toggle on a document that has no deadline (removed meanwhile, on this device or by sync).
         case noDeadline
-        /// Notes over a cap of `NoteLimits` (#14, part 2): nothing was written.
+        /// Notes over a cap of `NoteLimits` (pklnx/dokumentum-legacy#14, part 2): nothing was written.
         case tooLong
         /// The archive serial number is another document's, the one with this `instanceID` (the oldest, when several
         /// documents have it; a document holds it only through its shown copy): in the library or in the Trash. Nothing
@@ -276,7 +276,7 @@ public struct DocumentEditor {
 
     /// The live record of `kind` named `name`: an existing one with the same merge key, or a new one, saved.
     /// New tags are top level. Returns its `instanceID`. Existing records are read through their **picks**
-    /// (`MetadataCopies.picks`, #331), the pick taken before its liveness, name and parent are read, as the sidebar
+    /// (`MetadataCopies.picks`, pklnx/dokumentum-legacy#331), the pick taken before its liveness, name and parent are read, as the sidebar
     /// lists them.
     public func createMetadata(kind: MetadataKind, name: String) throws -> UUID {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -307,7 +307,7 @@ public struct DocumentEditor {
     // MARK: Reading
 
     /// The pick among the rows of `instanceID`, and the latest `modifiedAt` of all of them (`nil` without copies), for the
-    /// clock rule of `touch`. All rows are fetched, no `fetchLimit`, so the pick can be made (#339).
+    /// clock rule of `touch`. All rows are fetched, no `fetchLimit`, so the pick can be made (pklnx/dokumentum-legacy#339).
     private func fetchDocument(_ instanceID: UUID) throws -> (document: Document, latestCopy: Date?)? {
         let rows = try context.fetch(FetchDescriptor<Document>(predicate: #Predicate { $0.instanceID == instanceID }))
         return DocumentCopies.pick(rows).map { ($0, DocumentCopies.latestModifiedAt(rows)) }
@@ -328,7 +328,7 @@ public struct DocumentEditor {
     /// Why `number` cannot go to the document with `instanceID`, or `nil` when no other document has it (guards 2 and
     /// 3): records with its own `instanceID` are skipped; a holder in the library or the Trash is named, the oldest
     /// first; holders whose time in the Trash has run out only reserve it. **Only the shown copy holds a number**
-    /// (#339): the rows with the number are found first, then every `Document` row of their `instanceID`s (no blob), and
+    /// (pklnx/dokumentum-legacy#339): the rows with the number are found first, then every `Document` row of their `instanceID`s (no blob), and
     /// a holder counts only if it is the pick of its `instanceID` and the pick has the number. The expiry reads the
     /// pick's `deletedAt`; the order of the named holder stays `createdAt`, then `instanceID`.
     private func refusal(of number: SerialNumber, for instanceID: UUID) throws -> Outcome? {
@@ -351,7 +351,7 @@ public struct DocumentEditor {
         return named.map { .serialNumberInUse(instanceID: $0.instanceID) } ?? .serialNumberReserved
     }
 
-    /// The pick among every row of `instanceID` (`MetadataCopies.pick`, #331), only if the pick is live: a tombstone
+    /// The pick among every row of `instanceID` (`MetadataCopies.pick`, pklnx/dokumentum-legacy#331), only if the pick is live: a tombstone
     /// pick next to a live hidden copy links nothing, as the sidebar does not offer it. All rows are fetched, no
     /// `fetchLimit`, so the pick can be made.
     private func fetchLive(_: Correspondent.Type, _ instanceID: UUID) throws -> Correspondent? {
@@ -374,7 +374,7 @@ public struct DocumentEditor {
 
     /// The `instanceID`s among `tags` that the library shows as the live tag `target`: the tag itself, and
     /// tombstones whose `mergedIntoID` chain ends at it (`LibraryMapping`). **A tombstone is decided by the pick**
-    /// (#331, pick, then filter): a linked row is one when the pick of its `instanceID` is merged, also when the row
+    /// (pklnx/dokumentum-legacy#331, pick, then filter): a linked row is one when the pick of its `instanceID` is merged, also when the row
     /// itself is a live hidden copy, as the library shows it. The chains are read only when the document refers to a
     /// tombstone.
     private func tagsShownAs(_ target: UUID, among tags: [Tag]) throws -> Set<UUID> {
@@ -421,7 +421,7 @@ public struct DocumentEditor {
         }
     }
 
-    /// Whether writing `day` as the dismissed day raises it: the `max(stored, new)` rule (re-review N3 of #12's plan).
+    /// Whether writing `day` as the dismissed day raises it: the `max(stored, new)` rule (re-review N3 of pklnx/dokumentum-legacy#12's plan).
     /// A stored value that does not read as a day (the read rule) counts as none, so any day raises it.
     static func raises(_ stored: String, to day: DeadlineDay) -> Bool {
         guard let current = DeadlineDay(storedValue: stored) else { return true }

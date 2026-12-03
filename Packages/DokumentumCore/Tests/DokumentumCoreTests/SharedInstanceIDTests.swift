@@ -9,7 +9,7 @@ import Testing
 
 /// Two `Document` rows sharing an `instanceID` (a copied record): every reader and writer meets the pick
 /// (`DocumentCopies`, `CopyOrder.pick`), so the repair plans, applies and checks on one row, and the processing queue
-/// writes that row too (review A of #96, N2; review B, B-D1, from its probe; rewritten for the pick in #339). Each
+/// writes that row too (review A of pklnx/dokumentum-legacy#96, N2; review B, B-D1, from its probe; rewritten for the pick in pklnx/dokumentum-legacy#339). Each
 /// copy has an explicit token and `modifiedAt`: the pick is the **last modified** copy, it has the **later
 /// `createdAt`** and the **larger token** and it is the one **inserted second**. A reader that picks the oldest
 /// `createdAt`, the smaller token or the store's first row picks the other copy for certain.
@@ -92,7 +92,7 @@ struct SharedInstanceIDTests {
     }
 
     /// Review B's probe: only the copy that is not the pick points to the tombstone. The repair plans nothing for it
-    /// (#56: only the first copy of an `instanceID` takes part) and, above all, skips nothing on every run.
+    /// (pklnx/dokumentum-legacy#56: only the first copy of an `instanceID` takes part) and, above all, skips nothing on every run.
     @Test func aReferenceOnTheCopyThatIsNotKeptIsNeitherPlannedNorSkipped() throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -169,7 +169,7 @@ struct SharedInstanceIDTests {
         #expect(rows[Self.hidden]?.deviceID == deviceB && rows[Self.hidden]?.stateRaw == "processing")
     }
 
-    // MARK: The merge pass (review A of #96, D2-1; review B, B-D3)
+    // MARK: The merge pass (review A of pklnx/dokumentum-legacy#96, D2-1; review B, B-D3)
 
     enum Insertion: String, CaseIterable { case pickFirst, pickSecond }
     enum LoserReference: String, CaseIterable { case both, onlyPick, onlyOther }

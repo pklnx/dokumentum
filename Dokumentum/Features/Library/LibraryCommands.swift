@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The Mac's "Go" menu: Inbox (⌘1), All Documents (⌘2), Trash (⌘3), Deadlines (⌘4, #12 part 2a: after Trash, so the
-/// shortcuts stay in order; its place goes to the maintainer's string check) and Favorites (⌘5, #14 part 3, Q5), "Document": Show Info (⌘I), and Edit ›
-/// Find… (⌘F), which puts the focus into the search field (#7, part 3, P7), for the focused window (PQ15). `.searchable`
-/// in the toolbar adds no Find item and does not answer ⌘F by itself (measured on macOS 27 for #123: the Edit menu had
+/// The Mac's "Go" menu: Inbox (⌘1), All Documents (⌘2), Trash (⌘3), Deadlines (⌘4, pklnx/dokumentum-legacy#12 part 2a: after Trash, so the
+/// shortcuts stay in order; its place goes to the maintainer's string check) and Favorites (⌘5, pklnx/dokumentum-legacy#14 part 3, Q5), "Document": Show Info (⌘I), and Edit ›
+/// Find… (⌘F), which puts the focus into the search field (pklnx/dokumentum-legacy#7, part 3, P7), for the focused window (PQ15). `.searchable`
+/// in the toolbar adds no Find item and does not answer ⌘F by itself (measured on macOS 27 for pklnx/dokumentum-legacy#123: the Edit menu had
 /// no Find item, and ⌘F left the field without focus). The trash's commands are in `TrashCommands`, import's in `ImportCommands`. Each item is
 /// disabled when it has nothing to act on: Go without a library window, Show Info without an open document.
 struct LibraryCommands: Commands {

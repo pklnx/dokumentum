@@ -9,7 +9,7 @@ import SwiftData
 /// here. The loser becomes a tombstone (`mergedIntoID`, `mergedAt`) instead of being deleted: nothing here
 /// deletes a record (I1).
 ///
-/// A change to a document is stamped by `RowRecords.touch`, the clock rule of #339: with copies, the later of `now` and
+/// A change to a document is stamped by `RowRecords.touch`, the clock rule of pklnx/dokumentum-legacy#339: with copies, the later of `now` and
 /// the latest copy's `modifiedAt` plus 1 ms, so the repaired copy is the pick. `RepairPlan.apply` keeps the raw `now`.
 ///
 /// The caller checks each operation's precondition first: it applies only what `RepairPlan.apply` applied to

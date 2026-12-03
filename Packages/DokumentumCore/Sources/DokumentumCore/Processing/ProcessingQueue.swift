@@ -21,34 +21,34 @@ public struct ProcessingReport: Equatable, Sendable {
     public var backedOff = 0
     /// Saves of this run: claim writes and result writes.
     public var saves = 0
-    /// Attempts whose stage reported no progress for the stall timeout (#97 point 3): cancelled, left behind and
+    /// Attempts whose stage reported no progress for the stall timeout (pklnx/dokumentum-legacy#97 point 3): cancelled, left behind and
     /// counted as failed, so they are in `failures` or `failed` too.
     public var timedOut = 0
-    /// Attempts ended by `interruptNow()` (#97 point 4): given back, not counted. The run ends with one.
+    /// Attempts ended by `interruptNow()` (pklnx/dokumentum-legacy#97 point 4): given back, not counted. The run ends with one.
     public var interrupted = 0
     /// Results whose text was over `ExtractedText.byteLimit` and was stored cut (T7, N6; logged).
     public var textsCapped = 0
     /// Documents the one-time re-queue pass at the start of this run set back to `pending` (`ProcessingRequeue`).
     public var requeued = 0
-    /// Results that replaced the stored PDF with one with the invisible text layer (#6, part 3).
+    /// Results that replaced the stored PDF with one with the invisible text layer (pklnx/dokumentum-legacy#6, part 3).
     public var layered = 0
-    /// Text result writes that set `classify` instead of `done` (#8): the classification step comes next.
+    /// Text result writes that set `classify` instead of `done` (#1): the classification step comes next.
     public var toClassify = 0
-    /// Classification writes after a model answer (#8): the empty fields filled, `done`.
+    /// Classification writes after a model answer (#1): the empty fields filled, `done`.
     public var classified = 0
-    /// Documents the model declined (refusal, guardrail, language; #8): `done` without suggestions, never asked
+    /// Documents the model declined (refusal, guardrail, language; #1): `done` without suggestions, never asked
     /// again. Logged only (P8).
     public var declined = 0
-    /// Documents finished in `done` without a model answer (#8): the switch off, the model unavailable on this
+    /// Documents finished in `done` without a model answer (#1): the switch off, the model unavailable on this
     /// device, a text too short, the wait for the model ended after 6 hours, or the third failed attempt.
     public var classificationSkipped = 0
-    /// Thumbnails the result writes of this run inserted for documents the re-queue pass recorded (#6, part 4, N3).
+    /// Thumbnails the result writes of this run inserted for documents the re-queue pass recorded (pklnx/dokumentum-legacy#6, part 4, N3).
     public var thumbnailsBackfilled = 0
-    /// Text result writes in which the matching rules set a correspondent or type or added tags (#10, part 1b).
+    /// Text result writes in which the matching rules set a correspondent or type or added tags (pklnx/dokumentum-legacy#10, part 1b).
     public var rulesApplied = 0
     /// Text result writes that left a correspondent or type empty because several records' rules matched (P2).
     public var rulesAmbiguous = 0
-    /// Writes in which detection (#11) filled an empty correspondent, an existing one or a new one: the text write on
+    /// Writes in which detection (pklnx/dokumentum-legacy#11) filled an empty correspondent, an existing one or a new one: the text write on
     /// the `done` path, the classification write on the `classify` path.
     public var detectedCorrespondents = 0
     /// …of them, the correspondents detection created (the maintainer's Q1).
@@ -61,10 +61,10 @@ public struct ProcessingReport: Equatable, Sendable {
     /// When the first fresh claim of another device that this run waited for expires, by this device's clock.
     public var nextExpiry: Date?
     /// When the first backoff this run waited for, or started with a failed attempt, ends, by this device's clock.
-    /// Also the end of a classifier's rate limit (#8).
+    /// Also the end of a classifier's rate limit (#1).
     public var nextRetry: Date?
     /// When the first own claim of a document that waits for the model to become ready expires, by this device's
-    /// clock (#8, review N4): the run then finishes it without suggestions.
+    /// clock (#1, review N4): the run then finishes it without suggestions.
     public var nextClaimEnd: Date?
 
     /// When the scheduler runs the queue again: the earliest of `nextExpiry`, `nextRetry` and `nextClaimEnd`.
@@ -102,7 +102,7 @@ public protocol ProcessingRunning: Sendable {
     func interruptNow()
 }
 
-/// The processing queue (plan of #4, part 5): one document at a time, off the main actor.
+/// The processing queue (plan of pklnx/dokumentum-legacy#4, part 5): one document at a time, off the main actor.
 ///
 /// A run scans the `Document` rows that are not `done` (never a blob), asks `ProcessingClaimRules` for each, and
 /// processes those it may, oldest first:
@@ -120,9 +120,9 @@ public protocol ProcessingRunning: Sendable {
 ///    but another device whose own counter is below 3 still tries it;
 /// 4. **result write**: `pageCount` and `textSource` if they differ, the text record's `extractedText` (capped at
 ///    `ExtractedText.byteLimit` UTF-8 bytes), with a text layer the file record's `pdfData` and the document's
-///    `fileSize` (#6, part 3), and `processingState = .done`, in one save. Its check before the save reads the
+///    `fileSize` (pklnx/dokumentum-legacy#6, part 3), and `processingState = .done`, in one save. Its check before the save reads the
 ///    document row, the text row and, with a layer, the file row (each by key) again. `contentHash` stays the hash of
-///    the imported bytes, so importing them again is still a duplicate. **Thumbnail backfill** (#6, part 4, N3): only
+///    the imported bytes, so importing them again is still a duplicate. **Thumbnail backfill** (pklnx/dokumentum-legacy#6, part 4, N3): only
 ///    for a document the re-queue pass recorded (`ProcessingRequeue.thumbnailBackfill`, imported before step 5), the
 ///    stage's task renders a thumbnail from the loaded original bytes after the stage returned (`Thumbnail`; the
 ///    layer is invisible), and the result write inserts and links it only when the document still has none; a
@@ -131,11 +131,11 @@ public protocol ProcessingRunning: Sendable {
 ///    before its thumbnail never makes a second one. A recorded document leaves the record when a result write saved,
 ///    or when it is seen `done` or gone.
 ///
-/// **Try again** (`retry(_:)`, #6 P2): a `failed` document goes back to `pending` with this device's claim in one
+/// **Try again** (`retry(_:)`, pklnx/dokumentum-legacy#6 P2): a `failed` document goes back to `pending` with this device's claim in one
 /// write under the discipline below, and this device's failure counter is cleared after it saved; refused while the
 /// queue holds a stage of that document, from its start until the queue has handled its outcome.
 ///
-/// **Classification (#8, part 1).** With a classifier (`DocumentClassifying`), the text result write sets `classify`
+/// **Classification (#1, part 1).** With a classifier (`DocumentClassifying`), the text result write sets `classify`
 /// instead of `done` when this device's switch is on, the classifier is not unavailable on this device, and the
 /// document was created at or after this device's cut-off (`ClassificationSettings`, P9). The same run then
 /// classifies that document next (T7). A document in `classify` (claims, takeover, trash and backoff as for the text,
@@ -166,14 +166,14 @@ public protocol ProcessingRunning: Sendable {
 /// over, whatever its clock says) or links another file than the one whose data was processed (a replaced or
 /// relinked file: compared by the file row's identifier, read from the document row without loading the file).
 ///
-/// **Matching rules (#10, part 1b).** The text result write also applies the matching rules, rules first in the shared
-/// fill (`MetadataFill`, plan of #10 §4a): after the stage returned and before the write, a short context reads the
+/// **Matching rules (pklnx/dokumentum-legacy#10, part 1b).** The text result write also applies the matching rules, rules first in the shared
+/// fill (`MetadataFill`, plan of pklnx/dokumentum-legacy#10 §4a): after the stage returned and before the write, a short context reads the
 /// live rule records (`MatchingStore.readRules`) and evaluates them on the text the write stores. The write applies
 /// the outcome to the row it fetched (an empty correspondent and type filled, tags added, no `touch()`), evaluates
 /// again only when the live rules it fetched differ from the snapshot, and its check reads every metadata row it
 /// links again with the document row. Without rule records it fetches no metadata at all (review N4).
 ///
-/// **Detection (#11, part 2).** The text result write also detects the sender and the issue date (`MetadataFill`,
+/// **Detection (pklnx/dokumentum-legacy#11, part 2).** The text result write also detects the sender and the issue date (`MetadataFill`,
 /// `DetectionFill.swift`), after the rules and only into empty fields, and never calls `touch()`. The maintainer's
 /// Q3 (Apple Intelligence wins) decides where:
 /// - the write sets **`done`**: detection fills the date (`IssueDateDetector` on the text it stores) and the
@@ -184,7 +184,7 @@ public protocol ProcessingRunning: Sendable {
 ///
 /// Neither field empty: no fetch and no detector run (N6). The check reads every correspondent it links again.
 ///
-/// **Write discipline (T6, #56's principle: a background writer never writes over a row state it has not read).**
+/// **Write discipline (T6, pklnx/dokumentum-legacy#56's principle: a background writer never writes over a row state it has not read).**
 /// The claim write and the result write each run in one synchronous call (`write`), with no `await` from its first
 /// step to its last and never a compensating write:
 /// 1. a fresh `ModelContext` fetches the one document by `instanceID`;
@@ -196,13 +196,13 @@ public protocol ProcessingRunning: Sendable {
 /// 5. if they match it saves once; otherwise it rolls back, writes nothing and logs it. The next run comes from
 ///    the store change the other save caused.
 ///
-/// **Residual window**, as in #56: a save to the same row that commits between the re-read (step 4) and the commit
+/// **Residual window**, as in pklnx/dokumentum-legacy#56: a save to the same row that commits between the re-read (step 4) and the commit
 /// of the queue's save is still written over with the values the queue read. Plan §3.2's "never overwrite an edit"
 /// holds on one device except within this window; across devices it depends on CloudKit's merge, per field or per
-/// record (#31's C1/C2, T6). The window is one document row's read plus its save (docs/development/processing.md,
+/// record (pklnx/dokumentum-legacy#31's C1/C2, T6). The window is one document row's read plus its save (docs/development/processing.md,
 /// "The processing queue").
 ///
-/// **Stall watchdog (#97 point 3, T10).** The stage reports progress per page; when none came for 300 s (on the
+/// **Stall watchdog (pklnx/dokumentum-legacy#97 point 3, T10).** The stage reports progress per page; when none came for 300 s (on the
 /// suspending clock, so a sleeping device never stalls), the queue cancels the stage without waiting for it, counts
 /// the attempt as failed (`timedOut`) and goes on with the next document. A cancelled stage stops after its page,
 /// but a framework call that ignores cancellation keeps running until it returns, and its result is always
@@ -210,7 +210,7 @@ public protocol ProcessingRunning: Sendable {
 /// stage cancelled by `interruptNow()` has returned and at most one timed-out stage is still alive, and a run whose
 /// second timeout would leave two alive ends as `stalled`.
 ///
-/// **Interruptions (#97 point 4, T11).** `interruptNow()` is synchronous and callable from any thread: it gives the
+/// **Interruptions (pklnx/dokumentum-legacy#97 point 4, T11).** `interruptNow()` is synchronous and callable from any thread: it gives the
 /// running attempt back (the counter returns to its value before the attempt, no backoff), cancels the stage and
 /// ends the wait for it, so a stage that returns later writes nothing. The scheduler calls it through `pause()`
 /// when the app goes to the background on iOS and when it quits on the Mac, and cancels the run, which ends before
@@ -230,11 +230,11 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         /// Runs once per run after the scan, before the first document is processed.
         public var afterScan: (@Sendable () async -> Void)?
         /// Runs in each write after its fields were set and before the check reads the row again (step 3 to 4):
-        /// where a test saves another context's edit, or #56's repair.
+        /// where a test saves another context's edit, or pklnx/dokumentum-legacy#56's repair.
         public var beforeCheck: (@Sendable (Write) throws -> Void)?
         /// Runs each time a run starts to wait for a stage that was let go before it starts its own (N1).
         public var waitsForStage: (@Sendable () -> Void)?
-        /// Runs after the text result write's rules were read and evaluated, before the write (#10, N6): where a test
+        /// Runs after the text result write's rules were read and evaluated, before the write (pklnx/dokumentum-legacy#10, N6): where a test
         /// edits a rule between the snapshot and the write.
         public var afterRules: (@Sendable () -> Void)?
 
@@ -249,7 +249,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         }
     }
 
-    /// The queue's writes: the claim and the result of a run, the classification's result (#8), and "Try again"
+    /// The queue's writes: the claim and the result of a run, the classification's result (#1), and "Try again"
     /// (`retry(_:)`).
     public enum Write: Sendable, Equatable {
         case claim, result, classification, retry
@@ -270,11 +270,11 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     let classifier: (any DocumentClassifying)?
     let classificationFailures: ProcessingFailures
     let classificationSettings: ClassificationSettings
-    /// The sender detection found in a text write that set `classify` (#11, Q3), per device.
+    /// The sender detection found in a text write that set `classify` (pklnx/dokumentum-legacy#11, Q3), per device.
     nonisolated let detectionStash: DetectionStash
     let calendar: Calendar
-    /// The matching rules' regex budget (#10): `.production` in the app; tests pass a generous clock, so a loaded
-    /// runner never times out an ordinary rule (review A of #205, B4).
+    /// The matching rules' regex budget (pklnx/dokumentum-legacy#10): `.production` in the app; tests pass a generous clock, so a loaded
+    /// runner never times out an ordinary rule (review A of pklnx/dokumentum-legacy#205, B4).
     let matchingBudget: MatchingBudget
     /// The stage this queue waits for and the ones it let go.
     let stages: StageTracker
@@ -282,7 +282,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     var suggestions: [UUID: CachedSuggestion] = [:]
     /// No classification request before this time: the classifier was rate limited.
     var classificationPausedUntil: Date?
-    /// Documents whose request threw `notReady`, by document (review B1 of #146).
+    /// Documents whose request threw `notReady`, by document (review B1 of pklnx/dokumentum-legacy#146).
     var modelWaits: [UUID: ModelWait] = [:]
 
     /// - Parameters:
@@ -290,16 +290,16 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     ///   - watchdogSleep: sleeps the stall timeout; `Task.sleep` on the suspending clock in the app.
     ///   - requeue: the one-time re-queue pass, run before the scan until it completed; `nil` runs none (tests of
     ///     other things).
-    ///   - classifier: the classification step's model (#8); `nil`: no step, the text result write sets `done`.
+    ///   - classifier: the classification step's model (#1); `nil`: no step, the text result write sets `done`.
     ///   - classificationFailures: its own attempt counter; by default under `classificationDefaultsKey` in the
     ///     text counter's defaults suite.
     ///   - classificationSettings: the switch and the cut-off; by default in the text counter's defaults suite. With
     ///     a classifier, the cut-off is recorded now if there is none yet (P9).
-    ///   - detectionStash: the detected senders of documents in `classify` (#11); by default in the failure counter's
+    ///   - detectionStash: the detected senders of documents in `classify` (pklnx/dokumentum-legacy#11); by default in the failure counter's
     ///     defaults suite.
     ///   - calendar: the calendar a suggested or detected date is stored in (the detail's date picker uses the
     ///     current one).
-    ///   - matchingBudget: the matching rules' regex budget per rule and document (#10).
+    ///   - matchingBudget: the matching rules' regex budget per rule and document (pklnx/dokumentum-legacy#10).
     public init(
         container: ModelContainer, deviceID: String, failures: ProcessingFailures, sightings: ClaimSightings? = nil,
         stage: any ProcessingStage = DocumentStage(), requeue: ProcessingRequeue? = nil,
@@ -336,11 +336,11 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         stages = StageTracker(onWait: hooks.waitsForStage)
         // P9: the cut-off is recorded when the queue is set up, before its first run: the app creates the queue at
         // launch before anything of that launch is imported (the share queue, a drop), so such a document is
-        // classified (review A N-c of #146).
+        // classified (review A N-c of pklnx/dokumentum-legacy#146).
         if classifier != nil { settings.recordSince(now()) }
     }
 
-    /// A known interruption (#97 point 4): gives the running attempt back, cancels its stage and ends the wait for
+    /// A known interruption (pklnx/dokumentum-legacy#97 point 4): gives the running attempt back, cancels its stage and ends the wait for
     /// it, at once and without waiting for the stage. Callable from any thread; the refund is done when it returns.
     /// The run that waited ends; a run that is also cancelled (the scheduler's `pause()`) starts no further
     /// document.
@@ -352,7 +352,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         Log.processing.notice("Processing interrupted; attempt given back: \(refunded, privacy: .public)")
     }
 
-    /// "Try again" for a `failed` document (#6, P2): sets it back to `pending` with this device's claim, so this
+    /// "Try again" for a `failed` document (pklnx/dokumentum-legacy#6, P2): sets it back to `pending` with this device's claim, so this
     /// device processes it at once, in one write under the discipline (re-check `failed`, `RowState` check, one save,
     /// nothing written on a mismatch), then clears this device's failure counter (and its claim sighting), so the
     /// next run starts again from attempt 1 without a backoff. Refused (`busy`) while the queue holds a stage of this
@@ -530,7 +530,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             let layout = result.firstPageLayout
             let stash = detectionStash
             let (writeTime, writeCalendar) = (now(), calendar)
-            // Rules first, then detection (#11): with a text, the fill always runs; it fetches the metadata only when
+            // Rules first, then detection (pklnx/dokumentum-legacy#11): with a text, the fill always runs; it fetches the metadata only when
             // a rule or an empty correspondent with a layout needs it (N4, N6).
             let fill: MetadataFillStep? = text.map { _, capped in
                 { document, context in
@@ -722,7 +722,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         let stages = stages
         let id = stages.begin(attempt: attempt, counter: counter, outcome: outcome)
         // A pause that came before `begin` found no stage to interrupt; it cancelled the run first, so it is seen
-        // here, and the stage never starts (review B1 of #120). One that comes after `begin` interrupts the stage.
+        // here, and the stage never starts (review B1 of pklnx/dokumentum-legacy#120). One that comes after `begin` interrupts the stage.
         if Task.isCancelled {
             _ = stages.cancelBeforeStart(id)
             counter.refund(attempt)
@@ -821,7 +821,7 @@ extension ProcessingQueue {
         var deviceID: String
         var claimedAt: Date?
         var file: PersistentIdentifier?
-        /// The classification step (#8) works on the text, not the file: it expects the same text record instead
+        /// The classification step (#1) works on the text, not the file: it expects the same text record instead
         /// (`text`, when set) and leaves the file out.
         var checksFile = true
         var text: PersistentIdentifier?
@@ -860,7 +860,7 @@ extension ProcessingQueue {
     /// Every document whose **pick** is not `done`, oldest first: only `Document` rows (`ProcessingSQLTests`). An unknown
     /// state is included and skipped by the rules. The predicate fetch (`processingStateRaw != done`) is a filter; if it
     /// returns rows, a second fetch reads **every `Document` row** of their `instanceID`s (no blob, no prefetch, in
-    /// groups of 500), and a document is a candidate only if its pick (`DocumentCopies`, #339) passes the predicate. The
+    /// groups of 500), and a document is a candidate only if its pick (`DocumentCopies`, pklnx/dokumentum-legacy#339) passes the predicate. The
     /// candidate carries the **pick's** state, claim, trash flag and links, so the decision, `Held` and the write meet
     /// the same row. A hidden copy that is open while the pick is `done` causes no work: before the second fetch the
     /// decision would be `.process(.keep)` with a fresh own claim, the whole text stage would run on the pick's PDF
@@ -884,9 +884,9 @@ extension ProcessingQueue {
             }
     }
 
-    /// Removes the failure counters (the text step's and the classification step's, review N3 of #8), claim sightings,
-    /// thumbnail-backfill records and detection stash entries (#11) of documents that are `done` or gone, so the keys
-    /// do not grow. A document is `done` if its **pick** is (`DocumentCopies`, #339): one whose pick is open stays,
+    /// Removes the failure counters (the text step's and the classification step's, review N3 of #1), claim sightings,
+    /// thumbnail-backfill records and detection stash entries (pklnx/dokumentum-legacy#11) of documents that are `done` or gone, so the keys
+    /// do not grow. A document is `done` if its **pick** is (`DocumentCopies`, pklnx/dokumentum-legacy#339): one whose pick is open stays,
     /// whatever its other copies say. A counter that restarts if the pick later flips to an open copy is harmless.
     static func forgetCounters(
         _ counters: [ProcessingFailures], sightings: ClaimSightings, requeue: ProcessingRequeue? = nil,
@@ -907,7 +907,7 @@ extension ProcessingQueue {
         requeue?.forgetThumbnailBackfill(Set(gone).intersection(backfill))
     }
 
-    /// The text result write's rules (plan of #10, §4, N6): the live rule records, read in a context that ends with
+    /// The text result write's rules (plan of pklnx/dokumentum-legacy#10, §4, N6): the live rule records, read in a context that ends with
     /// the read, evaluated on `text` (the text the write stores), outside the write's window. `nil` when there is no
     /// rule record: the write then fetches no metadata (review N4, `ProcessingSQLTests`). A read that fails is logged,
     /// and the write goes on without rules; "Apply Matching Rules" applies them later.
@@ -940,7 +940,7 @@ extension ProcessingQueue {
         }
     }
 
-    /// A step of the shared metadata fill in a write (`MetadataFill`, plan of #10 §4a): it changes the fetched
+    /// A step of the shared metadata fill in a write (`MetadataFill`, plan of pklnx/dokumentum-legacy#10 §4a): it changes the fetched
     /// document in the write's context and returns the metadata rows it linked, which the check reads again.
     typealias MetadataFillStep = (Document, ModelContext) throws -> [RowKey: RowState]
 
@@ -1030,7 +1030,7 @@ extension ProcessingQueue {
         }
     }
 
-    /// The document with `instanceID`, without its blobs: the pick among its copies (`DocumentCopies`, #339), as the
+    /// The document with `instanceID`, without its blobs: the pick among its copies (`DocumentCopies`, pklnx/dokumentum-legacy#339), as the
     /// scan, `RowState.read` and the repair pick it, so a copy sharing the `instanceID` never mixes into one write.
     /// Usually one row; all copies are fetched so the pick can be made.
     static func fetch(_ instanceID: UUID, in context: ModelContext) throws -> Document? {

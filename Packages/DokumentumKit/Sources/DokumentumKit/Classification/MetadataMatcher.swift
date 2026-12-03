@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which live record a suggested name means (plan of #8, Approach 4, T10; P-l: a model writes "Amazon EU S.à r.l."
+/// Which live record a suggested name means (plan of #1, Approach 4, T10; P-l: a model writes "Amazon EU S.à r.l."
 /// for a known "Amazon").
 ///
 /// Correspondents and document types, in this order:
@@ -13,7 +13,7 @@ import Foundation
 ///
 /// Tags (`tag(_:among:)`): only an equal normalized name, and only when exactly one live tag has it. The repair
 /// keeps two live tags with the same name under different parents, so such a name is ambiguous and dropped
-/// (review N7 of #8). Tags are never created.
+/// (review N7 of #1). Tags are never created.
 public enum MetadataMatcher {
     public struct Record: Equatable, Sendable {
         public var id: UUID

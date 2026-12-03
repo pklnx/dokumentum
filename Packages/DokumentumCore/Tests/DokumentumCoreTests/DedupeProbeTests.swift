@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The probes N10 (a) to (c) of plan rev 4 on #337, with the results posted on #362 asserted (#281, part 3b). K and L
+/// The probes N10 (a) to (c) of plan rev 4 on #38, with the results posted on pklnx/dokumentum-legacy#362 asserted (#32, part 3b). K and L
 /// share an `id`; each has a file, a thumbnail and a text. K has tag t1; L has t1 and t2; both have one correspondent
 /// and one type. What a document delete writes is what pass 6's applier is built on.
 struct DedupeProbeTests {
@@ -128,7 +128,7 @@ struct DedupeProbeTests {
         #expect(fresh.file != nil && fresh.thumbnail != nil && fresh.text != nil)
     }
 
-    /// The two sizes of the probes (first review of #380, B1): 3,000 bytes are stored inline in the database row; 2.1 MB
+    /// The two sizes of the probes (first review of pklnx/dokumentum-legacy#380, B1): 3,000 bytes are stored inline in the database row; 2.1 MB
     /// lie above SwiftData's external-storage threshold and are stored as a file of their own.
     static let sizes = [3_000, 2_100_000]
 
@@ -165,7 +165,7 @@ struct DedupeProbeTests {
     /// The crash of (c) with a PDF in external storage, run by hand: `DOKUMENTUM_PROBE_EXTERNAL_CRASH=1 swift test
     /// --filter theDataOfADeletedExternalFileCannotBeRead` ends the process with "*** Terminating app due to uncaught
     /// exception 'NSInternalInconsistencyException', reason: 'External data reference can't find underlying file.'"
-    /// (measured 2026-11-22 for #380). It cannot be asserted in-process: Swift does not catch the exception.
+    /// (measured 2026-11-22 for pklnx/dokumentum-legacy#380). It cannot be asserted in-process: Swift does not catch the exception.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["DOKUMENTUM_PROBE_EXTERNAL_CRASH"] == "1"))
     func theDataOfADeletedExternalFileCannotBeRead() throws {
         let store = try DedupeStoreFixture()

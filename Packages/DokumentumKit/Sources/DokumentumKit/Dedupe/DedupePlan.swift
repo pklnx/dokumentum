@@ -1,4 +1,4 @@
-/// One change the dedupe makes (#281, part 2). Rows are named by `Key`, never by `instanceID`: copies share one.
+/// One change the dedupe makes (#32, part 2). Rows are named by `Key`, never by `instanceID`: copies share one.
 public enum DedupeOperation<Key: Hashable & Comparable & Sendable>: Hashable, Sendable {
     /// Deletes `loser`. `keeper` is a minimal row of the group that precedes it and holds everything `loser` holds;
     /// it is **not** written to: no `modifiedAt`, no tag, no blob link. The loser's own blobs go with it by cascade.

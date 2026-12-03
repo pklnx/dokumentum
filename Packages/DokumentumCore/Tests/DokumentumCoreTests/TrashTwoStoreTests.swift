@@ -5,7 +5,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Two devices on two stores (#16, part 1b; plan Tests, D3). A test helper copies a document's synced fields from one
+/// Two devices on two stores (pklnx/dokumentum-legacy#16, part 1b; plan Tests, D3). A test helper copies a document's synced fields from one
 /// store to the other through a context of the target, in a chosen order: the shape of an import, without CloudKit.
 /// Each copy into a store records an import start for its gate. The restore is `DocumentTrash.restore`, with its
 /// cutoff; the purge is `TrashPurge.perform` with the import gate.

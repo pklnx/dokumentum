@@ -5,7 +5,7 @@
     import Observation
     import SwiftData
 
-    /// The Sync lab (plan of #31, part 2, Approach 3): the maintainer's tool for the two-device protocol
+    /// The Sync lab (plan of pklnx/dokumentum-legacy#31, part 2, Approach 3): the maintainer's tool for the two-device protocol
     /// (`docs/development/sync.md`). Debug builds only; Release builds do not contain it. One per app, created next to
     /// the store; the Mac's Debug menu opens it in a window of its own, the iPhone's debug toolbar menu as a sheet.
     ///
@@ -21,9 +21,9 @@
         @ObservationIgnored let importer: any DocumentImporting
         @ObservationIgnored let processing: ProcessingScheduler?
         @ObservationIgnored let repair: RepairScheduler?
-        /// The automatic purge of expired trash (#16, part 1b); `nil` where the app runs none (`TrashPurgeMode.decide`).
+        /// The automatic purge of expired trash (pklnx/dokumentum-legacy#16, part 1b); `nil` where the app runs none (`TrashPurgeMode.decide`).
         @ObservationIgnored let trashPurge: TrashPurgeScheduler?
-        /// The take-over of the second fallback and its release (#54 item 11); `nil` where the app has none
+        /// The take-over of the second fallback and its release (pklnx/dokumentum-legacy#54 item 11); `nil` where the app has none
         /// (`FallbackTakeoverLaunch.kind`).
         @ObservationIgnored let fallbackTakeover: FallbackTakeoverModel?
         @ObservationIgnored let search: SearchIndexer
@@ -32,10 +32,10 @@
         let takeoverInterval: TimeInterval
         /// The defaults suite of the per-device values; `nil` is the app's.
         let defaultsSuite: String?
-        /// The suite of the classification switch: the one the app's settings (#139) and the processing queue use,
+        /// The suite of the classification switch: the one the app's settings (pklnx/dokumentum-legacy#139) and the processing queue use,
         /// `DokumentumApp.settingsSuite(isOnDisk:)`, so the lab's toggle and the app's switch are one setting.
         let classificationSuite: String?
-        /// The Trash's rule of this launch and the moment it is read at (#16): the app's (`DokumentumApp.retention`,
+        /// The Trash's rule of this launch and the moment it is read at (pklnx/dokumentum-legacy#16): the app's (`DokumentumApp.retention`,
         /// `AppDay.retentionMoment`), so the lab's restore refuses an expired document as the app's does (plan review
         /// of the resume plan, B1 a).
         let retention: TrashRetention
@@ -97,7 +97,7 @@
         /// Whether the first write of a session asks first: every store on disk (`LaunchStore`).
         var asksBeforeWriting: Bool { launchStore.asksBeforeAddingSampleDocuments }
 
-        /// What the window shows instead of the lab on a refused launch (#54, PR B): the lab's store is a throwaway one,
+        /// What the window shows instead of the lab on a refused launch (pklnx/dokumentum-legacy#54, PR B): the lab's store is a throwaway one,
         /// so nothing in it runs. `nil` when a store opened.
         var refusedLine: String? {
             launchStore.refusal.map { "Store refused: \($0.reason.rawValue)" }
@@ -318,7 +318,7 @@
         }
 
         /// Empties the trash of the **lab** documents the list shows as trashed, through `DocumentTrash` as the app's
-        /// Empty Trash does. Other trashed documents stay (review A, B1 of PR #155).
+        /// Empty Trash does. Other trashed documents stay (review A, B1 of PR pklnx/dokumentum-legacy#155).
         func emptyTrash() {
             perform { [self] in
                 await refresh()
@@ -416,9 +416,9 @@
             }
         }
 
-        /// Whether this device classifies (#8's per-device switch `classification.enabled`, on unless set; never
+        /// Whether this device classifies (#1's per-device switch `classification.enabled`, on unless set; never
         /// synced). The protocol turns it off on both devices before run 1, so only M1/M2 classify (review A, B3 of
-        /// PR #155). Read from the defaults at init and after each write of the lab, and observable, so the toggle
+        /// PR pklnx/dokumentum-legacy#155). Read from the defaults at init and after each write of the lab, and observable, so the toggle
         /// shows the stored value once a confirmed write ran (review B, N3).
         private(set) var isClassificationEnabled = true
 
@@ -481,9 +481,9 @@
 
         var lastRepairCounts: String { Self.repairCounts(repair?.lastReport) }
 
-        /// The repair line: the counts after the last run, the copies of tags, correspondents and types (#331: groups,
-        /// tied, differing; never resolved) and the blobs pass 4 holds back (`relinkWaiting`: #408's wait on a CloudKit
-        /// store, and #416's hold on the synced file). Debug-only text, not localized.
+        /// The repair line: the counts after the last run, the copies of tags, correspondents and types (pklnx/dokumentum-legacy#331: groups,
+        /// tied, differing; never resolved) and the blobs pass 4 holds back (`relinkWaiting`: pklnx/dokumentum-legacy#408's wait on a CloudKit
+        /// store, and pklnx/dokumentum-legacy#416's hold on the synced file). Debug-only text, not localized.
         static func repairCounts(_ report: RepairReport?) -> String {
             guard let report else { return "no run yet" }
             let counts = report.counts
@@ -497,7 +497,7 @@
                 """
         }
 
-        /// The dedupe's state (pass 6; #363): the launch's settings, the gate's import start and the last run's counts.
+        /// The dedupe's state (pass 6; pklnx/dokumentum-legacy#363): the launch's settings, the gate's import start and the last run's counts.
         var dedupeSummary: String {
             guard let repair else { return "no repair (in-memory store)" }
             return Self.dedupeSummary(
@@ -505,11 +505,11 @@
                 completedRuns: repair.completedRuns)
         }
 
-        /// The dedupe line (#363, plan rev 4 on #337, 1.5). It tells the reasons a planned group is not deleted apart:
+        /// The dedupe line (pklnx/dokumentum-legacy#363, plan rev 4 on #38, 1.5). It tells the reasons a planned group is not deleted apart:
         /// **held by the mode** (`.never`, also `.importGate` with the CloudKit switch off), where the count never runs
         /// down, and **settling** (`.importGate` with the switch on), where it runs down after the settle and a later
-        /// import (N4 and N5 of the reviews of #367). On the synced file whose mode is not `.importGate` it says that pass
-        /// 4 links nothing there (#416): a CloudKit choice opened locally, and a `-UITest*` launch on the synced file.
+        /// import (N4 and N5 of the reviews of pklnx/dokumentum-legacy#367). On the synced file whose mode is not `.importGate` it says that pass
+        /// 4 links nothing there (pklnx/dokumentum-legacy#416): a CloudKit choice opened locally, and a `-UITest*` launch on the synced file.
         /// Debug-only text, not localized.
         static func dedupeSummary(
             launch: DedupeLaunch, lastImportStart: Date?, report: RepairReport?, completedRuns: Int
@@ -562,7 +562,7 @@
             }
         }
 
-        /// The trash purge's state for case T-D (#16, part 1b; resume plan, item 4): its mode, the start of the last
+        /// The trash purge's state for case T-D (pklnx/dokumentum-legacy#16, part 1b; resume plan, item 4): its mode, the start of the last
         /// successful import of its own store (the gate's input), the last run's counts and the next wake. When T-D (b)
         /// purges nothing, this tells a shut gate, a time not reached and a missing store identifier apart.
         var trashPurgeSummary: String {
@@ -585,7 +585,7 @@
                 """
         }
 
-        /// The second fallback's line (#54 item 11, part 3; plan §3), for device checks 1–3: the inspection's verdict
+        /// The second fallback's line (pklnx/dokumentum-legacy#54 item 11, part 3; plan §3), for device checks 1–3: the inspection's verdict
         /// (Q1: `none`, `unavailable(<reason>)` or `readable`), the pending and changed documents, the release's waiting
         /// and released counts, the record's state, and the successful exports of the archive's store observed since
         /// this launch started (information only; no device check decides by it). Debug-only text, not localized.
@@ -612,7 +612,7 @@
         }
 
         /// The "This device" section's periodic read (once a second): the device settings are read again, so the
-        /// "Classification" line never shows a stale value after a change outside the lab (#8 part 3's switch; review
+        /// "Classification" line never shows a stale value after a change outside the lab (#1 part 3's switch; review
         /// B, N1 of round 2), and the search index's summary is returned.
         func refreshThisDevice() async -> String {
             refreshDeviceSettings()

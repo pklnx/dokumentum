@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The engine's pure parts (#13, plan §1 and §3, part 1): the diff, the batches, the item mapping and the canonical bytes
+/// The engine's pure parts (pklnx/dokumentum-legacy#13, plan §1 and §3, part 1): the diff, the batches, the item mapping and the canonical bytes
 /// of a fingerprint. Foundation only, so `kit-linux` runs them.
 struct SpotlightPlannerTests {
     static func id(_ number: Int) -> UUID {

@@ -86,7 +86,7 @@ final class ScanProbe {
     func record() { savingDuringImport = controller?.isSavingScan }
 }
 
-/// The scanner's import (#5, part 2, plan tests 10–12) through the `ScannedPages` seam: the camera is never
+/// The scanner's import (pklnx/dokumentum-legacy#5, part 2, plan tests 10–12) through the `ScannedPages` seam: the camera is never
 /// touched. What only a device shows (the camera, the permission prompt, a denied camera) is M2.
 @MainActor
 struct ScanImportTests {
@@ -130,7 +130,7 @@ struct ScanImportTests {
         #expect(!controller.isSavingScan, "and no longer once it is imported")
     }
 
-    /// The whole way into the store with the app's importer: one Inbox document from the scan, as step 5 (#6)
+    /// The whole way into the store with the app's importer: one Inbox document from the scan, as step 5 (pklnx/dokumentum-legacy#6)
     /// finds it at import (the plan's interface): source `scan`, pending, claimed by this device, an image-only
     /// PDF of the scanned pages, an empty text.
     @Test func aScanBecomesAPendingImageOnlyPDFInTheInbox() async throws {
@@ -167,7 +167,7 @@ struct ScanImportTests {
         #expect(ImportController.scanTitle(at: Self.date).contains(time))
     }
 
-    /// #73, item 5: the photo title uses the list's date style and the shortened time (fixed locale and zone).
+    /// pklnx/dokumentum-legacy#73, item 5: the photo title uses the list's date style and the shortened time (fixed locale and zone).
     @Test func thePhotoTitleUsesTheListsDateStyle() {
         let utc = TimeZone(identifier: "UTC")!
         let date = Date(timeIntervalSince1970: 1_794_085_860)  // 2026-11-07 21:11 UTC
@@ -311,7 +311,7 @@ struct ScanImportTests {
     }
 
     #if os(iOS)
-        /// A page that is not `.up` is drawn upright instead of losing its orientation (plan review of #5, finding 6).
+        /// A page that is not `.up` is drawn upright instead of losing its orientation (plan review of pklnx/dokumentum-legacy#5, finding 6).
         @Test func aCameraPageKeepsItsOrientation() throws {
             let stored = MarkedPage.make(width: 800, height: 600, marker: .topLeft)
             let up = UIImage(cgImage: stored, scale: 1, orientation: .up)

@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The store lives in the app's own container, never in the app group (plan of #2, "Store setup and
+/// The store lives in the app's own container, never in the app group (plan of pklnx/dokumentum-legacy#2, "Store setup and
 /// location"). These tests only build configurations; nothing opens the real store.
 struct ArchiveStoreLocationTests {
     private let expected = URL.applicationSupportDirectory.appending(path: "Dokumentum/Dokumentum.store")
@@ -107,7 +107,7 @@ struct ArchiveStoreLocationTests {
         #expect(!ArchiveStore.isLiveStorePath(ownLink.appending(path: "Test.store")))
     }
 
-    // MARK: The live-path guard follows links to where the file system goes (#54, item 8)
+    // MARK: The live-path guard follows links to where the file system goes (pklnx/dokumentum-legacy#54, item 8)
 
     /// A temp folder of the test's own with an app group folder below it, no store in it, and a link to that folder.
     private struct GroupLink {

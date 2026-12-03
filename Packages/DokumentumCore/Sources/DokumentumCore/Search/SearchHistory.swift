@@ -1,21 +1,21 @@
 import Foundation
 import SwiftData
 
-/// What the persistent history says about the texts since a token (plan of #7, Approach 7, T2).
+/// What the persistent history says about the texts since a token (plan of pklnx/dokumentum-legacy#7, Approach 7, T2).
 public enum TextChange: Sendable, Hashable {
     /// A `DocumentText` row inserted, or updated in `extractedText` or `document` (a text write, a relink): re-read
     /// it by its identifier.
     case upsert(PersistentIdentifier)
     /// A `Document` row updated in `text`: re-read the text it links now.
     case documentLink(PersistentIdentifier)
-    /// A `Document` row updated in `modifiedAt` or `tiebreaker` (#344, review B2): the copy that is the pick may have
+    /// A `Document` row updated in `modifiedAt` or `tiebreaker` (pklnx/dokumentum-legacy#344, review B2): the copy that is the pick may have
     /// changed, so the owner of the text of its `instanceID` is decided again, by a light read that reads no text row.
     case documentCopies(PersistentIdentifier)
     /// A `DocumentText` row deleted.
     case delete(PersistentIdentifier)
 }
 
-/// What the persistent history says about a Spotlight item beyond its metadata (#13, plan §3, N1): the rows are
+/// What the persistent history says about a Spotlight item beyond its metadata (pklnx/dokumentum-legacy#13, plan §3, N1): the rows are
 /// mapped to the documents they belong to by `SpotlightStoreReader`.
 public enum SpotlightChange: Sendable, Hashable {
     /// A `DocumentText` row inserted, or updated in `extractedText` or `document`.
@@ -59,7 +59,7 @@ public struct StoreSearchHistory: SearchHistoryReading {
         try mapped(since: token, Self.textChange)
     }
 
-    /// The changes Spotlight's items depend on beyond the list query's metadata (#13, plan §3, N1), in order, and the
+    /// The changes Spotlight's items depend on beyond the list query's metadata (pklnx/dokumentum-legacy#13, plan §3, N1), in order, and the
     /// newest token among them; throws as `changes(since:)`. One type with the search's mapping, so the two indexers
     /// read the same history the same way.
     public func spotlightChanges(since token: DefaultHistoryToken?) throws -> (
@@ -90,7 +90,7 @@ public struct StoreSearchHistory: SearchHistoryReading {
     /// The text change one history change stands for, `nil` for anything the text field does not depend on.
     /// Inserted documents need nothing: the import inserts their text row in the same save, and a text that was
     /// there before is linked by an update of `DocumentText.document` (P-a). A `Document` update that lists
-    /// `modifiedAt` or `tiebreaker` decides the owner of its copies again (#344); a processing write lists only
+    /// `modifiedAt` or `tiebreaker` decides the owner of its copies again (pklnx/dokumentum-legacy#344); a processing write lists only
     /// `processingStateRaw` and names nothing.
     static func textChange(_ change: HistoryChange) -> TextChange? {
         switch change {
@@ -117,7 +117,7 @@ public struct StoreSearchHistory: SearchHistoryReading {
         }
     }
 
-    /// The Spotlight change one history change stands for (#13, plan §3), `nil` for anything an item does not depend on
+    /// The Spotlight change one history change stands for (pklnx/dokumentum-legacy#13, plan §3), `nil` for anything an item does not depend on
     /// beyond the list query's metadata, which the fingerprints cover:
     /// - a `DocumentText` inserted, or updated in `extractedText` or `document`;
     /// - a `DocumentThumbnail` inserted, or updated in `document`;

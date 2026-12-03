@@ -1,6 +1,6 @@
 import Foundation
 
-/// The issue date of a letter, from its text only (plan of #11, Approach 2). Text only, so the classification step
+/// The issue date of a letter, from its text only (plan of pklnx/dokumentum-legacy#11, Approach 2). Text only, so the classification step
 /// can compute the same result again from the stored text and `createdAt` (part 2).
 ///
 /// **Input:** the first page with text (the stored text split at form feeds), as lines, and the document's
@@ -20,10 +20,10 @@ import Foundation
 /// **Ignored:** a date with a cue (`germanCues`, `englishCues`, and `germanSuffixCues` as word endings; all apply to
 /// every document) between the previous date of its line (or the line's start) and itself; a date with no label of its
 /// own that ends its line when the previous line **ends** with a cue, optionally followed by `:` and one preposition
-/// (`Fällig am` / `27.11.2026`, `… Geb.-Datum` / `Musterweg 2 05.03.1980`; review N7 and DB1 of #204); and both dates of a range (`01.10.2026 – 31.10.2026`, `01.10.–31.10.2026`,
-/// `… bis …`, `… to …`). `Liefer-Datum` reads as `Lieferdatum` (review N8 of #204).
+/// (`Fällig am` / `27.11.2026`, `… Geb.-Datum` / `Musterweg 2 05.03.1980`; review N7 and DB1 of pklnx/dokumentum-legacy#204); and both dates of a range (`01.10.2026 – 31.10.2026`, `01.10.–31.10.2026`,
+/// `… bis …`, `… to …`). `Liefer-Datum` reads as `Lieferdatum` (review N8 of pklnx/dokumentum-legacy#204).
 ///
-/// **Not a date but a position (review B3 of #204):** a form that is ambiguous (`05/06/2026`), invalid (`31.11.2026`)
+/// **Not a date but a position (review B3 of pklnx/dokumentum-legacy#204):** a form that is ambiguous (`05/06/2026`), invalid (`31.11.2026`)
 /// or outside the window still takes its place in a tier; that tier then gives none, so a labelled `Datum:
 /// 13.11.2028` (an OCR misread) never lets a lower tier pick another date. In tier 3 only forms with a four-digit year
 /// or a month name take a place.
@@ -35,7 +35,7 @@ import Foundation
 ///    and that line does not end with a cue (`Max Mustermann Datum` / `Musterweg 2 13.11.2026`, N3). A place line
 ///    counts too: a comma, an optional `den`, the date and nothing after it, after one word, or two or three words
 ///    of which one is a place particle (`Frankfurt am Main`, `Bad Homburg`, `New York`), so that `Max Mustermann,
-///    05.03.1980` is no place line (review N10 of #204);
+///    05.03.1980` is no place line (review N10 of pklnx/dokumentum-legacy#204);
 /// 2. *standalone*: a line that is only the date, in the first half of the page's lines;
 /// 3. *only*: exactly one distinct date with a four-digit year or a month name (N2: `Ziffer 4.1.12` never counts).
 public enum IssueDateDetector {
@@ -104,7 +104,7 @@ public enum IssueDateDetector {
     public static func detect(lines: [String], createdAt: Date, calendar: Calendar = utcCalendar) -> SuggestedDate? {
         let folded = lines.map { joiningCompoundLabels(SuggestionRules.fold($0)) }.filter { !$0.isEmpty }
         let window = Window(createdAt: createdAt, calendar: calendar)
-        // A tier's entries; `nil` is a form that is ambiguous, invalid or outside the window (B3 of #204).
+        // A tier's entries; `nil` is a form that is ambiguous, invalid or outside the window (B3 of pklnx/dokumentum-legacy#204).
         var labelled: [SuggestedDate?] = []
         var standalone: [SuggestedDate?] = []
         var strong: [SuggestedDate?] = []
@@ -146,7 +146,7 @@ public enum IssueDateDetector {
     }
 
     /// `liefer-datum` as `lieferdatum`, `rechnungs-datum` as `rechnungsdatum`: a hyphen between a letter and
-    /// `datum`/`date` joins one compound, which the labels and cues then name (review N8 of #204).
+    /// `datum`/`date` joins one compound, which the labels and cues then name (review N8 of pklnx/dokumentum-legacy#204).
     static func joiningCompoundLabels(_ line: String) -> String {
         var result = ""
         var characters = Array(line)[...]
@@ -174,7 +174,7 @@ public enum IssueDateDetector {
     static let cuePrepositions: Set<String> = ["am", "vom", "zum", "bis", "on", "by", "of"]
 
     /// Whether the folded text ends with a cue (whole words, a German suffix cue, or a cue inside its last word such
-    /// as `geb.-datum`), optionally followed by `:` and one preposition (review DB1 of #204).
+    /// as `geb.-datum`), optionally followed by `:` and one preposition (review DB1 of pklnx/dokumentum-legacy#204).
     static func endsWithCue(_ folded: String) -> Bool {
         var text = Substring(folded).trimmingSuffix(\.isWhitespace)
         if text.last == ":" { text = text.dropLast().trimmingSuffix(\.isWhitespace) }
@@ -267,7 +267,7 @@ extension Substring {
 }
 
 /// The dates a detector accepts, and how it reads a two-digit year; shared by `IssueDateDetector` and
-/// `DueDateDetector` (#12, part 2b), so both read the same forms the same way.
+/// `DueDateDetector` (pklnx/dokumentum-legacy#12, part 2b), so both read the same forms the same way.
 struct Window {
     let earliest: SuggestedDate
     let latest: SuggestedDate

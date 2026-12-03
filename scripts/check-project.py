@@ -12,18 +12,18 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   the xcconfig. A new target needs a row in TARGETS: without its own variables it would silently get the
   app's identifier.
 - The scene manifest and the launch screen (APP_INFO_KEYS) are generated for the iOS app only: they resolve empty
-  for the extension and the test bundles, so their generated Info.plists do not carry them (#9, part 1).
+  for the extension and the test bundles, so their generated Info.plists do not carry them (#2, part 1).
 - The other keys only the app has are in its Info.plist files, never build settings (APP_ONLY_INFO_SETTINGS): an
   INFOPLIST_KEY_ setting writes its key into every target's Info.plist, also where it resolves empty (measured on
-  #182: an empty category, export compliance false and an empty orientation list in the extension). The iOS file
-  holds the orientations and the App Store keys of step 8 (export compliance, P6 on #9; the category, P7), the Mac
+  pklnx/dokumentum-legacy#182: an empty category, export compliance false and an empty orientation list in the extension). The iOS file
+  holds the orientations and the App Store keys of step 8 (export compliance, P6 on #2; the category, P7), the Mac
   file (MAC_APP_INFO_CONTENT) exactly those two App Store keys and NSUserActivityTypes. CFBundleDisplayName is not
   app-only: every target carries it on purpose (the share sheet shows the extension under that name), so it stays a
   project-wide setting.
 - Project.xcconfig sets only the INFOPLIST_KEY_ settings of XCCONFIG_INFOPLIST_SETTINGS (CFBundleDisplayName and the
   two _Generation keys), and the .pbxproj none: any other one would reach the extension's Info.plist too (review
-  B-N2 on #189). A new key goes into an Info.plist file, or into that list with a reason.
-- The camera's usage text (NSCameraUsageDescription, #5, part 2) is in the iOS app's Config/Info-iOS.plist,
+  B-N2 on pklnx/dokumentum-legacy#189). A new key goes into an Info.plist file, or into that list with a reason.
+- The camera's usage text (NSCameraUsageDescription, pklnx/dokumentum-legacy#5, part 2) is in the iOS app's Config/Info-iOS.plist,
   non-empty, and no build setting sets INFOPLIST_KEY_NSCameraUsageDescription: Xcode writes such a key into
   every target's generated Info.plist, also where it resolves empty (measured: the extension got an empty
   NSCameraUsageDescription). So the Mac app, the extension and the test bundles never name the camera.
@@ -32,30 +32,30 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   application-identifier, the team identifier and get-task-allow).
 - The share extension is embedded in the iOS app only (both platform filters, in either form Xcode
   and xcodebuild accept), into PlugIns. It links exactly the package product DokumentumKit, for the
-  share queue's format (plan of #4, part 4, T8), and nothing else, and its Info.plist holds exactly the
+  share queue's format (plan of pklnx/dokumentum-legacy#4, part 4, T8), and nothing else, and its Info.plist holds exactly the
   reviewed keys and activation rule.
 - The app links exactly the package products APP_PACKAGE_PRODUCTS (DokumentumCore and DokumentumKit), in its
   package dependencies and in its build phases: scripts/check-privacy-manifest.py scans exactly the sources of those
-  products for the app's privacy manifest, so a new product must be mapped there too (review B-N1 on #189).
+  products for the app's privacy manifest, so a new product must be mapped there too (review B-N1 on pklnx/dokumentum-legacy#189).
 - No target in Package.swift or Package@swift-*.swift supplies `path:`, and no manifest code references `.path`
-  (#190): the privacy check discovers package targets under Sources/, so custom target paths could escape it.
+  (pklnx/dokumentum-legacy#190): the privacy check discovers package targets under Sources/, so custom target paths could escape it.
   Local package dependencies may still use `path:`. All `.path` member references are rejected without type inference,
   including reads, key paths and inout arguments; comments and strings are ignored.
 - The app's iOS Info.plist holds exactly the reviewed background modes and background task identifiers
-  (IOS_APP_INFO_CONTENT, plan of #6, part 5), and no permitted identifier falls under another one's
+  (IOS_APP_INFO_CONTENT, plan of pklnx/dokumentum-legacy#6, part 5), and no permitted identifier falls under another one's
   wildcard: the continued-processing tasks and the processing task stay apart (N4).
 - No .swift file under DokumentumShare/ contains the words SwiftData or DokumentumCore anywhere, as whole
   words, in code, strings or comments: the extension must never touch the store. On purpose a plain word
   search and no parser. It has no misses, where anything short of a real Swift lexer misreads raw strings,
   regex literals or interpolation above an import. A false failure is loud, and rewording fixes it.
-- The on-device model only (plan of #8, T13, review N6): no .swift file of the repository contains the word
+- The on-device model only (plan of #1, T13, review N6): no .swift file of the repository contains the word
   PrivateCloudCompute (the framework's server model, which would send the text off the device; plan.md, section 1:
   no external services), anywhere, also in comments; and only MODEL_IMPORT_FILES import FoundationModels, in any
   form of import (an attribute, an access level, a kind). The same plain search as for the extension.
-- The system's Spotlight index (#13, part 2, plan section 5): only SPOTLIGHT_IMPORT_FILES import CoreSpotlight, in
+- The system's Spotlight index (pklnx/dokumentum-legacy#13, part 2, plan section 5): only SPOTLIGHT_IMPORT_FILES import CoreSpotlight, in
   any form of import: the system adapter, which no test or isolated launch creates, and its mapping test, which builds
   objects only. Every other file reaches Spotlight through the engine's protocol.
-- Stores are opened only where the live-path guard runs (#54, item 8): no code line of any .swift file calls
+- Stores are opened only where the live-path guard runs (pklnx/dokumentum-legacy#54, item 8): no code line of any .swift file calls
   ModelContainer(, ModelContainer.init(, ModelConfiguration(, .modelContainer(for:, addPersistentStore(,
   NSPersistentContainer(, NSPersistentCloudKitContainer(, NSPersistentStoreDescription(, NSPersistentStore(,
   loadPersistentStores, `let c: ModelContainer = try .init(`, NSPersistentStoreCoordinator.metadataForPersistentStore(
@@ -67,27 +67,27 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   not matched. Known limit: a `.init(for:)` whose type comes from anywhere but a `: ModelContainer =` annotation
   on the same statement (a return type, an argument label) is not found; a word search on `.init(` would flag
   every initializer.
-- No donation and no shortcut parameters (#13, part 3, plan section 6, D5): no code line of any .swift file calls
+- No donation and no shortcut parameters (pklnx/dokumentum-legacy#13, part 3, plan section 6, D5): no code line of any .swift file calls
   updateAppShortcutParameters, uses IntentDonationManager, names donate as a word (donate(), donate (), .donate(...),
   callAsFunction(donate: ...)) or calls callAsFunction(donate (SHORTCUT_REGISTRATION). The App Shortcuts' phrases take
   no parameter, so the app never needs the first; tests call perform() directly, which donates nothing. Comments
   (// and nested /* */) and string literals are not searched, so the rule can be explained where it holds; a small
   scanner (code_lines) tells them apart, so a // or /* inside a string hides no call. Known
-  limit (review N1 of #235): running an intent as `try await intent()` donates through callAsFunction's default
+  limit (review N1 of pklnx/dokumentum-legacy#235): running an intent as `try await intent()` donates through callAsFunction's default
   argument, and no word search finds that form; the review catches it.
-- A tapped Spotlight result (#13, part 2, B2): both app Info.plists list exactly SPOTLIGHT_ACTIVITY_TYPES in
+- A tapped Spotlight result (pklnx/dokumentum-legacy#13, part 2, B2): both app Info.plists list exactly SPOTLIGHT_ACTIVITY_TYPES in
   NSUserActivityTypes (the value of CSSearchableItemActionType), unconditionally; the extension's has no such key.
-- Every .swift file under the Debug-only folders (DEBUG_ONLY_FOLDERS: the Sync lab of #31, part 2) is one
+- Every .swift file under the Debug-only folders (DEBUG_ONLY_FOLDERS: the Sync lab of pklnx/dokumentum-legacy#31, part 2) is one
   `#if DEBUG` block: its first line that is neither blank nor a `//` comment is `#if DEBUG`, its last non-blank
   line is `#endif`, and no other line starts with `#` at column 0 (a top-level `#else` or `#endif` would let code
-  out into Release builds). Release builds then do not contain the lab; the Release `strings` check of #31 shows it.
+  out into Release builds). Release builds then do not contain the lab; the Release `strings` check of pklnx/dokumentum-legacy#31 shows it.
 - Signing: the team is the plan's, CODE_SIGN_IDENTITY = - does not stand next to it, SIGNING_OVERRIDES
   are not set in the project or a target, and Config/Unsigned.xcconfig holds exactly its three
   macOS-conditioned keys. Project.xcconfig includes only Local.xcconfig, which is never committed, and
   uses only the conditions in XCCONFIG_CONDITIONS: this script resolves them on the bare SDK names, and
   Xcode also honours patterns that match only versioned names, such as [sdk=macosx*.*].
 - No setting of Xcode's "App Sandbox & Hardened Runtime" category is set (CAPABILITY_SETTINGS): these
-  inject entitlements past the files. The one exception is hardened runtime, decided in step 8 (P1 on #9: the
+  inject entitlements past the files. The one exception is hardened runtime, decided in step 8 (P1 on #2: the
   shipped app only, no exception entitlements): Project.xcconfig sets ENABLE_HARDENED_RUNTIME only as the one
   unconditioned line `ENABLE_HARDENED_RUNTIME = $(DOKUMENTUM_HARDENED_RUNTIME_$(TARGET_NAME))`, every
   DOKUMENTUM_HARDENED_RUNTIME_* variable is an unconditioned YES or NO, and TARGETS pins YES for the app and NO
@@ -100,7 +100,7 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   drops the target silently and reports success.
 - The Xcode Cloud scripts exist and are executable (Xcode Cloud ignores them otherwise), and
   .xcode-version holds a version.
-- The look (step 8, P3 and P4 on #9; the icon of #232 and #427). The app icon is Dokumentum/AppIcon.icon, text only:
+- The look (step 8, P3 and P4 on #2; the icon of pklnx/dokumentum-legacy#232 and pklnx/dokumentum-legacy#427). The app icon is Dokumentum/AppIcon.icon, text only:
   icon.json parses, every image-name exists in its Assets/ folder and is SVG text, no other file is there, the layers
   are the files ICON_LAYERS pins (sha256, copied unmodified from the design-system release ICON_SOURCE) in the order
   ICON_LAYER_ORDER, each one flat (exactly ICON_LAYER_ROOT, one group with exactly ICON_GROUP, one path), and the
@@ -109,12 +109,12 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   actool then ignore the list. docs/brand/ holds exactly README.md and the files BRAND_FILES pins, and the README names
   the release and commit. The old AppIcon set, which would collide with the icon, stays gone. TARGETS pins the app
   icon's name (the app only: the extension's catalog has none) and the global accent per target: AccentColor for the
-  iOS app and the extension, none for the Mac app (P4's fallback, measured on #184).
+  iOS app and the extension, none for the Mac app (P4's fallback, measured on pklnx/dokumentum-legacy#184).
 - The accent's contrast, computed from the colour sets with WCAG's formula (CONTRAST_ROLES): the tint (AccentColor) as
   text on #ffffff and #f2f2f7 in light and on #000000, #1c1c1e and #2c2c2e in dark; white on the fill (AccentFill)
   and on the extension's AccentColor, light and dark. Each pair reaches 4.5:1. The UISmoke audit does not see a closed
   swipe action, hence this check.
-- The prominent and default buttons (#458): white sits on their fill, so the fill is the accent's fill role, never the
+- The prominent and default buttons (pklnx/dokumentum-legacy#458): white sits on their fill, so the fill is the accent's fill role, never the
   tint (#9791f1 in dark: 2.75:1). In Dokumentum/: every `.buttonStyle(...)` whose argument has "prominent" (also
   `BorderedProminentButtonStyle()` and over a line break) has `.tint(Color(.accentFill))` in the 6 lines of its modifier
   chain after it (directive lines skipped; a tint before the style is not recognised); every
@@ -130,7 +130,7 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   pinned by SHARE_FILL, so rule 1 does not run there. A text pattern, not a proof: it does not see a custom style, a
   white made another way (`Color(red:...)`), a style passed in as a parameter, or a tint on the next sibling view;
   look.md names the rule for those.
-- The swipe actions and the red fills (#464): white sits on a swipe action's fill, and the system red under it is
+- The swipe actions and the red fills (pklnx/dokumentum-legacy#464): white sits on a swipe action's fill, and the system red under it is
   3.4 to 3.6:1, so the fill is the destructive fill (DestructiveFill, #d70015, 5.38:1; APP_DESTRUCTIVE in
   CONTRAST_ROLES). Rule 6: every `.swipeActions` block of Dokumentum/ (the bare trailing closure, `.swipeActions(...) {`
   and a `content:` closure inside the parentheses; no block fails and asks for a trailing closure) has at least as many
@@ -144,7 +144,7 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   (`.foregroundStyle(.red)`) elsewhere stays. The extension also has no `.swipeActions`, no destructive role and none
   of these red fills. A text pattern: a button built in a helper outside the block is not counted, nor is the
   helper's role.
-- No tracked file has a NUL byte in its first 8 KB: the repository holds text only, with no exceptions (plan of #9,
+- No tracked file has a NUL byte in its first 8 KB: the repository holds text only, with no exceptions (plan of #2,
   probe 2).
 
     python3 scripts/check-project.py                 # from the repository root
@@ -226,7 +226,7 @@ CAPABILITY_SETTINGS = {
     "RUNTIME_EXCEPTION_DISABLE_EXECUTABLE_PAGE_PROTECTION",
     "RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION",
 }
-# Hardened runtime, per target (#9, P1): the only form of ENABLE_HARDENED_RUNTIME, and the prefix of its variables.
+# Hardened runtime, per target (#2, P1): the only form of ENABLE_HARDENED_RUNTIME, and the prefix of its variables.
 HARDENED_RUNTIME = "ENABLE_HARDENED_RUNTIME"
 HARDENED_RUNTIME_FORM = "$(DOKUMENTUM_HARDENED_RUNTIME_$(TARGET_NAME))"
 HARDENED_RUNTIME_PREFIX = "DOKUMENTUM_HARDENED_RUNTIME_"
@@ -257,8 +257,8 @@ ENTITLEMENTS = {
         "com.apple.developer.icloud-container-identifiers": [CONTAINER],
         "com.apple.developer.icloud-services": ["CloudKit"],
         "com.apple.security.app-sandbox": True,
-        # Files the user picks, read and write: the import reads them (#4), the backup export writes a new folder into
-        # the one the user picks (#17, part 2; maintainer 2026-11-16). A drop received as a file needs no key.
+        # Files the user picks, read and write: the import reads them (pklnx/dokumentum-legacy#4), the backup export writes a new folder into
+        # the one the user picks (pklnx/dokumentum-legacy#17, part 2; maintainer 2026-11-16). A drop received as a file needs no key.
         USER_SELECTED_READ_WRITE: True,
     },
     SHARE_ENTITLEMENTS: {"com.apple.security.application-groups": [APP_GROUP]},
@@ -270,15 +270,15 @@ SHARE_TARGET = "DokumentumShare"
 SHARE_FOLDER = "DokumentumShare"
 # The store and the model stay out of the extension (CLAUDE.md, plan.md section 3.4).
 SHARE_FORBIDDEN_WORDS = {"DokumentumCore", "SwiftData"}
-# Folders whose Swift files are compiled only in Debug builds (#31, part 2: the Sync lab writes past the app's paths).
+# Folders whose Swift files are compiled only in Debug builds (pklnx/dokumentum-legacy#31, part 2: the Sync lab writes past the app's paths).
 DEBUG_ONLY_FOLDERS = ["Dokumentum/Features/SyncLab"]
-# The only package product the extension links: the share queue's format, Foundation only (plan of #4, part 4).
+# The only package product the extension links: the share queue's format, Foundation only (plan of pklnx/dokumentum-legacy#4, part 4).
 SHARE_PACKAGE_PRODUCTS = ["DokumentumKit"]
 # The package products the app links. scripts/check-privacy-manifest.py scans their sources for the app's manifest
 # (MANIFESTS there); the two lists change together.
 APP_PACKAGE_PRODUCTS = ["DokumentumCore", "DokumentumKit"]
 # The only Swift files that may import FoundationModels: the classifier, and its tests, which construct the
-# framework's errors (#8, part 2, review N6).
+# framework's errors (#1, part 2, review N6).
 MODEL_IMPORT_FILES = {
     "Packages/DokumentumCore/Sources/DokumentumCore/Classification/FoundationModelsClassifier.swift",
     "Packages/DokumentumCore/Tests/DokumentumCoreTests/FoundationModelsClassifierTests.swift",
@@ -287,7 +287,7 @@ SERVER_MODEL_WORD = "PrivateCloudCompute"
 MODEL_IMPORT = re.compile(
     r"^\s*(?:@[\w()., ]+\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?import\s+"
     r"(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?FoundationModels\b")
-# The only Swift files that may import CoreSpotlight (#13, part 2, plan section 5): the system adapter and its mapping
+# The only Swift files that may import CoreSpotlight (pklnx/dokumentum-legacy#13, part 2, plan section 5): the system adapter and its mapping
 # test, which builds CSSearchableItem objects and never calls an index.
 SPOTLIGHT_IMPORT_FILES = {
     "Dokumentum/Platform/SystemSpotlightIndex.swift",
@@ -296,10 +296,10 @@ SPOTLIGHT_IMPORT_FILES = {
 SPOTLIGHT_IMPORT = re.compile(
     r"^\s*(?:@[\w()., ]+\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?import\s+"
     r"(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?CoreSpotlight\b")
-# Registering shortcut parameters or donating (#13, part 3, D5): no code line may do either.
+# Registering shortcut parameters or donating (pklnx/dokumentum-legacy#13, part 3, D5): no code line may do either.
 SHORTCUT_REGISTRATION = re.compile(
     r"\bupdateAppShortcutParameters\b|\bIntentDonationManager\b|\bdonate\b|\bcallAsFunction\s*\(\s*donate\b")
-# The only Swift files that may open or touch a store file directly (#54, item 8): the store and its compatibility
+# The only Swift files that may open or touch a store file directly (pklnx/dokumentum-legacy#54, item 8): the store and its compatibility
 # check (both refuse a live path first in a test run), the Sync lab's schema initializer, the refused-store fixture
 # (refuses a live path first) and the test helpers that every other test goes through (`TestStores.swift`).
 STORE_OPEN_FILES = {
@@ -325,7 +325,7 @@ def code_lines(text):
     """The code of each line of Swift `text`, with comments and string literals blanked (newlines kept, so line
     numbers stay). A small scanner with three states: code, a string literal ("...", \"\"\"...\"\"\", raw #"..."#,
     with escapes) and a block comment (nested, as Swift's). The code of an interpolation \\( ... ) inside a string
-    counts as code. So a // or /* inside a string hides nothing (review D2 of #235), and a word in a string or a
+    counts as code. So a // or /* inside a string hides nothing (review D2 of pklnx/dokumentum-legacy#235), and a word in a string or a
     comment is not code."""
     out = []
     stack = []  # ["string", hashes, multiline] or ["interpolation", open parentheses]
@@ -397,21 +397,21 @@ def code_lines(text):
         out.append(text[i])
         i += 1
     return "".join(out).split("\n")
-# What a tapped Spotlight result needs in both app Info.plists (#13, part 2, B2; the swiftdoc of onContinueUserActivity:
+# What a tapped Spotlight result needs in both app Info.plists (pklnx/dokumentum-legacy#13, part 2, B2; the swiftdoc of onContinueUserActivity:
 # the type must be listed in NSUserActivityTypes): CSSearchableItemActionType's value.
 USER_ACTIVITY_TYPES_KEY = "NSUserActivityTypes"
 SPOTLIGHT_ACTIVITY_TYPES = ["com.apple.corespotlightitem"]
 # Folders that hold build output, never sources.
 SKIPPED_FOLDERS = {"build", ".build", "DerivedData"}
-# The App Store keys of step 8 (#9, part 1): export compliance (P6: no encryption of its own) and the category (P7).
+# The App Store keys of step 8 (#2, part 1): export compliance (P6: no encryption of its own) and the category (P7).
 # In the app's files on both platforms, never in a build setting (APP_ONLY_INFO_SETTINGS).
 APP_STORE_INFO = {
     "ITSAppUsesNonExemptEncryption": False,
     "LSApplicationCategoryType": "public.app-category.productivity",
 }
-# The app's whole iOS Info.plist file (plan of #6, part 5, T13 and N4): CloudKit's silent pushes, and the
+# The app's whole iOS Info.plist file (plan of pklnx/dokumentum-legacy#6, part 5, T13 and N4): CloudKit's silent pushes, and the
 # processing task with the continued-processing tasks, whose identifiers do not overlap; the iPhone orientations and
-# the App Store keys (#9, part 1). A change of the rule is a change here, on purpose.
+# the App Store keys (#2, part 1). A change of the rule is a change here, on purpose.
 BACKGROUND_TASK_PREFIX = "space.pklnx.Dokumentum."
 IOS_APP_INFO_CONTENT = {
     "BGTaskSchedulerPermittedIdentifiers": [
@@ -429,7 +429,7 @@ IOS_APP_INFO_CONTENT = {
 MAC_APP_INFO_CONTENT = {**APP_STORE_INFO, USER_ACTIVITY_TYPES_KEY: SPOTLIGHT_ACTIVITY_TYPES}
 # The only INFOPLIST_KEY_ settings Project.xcconfig may set; the .pbxproj sets none. CFBundleDisplayName goes into every
 # target on purpose; the _Generation keys resolve empty outside the iOS app (APP_INFO_KEYS). Anything else would reach
-# the extension's and the test bundles' Info.plists and belongs into an Info.plist file (review B-N2 on #189).
+# the extension's and the test bundles' Info.plists and belongs into an Info.plist file (review B-N2 on pklnx/dokumentum-legacy#189).
 XCCONFIG_INFOPLIST_SETTINGS = {
     "INFOPLIST_KEY_CFBundleDisplayName",
     "INFOPLIST_KEY_UIApplicationSceneManifest_Generation",
@@ -437,7 +437,7 @@ XCCONFIG_INFOPLIST_SETTINGS = {
 }
 INFOPLIST_SETTING_PREFIX = "INFOPLIST_KEY_"
 # Keys only the app has, which therefore never come from a build setting: such a setting writes its key into every
-# target's generated Info.plist, also where it resolves empty (measured on #182). Not CFBundleDisplayName, which every
+# target's generated Info.plist, also where it resolves empty (measured on pklnx/dokumentum-legacy#182). Not CFBundleDisplayName, which every
 # target carries on purpose.
 APP_ONLY_INFO_SETTINGS = {
     "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption",
@@ -458,13 +458,13 @@ SHARE_INFO_CONTENT = {"NSExtension": {
 }}
 
 
-# The look (step 8, P3 and P4 on #9; docs/development/look.md, "Look"). The app icon is an Icon Composer bundle of
+# The look (step 8, P3 and P4 on #2; docs/development/look.md, "Look"). The app icon is an Icon Composer bundle of
 # text only. A set and an .icon with the same name would collide, so the old AppIcon set stays gone.
 APP_ICON = "Dokumentum/AppIcon.icon"
 APP_ICON_JSON = f"{APP_ICON}/icon.json"
 APP_ICON_ASSETS = f"{APP_ICON}/Assets"
 APP_ICON_SET = "Dokumentum/Assets.xcassets/AppIcon.appiconset"
-# The layers are the design system's own files (#427), copied unmodified and never edited here: ICON_SOURCE names the
+# The layers are the design system's own files (pklnx/dokumentum-legacy#427), copied unmodified and never edited here: ICON_SOURCE names the
 # release and commit they come from (the script cannot prove that offline; the sha256 in ICON_LAYERS and BRAND_FILES say
 # which bytes are accepted). Each layer is flat: a root with exactly ICON_LAYER_ROOT, one group with exactly ICON_GROUP
 # around one path whose fill is a plain colour (the opacities live in icon.json). A new mark is the maintainer's
@@ -518,7 +518,7 @@ def icon_gradient(top, bottom):
             "orientation": {"start": {"x": 0.5, "y": 0}, "stop": {"x": 0.5, "y": 1}}}
 
 
-# The effective values of icon.json (the maintainer's table of 2026-11-24, #427), per appearance: "default" is the
+# The effective values of icon.json (the maintainer's table of 2026-11-24, pklnx/dokumentum-legacy#427), per appearance: "default" is the
 # plain value or the list's entry without an appearance. A missing entry means none: the layer's own SVG fill for
 # the default, Icon Composer's derived colour for dark and tinted. An absent opacity counts as {"default": 1}. The
 # tinted ground shows in no rendition (the system tint replaces it); it is pinned because the table has it.
@@ -541,7 +541,7 @@ ACCENT_SETTING = "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME"
 # its universal colour in dark too. The UISmoke audit does not see a closed swipe action, hence this computed check.
 APP_TINT = "Dokumentum/Assets.xcassets/AccentColor.colorset"
 APP_FILL = "Dokumentum/Assets.xcassets/AccentFill.colorset"
-APP_DESTRUCTIVE = "Dokumentum/Assets.xcassets/DestructiveFill.colorset"  # #464: white under it on a swipe action
+APP_DESTRUCTIVE = "Dokumentum/Assets.xcassets/DestructiveFill.colorset"  # pklnx/dokumentum-legacy#464: white under it on a swipe action
 SHARE_FILL = "DokumentumShare/Assets.xcassets/AccentColor.colorset"
 MINIMUM_CONTRAST = 4.5
 WHITE = 0xFFFFFF
@@ -553,7 +553,7 @@ CONTRAST_ROLES = {
     APP_DESTRUCTIVE: ("the destructive fill, under the text", FILL_BACKGROUNDS),
     SHARE_FILL: ("the extension's fill, under the text", FILL_BACKGROUNDS),
 }
-# A tracked file with a NUL byte in its first BINARY_PROBE_BYTES is binary. The repository holds text only (plan of #9,
+# A tracked file with a NUL byte in its first BINARY_PROBE_BYTES is binary. The repository holds text only (plan of #2,
 # probe 2: the icon too), with no exceptions.
 BINARY_PROBE_BYTES = 8192
 
@@ -562,7 +562,7 @@ def on_ios_and_mac(ios, mac):
     return {"iphoneos": ios, "iphonesimulator": ios, "macosx": mac}
 
 
-# The camera's usage text (#5, part 2, P1): only in the iOS app's Info.plist file, never as a build setting. The
+# The camera's usage text (pklnx/dokumentum-legacy#5, part 2, P1): only in the iOS app's Info.plist file, never as a build setting. The
 # text itself is the maintainer's; its German is in Dokumentum/InfoPlist.xcstrings.
 CAMERA_USAGE_KEY = "NSCameraUsageDescription"
 CAMERA_USAGE_SETTING = "INFOPLIST_KEY_NSCameraUsageDescription"
@@ -572,7 +572,7 @@ assert CAMERA_USAGE_SETTING in XCCONFIG_ONLY
 
 
 # The generated keys only the iOS app has, and what the app resolves them to per SDK; every other target resolves
-# them empty, and a _Generation setting that resolves empty adds no key (#9, part 1).
+# them empty, and a _Generation setting that resolves empty adds no key (#2, part 1).
 APP_INFO_KEYS = {
     "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": on_ios_and_mac("YES", ""),
     "INFOPLIST_KEY_UILaunchScreen_Generation": on_ios_and_mac("YES", ""),
@@ -593,7 +593,7 @@ TARGETS = {
         "INFOPLIST_FILE": on_ios_and_mac(IOS_APP_INFO, MAC_APP_INFO),
         HARDENED_RUNTIME: on_ios_and_mac("YES", "YES"),
         APP_ICON_SETTING: on_ios_and_mac("AppIcon", "AppIcon"),
-        # P4's Mac fallback: white on the list's selection reached 3.76:1 in dark under the tint (measured on #184).
+        # P4's Mac fallback: white on the list's selection reached 3.76:1 in dark under the tint (measured on pklnx/dokumentum-legacy#184).
         ACCENT_SETTING: on_ios_and_mac("AccentColor", ""),
         **APP_INFO_KEYS,
     },
@@ -838,7 +838,7 @@ def check_xcconfig(text, settings):
         for condition, value in settings[key]:
             if key == HARDENED_RUNTIME:
                 problems.append(f"{XCCONFIG}: sets {key}{condition} = {value}; hardened runtime is set per target, "
-                                f"only as the one line {key} = {HARDENED_RUNTIME_FORM} (#9, P1)")
+                                f"only as the one line {key} = {HARDENED_RUNTIME_FORM} (#2, P1)")
             else:
                 problems.append(f"{XCCONFIG}: sets {key}{condition} = {value}, which injects entitlements past "
                                 "the entitlements files")
@@ -951,7 +951,7 @@ def check_user_activity_types(root):
             continue
         if actual.get(USER_ACTIVITY_TYPES_KEY) != SPOTLIGHT_ACTIVITY_TYPES:
             problems.append(f"{name}: {USER_ACTIVITY_TYPES_KEY} must be exactly {SPOTLIGHT_ACTIVITY_TYPES} (a tapped "
-                            f"Spotlight result, #13), found {actual.get(USER_ACTIVITY_TYPES_KEY)!r}")
+                            f"Spotlight result, pklnx/dokumentum-legacy#13), found {actual.get(USER_ACTIVITY_TYPES_KEY)!r}")
     actual, problem = read_plist(root, SHARE_INFO)
     if not problem and USER_ACTIVITY_TYPES_KEY in actual:
         problems.append(f"{SHARE_INFO}: has {USER_ACTIVITY_TYPES_KEY}; only the app continues Spotlight results")
@@ -1006,7 +1006,7 @@ def check_info_plists(root):
 def check_task_identifiers(identifiers):
     """Background task identifiers: under the app's bundle identifier, no duplicates, and none falls under
     another one's wildcard (`<prefix>.*`), so a continued-processing task can never take the processing task's
-    identifier (plan of #6, N4)."""
+    identifier (plan of pklnx/dokumentum-legacy#6, N4)."""
     if identifiers is None:
         return []
     if not isinstance(identifiers, list) or not all(isinstance(item, str) for item in identifiers):
@@ -1076,17 +1076,17 @@ def check_model_sources(root):
         for number, code in enumerate(code_text.split("\n"), start=1):
             if SHORTCUT_REGISTRATION.search(code):
                 problems.append(f"{relative}:{number}: registers shortcut parameters or donates an intent; the app never "
-                                "does (#13, part 3, D5)")
+                                "does (pklnx/dokumentum-legacy#13, part 3, D5)")
         # The store rules search the whole code, so a call split over two lines is found; the line is the match's first.
         open_lines = sorted({code_text.count("\n", 0, match.start()) + 1 for match in STORE_OPEN.finditer(code_text)})
         for number in open_lines if relative not in STORE_OPEN_FILES else []:
             problems.append(f"{relative}:{number}: opens or touches a store file directly; only STORE_OPEN_FILES do "
                             f"({', '.join(sorted(name.rsplit('/', 1)[-1] for name in STORE_OPEN_FILES))}); a test "
-                            "opens a store through TestSupport.addTestStore or openTestContainer (#54, item 8)")
+                            "opens a store through TestSupport.addTestStore or openTestContainer (pklnx/dokumentum-legacy#54, item 8)")
         for number, line in enumerate(lines, start=1):
             if SERVER_MODEL_WORD in line:
                 problems.append(f"{relative}:{number}: contains {SERVER_MODEL_WORD}; the app uses only the on-device "
-                                "model, never the server model (plan of #8, T13). Reword it if it is only a comment")
+                                "model, never the server model (plan of #1, T13). Reword it if it is only a comment")
             if MODEL_IMPORT.search(line) and relative not in MODEL_IMPORT_FILES:
                 problems.append(f"{relative}:{number}: imports FoundationModels; only the classifier and its tests do "
                                 f"({', '.join(sorted(MODEL_IMPORT_FILES))})")
@@ -1097,7 +1097,7 @@ def check_model_sources(root):
 
 
 def check_package_target_paths(root):
-    """Reject explicit target paths and .path member references; keep the privacy scan's default layout (#190)."""
+    """Reject explicit target paths and .path member references; keep the privacy scan's default layout (pklnx/dokumentum-legacy#190)."""
     problems = []
     target = re.compile(r"\.\s*`?(?:target|executableTarget|testTarget|systemLibrary|binaryTarget|plugin|macro)`?\s*\(")
     argument = re.compile(r"[()]|\bpath`?\s*:")
@@ -1406,7 +1406,7 @@ def check_app_icon(root):
     values are the pinned ones."""
     problems = []
     if (root / APP_ICON_SET).exists():
-        problems.append(f"{APP_ICON_SET} exists; it would collide with {APP_ICON}, the app icon (#9, P3)")
+        problems.append(f"{APP_ICON_SET} exists; it would collide with {APP_ICON}, the app icon (#2, P3)")
     path = root / APP_ICON_JSON
     if not path.is_file():
         return problems + [f"{APP_ICON_JSON} is missing"]
@@ -1429,7 +1429,7 @@ def check_app_icon(root):
         data = layer.read_bytes()
         problem = svg_text_problem(data)
         if problem:
-            problems.append(f"{APP_ICON_ASSETS}/{name}: {problem}; every layer is SVG text (#9, P3)")
+            problems.append(f"{APP_ICON_ASSETS}/{name}: {problem}; every layer is SVG text (#2, P3)")
             continue
         if hashlib.sha256(data).hexdigest() != ICON_LAYERS.get(name):
             problems.append(f"{APP_ICON_ASSETS}/{name}: is not the layer that ICON_LAYERS pins; the layers are copied "
@@ -1553,7 +1553,7 @@ def contrast_ratio(first, second):
 
 
 def check_accent_contrast(root):
-    """Every role's colour reaches MINIMUM_CONTRAST on every background of its role (CONTRAST_ROLES, #9, P4)."""
+    """Every role's colour reaches MINIMUM_CONTRAST on every background of its role (CONTRAST_ROLES, #2, P4)."""
     problems = []
     for name, (role, backgrounds) in CONTRAST_ROLES.items():
         colours, problem = read_colour_set(root, name)
@@ -1567,25 +1567,25 @@ def check_accent_contrast(root):
                     # Compared unrounded; a ratio that rounds to the minimum is shown with four decimals.
                     shown = f"{ratio:.2f}" if round(ratio, 2) < MINIMUM_CONTRAST else f"{ratio:.4f}"
                     problems.append(f"{name}: {role} #{other:06x} in {mode} mode is #{colours[mode]:06x}, "
-                                    f"{shown}:1; at least {MINIMUM_CONTRAST}:1 (#9, P4)")
+                                    f"{shown}:1; at least {MINIMUM_CONTRAST}:1 (#2, P4)")
     return problems
 
 
-# The prominent and default buttons (#458, after #9, P4): white sits on the button's fill there, so the fill is the
+# The prominent and default buttons (pklnx/dokumentum-legacy#458, after #2, P4): white sits on the button's fill there, so the fill is the
 # accent's fill role (AccentFill), never the tint, which is #9791f1 in dark (white on it: 2.75:1).
 PROMINENT_TINT = ".tint(Color(.accentFill))"
 PROMINENT_WINDOW = 6  # lines of the modifier chain after `.buttonStyle(... prominent ...)`, directive lines skipped
 DEFAULT_WINDOW = 8  # the same after `.keyboardShortcut(.defaultAction)` or `placement: .confirmationAction`
-# `Color(.destructiveFill)`: the destructive swipe actions (#464); `.primary`: bordered buttons.
+# `Color(.destructiveFill)`: the destructive swipe actions (pklnx/dokumentum-legacy#464); `.primary`: bordered buttons.
 TINT_ARGUMENTS = {"Color(.accentFill)", "Color(.destructiveFill)", ".primary"}
 DESTRUCTIVE_TINT = "Color(.destructiveFill)"
 SWIPE_ACTIONS = re.compile(r"\.swipeActions\b\s*[({]")
 SWIPE_BUTTON = re.compile(r"\bButton\s*[({]")
-# A swipe action's tint is one of the two fills white sits on: `.primary` is white in dark (#464, loop review N3).
+# A swipe action's tint is one of the two fills white sits on: `.primary` is white in dark (pklnx/dokumentum-legacy#464, loop review N3).
 SWIPE_TINTS = {"Color(.accentFill)", DESTRUCTIVE_TINT}
 # `role: .destructive` and `role: ButtonRole.destructive`, matched in squeezed text (no white space).
 DESTRUCTIVE_ROLE = re.compile(r"role:(?:ButtonRole)?\.destructive\b")
-# A red under white (#464): the system red is 3.4 to 3.6:1 there. A red glyph (`.foregroundStyle(.red)`) is not a fill.
+# A red under white (pklnx/dokumentum-legacy#464): the system red is 3.4 to 3.6:1 there. A red glyph (`.foregroundStyle(.red)`) is not a fill.
 RED_FILL = re.compile(r"\b(?:Color|UIColor|NSColor)\.red\b|\bsystemRed\b"
                       r"|\.(?:background|fill|backgroundStyle|listRowBackground|listRowSeparatorTint)\("
                       r"\s*(?:Color\(\s*)?\.red\b")
@@ -1775,7 +1775,7 @@ def check_prominent_fill(root, allowed=None):
             block = swipe_block(text, match)
             if block is None:
                 problems.append(f"{relative}:{number}: a swipe action without a block the check can read: use a "
-                                "trailing closure, `.swipeActions(...) { ... }`, or `content: { ... }` (#464)")
+                                "trailing closure, `.swipeActions(...) { ... }`, or `content: { ... }` (pklnx/dokumentum-legacy#464)")
                 continue
             squeezed = re.sub(r"\s+", "", block)
             tints, buttons = squeezed.count(".tint("), len(SWIPE_BUTTON.findall(re.sub(r"\s+", " ", block)))
@@ -1807,14 +1807,14 @@ def check_prominent_fill(root, allowed=None):
             problems.append(f"UNFILLED_BUTTONS: {entry[0]}: {entry[1]!r} matches no button without the fill tint "
                             "any more; remove the entry")
     extension_has = ("a swipe action, a destructive role or a red fill in the extension; it has none, and white on "
-                     "red needs the destructive fill, which only the app's catalog holds (#464)")
+                     "red needs the destructive fill, which only the app's catalog holds (pklnx/dokumentum-legacy#464)")
     for path in swift_sources(root / SHARE_FOLDER):
         relative = path.relative_to(root).as_posix()
         code = code_lines(path.read_bytes().decode("utf-8", errors="replace"))
         for number, line in enumerate(code, start=1):
             if ".tint(" in line or re.search(r"\.white\b", line):
                 problems.append(f"{relative}:{number}: a tint or a white in the extension; its "
-                                "prominent OK takes the catalog's AccentColor, pinned by SHARE_FILL (#458)")
+                                "prominent OK takes the catalog's AccentColor, pinned by SHARE_FILL (pklnx/dokumentum-legacy#458)")
             if re.search(r"\.swipeActions\b", line) or DESTRUCTIVE_ROLE.search(re.sub(r"\s+", "", line)):
                 problems.append(f"{relative}:{number}: {extension_has}")
         # The red fills over the whole text, so a call split over lines is seen as in the app.
@@ -1837,7 +1837,7 @@ def tracked_files(root):
 
 
 def check_text_only(root):
-    """No tracked file has a NUL byte in its first BINARY_PROBE_BYTES (#9, probe 2): the repository holds text only."""
+    """No tracked file has a NUL byte in its first BINARY_PROBE_BYTES (#2, probe 2): the repository holds text only."""
     try:
         names = tracked_files(root)
     except ValueError as error:
@@ -1850,7 +1850,7 @@ def check_text_only(root):
         with path.open("rb") as file:
             if b"\0" in file.read(BINARY_PROBE_BYTES):
                 problems.append(f"{name}: has a NUL byte in its first {BINARY_PROBE_BYTES} bytes, so it is binary; the "
-                                "repository holds text only (plan of #9, probe 2)")
+                                "repository holds text only (plan of #2, probe 2)")
     return problems
 
 
@@ -2026,7 +2026,7 @@ def fixture_colour_set(*entries):
     return json.dumps({"colors": list(entries), "info": {"author": "xcode", "version": 1}}, indent=2)
 
 
-# The colour sets as decided (#9, P4).
+# The colour sets as decided (#2, P4).
 FIXTURE_COLOUR_SETS = {
     APP_TINT: fixture_colour_set(fixture_colour("484AAA"), fixture_colour("9791F1", "dark")),
     APP_FILL: fixture_colour_set(fixture_colour("484AAA")),
@@ -2414,7 +2414,7 @@ def self_test():
         ("xcconfig requires Local.xcconfig", edit(XCCONFIG, '#include? "Local.xcconfig"', '#include "Local.xcconfig"'),
          "the only include allowed"),
         # Capability settings.
-        # Hardened runtime (#9, P1): the app only, per target.
+        # Hardened runtime (#2, P1): the app only, per target.
         ("hardened runtime project-wide YES", edit(XCCONFIG, f"ENABLE_HARDENED_RUNTIME = {HARDENED_RUNTIME_FORM}",
                                                    "ENABLE_HARDENED_RUNTIME = YES"),
          "sets ENABLE_HARDENED_RUNTIME = YES; hardened runtime is set per target"),
@@ -2458,7 +2458,7 @@ def self_test():
          "target DokumentumUITests: ENABLE_HARDENED_RUNTIME resolves to 'YES'"),
         ("a runtime exception", in_xcconfig("RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = YES"),
          "sets RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = YES, which injects"),
-        # The app-only Info.plist keys (#9, part 1).
+        # The app-only Info.plist keys (#2, part 1).
         ("the scene manifest for every target", edit(
             XCCONFIG, "_Generation[sdk=iphone*] = $(DOKUMENTUM_IOS_APP_SCENES_$(TARGET_NAME))\nINFOPLIST_KEY_UILaunch",
             "_Generation[sdk=iphone*] = YES\nINFOPLIST_KEY_UILaunch"),
@@ -2472,7 +2472,7 @@ def self_test():
         ("the scene manifest on macOS", in_xcconfig_last(
             "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=macosx*] = $(DOKUMENTUM_IOS_APP_SCENES_$(TARGET_NAME))"),
          "target Dokumentum: INFOPLIST_KEY_UIApplicationSceneManifest_Generation resolves to 'YES' on macosx"),
-        # The allow-list of INFOPLIST_KEY_ settings (review B-N2 on #189).
+        # The allow-list of INFOPLIST_KEY_ settings (review B-N2 on pklnx/dokumentum-legacy#189).
         ("iPad orientations as a setting", in_xcconfig_last(
             "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait"),
          "sets INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad, which is not in XCCONFIG_INFOPLIST_SETTINGS"),
@@ -2676,7 +2676,7 @@ def self_test():
          "found ['DokumentumCore', 'DokumentumKit']"),
         ("Kit not linked in the extension's phase", edit(PROJECT, "files = (C6, );", "files = ();"),
          "its build phases must link exactly the package products ['DokumentumKit'], found []"),
-        # The app's package products (review B-N1 on #189).
+        # The app's package products (review B-N1 on pklnx/dokumentum-legacy#189).
         ("the app links a new product", edit(PROJECT, "packageProductDependencies = (D0, D3, );",
                                              "packageProductDependencies = (D0, D3, D4, );};\n\t\tD4 = {isa = "
                                              "XCSwiftPackageProductDependency; productName = DokumentumKitPrefs;"),
@@ -2728,7 +2728,7 @@ def self_test():
         (".xcode-version empty", edit(XCODE_VERSION, "27.1\n", "\n"), XCODE_VERSION),
         (".xcode-version missing", remove(XCODE_VERSION), XCODE_VERSION),
     ]
-    # Custom package target paths must not escape the privacy scan (#190).
+    # Custom package target paths must not escape the privacy scan (pklnx/dokumentum-legacy#190).
     package = "Packages/DokumentumKit/Package.swift"
     for kind in ("target", "executableTarget", "testTarget", "systemLibrary", "binaryTarget", "plugin", "macro", "`target`"):
         cases.append((f"a custom {kind} path", write_deep(
@@ -2848,7 +2848,7 @@ def self_test():
          "FoundationModelsClassifier.swift:1: contains PrivateCloudCompute"),
         ("the server model in its tests", write_deep(classifier_tests, "import FoundationModels\n\n_ = PrivateCloudComputeLanguageModel.self\n"),
          "FoundationModelsClassifierTests.swift:3: contains PrivateCloudCompute"),
-        # CoreSpotlight only in the system adapter and its mapping test (#13, part 2).
+        # CoreSpotlight only in the system adapter and its mapping test (pklnx/dokumentum-legacy#13, part 2).
         ("CoreSpotlight in the app", write_deep("Dokumentum/Features/Spotlight/A.swift", "import CoreSpotlight\n"),
          "Dokumentum/Features/Spotlight/A.swift:1: imports CoreSpotlight"),
         ("CoreSpotlight with an attribute", write_deep("Dokumentum/App/A.swift", "@preconcurrency import CoreSpotlight\n"),
@@ -2863,7 +2863,7 @@ def self_test():
         ("its mapping test imports CoreSpotlight", write_deep(sorted(SPOTLIGHT_IMPORT_FILES)[1], "import CoreSpotlight\n"),
          None),
         ("a comment naming CoreSpotlight is fine", write_deep("Dokumentum/App/A.swift", "// no CoreSpotlight here\n"), None),
-        # No donation and no shortcut parameters (#13, part 3, D5).
+        # No donation and no shortcut parameters (pklnx/dokumentum-legacy#13, part 3, D5).
         ("shortcut parameters registered", write_deep("Dokumentum/App/A.swift",
                                                       "DokumentumShortcuts.updateAppShortcutParameters()\n"),
          "Dokumentum/App/A.swift:1: registers shortcut parameters"),
@@ -2875,7 +2875,7 @@ def self_test():
         ("a comment naming them is fine", write_deep("Dokumentum/App/A.swift",
                                                      "  /// never updateAppShortcutParameters() or donate(\n"), None),
         ("another word is fine", write_deep("Dokumentum/App/A.swift", "let donated = donateCount\n"), None),
-        # Review N1 of #235: the three forms that compile and donate.
+        # Review N1 of pklnx/dokumentum-legacy#235: the three forms that compile and donate.
         ("a bare donate()", write_deep("Dokumentum/Features/Intents/A.swift",
                                        "func f() async throws { try await donate() }\n"),
          "Dokumentum/Features/Intents/A.swift:1: registers shortcut parameters"),
@@ -2892,7 +2892,7 @@ def self_test():
         ("a call after a block comment on its line", write_deep("Dokumentum/App/A.swift",
                                                                 "/* a */\nlet b = 2 /* b */ ; donate()\n"),
          "Dokumentum/App/A.swift:2: registers shortcut parameters"),
-        # Review D1 and D2 of #235: the share folder, and // or /* inside a string literal.
+        # Review D1 and D2 of pklnx/dokumentum-legacy#235: the share folder, and // or /* inside a string literal.
         ("a donation in the share extension", write_deep(f"{SHARE_FOLDER}/Share.swift", "func f() { donate() }\n"),
          f"{SHARE_FOLDER}/Share.swift:1: registers shortcut parameters"),
         ("a URL string before donate() on its line", write_deep("Dokumentum/App/A.swift",
@@ -2917,7 +2917,7 @@ def self_test():
         ("the word in a string is fine", write_deep("Dokumentum/App/A.swift", 'let s = "never donate() here"\n'), None),
         ("a nested block comment is fine", write_deep("Dokumentum/App/A.swift", "/* a /* b */ donate() */ let c = 1\n"),
          None),
-        # Stores are opened only where the live-path guard runs (#54, item 8).
+        # Stores are opened only where the live-path guard runs (pklnx/dokumentum-legacy#54, item 8).
         ("a raw Core Data open in a test", write_deep("Packages/DokumentumCore/Tests/DokumentumCoreTests/A.swift",
                                                      "let s = try coordinator.addPersistentStore(type: .sqlite, at: url)\n"),
          "DokumentumCoreTests/A.swift:1: opens or touches a store file directly"),
@@ -2986,7 +2986,7 @@ def self_test():
          None),
         ("every listed file may open a store", lambda root: [write_deep(name, "try p.addPersistentStore(at: u)\n")(root)
                                                           for name in sorted(STORE_OPEN_FILES)], None),
-        # NSUserActivityTypes in both app plists, not in the extension's (#13, part 2, B2).
+        # NSUserActivityTypes in both app plists, not in the extension's (pklnx/dokumentum-legacy#13, part 2, B2).
         ("no activity types on iOS", write(IOS_APP_INFO, plistlib.dumps(
             {k: v for k, v in IOS_APP_INFO_FIXTURE.items() if k != USER_ACTIVITY_TYPES_KEY}).decode()),
          f"{IOS_APP_INFO}: {USER_ACTIVITY_TYPES_KEY} must be exactly"),
@@ -3029,7 +3029,7 @@ def self_test():
         ("a space around the name", in_xcconfig_last("MY_SETTING[ sdk=macosx*] = x"), "[ sdk=macosx*] uses a condition"),
         ("a space in the unsigned file's condition", edit(UNSIGNED_XCCONFIG, "IDENTITY[sdk=macosx*] = -", "IDENTITY[sdk=macosx *] = -"),
          "must hold exactly"),
-        # The app icon (#9, P3).
+        # The app icon (#2, P3).
         ("the icon set next to the .icon", write_deep(f"{APP_ICON_SET}/Contents.json", "{}\n"), "would collide"),
         ("a missing layer file", remove(layer(front)), f"names {front}, which does not exist"),
         ("a PNG layer", then(edit(APP_ICON_JSON, front, "front.png"), write_bytes(layer("front.png"), png)),
@@ -3039,7 +3039,7 @@ def self_test():
         ("an edited layer", edit(layer(fold), "#484aaa", "#ffffff"), "is not the layer that ICON_LAYERS pins"),
         ("a layer with another transform", edit(layer(back), 'transform="scale(10.24)"', 'transform="scale(10)"'),
          f"{back}: is not one group with exactly the attributes"),
-        # The review of PR #233, cp1 to cp5: changes that a check of the drawing elements' tags alone let through.
+        # The review of PR pklnx/dokumentum-legacy#233, cp1 to cp5: changes that a check of the drawing elements' tags alone let through.
         ("cp1: a nested group around the path", then(
             edit(layer(back), "<path ", '<g transform="translate(25 25) scale(0.5)"><path '),
             edit(layer(back), "</g></svg>", "</g></g></svg>")),
@@ -3059,7 +3059,7 @@ def self_test():
         ("a layer with text", edit(layer(fold), "</g>", "</g>text"), f"{fold}: has text"),
         ("a layer with a gradient fill", edit(layer(fold), 'fill="#484aaa"', 'fill="url(#g)"'),
          f"{fold}: the fill of its path is 'url(#g)'"),
-        # The order and the effective values of icon.json (#427): a plain key next to its list makes Icon Composer
+        # The order and the effective values of icon.json (pklnx/dokumentum-legacy#427): a plain key next to its list makes Icon Composer
         # and actool ignore the list.
         ("the layers in the wrong order", then(edit(APP_ICON_JSON, front, "swap.svg"),
                                                edit(APP_ICON_JSON, back, front), edit(APP_ICON_JSON, "swap.svg", back)),
@@ -3085,7 +3085,7 @@ def self_test():
          "has dark twice"),
         ("a missing front gradient", edit_icon(lambda d: layer_entry(d, "front").pop("fill-specializations")),
          "layer front fill is"),
-        # The brand files (#427).
+        # The brand files (pklnx/dokumentum-legacy#427).
         ("an owl file back", write_deep(brand("owl-mark.svg"), "<svg/>\n"), "owl-mark.svg: is not a brand file"),
         ("an altered brand file", edit(brand("dokumentum-mark-light.svg"), "#484aaa", "#ffffff"),
          "dokumentum-mark-light.svg: is not the file that BRAND_FILES pins"),
@@ -3105,7 +3105,7 @@ def self_test():
         ("a missing icon.json", remove(APP_ICON_JSON), f"{APP_ICON_JSON} is missing"),
         ("an app icon for the extension", in_xcconfig_last("DOKUMENTUM_APPICON_DokumentumShare = AppIcon"),
          "target DokumentumShare: ASSETCATALOG_COMPILER_APPICON_NAME resolves to 'AppIcon' on iphoneos"),
-        # The accent's contrast (#9, P4); the figures are the plan's (probe 5).
+        # The accent's contrast (#2, P4); the figures are the plan's (probe 5).
         ("a dark tint of #a56eff", colour_set(APP_TINT, colour("6929C4"), colour("A56EFF", "dark")),
          "the tint, as text on #2c2c2e in dark mode is #a56eff, 4.16:1"),
         ("the rejected dark tint", colour_set(APP_TINT, colour("484AAA"), colour("7D80DC", "dark")),
@@ -3134,14 +3134,14 @@ def self_test():
          "target Dokumentum: ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME resolves to 'AccentColor' on macosx"),
         ("no accent on iOS", edit(XCCONFIG, "DOKUMENTUM_ACCENT_Dokumentum = AccentColor\n", ""),
          "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME resolves to '' on iphoneos, expected 'AccentColor'"),
-        # Text only (#9, probe 2).
+        # Text only (#2, probe 2).
         ("a binary file in the tree", write_bytes("docs/a.pdf", b"%PDF-1.7\n\0"), "docs/a.pdf: has a NUL byte"),
         ("a NUL byte after the first 8 KB", write_bytes("docs/a.txt", b"a" * BINARY_PROBE_BYTES + b"\0"), None),
         ("the fixture in git", in_git(), None),
         ("a tracked binary file", then(write_bytes("docs/a.bin", b"\0"), in_git()), "docs/a.bin: has a NUL byte"),
         ("an untracked binary file in a repository", then(write_bytes("docs/a.bin", b"\0"), in_git("docs/a.bin")),
          None),
-        # The prominent and default buttons' fill (#458): white sits on the fill, never the tint.
+        # The prominent and default buttons' fill (pklnx/dokumentum-legacy#458): white sits on the fill, never the tint.
         ("a prominent button without the fill", view(prominent), no_fill),
         ("a prominent button with the fill", view([*prominent, f"    {fill}"]), None),
         ("a prominent button with the fill four lines on",
@@ -3228,7 +3228,7 @@ def self_test():
         ("the extension's prominent OK with a comment about white", share_view([*prominent, "// .white, .tint(.blue)"]),
          None),
     ]
-    # Swipe actions and red fills (#464): white sits on the fill, and the system red is 3.4 to 3.6:1 under it.
+    # Swipe actions and red fills (pklnx/dokumentum-legacy#464): white sits on the fill, and the system red is 3.4 to 3.6:1 under it.
     destructive = 'Button(role: .destructive) { } label: { Text("x") }'
     plain = 'Button { } label: { Text("y") }'
     destructive_tint = ".tint(Color(.destructiveFill))"
@@ -3371,7 +3371,7 @@ def self_test():
         {"A": [("[sdk=x*][arch=y]", "1")], "D": [("", "")], "E": [("", "f")]}
     assert len(CAPABILITY_SETTINGS) == 25
 
-    # The allow-list of a Mac button that cannot take the fill (#458): a listed button passes, a stale entry fails.
+    # The allow-list of a Mac button that cannot take the fill (pklnx/dokumentum-legacy#458): a listed button passes, a stale entry fails.
     def prominent_problems(files, allowed):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)

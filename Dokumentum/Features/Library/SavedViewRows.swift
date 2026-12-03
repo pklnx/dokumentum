@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-/// The sidebar's "Views" section (#15, part 4): every saved view in the synced order, each with its name, one symbol and
+/// The sidebar's "Views" section (pklnx/dokumentum-legacy#15, part 4): every saved view in the synced order, each with its name, one symbol and
 /// no count (Q6). Its context menu (a right click on the Mac, a long press on the iPhone) and its named accessibility
 /// actions offer "Rename…", "Move Up", "Move Down" and "Delete View…"; the iPhone also has a trailing swipe for Delete,
 /// the Mac drag to reorder. A view this build cannot read is listed and offers the same actions.
@@ -125,7 +125,7 @@ private struct SavedViewActions: ViewModifier {
                             Label("Delete", systemImage: "trash")
                         }
                         .accessibilityIdentifier(AccessibilityID.savedViewSwipeDelete)
-                        // White sits on the colour here: the destructive fill, never the system red (#464).
+                        // White sits on the colour here: the destructive fill, never the system red (pklnx/dokumentum-legacy#464).
                         .tint(Color(.destructiveFill))
                     }
                 #endif

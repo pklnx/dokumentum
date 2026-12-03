@@ -2,13 +2,13 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// **The one pick for documents sharing an `instanceID`** (a copied record; #281, part 1b-W, #339). Two devices that
+/// **The one pick for documents sharing an `instanceID`** (a copied record; #32, part 1b-W, pklnx/dokumentum-legacy#339). Two devices that
 /// import one folder make two rows with the same `id`, `instanceID` and `createdAt`; the token `tiebreaker` (V5) tells
 /// them apart. Every reader and every writer that needs one row of an `instanceID` takes the row `CopyOrder.pick`
 /// names (the last modified copy, the maintainer's decision), so a plan, its write and the check before the save meet
 /// the same row on every device.
 ///
-/// It does two jobs that `RowRecords.oldestFirst` (removed in #344) did in one. **The pick** is one row per `instanceID`. **The order
+/// It does two jobs that `RowRecords.oldestFirst` (removed in pklnx/dokumentum-legacy#344) did in one. **The pick** is one row per `instanceID`. **The order
 /// across different documents stays `createdAt`**, then the place in the fetch, **of the pick**: a document keeps the
 /// position of its pick, and processing never runs in `instanceID` order. It is the helper for the union of rows that a
 /// caller fetched (`.all` and `.trash` together included); the SQL of a fetch is never changed by it, because the order
@@ -55,7 +55,7 @@ public enum DocumentCopies {
     }
 
     /// One row per `instanceID` of the list rows `summaries`, the row `CopyOrder.pick` names, in the order the rows were
-    /// given (#344, part 1b-R of #281): the list, the Spotlight reader, the search index's metadata and the intents
+    /// given (pklnx/dokumentum-legacy#344, part 1b-R of #32): the list, the Spotlight reader, the search index's metadata and the intents
     /// collapse the same way, so a document keeps the position of its pick. The pick is made among **all** rows, so the
     /// helper is only for the union of `.all` and `.trash`: a trashed copy and a live copy of one document stay one row,
     /// the pick's (the list shows it in the Trash, `DocumentCopies` and the data model, "mixed trash"). Rows that share

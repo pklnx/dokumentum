@@ -35,7 +35,7 @@ struct ArchiveExportProgressLine: View {
 }
 
 /// How an export ended, in sentences: the result, the cancellation or the failure. Primary text in callout medium, as
-/// the settings' texts (the audit fails smaller and secondary text in light on the Mac, #139).
+/// the settings' texts (the audit fails smaller and secondary text in light on the Mac, pklnx/dokumentum-legacy#139).
 struct ArchiveExportEndLines: View {
     let phase: ArchiveExportModel.Phase
 
@@ -74,7 +74,7 @@ struct ArchiveExportEndLines: View {
 
 /// One element to VoiceOver, primary callout medium text that wraps. Its label is given, the sentences joined with a
 /// space: combining the texts of the children would join them with a comma, and VoiceOver would read "…werden., Die…"
-/// (#280).
+/// (pklnx/dokumentum-legacy#280).
 private struct EndLineStyle: ViewModifier {
     let identifier: String
     let label: String
@@ -142,11 +142,11 @@ extension ArchiveExportReport {
 }
 
 #if os(iOS)
-    /// The iPhone's settings section "Backup" (#17, part 2; plan §4): "Export Archive" opens the folder picker (iCloud
+    /// The iPhone's settings section "Backup" (pklnx/dokumentum-legacy#17, part 2; plan §4): "Export Archive" opens the folder picker (iCloud
     /// Drive or On My iPhone), then the progress with Cancel, and the result with its lists in sections of their own.
-    /// What the export does is below it, in a row without a background, as the other sections' texts (#139).
+    /// What the export does is below it, in a row without a background, as the other sections' texts (pklnx/dokumentum-legacy#139).
     ///
-    /// The backup import's rows follow the export's in the same section (#268, part 2), its lists and its text after
+    /// The backup import's rows follow the export's in the same section (pklnx/dokumentum-legacy#268, part 2), its lists and its text after
     /// the export's; each is off while the other's work goes on.
     struct ArchiveExportSettingsSection: View {
         @Bindable var model: ArchiveExportModel
@@ -213,7 +213,7 @@ extension ArchiveExportReport {
     /// Starts File › Export Archive… in the focused window. Two actions are equal when they belong to the same window:
     /// a window's action never changes, so a new closure does not invalidate anything, but each window's closure
     /// calls its own window. If every action were equal, the menu would keep the closure it got first and act on that
-    /// window, not on the key one (#353). The action keeps the window's object itself, not its address: an address can
+    /// window, not on the key one (pklnx/dokumentum-legacy#353). The action keeps the window's object itself, not its address: an address can
     /// be reused once the window closes.
     struct ArchiveExportAction: Equatable {
         /// The window's own `ArchiveExportWindowState`, compared with `===`.
@@ -230,15 +230,15 @@ extension ArchiveExportReport {
 
     extension EnvironmentValues {
         /// The window's own export state, for what must wait while the export's sheet is on screen (the photo
-        /// cleanup, `ImportSupport`, #350). `nil` outside a window with an export.
+        /// cleanup, `ImportSupport`, pklnx/dokumentum-legacy#350). `nil` outside a window with an export.
         @Entry var archiveExportWindow: ArchiveExportWindowState?
     }
 
-    /// File › Export Archive… (#17, part 2; plan §4), after the import and export group of the File menu, for the
-    /// focused window. Disabled without one, while an export runs (one export for the whole app, #280), while the
-    /// backup import is under way, and while the window shows any sheet, alert or panel of its own (#368,
+    /// File › Export Archive… (pklnx/dokumentum-legacy#17, part 2; plan §4), after the import and export group of the File menu, for the
+    /// focused window. Disabled without one, while an export runs (one export for the whole app, pklnx/dokumentum-legacy#280), while the
+    /// backup import is under way, and while the window shows any sheet, alert or panel of its own (pklnx/dokumentum-legacy#368,
     /// `WindowSheetTracking`): its folder panel would be lost and leave the window's panel stuck. "Import Archive…"
-    /// (#268, part 2) follows it in the same group; it is off while the export runs or its end is shown (#350), and so
+    /// (pklnx/dokumentum-legacy#268, part 2) follows it in the same group; it is off while the export runs or its end is shown (pklnx/dokumentum-legacy#350), and so
     /// is File › Import Documents… (`ImportCommands`); both are off under a sheet of the window too.
     struct ArchiveExportCommands: Commands {
         @FocusedValue(\.archiveExport) private var action
@@ -261,23 +261,23 @@ extension ArchiveExportReport {
     }
 
     /// A library window's part in the export: the folder panel, then the sheet with the progress and Cancel, and at the
-    /// end the result with "Show in Finder". There is one export for the whole app (#280): while its phase is not idle
+    /// end the result with "Show in Finder". There is one export for the whole app (pklnx/dokumentum-legacy#280): while its phase is not idle
     /// every window shows its sheet (`ArchiveExportPresenter`), also a window opened meanwhile, and "Done" in one
     /// window closes them all. A window that did not start the running export shows "An export is already running.".
     /// Nothing without the app's model (unit tests that build a window alone).
     ///
     /// Applied as the window's last modifier (`LibraryRootView`), outside every other presentation, so that the sheet
     /// waits for a sheet, an alert or a panel the window shows when another window starts an export: on an inner view
-    /// it would close the sheet of an outer one (#280). Each folder or files panel belongs to a view of its own.
+    /// it would close the sheet of an outer one (pklnx/dokumentum-legacy#280). Each folder or files panel belongs to a view of its own.
     ///
-    /// A presentation that arrives while the sheet is up must not take its place (#350). A sheet inside the
+    /// A presentation that arrives while the sheet is up must not take its place (pklnx/dokumentum-legacy#350). A sheet inside the
     /// `.inspector` modifier (`ArchiveImportWindow`) and an alert are held by SwiftUI until the sheet is gone. A sheet
     /// between the inspector and this modifier replaces the export's sheet, whose `onDismiss` then clears a shown
     /// result for the whole app and resets `startedHere`: the photo cleanup of `ImportSupport` is such a sheet, and it
     /// holds itself back by reading `ArchiveExportWindowState.isSheetOnScreen` from this modifier's environment. The
     /// two import items of the File menu are off while the sheet is up, so they start nothing under it. Apart from that,
     /// the three panel items of the File menu are off while any sheet, alert or panel of the window is up, this one
-    /// included (`WindowSheetTracking`, #368).
+    /// included (`WindowSheetTracking`, pklnx/dokumentum-legacy#368).
     struct ArchiveExportWindow: ViewModifier {
         @Environment(ArchiveExportModel.self) private var model: ArchiveExportModel?
         @State private var state: ArchiveExportWindowState
@@ -337,7 +337,7 @@ extension ArchiveExportReport {
         var startedHere = false
         /// Whether this window's export sheet is on screen. Set when the sheet's content appears and cleared in
         /// `sheetDismissed`, after the dismissal, not at "Done". It stays false while the sheet waits behind another
-        /// sheet of the window, so a cleanup that is shown is never closed by an export (#350).
+        /// sheet of the window, so a cleanup that is shown is never closed by an export (pklnx/dokumentum-legacy#350).
         var isSheetOnScreen = false
 
         /// File › Export Archive…
@@ -370,7 +370,7 @@ extension ArchiveExportReport {
         }
     }
 
-    /// Shows the window's sheet as soon as the app's export leaves idle (#280). Its own view, so that reading the model
+    /// Shows the window's sheet as soon as the app's export leaves idle (pklnx/dokumentum-legacy#280). Its own view, so that reading the model
     /// re-renders this one only, not the library window at every progress step.
     private struct ArchiveExportPresenter: View {
         let model: ArchiveExportModel
@@ -452,7 +452,7 @@ extension ArchiveExportReport {
                 }
                 Button("Done", action: close)
                     .keyboardShortcut(.defaultAction)
-                    // The Mac's default button is the system accent otherwise, white on it 4.02:1 (blue); the fill whatever the accent (#458).
+                    // The Mac's default button is the system accent otherwise, white on it 4.02:1 (blue); the fill whatever the accent (pklnx/dokumentum-legacy#458).
                     .tint(Color(.accentFill))
                     .accessibilityIdentifier(AccessibilityID.archiveExportDone)
             }

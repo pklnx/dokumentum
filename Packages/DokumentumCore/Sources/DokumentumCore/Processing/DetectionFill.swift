@@ -2,8 +2,8 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-// Detection in the processing queue (#11, part 2): the detection step of the shared fill (`MetadataFill`, plan of
-// #10 §4a). docs/development/processing.md, "The processing queue", part "Detection", has the whole picture.
+// Detection in the processing queue (pklnx/dokumentum-legacy#11, part 2): the detection step of the shared fill (`MetadataFill`, plan of
+// pklnx/dokumentum-legacy#10 §4a). docs/development/processing.md, "The processing queue", part "Detection", has the whole picture.
 
 /// What detection did to one document in a write. Counts only; the log gets fixed codes.
 struct DetectionFill: Equatable, Sendable {
@@ -15,7 +15,7 @@ struct DetectionFill: Equatable, Sendable {
     var noStash = false
 }
 
-/// What detection offers the classification write (#11, Approach 5): it fills after the classifier, only what is
+/// What detection offers the classification write (pklnx/dokumentum-legacy#11, Approach 5): it fills after the classifier, only what is
 /// still empty.
 struct ClassificationDetection: Sendable {
     /// Where the issue date comes from.
@@ -33,7 +33,7 @@ struct ClassificationDetection: Sendable {
 }
 
 extension MetadataFill {
-    /// Whether the date counts as empty (#8's rule, `ClassificationFields.dateIsEmpty`): the document was never
+    /// Whether the date counts as empty (#1's rule, `ClassificationFields.dateIsEmpty`): the document was never
     /// edited and its date is still its `createdAt`. Read on the row as this write left it so far, so a date the
     /// classifier filled in this write is not empty.
     static func dateIsEmpty(_ document: Document) -> Bool {
@@ -97,7 +97,7 @@ extension MetadataFill {
         return fill
     }
 
-    /// Stores `date` as #8 stores a suggested date: the day in `calendar`, the time of day kept.
+    /// Stores `date` as #1 stores a suggested date: the day in `calendar`, the time of day kept.
     private func fillDate(_ date: SuggestedDate, of document: Document, calendar: Calendar) -> Bool {
         guard
             let stored = ClassificationFields.storedDate(

@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// A reminder's texts (#12, part 3; plan §4, maintainer decision Q5): the title is the document's title (its fallback
+/// A reminder's texts (pklnx/dokumentum-legacy#12, part 3; plan §4, maintainer decision Q5): the title is the document's title (its fallback
 /// when it has none), the body the due day relative to the day the reminder shows ("Due today", "Due tomorrow", "Due
 /// 27 Nov 2026"; N6) and the deadline's label, "Due tomorrow · Pay". Never any text of the document. What the lock
 /// screen shows of them follows the system's "Show Previews".

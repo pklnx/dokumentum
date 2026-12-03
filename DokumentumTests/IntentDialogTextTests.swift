@@ -3,7 +3,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The dialogs of the App Intents (#13, part 3; plan §6, review N6), in English and German ("du"): an `IntentDialog`'s
+/// The dialogs of the App Intents (pklnx/dokumentum-legacy#13, part 3; plan §6, review N6), in English and German ("du"): an `IntentDialog`'s
 /// text is not readable, so the words come from this pure function and are checked here.
 struct IntentDialogTextTests {
     private static let english = Locale(identifier: "en")

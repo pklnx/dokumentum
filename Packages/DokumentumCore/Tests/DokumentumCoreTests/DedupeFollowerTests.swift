@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// What follows a dedupe delete (#281, part 3b, #362; plan rev 4 on #337, 1.4, "Followers"): the search index,
+/// What follows a dedupe delete (#32, part 3b, pklnx/dokumentum-legacy#362; plan rev 4 on #38, 1.4, "Followers"): the search index,
 /// Spotlight's document list and the reminders. Deleting a copy that shares its `instanceID` with the keeper drops
 /// nothing; a loser with another `instanceID` drops only its own; when the loser's text was the one the search index
 /// held, the index moves to the keeper's text. *Counter-proof:* an applier that deletes by `id` (every row of the group)

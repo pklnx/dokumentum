@@ -1,4 +1,4 @@
-// A document's archive serial number (#14): the number written on the paper original, so the paper can be found
+// A document's archive serial number (pklnx/dokumentum-legacy#14): the number written on the paper original, so the paper can be found
 // from the archive and the other way round. The model stores it as an `Int` (`Document.archiveSerialNumber`, schema
 // V4), `0` for none.
 
@@ -8,7 +8,7 @@
 /// another build), as no number. The caller never writes such a value back, so the stored value stays as it is.
 ///
 /// Numbers are not unique in the store (CloudKit allows no constraint). The editor refuses a number another document
-/// already has; a number given out on two devices offline is shown after sync and never rewritten (#14, part 3).
+/// already has; a number given out on two devices offline is shown after sync and never rewritten (pklnx/dokumentum-legacy#14, part 3).
 public struct SerialNumber: Hashable, Comparable, Sendable, CustomStringConvertible {
     /// The numbers a document can have.
     public static let range = 1...999_999
@@ -54,7 +54,7 @@ public struct SerialNumber: Hashable, Comparable, Sendable, CustomStringConverti
     /// What the model stores.
     public var storedValue: Int { value }
 
-    /// The label the app shows, "ASN 42" (#14, Q2: the plain number, no padding).
+    /// The label the app shows, "ASN 42" (pklnx/dokumentum-legacy#14, Q2: the plain number, no padding).
     public var label: String { "\(Self.prefix) \(value)" }
 
     /// The forms the in-app search indexes besides the plain number: "ASN 42" and "ASN42". "0042" is found through

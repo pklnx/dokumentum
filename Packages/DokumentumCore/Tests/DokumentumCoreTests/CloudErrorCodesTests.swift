@@ -5,7 +5,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Kit spells CloudKit's codes and keys out, so that it builds on Linux; these pin them against the SDK (plan of #31,
+/// Kit spells CloudKit's codes and keys out, so that it builds on Linux; these pin them against the SDK (plan of pklnx/dokumentum-legacy#31,
 /// P-a).
 struct CloudErrorCodesTests {
     private func classify(_ code: CKError.Code) -> CloudErrorCategory {

@@ -4,7 +4,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The App Shortcuts (#13, part 3; maintainer decision Q4; review N6), read where the system reads them: the app's
+/// The App Shortcuts (pklnx/dokumentum-legacy#13, part 3; maintainer decision Q4; review N6), read where the system reads them: the app's
 /// `Metadata.appintents`, which the build's metadata processor writes, and the German phrases of `AppShortcuts.strings`.
 /// Two shortcuts, Add File and Find Documents; every phrase names the app and **no phrase takes a parameter**, so the
 /// app never needs to register shortcut parameters (D5; `check-project.py` keeps that call out of the sources).
@@ -83,8 +83,8 @@ struct DokumentumShortcutsTests {
             ((actions[action]?["descriptionMetadata"] as? [String: Any])?["descriptionText"] as? [String: Any])?["key"]
                 as? String
         }
-        // The maintainer's wording (string check on #235): "document type", not "type". Notes and the archive serial
-        // number since #14's part 3 (plan §7).
+        // The maintainer's wording (string check on pklnx/dokumentum-legacy#235): "document type", not "type". Notes and the archive serial
+        // number since pklnx/dokumentum-legacy#14's part 3 (plan §7).
         let findDescription =
             "Finds documents by words in their title, correspondent, document type, tags, notes or text, or by their archive serial number."
         #expect(description("FindDocumentsIntent") == findDescription)

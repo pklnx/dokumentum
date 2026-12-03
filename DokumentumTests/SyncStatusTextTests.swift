@@ -22,10 +22,10 @@ private func rendered(_ resource: LocalizedStringResource, _ locale: Locale) -> 
     return String(localized: resource)
 }
 
-/// The sidebar footer's words and where its line comes from (plan of #31, P1, P2, T5, T7).
+/// The sidebar footer's words and where its line comes from (plan of pklnx/dokumentum-legacy#31, P1, P2, T5, T7).
 @MainActor
 struct SyncStatusTextTests {
-    /// Every line, in English and German. The English of #2's P1 texts ("No iCloud account: …", "iCloud storage is
+    /// Every line, in English and German. The English of pklnx/dokumentum-legacy#2's P1 texts ("No iCloud account: …", "iCloud storage is
     /// full: …", "iCloud account changed", "Sync off: <reason>", "iCloud sync on · last synced …") is unchanged.
     @Test func everyLineHasItsEnglishAndGermanText() {
         #if os(macOS)
