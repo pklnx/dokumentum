@@ -277,6 +277,47 @@ extension TextLayerTests {
         }
     }
 
+    /// E2's arm after the guard (first review N2): a layer the joiner accepts and the guard refuses (one page's
+    /// `/MediaBox` changed by one unit, same length, through `alterRewrite`). The same layer unchanged is layered
+    /// after R reads of the room, all before the guard. Changed, with room throughout, the refusal stays
+    /// `.guardFailed` after R + 1 reads (the one after the guard); with the disk full from read R + 1 on, it is
+    /// `.noRoom`. *Counter-proof:* without the check after the guard's refusal the full case is `.guardFailed`.
+    @Test func aGuardRefusalOnAFullDiskDefers() throws {
+        let source = TestPDF.makeImageOnly(pages: [["Seite 1"], ["Seite 2"]])
+        let lines = try Self.lines(for: source)
+        let alter: @Sendable (Data) -> Data = { data in
+            var bytes = [UInt8](data)
+            let box = Array("/MediaBox [0 0 595 842]".utf8)
+            guard let start = Self.find(box, in: bytes, from: 0) else { return data }
+            bytes.replaceSubrange(start..<start + box.count, with: Array("/MediaBox [0 0 595 843]".utf8))
+            return Data(bytes)
+        }
+        let unchanged = RoomSeam()
+        guard case .layered = try Self.apply(TextLayer(availableCapacity: unchanged.capacity), source, lines: lines)
+        else {
+            Issue.record("the unchanged layer was not layered")
+            return
+        }
+        let beforeTheGuard = unchanged.reads
+        let withRoom = RoomSeam()
+
+        let refused = try Self.apply(
+            TextLayer(alterRewrite: alter, availableCapacity: withRoom.capacity), source, lines: lines)
+
+        guard case .kept(.guardFailed) = refused else {
+            Issue.record("the guard did not refuse: \(refused)")
+            return
+        }
+        #expect(withRoom.reads == beforeTheGuard + 1, "no read after the guard")
+        let full = RoomSeam(fullFromRead: beforeTheGuard + 1)
+        let deferred = try Self.apply(
+            TextLayer(alterRewrite: alter, availableCapacity: full.capacity), source, lines: lines)
+        guard case .kept(.noRoom) = deferred else {
+            Issue.record("not deferred: \(deferred)")
+            return
+        }
+    }
+
     // MARK: - Test 13
 
     /// Plan test 13 (N2, N10): a 20-page layer through `alterRewrite` with two same-length changes, page 12's

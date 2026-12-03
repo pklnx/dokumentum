@@ -102,7 +102,8 @@ TEST_SUPPORT_SOURCES = {
 PACKAGE_SOURCES_GLOB = "Packages/*/Sources/*"
 # P5 on #2: each manifest's categories and reasons, exactly. A change is a change here, on purpose.
 DECLARED = {
-    "Dokumentum/PrivacyInfo.xcprivacy": {FILE_TIMESTAMP: ["C617.1"], USER_DEFAULTS: ["CA92.1"]},
+    # E174.1 (#44): the text layer checks there is room before it writes its work files.
+    "Dokumentum/PrivacyInfo.xcprivacy": {DISK_SPACE: ["E174.1"], FILE_TIMESTAMP: ["C617.1"], USER_DEFAULTS: ["CA92.1"]},
     "DokumentumShare/PrivacyInfo.xcprivacy": {FILE_TIMESTAMP: ["C617.1"]},
 }
 assert set(DECLARED) == set(MANIFESTS)
@@ -274,7 +275,7 @@ def write_fixture(root):
     files = {
         "Dokumentum/App.swift": "let defaults = UserDefaults.standard\n",
         "DokumentumShare/Share.swift": "import UIKit\n",
-        f"{CORE}/Core.swift": "/// Kept in UserDefaults.\nlet x = 1\n",
+        f"{CORE}/Core.swift": "/// Kept in UserDefaults.\nlet key = URLResourceKey.volumeAvailableCapacityForImportantUsageKey\n",
         f"{KIT}/Queue.swift": "var status = stat()\nlet found = fstat(descriptor, &status)\n",
         # Ship in no product, so their uses do not count.
         "Packages/DokumentumCore/Sources/DokumentumCoreTestSupport/Log.swift": "let up = ProcessInfo().systemUptime\n",
@@ -377,8 +378,11 @@ def self_test():
          f"{app}: {SYSTEM_BOOT_TIME} declares ['35F9.1'], the reviewed reasons are None"),
         ("fileModificationDate", both(write(f"{KIT}/Queue.swift", "let d = attributes.fileModificationDate()\n"),
                                       manifest(share, {})), f"the code uses {FILE_TIMESTAMP}"),
-        ("a disk-space key", write("Dokumentum/Space.swift", "let k = URLResourceKey.volumeAvailableCapacityKey\n"),
-         f"{app}: the code uses {DISK_SPACE}"),
+        ("a disk-space key", write("DokumentumShare/Space.swift", "let k = URLResourceKey.volumeAvailableCapacityKey\n"),
+         f"{share}: the code uses {DISK_SPACE}"),
+        ("the app without its disk-space reason", manifest(app, {FILE_TIMESTAMP: ["C617.1"], USER_DEFAULTS: ["CA92.1"]}),
+         f"{app}: the code uses {DISK_SPACE} but the manifest does not declare it: "
+         f"{CORE}/Core.swift:2 (volumeAvailableCapacityForImportantUsageKey)"),
         ("boot time", write(f"{CORE}/Clock.swift", "let t = mach_absolute_time()\n"), f"the code uses {SYSTEM_BOOT_TIME}"),
         ("keyboards", write("Dokumentum/Keys.swift", "let m = UITextInputMode.activeInputModes\n"),
          f"the code uses {ACTIVE_KEYBOARDS}"),

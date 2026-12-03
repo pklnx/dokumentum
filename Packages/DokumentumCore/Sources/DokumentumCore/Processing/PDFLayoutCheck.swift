@@ -150,10 +150,11 @@ enum PDFLayoutCheck {
                         throw Stop(problem: "obj \(number): a stream without a direct /Length")
                     }
                     let start = next + 7
-                    let streamEnd = start + length
-                    guard streamEnd <= bytes.count, matches("\nendstream\nendobj\n", at: streamEnd) else {
+                    // Compared before the addition, so a `/Length` near `Int.max` is a problem, never a trap.
+                    guard length <= bytes.count - start, matches("\nendstream\nendobj\n", at: start + length) else {
                         throw Stop(problem: "obj \(number): /Length does not end at endstream")
                     }
+                    let streamEnd = start + length
                     position = streamEnd + 18
                 } else {
                     throw Stop(problem: "obj \(number): no EOL and endobj after its value")

@@ -193,4 +193,48 @@ extension ProcessingQueueTests {
         #expect(second.saves == 0)
         #expect(try store.row(id).stateRaw == "pending")
     }
+
+    /// E3: a stored `retryAt` more than one wait ahead (this device's clock was set back) counts as one wait from
+    /// now. The run loads nothing and runs no stage, `nextRetry` is now + `roomRetry`, and the stored wait moves
+    /// to that time. *Counter-proof:* without the clamp `nextRetry` is the stored time an hour on.
+    @Test func aRetryTimeFarAheadIsOneWaitFromNow() async throws {
+        let store = try ProcessingStore()
+        defer { store.remove() }
+        let clock = TestClock()
+        let id = try store.insert()
+        let stage = CountingStage(DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot))
+        let queue = store.queue(deviceA, stage: stage, clock: clock)
+        queue.roomWaits.set(
+            ProcessingRoomWaits.Wait(need: 1 << 30, retryAt: clock.now.addingTimeInterval(60 * 60)), for: id)
+
+        let report = await queue.run()
+
+        let oneWait = clock.now.addingTimeInterval(ProcessingQueue.roomRetry)
+        #expect(stage.count == 0)
+        #expect(report.waiting == 1)
+        #expect(report.nextRetry == oneWait)
+        #expect(queue.roomWaits.wait(for: id) == ProcessingRoomWaits.Wait(need: 1 << 30, retryAt: oneWait))
+    }
+
+    /// E3: the queue's run forgets the room waits of documents that are `done` or gone, and keeps the wait of an
+    /// open one. *Counter-proof:* without `roomWaits?.forget(gone)` in `forgetCounters` the two waits stay.
+    @Test func roomWaitsOfDoneAndGoneDocumentsAreForgotten() async throws {
+        let store = try ProcessingStore()
+        defer { store.remove() }
+        let clock = TestClock()
+        let open = try store.insert()
+        let done = try store.insert(stateRaw: "done")
+        let gone = UUID()
+        let stage = CountingStage(DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot))
+        let queue = store.queue(deviceA, stage: stage, clock: clock)
+        let wait = ProcessingRoomWaits.Wait(
+            need: 1 << 30, retryAt: clock.now.addingTimeInterval(ProcessingQueue.roomRetry))
+        for id in [open, done, gone] { queue.roomWaits.set(wait, for: id) }
+
+        _ = await queue.run()
+
+        #expect(Set(queue.roomWaits.documents) == [open])
+        #expect(queue.roomWaits.wait(for: open) == wait)
+        #expect(stage.count == 0)
+    }
 }

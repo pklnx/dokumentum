@@ -133,12 +133,15 @@ public struct DocumentStage: ProcessingStage {
 
     /// Opens the PDF for the checks and for each chunk; tests count the documents.
     typealias Opener = @Sendable (Data) -> PDFDocument?
+    /// Makes a run's work folder under the work root; tests pass their own.
+    typealias FolderMaker = @Sendable (URL) throws -> StagingFolder
 
     public let recognizer: any TextRecognizing
     public let textLayer: TextLayer
     /// Where each run that builds a layer makes its work folder; `defaultWorkRoot` in the app.
     public let workRoot: URL
     let open: Opener
+    let makeFolder: FolderMaker
     let chunkPages: Int
 
     /// `<tmp>/ProcessingWork`, the app's work root. The launch removes leftovers there where the temporary folder is
@@ -156,12 +159,14 @@ public struct DocumentStage: ProcessingStage {
 
     init(
         recognizer: any TextRecognizing, textLayer: TextLayer = TextLayer(), workRoot: URL,
-        open: @escaping Opener, chunkPages: Int = ProcessingChunk.pages
+        open: @escaping Opener, chunkPages: Int = ProcessingChunk.pages,
+        makeFolder: @escaping FolderMaker = { try StagingFolder(root: $0) }
     ) {
         self.recognizer = recognizer
         self.textLayer = textLayer
         self.workRoot = workRoot
         self.open = open
+        self.makeFolder = makeFolder
         self.chunkPages = max(1, chunkPages)
     }
 
@@ -240,7 +245,10 @@ public struct DocumentStage: ProcessingStage {
     ) throws -> LayeredFile? {
         let folder: StagingFolder
         do {
-            folder = try StagingFolder(root: workRoot)
+            folder = try makeFolder(workRoot)
+        } catch let error where TextLayer.isOutOfSpace(error) {
+            // A full disk defers, never a document finished without its layer (first review N4).
+            throw ProcessingDeferral.noRoom(need: TextLayer.need(source: pdfData.count))
         } catch {
             Log.processing.error("No text layer; no work folder: \(Log.code(of: error), privacy: .public)")
             return nil

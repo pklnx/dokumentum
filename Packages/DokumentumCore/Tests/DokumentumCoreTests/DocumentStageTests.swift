@@ -137,6 +137,57 @@ struct DocumentStageTests {
         #expect(refusedResult.layeredPDF == nil)
         #expect(TestSupport.entries(in: workRoot) == [])
     }
+
+    /// The error the work folder's creation throws in the test below.
+    enum FolderError: String, CaseIterable, CustomTestStringConvertible {
+        /// Cocoa's out-of-space error.
+        case outOfSpace
+        /// POSIX `ENOSPC`, under a Cocoa error.
+        case underlyingENOSPC
+        /// Any other error: no permission.
+        case noPermission
+        var testDescription: String { rawValue }
+
+        var error: any Error {
+            switch self {
+            case .outOfSpace: CocoaError(.fileWriteOutOfSpace)
+            case .underlyingENOSPC:
+                NSError(
+                    domain: NSCocoaErrorDomain, code: NSFileWriteUnknownError,
+                    userInfo: [NSUnderlyingErrorKey: NSError(domain: NSPOSIXErrorDomain, code: Int(ENOSPC))])
+            case .noPermission: CocoaError(.fileWriteNoPermission)
+            }
+        }
+    }
+
+    /// First review N4: when the work folder cannot be made for lack of room, the stage defers with the need before
+    /// the text (2 × the source + 64 MiB) instead of returning the text without a layer; any other error still
+    /// returns the text without a layer. *Counter-proof:* without the out-of-space arm in `buildLayer` the two
+    /// out-of-space cases return the text without a layer.
+    @Test(arguments: FolderError.allCases)
+    func aWorkFolderThatCannotBeMadeForLackOfRoomDefers(_ failure: FolderError) async throws {
+        let source = TestPDF.makeImageOnly(pages: [["Seite 1"]])
+        let made = Mutex(0)
+        let stage = DocumentStage(
+            recognizer: StubRecognizer.boxed(["Erkannt"]), textLayer: TextLayer(availableCapacity: { _ in 1 << 40 }),
+            workRoot: try TestSupport.makeTemporaryDirectory(), open: { PDFDocument(data: $0) },
+            makeFolder: { _ in
+                made.withLock { $0 += 1 }
+                throw failure.error
+            })
+
+        switch failure {
+        case .outOfSpace, .underlyingENOSPC:
+            await #expect(throws: ProcessingDeferral.noRoom(need: TextLayer.need(source: source.count))) {
+                try await stage.process(pdfData: source) { _, _ in }
+            }
+        case .noPermission:
+            let result = try await stage.process(pdfData: source) { _, _ in }
+            #expect(result.text?.joined == "Erkannt")
+            #expect(result.layeredPDF == nil)
+        }
+        #expect(made.withLock { $0 } == 1)
+    }
 }
 
 /// The largest number recorded, from any thread.

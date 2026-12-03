@@ -190,6 +190,47 @@ struct PDFChunkJoinerTests {
         }
     }
 
+    // MARK: - Overflow
+
+    /// A number in a chunk file that would overflow an addition (second review, finding 1).
+    enum Overflow: String, CaseIterable, CustomTestStringConvertible {
+        /// `/Length 9223372036854775807`: the stream's end.
+        case length
+        /// Subsection `1 9223372036854775807`: the subsection's last number.
+        case subsection
+        var testDescription: String { rawValue }
+
+        var file: Data {
+            switch self {
+            case .length: return HandWrittenChunk.page(streamBytes: 64, length: String(Int.max))
+            case .subsection:
+                // The table's own offset is before its first line, so `startxref` stays right.
+                let page = String(decoding: HandWrittenChunk.page(streamBytes: 64), as: UTF8.self)
+                return Data(page.replacingOccurrences(of: "xref\n0 6\n", with: "xref\n1 \(Int.max)\n").utf8)
+            }
+        }
+    }
+
+    /// A `/Length` or a subsection count near `Int.max` throws `.layout`, never traps. *Counter-proof:* without
+    /// the bound before the addition the test process stops on the overflow (run on its own).
+    @Test(arguments: Overflow.allCases)
+    func aNumberThatWouldOverflowThrows(_ overflow: Overflow) throws {
+        let folder = try TestSupport.makeTemporaryDirectory()
+        let chunk = folder.appending(path: "chunk-0.pdf")
+        let file = overflow.file
+        try #require(file != HandWrittenChunk.page(streamBytes: 64), "the number was not written")
+        try file.write(to: chunk)
+
+        #expect {
+            try PDFChunkJoiner(
+                chunks: [chunk], rotations: [0], info: Self.info, output: folder.appending(path: "out.pdf")
+            ).join()
+        } throws: { error in
+            guard case PDFChunkJoiner.JoinError.layout = error else { return false }
+            return true
+        }
+    }
+
     // MARK: - Test 7
 
     /// A chunk file the joiner does not know.
@@ -282,13 +323,15 @@ enum HandWrittenChunk {
     }
 
     /// One page whose contents stream has `streamBytes` zero bytes (the 2 GiB test) or, with `indirectLength`,
-    /// `/Length 5 0 R` and bytes that hold `endstream`.
-    static func page(streamBytes: Int, indirectLength: Bool = false, header: String = "%PDF-1.3") -> Data {
+    /// `/Length 5 0 R` and bytes that hold `endstream`; `length` writes another `/Length` (the table stays right).
+    static func page(
+        streamBytes: Int, indirectLength: Bool = false, header: String = "%PDF-1.3", length lengthText: String? = nil
+    ) -> Data {
         let content: [UInt8] =
             indirectLength
             ? Array(repeating: 0x20, count: streamBytes - 20) + Array("endstream\nendobj\nq Q".utf8)
             : [UInt8](repeating: 0, count: streamBytes)
-        let length = indirectLength ? "5 0 R" : String(content.count)
+        let length = lengthText ?? (indirectLength ? "5 0 R" : String(content.count))
         return written(
             [
                 Array("<< /Type /Catalog /Pages 2 0 R >>".utf8),

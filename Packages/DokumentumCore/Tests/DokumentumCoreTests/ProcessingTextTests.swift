@@ -2,6 +2,7 @@ import DokumentumCoreTestSupport
 import DokumentumKit
 import DokumentumTestSupport
 import Foundation
+import PDFKit
 import SwiftData
 import Synchronization
 import Testing
@@ -195,6 +196,8 @@ extension ProcessingTextTests {
     /// and returning later; a deferral during the join (the document `pending` with no claim). *Counter-proof:*
     /// dropping the queue's `defer` removal, the stage's removal of a layer it keeps, and `StagingFolder`'s `deinit`
     /// removal fails every case; returning from `process` before its `defer` on the deferral path leaves the folder.
+    /// In the kept case no work folder is made at all (first review N5). *Counter-proof:* a stage that builds the
+    /// layer despite the rules' refusal makes one in the kept case.
     @Test(arguments: End.allCases)
     func theWorkFolderGoesOnEveryEnd(_ end: End) async throws {
         let store = try ProcessingStore()
@@ -217,8 +220,14 @@ extension ProcessingTextTests {
         default:
             textLayer = TextLayer()
         }
+        let folders = Mutex(0)
         let inner = DocumentStage(
-            recognizer: StubRecognizer.boxed(Self.lines), textLayer: textLayer, workRoot: workRoot)
+            recognizer: StubRecognizer.boxed(Self.lines), textLayer: textLayer, workRoot: workRoot,
+            open: { PDFDocument(data: $0) },
+            makeFolder: { root in
+                folders.withLock { $0 += 1 }
+                return try StagingFolder(root: root)
+            })
         let layerBuilt = Checkpoint()
         defer { layerBuilt.release() }
         let stage: any ProcessingStage =
@@ -253,6 +262,9 @@ extension ProcessingTextTests {
         }
 
         #expect(TestSupport.entries(in: workRoot) == [], "the work folder is left")
+        // The interrupted case makes one per run.
+        let made = folders.withLock { $0 }
+        #expect(end == .kept ? made == 0 : made >= 1, "work folders made")
         switch end {
         case .layered, .interruptedAndReturnsLater:
             #expect(report.layered == 1)

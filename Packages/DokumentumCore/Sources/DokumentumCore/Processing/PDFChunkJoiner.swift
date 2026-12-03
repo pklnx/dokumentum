@@ -379,7 +379,10 @@ struct PDFChunkJoiner {
                     let count = Int(String(decoding: countText, as: UTF8.self)), start >= 0, count >= 0
                 else { throw JoinError.layout("a cross-reference subsection it cannot read") }
                 reader.skipWhitespace()
-                for number in start..<(start + count) {
+                // A count past `Int.max` throws, never traps (second review, finding 1).
+                let (end, overflow) = start.addingReportingOverflow(count)
+                guard !overflow else { throw JoinError.layout("a cross-reference subsection past the largest number") }
+                for number in start..<end {
                     let position = reader.position
                     guard position + 18 <= bytes.count else { throw JoinError.layout("a short cross-reference table") }
                     let entry = String(
@@ -438,8 +441,9 @@ struct PDFChunkJoiner {
             if start < bytes.count, bytes[start] == 0x0D { start += 1 }
             guard start < bytes.count, bytes[start] == 0x0A else { throw JoinError.layout("no EOL after stream") }
             start += 1
+            // Compared before the addition, so a `/Length` near `Int.max` throws, never traps.
+            guard length <= bytes.count - start else { throw JoinError.layout("a stream past the end") }
             let end = start + length
-            guard end <= bytes.count else { throw JoinError.layout("a stream past the end") }
             reader.position = end
             guard try reader.nextToken() == .keyword(Array("endstream".utf8)),
                 try reader.nextToken() == .keyword(Array("endobj".utf8))

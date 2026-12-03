@@ -38,6 +38,8 @@ struct PDFLayoutCheckTests {
     /// One fault of the walk.
     enum Fault: String, CaseIterable, CustomTestStringConvertible {
         case startxref, size, subsectionCount, offset, lengthPlus2, lengthMinus1, danglingReference, count, parent
+        /// A `/Length` of `Int.max` (second review, finding 1): a problem, never a trap.
+        case lengthMax
         case sharedTag, header
         /// B3: a font descriptor without its closing `>>`.
         case openDictionary
@@ -62,12 +64,12 @@ struct PDFLayoutCheckTests {
                 return try file.bytes(subsectionDelta: -1)
             case .offset:
                 return try file.bytes(offsetDelta: (number: file.objects.last!.number, delta: 1))
-            case .lengthPlus2, .lengthMinus1:
+            case .lengthPlus2, .lengthMinus1, .lengthMax:
                 let index = try #require(file.objects.firstIndex { $0.stream != nil })
                 let length = file.objects[index].stream!.count
-                let delta = self == .lengthPlus2 ? 2 : -1
+                let changed = [.lengthPlus2: length + 2, .lengthMinus1: length - 1, .lengthMax: Int.max][self]!
                 file.objects[index].value = file.objects[index].value.replacingOccurrences(
-                    of: "/Length \(length)", with: "/Length \(length + delta)")
+                    of: "/Length \(length)", with: "/Length \(changed)")
             case .danglingReference:
                 let index = try file.index(ofType: "Page")
                 file.objects[index].value = file.objects[index].value.replacing(
@@ -110,7 +112,8 @@ struct PDFLayoutCheckTests {
     /// with the same page count. *Counter-proofs:* removing each check makes its own case pass (named per case in
     /// the PR); a reader that closes open containers at EOL passes `openDictionary`; one that skips bytes it does
     /// not know passes `literalString`; one that stops after the first value without requiring EOL and `endobj`
-    /// passes `secondValue`; a walk without the value reader passes all three.
+    /// passes `secondValue`; a walk without the value reader passes all three; without the bound before the addition
+    /// `lengthMax` stops the test process on the overflow (run on its own).
     @Test(arguments: Fault.allCases)
     func eachFaultIsFound(_ fault: Fault) throws {
         let faulty = try fault.apply(to: try Self.joined())

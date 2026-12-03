@@ -151,8 +151,9 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
   - **Memory and disk** (#44): during the layer the stage holds one chunk's documents and drawing (measured below),
     never the file: the layered file is mapped, and the result write hands it to the store mapped (`LayeredFile`).
     What remains is the load, one heap copy of the stored PDF (the store gives no other way; part 2 of #44). The work
-    folder peaks at the chunk files of the chunk being drawn plus `layered.pdf`, then the store copies the file into its
-    own external file at the save: beyond the stored file, about twice the PDF's size at that moment. The figures of
+    folder holds, during the redraw, all chunk files drawn so far; during the join, the chunk files not yet joined
+    plus `layered.pdf`, about the layered size plus one chunk at its peak. Then the store copies the file into its own
+    external file at the save: beyond the stored file, about twice the PDF's size at that moment. The figures of
     #44 part 1 (`ProcessingQueue.run()` on a synthetic photo PDF, lifetime peak of the physical footprint minus the
     start, one process per figure; a `PDFBuilder` PDF of 2400 × 1800 photo-like pages, 1.14 MiB a page; the
     stub recogniser; 2026-12-03, macOS 27 and the iOS 27 simulator on the Mac mini):
@@ -222,9 +223,10 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
     no layer and never reads the room): below 2 × the source + 64 MiB it defers before any OCR. This also defers an
     image PDF in which the OCR would find no line and so need no layer (E4): that is only known after the OCR. The
     layer's own checks (above) defer it too, and so does a write that fails for lack of room (`ENOSPC`,
-    `NSFileWriteOutOfSpaceError`; any other write error keeps the file, `rewriteFailed`). Quartz reports no error when
-    its own write fails (`closePDF()`); the full-disk probe of #44 showed that it then leaves a short chunk file and the
-    disk full, which the running check after the chunk sees. For the remaining case (E2), when the join or the guard
+    `NSFileWriteOutOfSpaceError`; any other write error keeps the file, `rewriteFailed`), the creation of the work
+    folder included (its need 2 × the source + 64 MiB; any other error there finishes without a layer). Quartz
+    reports no error when its own write fails (`closePDF()`); the full-disk probe of #44 showed that it then leaves a
+    short chunk file and the disk full, which the running check after the chunk sees. For the remaining case (E2), when the join or the guard
     refuses a layer and the free space is then below 64 MiB + the last chunk file's size, the outcome is a deferral, not
     "done without a layer".
   - *The deferral* (`ProcessingDeferral.noRoom(need:)`): the attempt is given back (the counter and its backoff return
