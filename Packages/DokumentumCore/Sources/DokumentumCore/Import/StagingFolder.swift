@@ -4,7 +4,9 @@ import Synchronization
 /// The folder in which one pick's photos wait between their uses (pklnx/dokumentum-legacy#73, item 2): `<root>/<UUID>/`, a file per photo
 /// named by its place in the selection. The app's root is `<tmp>/PhotoImport`. The same folder holds the PDF an image
 /// import builds (pklnx/dokumentum-legacy#451, `DocumentImporter`): `<root>/<UUID>/document.pdf` under `<tmp>/PDFBuild`, removed when the
-/// import ends.
+/// import ends; and the text layer's work of one stage run (#44, `DocumentStage`): its chunk files and the layered
+/// file under `<tmp>/ProcessingWork`, removed when the queue has handled the run's result. The log names a folder by
+/// its root's name (`kind`), which the app fixes; never a file's name.
 ///
 /// **Removal.** The app removes the folder itself when the pick ends (Save once its import returned, Cancel, a failed
 /// or cancelled pick), off the main actor. `remove()` runs once; later calls do nothing. `deinit` calls it too, and
@@ -19,6 +21,8 @@ public final class StagingFolder: Sendable {
     public static let atomicWriter: Writer = { data, url in try data.write(to: url, options: .atomic) }
 
     public let url: URL
+    /// The root's name, for the log: `PhotoImport`, `PDFBuild` or `ProcessingWork` in the app.
+    public let kind: String
     private let write: Writer
     private let removed = Mutex(false)
 
@@ -26,6 +30,7 @@ public final class StagingFolder: Sendable {
     /// `root` is a file.
     public init(root: URL, write: @escaping Writer = StagingFolder.atomicWriter) throws {
         url = root.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        kind = root.lastPathComponent
         self.write = write
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     }
@@ -49,7 +54,8 @@ public final class StagingFolder: Sendable {
         do {
             try FileManager.default.removeItem(at: url)
         } catch {
-            Log.importing.error("Photo staging folder not removed: \(Log.code(of: error), privacy: .public)")
+            Log.importing.error(
+                "Staging folder not removed (\(self.kind, privacy: .public)): \(Log.code(of: error), privacy: .public)")
         }
     }
 
@@ -64,11 +70,17 @@ public final class StagingFolder: Sendable {
                 try FileManager.default.removeItem(at: entry)
                 removedCount += 1
             } catch {
-                Log.importing.error("Photo staging leftover not removed: \(Log.code(of: error), privacy: .public)")
+                Log.importing.error(
+                    """
+                    Staging leftover not removed (\(root.lastPathComponent, privacy: .public)): \
+                    \(Log.code(of: error), privacy: .public)
+                    """)
             }
         }
         if removedCount > 0 {
-            Log.importing.notice("Photo staging leftovers removed: \(removedCount, privacy: .public)")
+            Log.importing.notice(
+                "Staging leftovers removed (\(root.lastPathComponent, privacy: .public)): \(removedCount, privacy: .public)"
+            )
         }
     }
 

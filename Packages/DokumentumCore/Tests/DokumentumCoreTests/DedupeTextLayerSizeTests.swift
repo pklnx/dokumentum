@@ -14,7 +14,8 @@ import Testing
 ///
 /// **Measured** (2026-11-22, this toolchain): the two writes have the same size (30,003 bytes for a one-page scan of
 /// 21,055 bytes, 31,253 for three pages of 21,787), and their bytes differ only in the trailer's `/ID`, two 16-byte
-/// values written in hex, so of fixed length. The Info dictionary is the source's (the guard requires it), so no date
+/// values written in hex, so of fixed length. Since #44 the app's joiner writes the file (the same `/ID` form), and
+/// the test holds for its output too. The Info dictionary is the source's (the guard requires it), so no date
 /// is written. Not measured: two different OS versions, whose CoreGraphics may write the file otherwise; their copies
 /// then differ in `fileSize` and stay deferred as `incomplete` (`sync-repair.md`, "The dedupe (apply)").
 struct DedupeTextLayerSizeTests {
@@ -24,11 +25,12 @@ struct DedupeTextLayerSizeTests {
         let document = try #require(PDFDocument(data: source))
         var lines: [Int: [RecognizedLine]] = [:]
         for index in 0..<document.pageCount { lines[index] = StubRecognizer.boxedLines(texts) }
-        guard case .layered(let data) = TextLayer().apply(to: source, document: document, lines: lines) else {
+        let folder = try StagingFolder(root: testWorkRoot)
+        guard case .layered(let file) = TextLayer().apply(to: source, lines: lines, in: folder) else {
             Issue.record("no layer")
             return Data()
         }
-        return data
+        return file.data
     }
 
     /// *Counter-proof:* another recognised line in the second write ("Munchen") gives another size.

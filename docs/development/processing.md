@@ -53,8 +53,12 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
   and an idle Mac still sleeps; the wake timer between runs holds none, so a wake at a claim expiry or a backoff end
   may come late while the app is napped, when nothing is running.
 - **The stage** (pklnx/dokumentum-legacy#6, part 2): `DocumentStage` opens the PDF with PDFKit (unreadable, locked or page-less fails the
-  attempt) and keeps the `PDFDocument` alive until it returns, because PDFKit cannot draw a page of a released document
-  (P-h). A page whose own text (`page.string`, trimmed) has at least 16 non-whitespace characters (counted as
+  attempt) for its checks and lets it go; then it reads the pages **in chunks of 8** (`ProcessingChunk.pages`, #44):
+  for each chunk it opens the PDF again from the same `Data` (so a mapped source is never copied) and keeps that
+  document alive while the chunk's pages are read and rendered, because PDFKit cannot draw a page of a released document
+  (P-h), and CoreGraphics keeps every drawn page's image stream (about 2 MiB per photo page) while its document lives. A
+  PDF whose cross-reference table must be rebuilt pays the rebuild at each open: about 0.5 s per 274 MiB (plan review N1
+  of #44), so a damaged large file takes longer; an intact one costs no time. A page whose own text (`page.string`, trimmed) has at least 16 non-whitespace characters (counted as
   `Character`s, so a decomposed umlaut counts once) is a text page (T2);
   every other page is rendered in grayscale at 2400 px on the long side, crop box and rotation applied (T3), and
   recognised by `VisionTextRecognizer`: `RecognizeTextRequest`, `.accurate`, `[de-DE, en-US]`, language correction on
@@ -68,39 +72,89 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
   form feeds are exactly the page boundaries. `textSource` is `.pdfText` when every page was a text page, else `.vision`, also for
   a blank document, so `.none` means "never extracted". The stage checks for cancellation before each page and reports
   progress after it (and once before the first), one page image alive at a time.
-- **The text layer** (pklnx/dokumentum-legacy#6, part 3, T4, B1, N5, R1-N1; `TextLayer`): when pages were recognised, the stage draws their
-  lines invisibly into a copy of the PDF, which then **replaces the stored file; no original is kept** (the
-  maintainer's P4). Data integrity comes first, so the stored bytes stay exactly as they are unless all of these hold:
-  at least one recognised line with a box to draw; not encrypted (an owner password too); no `DokumentumTextLayer` key
-  in the Info dictionary (a layered PDF is never layered again, also when a short page is recognised again); a catalog
-  with only `/Type` and `/Pages`; page dictionaries with only `/Type /Parent /Contents /Resources /MediaBox /CropBox
-  /Rotate`; and no font without an embedded program (`/FontFile`, `/FontFile2`, `/FontFile3`; checked in each page's
-  resources, inherited ones included, form XObjects, tiling patterns and Type 3 fonts). So e-invoices with embedded
-  files, page labels, XMP metadata (PDF/A), tags, bookmarks, forms, links and other annotations, extra page boxes and
-  most born-digital PDFs keep their bytes and are searchable in the app only; scans and imported images (written by a
-  `CGContext`) get the layer. A source written by PDFKit (a PDF rotated in Preview) may carry further catalog keys and
-  then keeps its bytes too (R1-N2). The rewrite redraws every page with `drawPDFPage` into a `CGContext` page with the
-  source's media and crop box, draws each line in Helvetica, invisible, into its box (font size the box height, scaled
-  to its width; the box is placed on the page as shown and mapped back through the page's rotation), then a PDFKit
-  pass sets each page's rotation, and an incremental update replaces the Info dictionary with the source's entries,
-  each with its CoreGraphics type and exact value (strings and names as their bytes), plus the marker. PDFKit's own
-  Info would change values (Keywords to an array, which Spotlight no longer reads; dates to this device's time zone;
-  booleans to integers; PR pklnx/dokumentum-legacy#134's B1), and an Info entry that cannot be carried exactly (a stream) means no rewrite. **The guard** keeps the original
-  unless the new PDF opens unencrypted with the same page count, catalog and pages within the allow-lists, the same
-  media box, crop box and rotation per page, the same Info attributes (PDFKit) and every Info entry with its type and
-  exact value (CoreGraphics; a date compared as its original text) plus the marker, each source page's
-  own text lines and every drawn line in the page's text (whitespace ignored), and every page pixel-identical to the
-  source at 300 px (RGB, crop box, rotation). The 300 px compare alone misses a substituted font (measured: a page in
-  Helvetica without its program, redrawn, differs at 300 px on macOS at 48 pt but not on the iOS simulator, and at
-  16 pt on neither), which is why the font check comes first. Why a file was kept is logged as a fixed code. The
-  redraw and the guard report progress per page, for the watchdog, and stop between pages when the stage is
-  cancelled. During the layer the stage holds the original, the rewrite and the renders: about twice the file in
-  memory. A rewrite **keeps** every page's look, size, boxes, rotation, order and count, the page's own text, and
-  every Info entry with its type and exact value; it **drops** the original bytes (the file is re-encoded;
-  `contentHash` stays the hash of the imported bytes, so importing them again is still a duplicate), the trailer's
-  `/ID` of the original and its earlier incremental revisions; bilevel images (CCITT, JBIG2) may be re-encoded
-  losslessly as Flate, so such a file can grow; and it gains the invisible text. A layered file that is exported or
-  shared and imported again is **not** a duplicate of its document, because `contentHash` is the original's.
+- **The text layer** (pklnx/dokumentum-legacy#6, part 3, T4, B1, N5, R1-N1; `TextLayer`; written without a whole copy since #44): when
+  pages were recognised, the stage draws their lines invisibly into a copy of the PDF, which then **replaces the stored
+  file; no original is kept** (the maintainer's P4). Data integrity comes first, so the stored bytes stay exactly as
+  they are unless all of these hold: at least one recognised line with a box to draw; not encrypted (an owner password
+  too); no `DokumentumTextLayer` key in the Info dictionary (a layered PDF is never layered again, also when a short
+  page is recognised again); a catalog with only `/Type` and `/Pages`; page dictionaries with only `/Type /Parent
+  /Contents /Resources /MediaBox /CropBox /Rotate`; and no font without an embedded program (`/FontFile`, `/FontFile2`,
+  `/FontFile3`; checked in each page's resources, inherited ones included, form XObjects, tiling patterns and Type 3
+  fonts). So e-invoices with embedded files, page labels, XMP metadata (PDF/A), tags, bookmarks, forms, links and other
+  annotations, extra page boxes and most born-digital PDFs keep their bytes and are searchable in the app only; scans
+  and imported images (written by a `CGContext`) get the layer. A source written by PDFKit (a PDF rotated in Preview)
+  may carry further catalog keys and then keeps its bytes too (R1-N2). Why a file was kept is logged as a fixed code.
+  - **The rules once, first** (N12 of #44): one `CGPDFDocument` and one `PDFDocument` of the source, the rules over all
+    pages (dictionaries only), both let go. A refusal comes before any file is written.
+  - **The work folder** (#44): each stage run that builds a layer writes into `<tmp>/ProcessingWork/<UUID>/`
+    (`StagingFolder` under `DocumentStage.workRoot`): the chunk files, `layered.pdf`, and in tests `altered.pdf`. The
+    folder goes when the queue has handled the run's result (a `defer` in the queue's `process`: saved, met another
+    save, dropped, `failed`), when the stage keeps the file or is cancelled, and with its last reference when a stage
+    returns after the queue let it go (`StagingFolder`'s `deinit`; the race releases that result before the stage counts
+    as ended). The launch removes leftovers of a crash where the temporary folder is the app's own
+    (`StagingFolder.removesLeftoversAtLaunch`). On iOS the mapped layered file relies on the temporary folder having no
+    complete file protection, as the import's build file does (pklnx/dokumentum-legacy#461).
+  - **The redraw in chunk files** (#44): each chunk of 8 pages is drawn into a Quartz file of its own (`chunk-<k>.pdf`,
+    `CGContext(url:)`, `closePDF()` after the chunk), from a `CGPDFDocument` and a `PDFDocument` opened for that chunk:
+    every page with `drawPDFPage` into a page with the source's media and crop box, each line in Helvetica, invisible,
+    into its box (font size the box height, scaled to its width; the box is placed on the page as shown and mapped back
+    through the page's rotation). Quartz keeps what it draws until `closePDF()`, so closing every 8 pages bounds it.
+  - **The join** (#44, `PDFChunkJoiner`): PDFKit can join files only with the whole result in memory (1.5 GiB at 500
+    pages), so the app joins Quartz's chunk files itself into `layered.pdf`, streaming, each chunk file mapped and
+    removed once it is copied. It reads only Quartz's plain layout (a header up to 1.4, a classic cross-reference table,
+    `n 0 obj` at each offset, a direct `/Length` on every stream, one page tree node over the pages), **by tokens, not
+    lines** (strings with their escapes, hex strings, comments; `/Length1` is no `/Length`; a stream is copied by its
+    `/Length`, never by searching `endstream`). Anything else (an xref stream, object streams, an indirect `/Length`, a
+    missing object, `{`) keeps the stored bytes (`rewriteFailed`). A later change in Quartz's output therefore means
+    "no layer", never a broken file. It **re-serialises** every object into one layout of the app's own (`n 0 obj`, the
+    value on one line, every string as a hex string of its exact bytes, a stream by its `/Length`), renumbers the
+    references, gives every page `/Parent` of the new tree, the keys its chunk's page tree node gave by inheritance, and
+    the source page's `/Rotate`; writes a new Info dictionary with the source's entries, each with its CoreGraphics type
+    and exact value (strings and names as their bytes), plus the marker; then the page tree, a catalog with only
+    `/Type /Pages`, the cross-reference table (64-bit offsets, `PDFWriter.xrefEntry`), the trailer with a new `/ID`.
+    PDFKit's own Info would change values (Keywords to an array, which Spotlight no longer reads; dates to this
+    device's time zone; booleans to integers; PR pklnx/dokumentum-legacy#134's B1), and an Info entry that cannot be
+    carried exactly (a stream) means no rewrite. **Subset tags** (B2 of #44): Quartz starts its tags at `AAAAAB` in
+    every file, so the joiner gives every `/BaseFont` and `/FontName` tag a new tag unique in the file, per chunk and
+    old tag (a Type 0 font, its descendant and its descriptor keep one tag). A tag inside a compressed font program
+    stays Quartz's (ISO 32000-1, 9.6.4 binds the PDF's names; Apple's readers are unaffected, plan probe of #44).
+  - **The guard** keeps the original unless, in this order: **the layout walk** (`PDFLayoutCheck`, #44, B1 and B3)
+    reads the mapped layered file itself, without PDFKit or CoreGraphics (which open a file with a wrong `startxref`,
+    `/Size`, subsection count or `/Length`, a dictionary without its `>>` or a stray value before `endobj` and render it
+    pixel-identical): the header, each object's head, **each object's value by a strict reader** of the joiner's closed
+    grammar (one value, balanced containers, known tokens only, all on its line), the stream bounds, the table, the
+    trailer, `startxref`, every reference, the page tree and the subset tags; then the new PDF opens unencrypted with
+    the same page count, catalog and pages within the allow-lists, the same Info attributes (PDFKit) and every Info
+    entry with its type and exact value (CoreGraphics; a date compared as its original text) plus the marker; then a
+    pass over the chunks, both documents opened again per chunk: the same media box, crop box and rotation per page,
+    each source page's own text lines and every drawn line in the page's text (whitespace ignored); then a second pass:
+    every page pixel-identical to the source at 300 px (RGB, crop box, rotation). So the order of failures is the one
+    from before #44, with the layout first. The 300 px compare alone misses a substituted font (measured: a page in
+    Helvetica without its program, redrawn, differs at 300 px on macOS at 48 pt but not on the iOS simulator, and at
+    16 pt on neither), which is why the font check comes first.
+  - The redraw, the join and the guard report progress per page or chunk, for the watchdog, and stop between pages,
+    chunks or 256 objects of the walk when the stage is cancelled.
+  - **Room** (#44, the maintainer's option B; see "Room for the layer" below): before the redraw at least 2 × the
+    source + 64 MiB must be free on the work folder's volume; while writing, after each chunk is drawn, after each chunk
+    is joined and once more on the whole file, at least the work folder's bytes (chunk files and `layered.pdf`) + 64
+    MiB. The layered file can be larger than the source, because Quartz re-encodes what it draws, which is why the
+    running checks count what was written. Out of room the layer stops (`Kept.noRoom`) and the document is deferred,
+    never finished without its layer. The work root (the temporary folder) and the store (Application Support) are on
+    one volume (both in the app's container; checked on the Mac and the iOS simulator for #44).
+  - A rewrite **keeps** every page's look, size, boxes, rotation, order and count, the page's own text, and every Info
+    entry with its type and exact value; it **drops** the original bytes (the file is re-encoded; `contentHash` stays
+    the hash of the imported bytes, so importing them again is still a duplicate), the trailer's `/ID` of the original
+    and its earlier incremental revisions; bilevel images (CCITT, JBIG2) may be re-encoded losslessly as Flate, so such
+    a file can grow; and it gains the invisible text. Each 8 pages carry their own font subsets (about 7 KB each), each
+    under its own tag. A layered file that is exported or shared and imported again is **not** a duplicate of its
+    document, because `contentHash` is the original's.
+  - **Memory and disk** (#44): during the layer the stage holds one chunk's documents and drawing (measured below),
+    never the file: the layered file is mapped, and the result write hands it to the store mapped (`LayeredFile`).
+    What remains is the load, one heap copy of the stored PDF (the store gives no other way; part 2 of #44). The work
+    folder peaks at the chunk files of the chunk being drawn plus `layered.pdf`, then the store copies the file into its
+    own external file at the save: beyond the stored file, about twice the PDF's size at that moment. The figures of
+    #44 part 1 (`ProcessingQueue.run()` on a synthetic photo PDF, lifetime peak of the physical footprint minus the
+    start, one process per figure): FIGURES_PLACEHOLDER
 - **Re-queue of step 3's documents** (pklnx/dokumentum-legacy#6, part 2, T6, N7): `ProcessingRequeue`, run by the queue at the start of each
   run until one pass completed, then never again on this device (the flag `processingRequeue.textV1` in the per-device
   defaults). Every `Document` that is `done` with `textSource == .none` (trashed ones too) goes back to `pending` **with
@@ -126,7 +180,8 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
 - **Reads.** The scan reads only `Document` rows that are not `done`; the PDF is read once per processed document, by
   key, in a context that ends with the load, before anything is written (a file whose data has not arrived causes no
   write). `ProcessingSQLTests` checks the SQL under `swift test`.
-- **Writes** (T6): the claim write (only when the claim is not already this device's and fresh) and the result write
+- **Writes** (T6): the claim write (only when the claim is not already this device's and fresh), a deferral's release
+  (#44, "Room for the layer" above) and the result write
   (`pageCount` and `textSource` when they differ, the text record's `extractedText`, with a text layer the file
   record's `pdfData` and the document's `fileSize`, the matching rules' correspondent, type and tags (pklnx/dokumentum-legacy#10, see
   [matching.md](./matching.md)), `done` or `failed`). The text is
@@ -147,10 +202,41 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
   CloudKit merges the record (pklnx/dokumentum-legacy#31's C1 and C2). A save at the queue's own `willSave` lies inside it, so the tests save
   their edits through `ProcessingQueue.Hooks.beforeCheck`, between the fetch and the re-read
   (`ProcessingConcurrentEditTests`, including pklnx/dokumentum-legacy#56's repair as the other writer, in both orders).
+- **Room for the layer** (#44, the maintainer's option B, the option B addendum and its review E1 to E4): a document
+  whose layer would not fit is **not finished without it**; it waits for room.
+  - *When:* the stage checks the room once at the first page that needs recognition, after the rules and only when
+    they refuse nothing (a PDF the rules refuse gets no layer and is never deferred; a PDF with text on every page needs
+    no layer and never reads the room): below 2 × the source + 64 MiB it defers before any OCR. This also defers an
+    image PDF in which the OCR would find no line and so need no layer (E4): that is only known after the OCR. The
+    layer's own checks (above) defer it too, and so does a write that fails for lack of room (`ENOSPC`,
+    `NSFileWriteOutOfSpaceError`; any other write error keeps the file, `rewriteFailed`). Quartz reports no error when
+    its own write fails (`closePDF()`); the full-disk probe of #44 showed that it then leaves a short chunk file and the
+    disk full, which the running check after the chunk sees. For the remaining case (E2), when the join or the guard
+    refuses a layer and the free space is then below 64 MiB + the last chunk file's size, the outcome is a deferral, not
+    "done without a layer".
+  - *The deferral* (`ProcessingDeferral.noRoom(need:)`): the attempt is given back (the counter and its backoff return
+    to their values before it; an attempt interrupted already stops the run); one write under the discipline below
+    (`Write.deferral`, expecting the claim the work ran under) puts back the state the claim write replaced (`failed`
+    stays `failed`, every other state is `pending`; E1) and releases this device's claim, so the detail shows "Text
+    recognition pending" and another device may take the document at once instead of after 6 hours; nothing of the
+    result is written, the stored file and its record are untouched, the work folder goes. The report counts it
+    (`deferred`) and the log says `processing.deferred.noRoom`, without sizes.
+  - *The wait* (`ProcessingRoomWaits`, per device in `UserDefaults` next to the failure counters, never synced; E3):
+    `need` and `retryAt` = now + 10 minutes (`ProcessingQueue.roomRetry`). `need` is 2 × the source + 64 MiB, or after a
+    stop while writing 2 × max(source, W × n ÷ k) + 64 MiB (W the work folder's bytes at the stop, k the pages drawn of
+    n), so the next attempt does not start with the room the last one ran out of. The claim rules decide first; then,
+    before `retryAt`, the document waits (`nextRetry`, so the scheduler's wake comes then) with no load, no write and
+    no stage; at or after it the room is read once: below `need` the wait moves on 10 minutes from that read, else the
+    wait goes and the document is processed. So a disk that stays full causes at most one read per waiting document
+    every 10 minutes, no write, no wake in the past and no OCR. Kept per device, a relaunch costs nothing: no claim and
+    release written again, no OCR repeated. A wait goes when its document is processed, and when it is seen `done` or
+    gone. A retry time more than 10 minutes away (the clock was set back) is read as 10 minutes from now.
+  - *Today's path stays:* a result save that still fails for lack of room is `failed` as before (nothing written, the
+    next run repeats the stage, whose check before the text will usually defer it then).
 - **Triggers** (`ProcessingScheduler`, stores on disk only): launch, every save that inserts a `Document` (an import,
   from any context), `scenePhase == .active` (`resume()`), every debounced store change, and the earlier of the next
-  expiry of another device's claim, the next backoff end that a run waited for and the own claim expiry of a document
-  waiting for the model (`ProcessingReport.nextWake`), while
+  expiry of another device's claim, the next backoff end that a run waited for (a room wait's `retryAt` included,
+  #44) and the own claim expiry of a document waiting for the model (`ProcessingReport.nextWake`), while
   the app runs (on iOS also while a background task holds the work). No run starts while paused. One run at a time; requests during a run queue one more. The
   queue's own save is a store change; the run it triggers writes nothing, and the chain ends there. A document left in
   `processing` by a quit is processed again by the launch run.

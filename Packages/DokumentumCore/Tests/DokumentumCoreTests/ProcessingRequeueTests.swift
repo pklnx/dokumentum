@@ -118,7 +118,7 @@ struct ProcessingRequeueTests {
         let failures = store.failures(deviceA)
         let queue = ProcessingQueue(
             container: store.container, deviceID: deviceA, failures: failures,
-            stage: DocumentStage(recognizer: StubRecognizer()),
+            stage: DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot),
             requeue: ProcessingRequeue(defaultsSuite: failures.defaultsSuite), watchdogSleep: ManualDebounce().sleep,
             now: clock.function)
 

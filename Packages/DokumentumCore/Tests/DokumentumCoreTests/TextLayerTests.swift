@@ -18,18 +18,39 @@ struct TextLayerTests {
     static let lines = ["Fälligkeit: 15.12.2026", "80331 München"]
 
     private func stage(
-        _ texts: [String] = Self.lines, textLayer: TextLayer = TextLayer()
+        _ texts: [String] = Self.lines, textLayer: TextLayer = TextLayer(), workRoot: URL = testWorkRoot
     ) -> DocumentStage {
-        DocumentStage(recognizer: StubRecognizer.boxed(texts), textLayer: textLayer)
+        DocumentStage(recognizer: StubRecognizer.boxed(texts), textLayer: textLayer, workRoot: workRoot)
     }
 
     private func layer(_ data: Data, texts: [String] = Self.lines) throws -> TextLayer.Outcome {
+        try TextLayer().apply(
+            to: data, lines: Self.lines(for: data, texts: texts), in: StagingFolder(root: testWorkRoot))
+    }
+
+    /// The stub's lines for every page of `data` without text of its own.
+    static func lines(for data: Data, texts: [String] = Self.lines) throws -> [Int: [RecognizedLine]] {
         let document = try #require(PDFDocument(data: data))
         var lines: [Int: [RecognizedLine]] = [:]
         for index in 0..<document.pageCount where PageText.embeddedText(of: document.page(at: index)!) == nil {
             lines[index] = StubRecognizer.boxedLines(texts)
         }
-        return TextLayer().apply(to: data, document: document, lines: lines)
+        return lines
+    }
+
+    /// `apply` of `textLayer` on `source` in a new work folder under `root`.
+    static func apply(
+        _ textLayer: TextLayer, _ source: Data, lines: [Int: [RecognizedLine]], root: URL = testWorkRoot
+    ) throws -> TextLayer.Outcome {
+        textLayer.apply(to: source, lines: lines, in: try StagingFolder(root: root))
+    }
+
+    /// The joined layer of `source` without the guard (`TextLayer.rewrite`), for the guard's tests: a change of a
+    /// layer must keep the joiner's layout, because the walk comes first (#44).
+    static func rewrite(
+        _ source: Data, lines: [Int: [RecognizedLine]], info: [[UInt8]: TextLayer.InfoValue]? = nil
+    ) throws -> Data {
+        try #require(TextLayer.rewrite(source, lines: lines, info: info, in: TestSupport.makeTemporaryDirectory()))
     }
 
     private func catalogKeys(_ data: Data) throws -> Set<String> {
@@ -63,8 +84,9 @@ struct TextLayerTests {
         for line in Self.lines { #expect(after.string?.contains(line) == true, "\(line) not in the file's text") }
         #expect(after.documentAttributes?[TextLayer.markerKey] as? String == "1")
         #expect(try catalogKeys(layered) == ["Pages", "Type"])
-        // 2 pages recognised, then 2 for the redraw and 2 for the guard, and the first report.
-        #expect(progress == 1 + 2 + 2 + 2, "the redraw and the guard report progress (N1)")
+        // The first report, 2 pages recognised, then 2 for the redraw, 1 for the join's chunk, 1 for the guard's
+        // first pass over its chunk and 2 for its pixels (#44).
+        #expect(progress == 1 + 2 + 2 + 1 + 1 + 2, "the redraw, the join and the guard report progress (N1)")
     }
 
     static let born = "Rechnung Nummer 2026-0042"
@@ -103,7 +125,7 @@ struct TextLayerTests {
             return
         }
         // Its Info (Quartz's Producer and dates in `Z00'00'`) exactly as it was, plus the marker (B1 of PR pklnx/dokumentum-legacy#134).
-        #expect(try Self.info(layered) == TextLayer.markedInfo(try Self.info(data)))
+        #expect(try Self.info(layered.data) == TextLayer.markedInfo(try Self.info(data)))
     }
 
     /// The Info entries of `data` as CoreGraphics reads them.
@@ -127,10 +149,11 @@ struct TextLayerTests {
 
         let outcome = try layer(source)
 
-        guard case .layered(let layered) = outcome else {
+        guard case .layered(let file) = outcome else {
             Issue.record("not layered: \(outcome)")
             return
         }
+        let layered = file.data
         let before = try Self.info(source)
         #expect(!before.isEmpty)
         #expect(try Self.info(layered) == TextLayer.markedInfo(before))
@@ -150,11 +173,11 @@ struct TextLayerTests {
     @Test func aPlainRawPDFIsLayered() throws {
         let outcome = try layer(TestPDF.makeRaw(pages: [.bar(), .blank]))
 
-        guard case .layered(let data) = outcome else {
+        guard case .layered(let file) = outcome else {
             Issue.record("not layered: \(outcome)")
             return
         }
-        #expect(PDFDocument(data: data)?.findString("München", withOptions: []).count == 2, "one hit per page")
+        #expect(PDFDocument(data: file.data)?.findString("München", withOptions: []).count == 2, "one hit per page")
     }
 
     /// B1: a page with `/Rotate 90` and an Info Title and Author is rewritten, and keeps both; the line sits in its
@@ -165,11 +188,11 @@ struct TextLayerTests {
 
         let outcome = try layer(source, texts: ["Querformat Seite"])
 
-        guard case .layered(let data) = outcome else {
+        guard case .layered(let file) = outcome else {
             Issue.record("not layered: \(outcome)")
             return
         }
-        let after = try #require(PDFDocument(data: data))
+        let after = try #require(PDFDocument(data: file.data))
         #expect((0..<after.pageCount).map { after.page(at: $0)?.rotation } == [90, 0])
         #expect(after.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String == "Rechnung 42")
         #expect(after.documentAttributes?[PDFDocumentAttribute.authorAttribute] as? String == "Muster GmbH")
@@ -324,19 +347,17 @@ struct TextLayerTests {
 
     // MARK: - The guard
 
-    /// The guard's Info compare: a rewrite whose Keywords became an array (what PDFKit writes) is rejected.
+    /// The guard's Info compare: a layer whose Keywords became an array (what PDFKit writes) is rejected. The layer
+    /// is the joiner's own of a copy whose Keywords are an array (#44: the walk comes first, so a changed layer
+    /// keeps the joiner's layout).
     @Test func theGuardRejectsAChangedInfoValue() throws {
         let source = TestPDF.makeRaw(pages: [.bar()], info: "<< /Keywords (a, b) >>")
-        let document = try #require(PDFDocument(data: source))
-        let textLayer = TextLayer { data in
-            var info = (try? Self.info(source)).map(TextLayer.markedInfo) ?? [:]
-            info[Array("Keywords".utf8)] = .array([.string(Array("a".utf8)), .string(Array("b".utf8))])
-            return TextLayer.replacingInfo(in: data, with: info) ?? data
-        }
+        let lines = [0: StubRecognizer.boxedLines(Self.lines)]
+        let changed = try Self.rewrite(
+            TestPDF.makeRaw(pages: [.bar()], info: "<< /Keywords [(a) (b)] >>"), lines: lines)
+        let textLayer = TextLayer { _ in changed }
 
-        #expect(
-            textLayer.apply(to: source, document: document, lines: [0: StubRecognizer.boxedLines(Self.lines)])
-                == .kept(.guardFailed(.attributes)))
+        #expect(try Self.apply(textLayer, source, lines: lines) == .kept(.guardFailed(.attributes)))
     }
 
     /// N-1 of PR pklnx/dokumentum-legacy#134's review B: a stage cancelled during the layer stops after the page it is on and throws.
@@ -365,19 +386,17 @@ struct TextLayerTests {
     /// the font check comes before the rewrite (R1-N1).
     @Test func theGuardRejectsAPageThatLooksDifferent() throws {
         let source = TestPDF.makeRaw(pages: [.bar(), .bar()])
-        let document = try #require(PDFDocument(data: source))
         let moved = TestPDF.makeRaw(pages: [TestPDF.RawPage(content: "0 0 0 rg 72 690 300 24 re f"), .bar()])
         let lines = [0: StubRecognizer.boxedLines(Self.lines), 1: StubRecognizer.boxedLines(Self.lines)]
-        let textLayer = TextLayer { data in
-            guard let original = PDFDocument(data: source), let drawn = TextLayer.cgDocument(moved) else { return data }
-            return TextLayer.rewrite(drawn, document: original, lines: lines) {} ?? data
-        }
+        let changed = try Self.rewrite(moved, lines: lines)
+        let textLayer = TextLayer { _ in changed }
 
-        #expect(
-            textLayer.apply(to: source, document: document, lines: lines) == .kept(.guardFailed(.pixels(page: 0))))
+        #expect(try Self.apply(textLayer, source, lines: lines) == .kept(.guardFailed(.pixels(page: 0))))
     }
 
-    /// Each check of the guard, shown with a rewrite changed before it sees it.
+    /// Each check of the guard, shown with a layer changed before it sees it, in the joiner's own layout (#44): the
+    /// rotation written as `/Rotate 00`, the layer of a copy with another title, of a one-page copy, and one drawn
+    /// without the lines.
     @Test(arguments: [
         ("rotation", TextLayer.GuardFailure.rotation(page: 0)),
         ("attributes", .attributes),
@@ -386,44 +405,41 @@ struct TextLayerTests {
     ])
     func theGuardRejectsAChangedRewrite(_ change: String, _ failure: TextLayer.GuardFailure) throws {
         let source = TestPDF.makeRaw(pages: [.bar(keys: "/Rotate 90"), .bar()], info: "<< /Title (Rechnung) >>")
-        let document = try #require(PDFDocument(data: source))
-        let textLayer = TextLayer { data in
-            guard let rewritten = PDFDocument(data: data) else { return data }
-            switch change {
-            case "rotation": rewritten.page(at: 0)?.rotation = 0
-            case "attributes": rewritten.documentAttributes = [TextLayer.markerKey: "1"]
-            case "pages": rewritten.removePage(at: 1)
-            default:
-                return TestPDF.makeRaw(
-                    pages: [.bar(keys: "/Rotate 90"), .bar()], info: "<< /Title (Rechnung) /DokumentumTextLayer (1) >>")
-            }
-            return rewritten.dataRepresentation() ?? data
-        }
         let lines = [0: StubRecognizer.boxedLines(Self.lines), 1: StubRecognizer.boxedLines(Self.lines)]
+        let changed: Data
+        switch change {
+        case "rotation":
+            var bytes = [UInt8](try Self.rewrite(source, lines: lines))
+            let range = try #require(Data(bytes).range(of: Data("/Rotate 90".utf8)))
+            bytes.replaceSubrange(range, with: Array("/Rotate 00".utf8))
+            changed = Data(bytes)
+        case "attributes":
+            changed = try Self.rewrite(
+                TestPDF.makeRaw(pages: [.bar(keys: "/Rotate 90"), .bar()], info: "<< /Title (Rechnunx) >>"),
+                lines: lines)
+        case "pages":
+            changed = try Self.rewrite(
+                TestPDF.makeRaw(pages: [.bar(keys: "/Rotate 90")], info: "<< /Title (Rechnung) >>"), lines: lines)
+        default:
+            changed = try Self.rewrite(source, lines: [:])
+        }
+        let textLayer = TextLayer { _ in changed }
 
-        #expect(textLayer.apply(to: source, document: document, lines: lines) == .kept(.guardFailed(failure)))
+        #expect(try Self.apply(textLayer, source, lines: lines) == .kept(.guardFailed(failure)))
     }
 
     /// The guard's check of each page's own text: a rewrite whose text page lost its text is rejected.
     @Test func theGuardRejectsARewriteThatLosesAPagesOwnText() throws {
         let source = TestPDF.make(contents: [.text(Self.born), .image(Self.lines)])
-        let document = try #require(PDFDocument(data: source))
         // The same rewrite (rotation, attributes, marker from the source), drawn from a copy whose text page is blank.
         let withoutText = TestPDF.make(contents: [.blank, .image(Self.lines)])
         // `rewrite` carries the Info of the PDF it draws from, and Quartz stamps CreationDate and ModDate to the
-        // second, so the copy's dates can differ from the source's (pklnx/dokumentum-legacy#148): the rewrite gets the source's Info back.
-        let sourceInfo = TextLayer.markedInfo(try Self.info(source))
-        let textLayer = TextLayer { data in
-            guard let original = PDFDocument(data: source), let drawn = TextLayer.cgDocument(withoutText),
-                let rewritten = TextLayer.rewrite(
-                    drawn, document: original, lines: [1: StubRecognizer.boxedLines(Self.lines)], progress: {})
-            else { return data }
-            return TextLayer.replacingInfo(in: rewritten, with: sourceInfo) ?? data
-        }
+        // second, so the copy's dates can differ from the source's (pklnx/dokumentum-legacy#148): the rewrite gets the source's Info.
         let lines = [1: StubRecognizer.boxedLines(Self.lines)]
+        let changed = try Self.rewrite(withoutText, lines: lines, info: try Self.info(source))
+        let textLayer = TextLayer { _ in changed }
 
-        #expect(
-            textLayer.apply(to: source, document: document, lines: lines) == .kept(.guardFailed(.sourceText(page: 0))))
+        #expect(try Self.apply(textLayer, source, lines: lines) == .kept(.guardFailed(.sourceText(page: 0))))
     }
 
     /// A guard failure keeps the stored bytes and still writes the text.
@@ -521,7 +537,8 @@ struct TextLayerTests {
         let id = try store.insert(device: deviceA, claimedAt: clock.now, pdf: source)
         let recognition = Checkpoint()
         defer { recognition.release() }
-        let stage = DocumentStage(recognizer: StubRecognizer.boxed(Self.lines, checkpoint: recognition))
+        let stage = DocumentStage(
+            recognizer: StubRecognizer.boxed(Self.lines, checkpoint: recognition), workRoot: testWorkRoot)
         let queue = store.queue(deviceA, stage: stage, clock: clock)
 
         let run = Task { await queue.run() }

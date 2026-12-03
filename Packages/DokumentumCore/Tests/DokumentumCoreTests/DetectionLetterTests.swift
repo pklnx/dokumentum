@@ -81,7 +81,9 @@ struct DetectionLetterTests {
     func aLetterRenderedAsATextPDFGivesItsSenderAndDate(id: String) async throws {
         let letter = try #require(SyntheticLetters.letter(id))
         let recognizer = StubRecognizer()
-        let result = try await DocumentStage(recognizer: recognizer).process(pdfData: TestLetter.textPDF(letter)) {
+        let result = try await DocumentStage(recognizer: recognizer, workRoot: testWorkRoot).process(
+            pdfData: TestLetter.textPDF(letter)
+        ) {
             _, _ in
         }
         #expect(recognizer.count == 0, "a text page")
@@ -129,8 +131,10 @@ struct DetectionLetterTests {
         let finished = TestSignal()
         let stage = Task {
             defer { finished.fire() }
-            return try await DocumentStage(recognizer: RetryingVisionRecognizer(VisionTextRecognizer()))
-                .process(pdfData: data) { _, _ in }
+            return try await DocumentStage(
+                recognizer: RetryingVisionRecognizer(VisionTextRecognizer()), workRoot: testWorkRoot
+            )
+            .process(pdfData: data) { _, _ in }
         }
         guard await finished.wait(timeout: .seconds(120), "Vision did not answer within the safety net") else {
             stage.cancel()
@@ -159,7 +163,8 @@ struct DetectionLetterTests {
         try store.insertMetadata(.correspondent, letter.recipient)
         let sender = try store.insertMetadata(.correspondent, senderName)
         let queue = store.detectingQueue(
-            stage: DocumentStage(recognizer: RetryingVisionRecognizer(VisionTextRecognizer())), clock: TestClock())
+            stage: DocumentStage(recognizer: RetryingVisionRecognizer(VisionTextRecognizer()), workRoot: testWorkRoot),
+            clock: TestClock())
 
         let finished = TestSignal()
         let run = Task {

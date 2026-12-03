@@ -32,6 +32,10 @@ public struct ProcessingReport: Equatable, Sendable {
     public var requeued = 0
     /// Results that replaced the stored PDF with one with the invisible text layer (pklnx/dokumentum-legacy#6, part 3).
     public var layered = 0
+    /// Documents whose stage was deferred for lack of room (#44, option B): the attempt given back, the state the
+    /// claim write replaced written back with the claim released, a room wait recorded. Logged as
+    /// `processing.deferred.noRoom`.
+    public var deferred = 0
     /// Text result writes that set `classify` instead of `done` (#1): the classification step comes next.
     public var toClassify = 0
     /// Classification writes after a model answer (#1): the empty fields filled, `done`.
@@ -120,7 +124,11 @@ public protocol ProcessingRunning: Sendable {
 ///    but another device whose own counter is below 3 still tries it;
 /// 4. **result write**: `pageCount` and `textSource` if they differ, the text record's `extractedText` (capped at
 ///    `ExtractedText.byteLimit` UTF-8 bytes), with a text layer the file record's `pdfData` and the document's
-///    `fileSize` (pklnx/dokumentum-legacy#6, part 3), and `processingState = .done`, in one save. Its check before the save reads the
+///    `fileSize` (pklnx/dokumentum-legacy#6, part 3), and `processingState = .done`, in one save. The layer's data is its file in the
+///    stage's work folder, mapped (#44): the store copies it into its own external file in that save, and the folder
+///    goes once the queue has handled the result, whatever the outcome; the file is never written while mapped. A crash
+///    in the save leaves the old file and reference (the store's one transaction), and the folder goes at the next
+///    launch. Its check before the save reads the
 ///    document row, the text row and, with a layer, the file row (each by key) again. `contentHash` stays the hash of
 ///    the imported bytes, so importing them again is still a duplicate. **Thumbnail backfill** (pklnx/dokumentum-legacy#6, part 4, N3): only
 ///    for a document the re-queue pass recorded (`ProcessingRequeue.thumbnailBackfill`, imported before step 5), the
@@ -130,6 +138,13 @@ public protocol ProcessingRunning: Sendable {
 ///    imported by this build got its thumbnail at import and is never recorded, so a device that has the document
 ///    before its thumbnail never makes a second one. A recorded document leaves the record when a result write saved,
 ///    or when it is seen `done` or gone.
+///
+/// **Room** (#44, the maintainer's option B): a stage that throws `ProcessingDeferral.noRoom(need:)` gets its attempt
+/// back (a `false` refund stops the run, as an interruption), one write under the discipline (`Write.deferral`)
+/// puts back the state the claim write replaced (`failed` stays `failed`, else `pending`) and releases the claim, and
+/// nothing of the result is written. The document then waits in `ProcessingRoomWaits` (per device): before `retryAt`
+/// without a load, a write or a stage (`nextRetry`); after it the stage's `availableRoom()` is read once, and below
+/// `need` the wait moves on by `roomRetry` from that read.
 ///
 /// **Try again** (`retry(_:)`, pklnx/dokumentum-legacy#6 P2): a `failed` document goes back to `pending` with this device's claim in one
 /// write under the discipline below, and this device's failure counter is cleared after it saved; refused while the
@@ -237,23 +252,34 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         /// Runs after the text result write's rules were read and evaluated, before the write (pklnx/dokumentum-legacy#10, N6): where a test
         /// edits a rule between the snapshot and the write.
         public var afterRules: (@Sendable () -> Void)?
+        /// Runs before each load of a document's file (#44): where a test counts the loads.
+        public var willLoad: (@Sendable (UUID) -> Void)?
+        /// Runs in the text result write with the layered file's bytes, before they are handed to the file record
+        /// (#44): where a test sees that they are mapped.
+        public var layerWillStore: (@Sendable (Data) -> Void)?
 
         public init(
             afterScan: (@Sendable () async -> Void)? = nil, beforeCheck: (@Sendable (Write) throws -> Void)? = nil,
-            waitsForStage: (@Sendable () -> Void)? = nil, afterRules: (@Sendable () -> Void)? = nil
+            waitsForStage: (@Sendable () -> Void)? = nil, afterRules: (@Sendable () -> Void)? = nil,
+            willLoad: (@Sendable (UUID) -> Void)? = nil, layerWillStore: (@Sendable (Data) -> Void)? = nil
         ) {
             self.afterScan = afterScan
             self.beforeCheck = beforeCheck
             self.waitsForStage = waitsForStage
             self.afterRules = afterRules
+            self.willLoad = willLoad
+            self.layerWillStore = layerWillStore
         }
     }
 
-    /// The queue's writes: the claim and the result of a run, the classification's result (#1), and "Try again"
-    /// (`retry(_:)`).
+    /// The queue's writes: the claim and the result of a run, the classification's result (#1), "Try again"
+    /// (`retry(_:)`), and the release of a deferred document (#44).
     public enum Write: Sendable, Equatable {
-        case claim, result, classification, retry
+        case claim, result, classification, retry, deferral
     }
+
+    /// How long a document deferred for lack of room waits before the queue reads the room again (#44, option B).
+    public static let roomRetry: TimeInterval = 10 * 60
 
     public let container: ModelContainer
     /// This device's `processingDeviceID` (`DeviceIdentity`).
@@ -284,6 +310,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     var classificationPausedUntil: Date?
     /// Documents whose request threw `notReady`, by document (review B1 of pklnx/dokumentum-legacy#146).
     var modelWaits: [UUID: ModelWait] = [:]
+    /// Documents deferred for lack of room (#44, option B), per device.
+    nonisolated let roomWaits: ProcessingRoomWaits
 
     /// - Parameters:
     ///   - sightings: this device's claim sightings; by default in the failure counter's defaults suite.
@@ -297,6 +325,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     ///     a classifier, the cut-off is recorded now if there is none yet (P9).
     ///   - detectionStash: the detected senders of documents in `classify` (pklnx/dokumentum-legacy#11); by default in the failure counter's
     ///     defaults suite.
+    ///   - roomWaits: the documents that wait for room (#44); by default in the failure counter's defaults suite.
     ///   - calendar: the calendar a suggested or detected date is stored in (the detail's date picker uses the
     ///     current one).
     ///   - matchingBudget: the matching rules' regex budget per rule and document (pklnx/dokumentum-legacy#10).
@@ -305,7 +334,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         stage: any ProcessingStage = DocumentStage(), requeue: ProcessingRequeue? = nil,
         classifier: (any DocumentClassifying)? = nil, classificationFailures: ProcessingFailures? = nil,
         classificationSettings: ClassificationSettings? = nil, detectionStash: DetectionStash? = nil,
-        calendar: Calendar = .current,
+        roomWaits: ProcessingRoomWaits? = nil, calendar: Calendar = .current,
         matchingBudget: MatchingBudget = .production,
         takeoverInterval: TimeInterval = ProcessingClaimRules.takeoverInterval,
         stallTimeout: Duration = ProcessingQueue.stallTimeout,
@@ -331,6 +360,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         let settings = classificationSettings ?? ClassificationSettings(defaultsSuite: failures.defaultsSuite)
         self.classificationSettings = settings
         self.detectionStash = detectionStash ?? DetectionStash(defaultsSuite: failures.defaultsSuite)
+        self.roomWaits = roomWaits ?? ProcessingRoomWaits(defaultsSuite: failures.defaultsSuite)
         self.calendar = calendar
         self.matchingBudget = matchingBudget
         stages = StageTracker(onWait: hooks.waitsForStage)
@@ -390,7 +420,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         do {
             try Self.forgetCounters(
                 [failures, classificationFailures], sightings: sightings, requeue: requeue, stash: detectionStash,
-                in: container)
+                roomWaits: roomWaits, in: container)
             candidates = try Self.scan(in: container)
         } catch {
             Log.processing.error("Processing scan failed: \(Log.code(of: error), privacy: .public)")
@@ -425,6 +455,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
                 case .process(let claim) where current.input.state == .classify:
                     guard await classify(current, claim: claim, into: &report) else { break documents }
                 case .process(let claim):
+                    // A document that waits for room is processed only once a read found it (#44, option B).
+                    guard waitsForRoom(current.instanceID, now: now, into: &report) == false else { continue }
                     switch await process(current, claim: claim, since: classificationSince, into: &report) {
                     case .next: break
                     case .stop: break documents
@@ -473,6 +505,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         let id = candidate.instanceID
         // One job at a time (N1): a stage that was let go and has not returned blocks the next one.
         guard await stages.waitUntilStartable(), !Task.isCancelled else { return .stop }
+        hooks.willLoad?(id)
         let loaded: LoadedFile
         switch Self.loadFile(of: id, in: container) {
         case .file(let file): loaded = file
@@ -510,6 +543,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         let backfills = requeue?.thumbnailBackfill.contains(id) ?? false
         switch await runStage(pdfData: loaded.data, attempt: attempt, makesThumbnail: backfills) {
         case .returned(let result):
+            // The work folder goes once the queue has handled the result, whatever the outcome (#44).
+            defer { result.layeredFile?.folder.remove() }
             // Finished before the counter goes, in one step: a late interruption changes nothing (N2).
             guard failures.succeed(attempt) else {
                 report.interrupted += 1
@@ -561,8 +596,10 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
                     }
                 }
                 // Only the result write changes a linked file's data, under the exact claim the work ran under, so
-                // the data is the one the layer was built from (T16).
+                // the data is the one the layer was built from (T16). The data is the layered file, mapped (#44): the
+                // store copies it into its own external file in this save, and the work folder goes after it.
                 if let layered, let file = document.file {
+                    self.hooks.layerWillStore?(layered)
                     file.pdfData = layered
                     if document.fileSize != layered.count { document.fileSize = layered.count }
                 }
@@ -610,6 +647,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             }
             failed(attempt, expecting: held, into: &report)
             return .next
+        case .threw(let deferral as ProcessingDeferral):
+            return deferred(candidate, attempt: attempt, held: held, deferral: deferral, into: &report)
         case .threw(let error):
             guard failures.fail(attempt) else {
                 report.interrupted += 1
@@ -689,6 +728,63 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         writeFailed(attempt.document, expecting: held, into: &report)
     }
 
+    /// A stage deferred for lack of room (#44, the maintainer's option B, the addendum's section 1, E1): the attempt
+    /// is given back (a `false` refund means it was interrupted already: the run stops, as for a rate limit); one
+    /// write under the discipline puts back the state the claim write replaced (`failed` stays `failed`, every other
+    /// state is `pending`) and releases this device's claim, so the document shows "pending" and another device may
+    /// take it at once; nothing of the result is written. The room wait is recorded whatever the write did.
+    private func deferred(
+        _ candidate: Candidate, attempt: ProcessingFailures.Attempt, held: Held, deferral: ProcessingDeferral,
+        into report: inout ProcessingReport
+    ) -> Next {
+        guard failures.refund(attempt) else {
+            report.interrupted += 1
+            return .stop
+        }
+        let id = candidate.instanceID
+        let restored: ProcessingState = candidate.input.state == .failed ? .failed : .pending
+        let outcome = write(.deferral, id, expecting: held) { document in
+            if document.processingState != restored { document.processingState = restored }
+            document.processingDeviceID = ""
+            document.processingClaimedAt = nil
+        }
+        _ = count(outcome, into: &report)
+        let retryAt = now().addingTimeInterval(Self.roomRetry)
+        switch deferral {
+        case .noRoom(let need): roomWaits.set(ProcessingRoomWaits.Wait(need: need, retryAt: retryAt), for: id)
+        }
+        report.deferred += 1
+        report.nextRetry = min(report.nextRetry ?? retryAt, retryAt)
+        Log.processing.notice("Processing deferred: processing.deferred.noRoom")
+        return .next
+    }
+
+    /// Whether a document the rules let this device process still waits for room (#44, option B): before its
+    /// `retryAt` it waits; at or after it the stage's room is read once, and below `need` the wait moves on by
+    /// `roomRetry` from now. Waiting writes nothing. Room found, or a room that cannot be read, ends the wait.
+    private func waitsForRoom(_ id: UUID, now: Date, into report: inout ProcessingReport) -> Bool {
+        guard var wait = roomWaits.wait(for: id) else { return false }
+        // A retry time further away than one wait (the clock was set back) is one wait from now.
+        if wait.retryAt > now.addingTimeInterval(Self.roomRetry) {
+            wait.retryAt = now.addingTimeInterval(Self.roomRetry)
+            roomWaits.set(wait, for: id)
+        }
+        if now < wait.retryAt {
+            report.waiting += 1
+            report.nextRetry = min(report.nextRetry ?? wait.retryAt, wait.retryAt)
+            return true
+        }
+        if let room = stage.availableRoom(), room < wait.need {
+            wait.retryAt = now.addingTimeInterval(Self.roomRetry)
+            roomWaits.set(wait, for: id)
+            report.waiting += 1
+            report.nextRetry = min(report.nextRetry ?? wait.retryAt, wait.retryAt)
+            return true
+        }
+        roomWaits.forget([id])
+        return false
+    }
+
     private func writeFailed(_ id: UUID, expecting held: Held, into report: inout ProcessingReport) {
         let outcome = write(.result, id, expecting: held) { $0.processingState = .failed }
         if count(outcome, into: &report) { report.failed += 1 }
@@ -730,13 +826,17 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         }
         watchdog.kick()
         let task = Task.detached {
-            let result: StageOutcome
+            // In a scope of its own, so a result the race dropped (and its work folder, #44) is released before the
+            // stage counts as ended.
             do {
-                result = try await work { _, _ in watchdog.kick() }
-            } catch {
-                result = .threw(error)
+                let result: StageOutcome
+                do {
+                    result = try await work { _, _ in watchdog.kick() }
+                } catch {
+                    result = .threw(error)
+                }
+                outcome.resolve(result)
             }
-            outcome.resolve(result)
             stages.ended(id)
         }
         stages.attach(task, to: id)
@@ -793,7 +893,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             \(report.classificationSkipped, privacy: .public), rules applied \(report.rulesApplied, privacy: .public), \
             rules ambiguous \(report.rulesAmbiguous, privacy: .public), detected correspondents \
             \(report.detectedCorrespondents, privacy: .public), created correspondents \
-            \(report.createdCorrespondents, privacy: .public), detected dates \(report.detectedDates, privacy: .public)
+            \(report.createdCorrespondents, privacy: .public), detected dates \(report.detectedDates, privacy: .public), \
+            deferred \(report.deferred, privacy: .public)
             """)
     }
 }
@@ -885,16 +986,19 @@ extension ProcessingQueue {
     }
 
     /// Removes the failure counters (the text step's and the classification step's, review N3 of #1), claim sightings,
-    /// thumbnail-backfill records and detection stash entries (pklnx/dokumentum-legacy#11) of documents that are `done` or gone, so the keys
+    /// thumbnail-backfill records, detection stash entries (pklnx/dokumentum-legacy#11) and room waits (#44) of documents that are `done` or gone, so the keys
     /// do not grow. A document is `done` if its **pick** is (`DocumentCopies`, pklnx/dokumentum-legacy#339): one whose pick is open stays,
     /// whatever its other copies say. A counter that restarts if the pick later flips to an open copy is harmless.
     static func forgetCounters(
         _ counters: [ProcessingFailures], sightings: ClaimSightings, requeue: ProcessingRequeue? = nil,
-        stash: DetectionStash? = nil, in container: ModelContainer
+        stash: DetectionStash? = nil, roomWaits: ProcessingRoomWaits? = nil, in container: ModelContainer
     ) throws {
         let backfill = requeue?.thumbnailBackfill ?? []
         let tracked = Array(
-            Set(counters.flatMap(\.documents) + sightings.documents + (stash?.documents ?? [])).union(backfill))
+            Set(
+                counters.flatMap(\.documents) + sightings.documents + (stash?.documents ?? [])
+                    + (roomWaits?.documents ?? [])
+            ).union(backfill))
         guard !tracked.isEmpty else { return }
         let context = ModelContext(container)
         let documents = try DocumentCopies.fetchAll(tracked, in: context)
@@ -904,6 +1008,7 @@ extension ProcessingQueue {
         for counter in counters { counter.forget(gone) }
         sightings.forget(gone)
         stash?.forget(gone)
+        roomWaits?.forget(gone)
         requeue?.forgetThumbnailBackfill(Set(gone).intersection(backfill))
     }
 

@@ -52,7 +52,9 @@ struct StagingFolderTests {
     }
 
     /// Plan test 10: `removeLeftovers(in:)` removes the folders in a temporary root and nothing outside it; the
-    /// launch removes leftovers only where the temporary folder is the app's own: on iOS and on a sandboxed Mac.
+    /// launch removes leftovers only where the temporary folder is the app's own: on iOS and on a sandboxed Mac. The
+    /// same for the PDF build root (pklnx/dokumentum-legacy#451) and the text layer's work root (#44, plan test 11).
+    /// *Counter-proof (#44):* `defaultWorkRoot` outside `<tmp>/ProcessingWork`, or leftovers that keep their files, fail.
     @Test func leftoversAreRemovedOnlyFromTheAppsOwnTemporaryFolder() throws {
         let parent = try TestSupport.makeTemporaryDirectory()
         let root = parent.appending(path: "PhotoImport")
@@ -77,6 +79,21 @@ struct StagingFolderTests {
         StagingFolder.removeLeftovers(in: buildRoot)
         #expect(!Self.exists(build.url), "the build folder is gone")
         #expect(Self.exists(buildRoot))
+
+        // The text layer's work root (#44, plan test 11): a work folder with chunk files and a layered file left by a
+        // crash goes the same way.
+        let workRoot = try TestSupport.makeTemporaryDirectory().appending(path: "ProcessingWork")
+        let work = try StagingFolder(root: workRoot)
+        for name in ["chunk-0.pdf", "chunk-1.pdf", "layered.pdf"] {
+            try Data("%PDF-1.4".utf8).write(to: work.url.appending(path: name))
+        }
+        StagingFolder.removeLeftovers(in: workRoot)
+        #expect(!Self.exists(work.url), "the work folder is gone")
+        #expect(Self.exists(workRoot))
+        #expect(
+            DocumentStage.defaultWorkRoot.path(percentEncoded: false)
+                == FileManager.default.temporaryDirectory.appending(path: "ProcessingWork", directoryHint: .isDirectory)
+                .path(percentEncoded: false))
 
         #expect(StagingFolder.removesLeftoversAtLaunch(isIOS: true, environment: [:]))
         #expect(
