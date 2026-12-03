@@ -333,7 +333,8 @@ struct UITestApp {
                 identifier: "import.menu", auditType: .action, description: "Action is missing",
                 reason:
                     "the AppKit toolbar menu button of a SwiftUI Menu; none of the 13 SwiftUI variants tried passes "
-                    + "(pklnx/dokumentum-legacy#82). VoiceOver opening the menu: not verified, pklnx/dokumentum-legacy#3 Done-when."),
+                    + "(pklnx/dokumentum-legacy#82). VoiceOver opening the menu: not verified, pklnx/dokumentum-legacy#3 Done-when."
+            ),
             AcceptedAuditIssue(
                 identifier: "documentInfo.serialNumber.menu", auditType: .action, description: "Action is missing",
                 reason:
@@ -345,7 +346,8 @@ struct UITestApp {
                 reason:
                     "the cleanup sheet's Filter menu, a SwiftUI Menu like import.menu; a pop-up Picker in its place is "
                     + "reported the same (pklnx/dokumentum-legacy#112, fix round 1). Its VoiceOver name \"Filter\" is its title, not its "
-                    + "label (ScanSmokeTests, pklnx/dokumentum-legacy#136). VoiceOver opening it: not verified, device check M2."),
+                    + "label (ScanSmokeTests, pklnx/dokumentum-legacy#136). VoiceOver opening it: not verified, device check M2."
+            ),
             AcceptedAuditIssue(
                 identifier: "settings.suggestions.availability", auditType: .contrast, description: "Contrast failed",
                 reason:
@@ -503,7 +505,8 @@ struct UITestApp {
                         description: "Dynamic Type font sizes are partially unsupported",
                         reason:
                             "the rule sheet's system toolbar button; navigation bar buttons cap their text size and "
-                            + "offer the large content viewer instead (pklnx/dokumentum-legacy#136, pklnx/dokumentum-legacy#200)."),
+                            + "offer the large content viewer instead (pklnx/dokumentum-legacy#136, pklnx/dokumentum-legacy#200)."
+                    ),
                 ]
             }
             + [
@@ -541,7 +544,8 @@ struct UITestApp {
                         description: "Dynamic Type font sizes are partially unsupported",
                         reason:
                             "the notes editor's system toolbar button; navigation bar buttons cap their text size and "
-                            + "offer the large content viewer instead (pklnx/dokumentum-legacy#136, pklnx/dokumentum-legacy#243)."),
+                            + "offer the large content viewer instead (pklnx/dokumentum-legacy#136, pklnx/dokumentum-legacy#243)."
+                    ),
                 ]
             }
             + [
@@ -549,7 +553,8 @@ struct UITestApp {
                     identifier: "notesEditor.hint", auditType: .textClipped, description: "Text clipped",
                     reason:
                         "the notes editor's Markdown line, footnote text that wraps; it shows in full on the "
-                        + "notes-editor screenshot at the default size (pklnx/dokumentum-legacy#243). A look at AccessibilityXXXL is open.")
+                        + "notes-editor screenshot at the default size (pklnx/dokumentum-legacy#243). A look at AccessibilityXXXL is open."
+                )
             ]
             + [
                 AcceptedAuditIssue(
@@ -586,7 +591,8 @@ struct UITestApp {
                     identifier: "archiveExport.start", auditType: .textClipped, description: "Text clipped",
                     reason:
                         "the same button in the same position, reported with the Dynamic Type issue above; it shows in "
-                        + "full on the export screenshots at the default size and at AccessibilityXXXL (pklnx/dokumentum-legacy#270)."),
+                        + "full on the export screenshots at the default size and at AccessibilityXXXL (pklnx/dokumentum-legacy#270)."
+                ),
                 AcceptedAuditIssue(
                     identifier: "archiveExport.start", auditType: .contrast, description: "Contrast failed",
                     reason:
@@ -623,13 +629,15 @@ struct UITestApp {
                         + "out as the availability note (a hidden symbol and the text in a stack); reported as the "
                         + "row's own text, in a stack with its button and in this form alike. It uses a text style "
                         + "that follows Dynamic Type; a look at AccessibilityXL is still open: LibrarySmokeTests at "
-                        + "that size stops earlier, at the Scanned receipt row (PR of pklnx/dokumentum-legacy#217, not verified)."),
+                        + "that size stops earlier, at the Scanned receipt row (PR of pklnx/dokumentum-legacy#217, not verified)."
+                ),
                 AcceptedAuditIssue(
                     identifier: "settings.reminders.status.authorized", auditType: .textClipped,
                     description: "Text clipped",
                     reason:
                         "the same status line, laid out as the availability note, which the audit reports the "
-                        + "same way (pklnx/dokumentum-legacy#139); it wraps in full on 18-settings-reminders at the default size."),
+                        + "same way (pklnx/dokumentum-legacy#139); it wraps in full on 18-settings-reminders at the default size."
+                ),
             ]
     #endif
 

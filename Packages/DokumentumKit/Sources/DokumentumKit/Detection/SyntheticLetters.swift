@@ -268,10 +268,12 @@ public enum SyntheticLetters {
                 L("Bescheid für 2025 über Einkommensteuer", x: 25, top: 95, size: 12),
             ] + germanRecipient + germanBody),
         inkasso(
-            "inkasso-creditor-info-block", "review B4 of pklnx/dokumentum-legacy#209: `Gläubiger: <known creditor>` in the info block",
+            "inkasso-creditor-info-block",
+            "review B4 of pklnx/dokumentum-legacy#209: `Gläubiger: <known creditor>` in the info block",
             L("Gläubiger: Stadtwerke Musterstadt GmbH", x: 125, top: 40, size: 9)),
         inkasso(
-            "inkasso-on-behalf-info-block", "review B4 of pklnx/dokumentum-legacy#209: `im Auftrag der <known creditor>` in the info block",
+            "inkasso-on-behalf-info-block",
+            "review B4 of pklnx/dokumentum-legacy#209: `im Auftrag der <known creditor>` in the info block",
             L("im Auftrag der Stadtwerke Musterstadt GmbH", x: 125, top: 45, size: 9)),
         inkasso(
             "inkasso-partner-letterhead",

@@ -78,7 +78,10 @@ struct ArchiveImportLinkMeasurement {
     }
 
     /// A new document linked to an existing correspondent, type and tag.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func linkingADocumentWritesTheMetadataRows() async throws {
         let measured = try await Self.measure { context, tag, correspondent, type in
             let document = Document(title: "Brief")
@@ -98,7 +101,10 @@ struct ArchiveImportLinkMeasurement {
     }
 
     /// A new tag whose parent is an existing tag.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aNewChildWritesItsParentsRow() async throws {
         let measured = try await Self.measure { context, tag, _, _ in
             let child = DokumentumCore.Tag(name: "Garten")

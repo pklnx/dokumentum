@@ -53,7 +53,10 @@ struct SQLLogTests {
         statements.contains { SQLLog.statement($0, names: table) }
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aRecordingKeepsOnlyItsThreadsStatementsFromItsStart() async throws {
         let container = try TestSupport.makeContainer()
         let statements = try await Self.onRecordingThread { () throws -> [String] in
@@ -77,7 +80,10 @@ struct SQLLogTests {
 
     /// Work dispatched from the recording thread carries the recording's activity (through the dispatch voucher),
     /// so only the thread check keeps its statements out (review B1 of pklnx/dokumentum-legacy#228).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func workDispatchedFromTheRecordingThreadIsNotRecorded() async throws {
         let container = try TestSupport.makeContainer()
         let queue = DispatchQueue(label: "SQLLogTests.dispatched")
@@ -101,7 +107,10 @@ struct SQLLogTests {
     /// A second recording while one runs on the same thread throws, and so does the first one's `statements()`:
     /// the first would miss the second's statements without notice (review N1 of pklnx/dokumentum-legacy#228). The next recording records
     /// as usual.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func twoRecordingsNeverOverlapOnOneThread() async throws {
         let container = try TestSupport.makeContainer()
         let (inner, outer, next) = try await Self.onRecordingThread {
@@ -125,7 +134,10 @@ struct SQLLogTests {
 
     /// A recording that is never ended (its test threw before `statements()`) costs the next recording on its
     /// thread, which throws, and no more: the one after records as usual.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aRecordingNeverEndedFailsOnlyTheNextOneOnItsThread() async throws {
         let container = try TestSupport.makeContainer()
         let (afterTheLeak, later) = try await Self.onRecordingThread {
@@ -144,7 +156,10 @@ struct SQLLogTests {
 
     /// The canary of the first recording (pklnx/dokumentum-legacy#275) records its fetch where the log is on: an empty canary would
     /// fail every recording of the process with `logOff`.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theCanaryRecordsItsFetch() async throws {
         let statements = try await TestSupport.onOwnThread { try SQLLog.canaryStatements() }
 
@@ -187,7 +202,10 @@ struct SQLLogTests {
     }
 
     /// `Recording.init()` consults the check: with `logOff` as its verdict it throws and starts no recording.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func recordingInitConsultsTheCheck() async throws {
         let error = try await TestSupport.onOwnThread { () -> (any Error)? in
             let check = SQLLog.LogCheck(canary: { [] })

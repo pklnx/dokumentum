@@ -526,7 +526,10 @@ struct DocumentTrashTests {
     /// Moving and restoring read the document rows only, never the text, the PDF or the thumbnail, and write only
     /// `deletedAt` and `modifiedAt` (CloudKit's last writer wins per field, pklnx/dokumentum-legacy#2 I6). Runs under `swift test` on
     /// macOS, where the SQL can be read (`SQLLog.isReadable`).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func moveAndRestoreReadNoLargeTableAndWriteOnlyTheirFields() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         do {

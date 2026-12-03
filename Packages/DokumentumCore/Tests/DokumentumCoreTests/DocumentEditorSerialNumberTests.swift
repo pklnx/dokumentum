@@ -168,7 +168,10 @@ struct DocumentEditorSerialNumberTests {
 
     /// The next-number read is one `SELECT … ORDER BY … LIMIT 1` on the documents; no other statement reads the
     /// documents table (SwiftData adds a read of the fetched row's tag links). Runs under `swift test` on macOS only.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theNextNumberIsOneLimitedQuery() async throws {
         let library = try makeLibrary(onDisk: true)
         defer { NotificationCenter.default.removeObserver(library.observer) }

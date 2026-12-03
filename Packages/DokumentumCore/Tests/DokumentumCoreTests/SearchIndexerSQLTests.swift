@@ -13,7 +13,10 @@ import Testing
 struct SearchIndexerSQLTests {
     static let largeTables = ["ZDOCUMENTTEXT", "ZDOCUMENTFILE", "ZDOCUMENTTHUMBNAIL"]
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theMetadataReadReadsNoLargeTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         try SearchStore.insert(
@@ -34,7 +37,10 @@ struct SearchIndexerSQLTests {
     }
 
     /// The update path after one text write: the history since the token, then the changed row by key.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func anUpdateReadsTheChangedTextRowByKeyOnly() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         var documents: [UUID] = []
@@ -72,7 +78,10 @@ struct SearchIndexerSQLTests {
     /// `instanceID`s with their text link, and **no** text, file or thumbnail row, for an edit of a document without
     /// copies, of the owner, and of a copy that is not the owner. *Counter-proof:* reading the linked text's
     /// `extractedText` in `ownerChoices` fails it on the text table.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theOwnerDecisionReadsNoTextRow() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         let single = try SearchStore.insert(title: "Einzeln", text: "einzelwort", in: container)

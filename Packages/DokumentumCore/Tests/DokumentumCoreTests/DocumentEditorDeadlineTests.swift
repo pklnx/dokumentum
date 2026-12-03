@@ -421,7 +421,10 @@ struct DocumentEditorDeadlineTests {
     /// The SQL of a label edit, a done toggle and a dismissal (pklnx/dokumentum-legacy#12, part 2b): one `UPDATE ZDOCUMENT` each, of its own
     /// column, `modifiedAt` and Core Data's optimistic-locking counter; never `ZDEADLINEDAY` (review N8). Runs under `swift test` on macOS only
     /// (`SQLLog`).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func labelAndDoneEditsUpdateOnlyTheirColumns() async throws {
         let library = try makeLibrary(
             container: TestSupport.makeContainerOnDisk(), day: "2026-11-27T14:00", label: "Pay", setAt: Self.setAt)

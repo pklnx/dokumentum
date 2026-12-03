@@ -14,7 +14,9 @@ struct DocumentListQuerySQLTests {
     /// Synchronous on purpose: `SQLLog` records synchronous work on one thread only (reads and writes); it does
     /// not record other threads. Runs under `swift test` on macOS only, where the SQL can be read (`SQLLog.isReadable`); that run is the evidence.
     @Test(
-        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"),
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ),
         arguments: [DocumentListQuery.Filter.inbox, .all, .trash])
     func theListFetchReadsNoLargeTable(filter: DocumentListQuery.Filter) async throws {
         let container = try TestSupport.makeContainerOnDisk()
@@ -38,7 +40,10 @@ struct DocumentListQuerySQLTests {
 
     /// The library's whole read (plan of pklnx/dokumentum-legacy#3, part 2): the list query for the list and the trash, and every
     /// tag, correspondent and type, tombstones included. The same proof: no statement names a large table.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theLibraryReadReadsNoLargeTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         try Self.seed(container)

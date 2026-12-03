@@ -116,7 +116,10 @@ struct ReminderSQLTests {
     }
 
     /// Synchronous on purpose: `SQLLog` records the statements of one thread.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theReaderReadsNoLargeTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         _ = try Self.seed(container)

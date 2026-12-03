@@ -25,7 +25,10 @@ struct MatchingRunSQLTests {
         }
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theScanSelectsOnlyFromDocument() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -44,7 +47,10 @@ struct MatchingRunSQLTests {
         }
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aBatchReadsTheTextsByKeyAndNoFileOrThumbnail() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }

@@ -41,7 +41,10 @@ struct ProcessingSQLTests {
         }
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theScanSelectsOnlyFromDocument() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -59,7 +62,10 @@ struct ProcessingSQLTests {
     /// The second fetch of the scans (pklnx/dokumentum-legacy#339, B1): every `Document` row of the instanceIDs the predicate fetch found. It
     /// reads `Document` rows only, for the processing scan, the re-queue scan, `forgetCounters` and `OpenDocuments`.
     /// *Counter-proof:* a prefetch of `file` in `DocumentCopies.fetchAll` reads `ZDOCUMENTFILE` and fails it.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theSecondFetchOfTheScansReadsNoBlobTable() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -98,7 +104,10 @@ struct ProcessingSQLTests {
         expectNoBlobTable(try await requeueRecording.statements())
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theFileIsReadOnceByKeyAndNothingElseOfTheBlobs() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -122,7 +131,10 @@ struct ProcessingSQLTests {
     }
 
     /// The claim write and the result write, each with its fetch, re-check, re-read and save.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theWritesReadNoBlobTable() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -162,7 +174,10 @@ struct ProcessingSQLTests {
 
     /// The result write with the text (pklnx/dokumentum-legacy#6, part 2): it reads the text row by key, in the write and in the check
     /// before the save, and no other blob table.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theResultWriteReadsTheTextByKeyAndNoOtherBlob() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -197,7 +212,10 @@ struct ProcessingSQLTests {
 
     /// The result write with a text layer (pklnx/dokumentum-legacy#6, part 3): it reads the file row by key, in the write and in the check
     /// before the save, writes its data, and reads no thumbnail.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theResultWriteWithALayerReadsTheFileByKeyAndNoThumbnail() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -231,7 +249,10 @@ struct ProcessingSQLTests {
     }
 
     /// The re-queue pass's scan reads only `Document` rows; its writes no blob table.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theReQueuePassReadsNoBlobTable() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -250,7 +271,10 @@ struct ProcessingSQLTests {
     // MARK: Classification (#1, part 1)
 
     /// The classification step reads the text row once, by key, and the metadata rows; never a file or a thumbnail.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theClassificationReadsTheTextByKeyAndNoFileOrThumbnail() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -275,7 +299,10 @@ struct ProcessingSQLTests {
 
     /// The classification's result write, with its fetch, re-check, metadata lookup, re-read and save, reads no
     /// blob table (the text record is compared by the identifier on the document row).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theClassificationWriteReadsNoBlobTable() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -309,7 +336,10 @@ struct ProcessingSQLTests {
     /// Without rule records, the text write's rule snapshot is three selects with a predicate on the rule field that
     /// read no row, and the write gets no fill: it fetches no more metadata than a text write before pklnx/dokumentum-legacy#10
     /// (counter-proof: return an empty snapshot instead of `nil`, the write then fetches the metadata).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func withoutRulesTheTextWriteReadsOnlyTheEmptyRuleSnapshot() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -332,7 +362,10 @@ struct ProcessingSQLTests {
     /// With a rule, the text write fetches the metadata exactly once more in its context (`MetadataFill`), and still
     /// reads no blob but the text by key. Counted as whole-table fetches of the correspondent and type tables (tag
     /// selects also come from relationship faults).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func withARuleTheTextWriteFetchesTheMetadataOnce() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -395,7 +428,10 @@ struct ProcessingSQLTests {
     /// The text write's detection fetches the correspondents once more than the check, only while a field it fills
     /// is empty; with neither empty it fetches nothing (N6). It reads no blob but the text by key (counter-proof:
     /// fetch the live records before the emptiness checks).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theTextWritesDetectionReadsTheCorrespondentsOnlyWhileAFieldIsEmpty() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -447,7 +483,10 @@ struct ProcessingSQLTests {
 
     /// The classification write without an answer (`finish`) recomputes an empty date from the text record, read by
     /// key, and fetches the correspondents only to resolve a stashed sender; never a file or a thumbnail.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theClassificationWritesDetectionReadsTheTextByKeyAndNoFile() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -482,7 +521,10 @@ struct ProcessingSQLTests {
     /// correspondent or type (or a name is resolved). A `finish` with no stash entry and no links reads only the
     /// check's two whole-table fetches; one whose document links a correspondent reads the fill's two as well
     /// (counter-proof: fetch the copies unconditionally, and the first reads 4).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theClassificationWriteFetchesTheMetadataOnlyWhenTheDocumentLinksSome() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }

@@ -19,7 +19,10 @@ struct ImportSQLTests {
     /// document whose file has the probe's size; and the hash of a document that left the Trash (pklnx/dokumentum-legacy#16, part 1a),
     /// which reads every document with the hash and matches none. Synchronous on purpose: `SQLLog` records one
     /// thread.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theDuplicateCheckReadsNoBlobTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         let probe = Data(repeating: 7, count: 4_096)

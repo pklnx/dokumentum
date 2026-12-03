@@ -12,7 +12,10 @@ import Testing
 struct SpotlightIndexerSQLTests {
     static let largeTables = ["ZDOCUMENTTEXT", "ZDOCUMENTFILE", "ZDOCUMENTTHUMBNAIL"]
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theMetadataReadReadsNoLargeTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         try SpotlightStore.insert(
@@ -37,7 +40,10 @@ struct SpotlightIndexerSQLTests {
 
     /// The push of two of five documents reads their text and thumbnail rows by key, never the whole tables and never
     /// the PDFs.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aPushReadsTextsAndThumbnailsByKeyOnly() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         let ids = try SpotlightStore.insert(

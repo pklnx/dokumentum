@@ -297,7 +297,9 @@ struct MatchingRunTests {
         let applies = tokens != .tied && !(tombstoneFirst && tokens == .pickFirst)
         #expect(first.skipped == 0)
         #expect(second.skipped == 0)
-        #expect(first.copiedRules == (tokens == .tied ? 1 : 0), "only tied copies are counted (review A of pklnx/dokumentum-legacy#205, N6)")
+        #expect(
+            first.copiedRules == (tokens == .tied ? 1 : 0),
+            "only tied copies are counted (review A of pklnx/dokumentum-legacy#205, N6)")
         #expect(first.changed == (applies ? 1 : 0), "\(first)")
         #expect(second.changed == 0)
         #expect(try store.matched(id).correspondent == (applies ? "Stadtwerke" : nil))

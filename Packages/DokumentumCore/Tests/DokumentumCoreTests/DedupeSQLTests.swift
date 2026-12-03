@@ -35,7 +35,10 @@ struct DedupeSQLTests {
 
     /// With `.never` the pass plans and gates and reads nothing more. *Counter-proof:* prefetching `file` in the
     /// planning read selects from `ZDOCUMENTFILE`.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func thePlanReadsNoBlobTable() async throws {
         let store = try DedupeStoreFixture()
         defer { store.remove() }
@@ -54,7 +57,10 @@ struct DedupeSQLTests {
 
     /// With `.noGate` the applier deletes the five losers in one save; nothing before its first re-check of a group
     /// reads a blob, and the delete reaches the document rows.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theApplierStatementsAreRecorded() async throws {
         let store = try DedupeStoreFixture()
         defer { store.remove() }

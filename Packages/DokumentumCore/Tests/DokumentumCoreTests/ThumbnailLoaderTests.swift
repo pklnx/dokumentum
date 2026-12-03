@@ -93,7 +93,10 @@ struct ThumbnailLoaderTests {
 /// What the loader reads: one document by key and its thumbnail by key, never the file or the text. Runs under
 /// `swift test` only (`SQLLog.isReadable`).
 struct ThumbnailLoaderSQLTests {
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func oneThumbnailIsReadByKeyAndNoOtherBlob() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }

@@ -858,7 +858,9 @@ struct ClassificationStepTests {
 
         let row = try store.classified(id)
         #expect(row.title == "Abrechnung")
-        #expect(row.correspondent == nil, "no stash: the document never had a text write on this device (pklnx/dokumentum-legacy#11)")
+        #expect(
+            row.correspondent == nil,
+            "no stash: the document never had a text write on this device (pklnx/dokumentum-legacy#11)")
         // Not the invented 1900: the date the text says, which detection fills after the classifier (pklnx/dokumentum-legacy#11, Q3).
         #expect(row.documentDate == billDate)
         #expect(try store.correspondents().isEmpty)

@@ -144,7 +144,10 @@ struct DocumentTextLoaderTests {
 
     /// What the loader reads: the one document by `instanceID` and its text row by key, never the file, the thumbnail
     /// or another document's text. Runs under `swift test` only (`SQLLog.isReadable`).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func onlyThatDocumentAndItsTextAreRead() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         try insert("Zahlbar bis 27.11.2026", into: container)

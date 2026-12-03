@@ -370,7 +370,9 @@ struct CopyBlobFallbackSQLTests {
 
     /// *Counter-proof:* reading every copy's blob fails the first expectation (two reads with a full slot on the pick).
     @Test(
-        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"),
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ),
         arguments: Reader.allCases)
     func aFullSlotOnThePickReadsNoSecondBlob(reader: Reader) async throws {
         let store = try ProcessingStore()

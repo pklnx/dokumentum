@@ -49,7 +49,9 @@ struct RepairSQLTests {
     }
 
     @Test(
-        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"),
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ),
         arguments: [false, true])
     func aRunSelectsOnlyBlobsWithoutADocument(pending: Bool) async throws {
         let store = try TemporaryStore()
@@ -81,7 +83,10 @@ struct RepairSQLTests {
     /// The re-check read of a pass covers what the pass writes, not the archive (pklnx/dokumentum-legacy#56, review A): of 30
     /// documents, one points at a tombstone. The run's only read of every document is its planning read; the
     /// pass reads the one it re-points (`ZINSTANCEID IN (?)`), and its check reads the same one again before the save.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aPassReadsOnlyTheDocumentsItWrites() async throws {
         let store = try TemporaryStore()
         defer { store.remove() }
@@ -109,7 +114,10 @@ struct RepairSQLTests {
     /// The check before a save reads the documents a merge moves, and with them their links, by identifier
     /// only: no linked file, thumbnail or text row is selected (review A of pklnx/dokumentum-legacy#56, D2). The read by identifier is
     /// required recorded, so an empty recording fails the test instead of passing it (pklnx/dokumentum-legacy#230).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theCheckReadsBlobLinksWithoutTheBlobs() async throws {
         let store = try TemporaryStore()
         defer { store.remove() }

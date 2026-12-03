@@ -273,7 +273,9 @@ struct DedupePlannerChangeTests {
             if !before.isEmpty { deleting += 1 }
             if new != before {
                 notEqual += 1
-                if first == nil { first = "\(place): the trash clause cannot fail, new \(new), pklnx/dokumentum-legacy#388 \(before)" }
+                if first == nil {
+                    first = "\(place): the trash clause cannot fail, new \(new), pklnx/dokumentum-legacy#388 \(before)"
+                }
             }
             guard Set(view.map(\.originalFileName)).count == 1 && Set(view.map(\.sourceRaw)).count == 1 else {
                 if new != earlier { otherImport += 1 }
@@ -288,11 +290,15 @@ struct DedupePlannerChangeTests {
             }
         }
         #expect(notEqual == 0, "\(notEqual) views differ, first: \(first ?? "-")")
-        #expect(deleting > 5_000, "the pklnx/dokumentum-legacy#388 rule deletes in \(deleting) views where the clause cannot fail")
+        #expect(
+            deleting > 5_000,
+            "the pklnx/dokumentum-legacy#388 rule deletes in \(deleting) views where the clause cannot fail")
         #expect(twoDates > 1_000, "\(twoDates) views of two trash dates are compared")
         #expect(oneImportDeleting > 1_000, "the #38 rule deletes in \(oneImportDeleting) views of one import")
         #expect(otherImport > 1_000, "the live rule differs from #38 in \(otherImport) views of two imports")
-        #expect(otherDates > 100, "the live rule differs from pklnx/dokumentum-legacy#388 in \(otherDates) views where the clause can fail")
+        #expect(
+            otherDates > 100,
+            "the live rule differs from pklnx/dokumentum-legacy#388 in \(otherDates) views where the clause can fail")
         for property in Self.reach.keys.sorted() {
             #expect(
                 varied[property, default: 0] > Self.reach[property]!.minimum,
