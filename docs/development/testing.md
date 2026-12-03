@@ -100,6 +100,12 @@ to its 10-minute bound. They run in the Default plan. Until 2026-11-20 this ran 
 `Packages/` or `.xcode-version`, with a bound of 20 minutes ([checks.md](./checks.md), "The pre-merge gate").
 The gate also sets `DOKUMENTUM_PLIST_JANITOR=0` and `DOKUMENTUM_TEST_TIMEOUT_SCALE=1`, and uses a fresh scratch path
 outside the worktree. Locally, run it after a change to test hooks or waits, as before.
+A log read that logd refuses (the empty `Foundation._GenericObjCError.nilError`, #43) is retried, 3 attempts in all, on
+the read's own thread: every `SQLLog` read does it, the strict window read, the in-place read and the canary. Each refusal
+is reported on standard error (`SQLLog: logd refused a log read … attempt N of 3, M reads in flight`); to see a gate run's
+refusals, `grep 'SQLLog: logd refused'` in the step's full log. After 3 refusals the recording fails as `logRefused`, it
+never skips. A read that returns without its marker (`markerNotFound`) and any other error are not retried, and a retry can
+still end in `markerNotFound` when a late attempt loses the window's head.
 To run it: `LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 swift test
 --package-path Packages/DokumentumCore --skip
 'FoundationModelsRealModelTests/(theModelClassifiesASyntheticBill|aTextOfTheCapIsCutToTheBudget)' --skip

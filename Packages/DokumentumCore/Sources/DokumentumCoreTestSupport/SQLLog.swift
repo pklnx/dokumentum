@@ -2,6 +2,7 @@ import DokumentumCore
 import Foundation
 import OSLog
 import SwiftData
+import Synchronization
 import os.activity
 
 /// The SQL statements Core Data runs, read back from this process's unified log: the automated evidence that
@@ -88,11 +89,18 @@ public enum SQLLog {
     /// a position half a second before the end reading a 15 s window) — and a position fed a clock
     /// of our own can land beyond the log's current end, which crashed the probe process at once
     /// (the log's "since boot" timeline is wall-based, not `mach_continuous_time`; the two run
-    /// 2.34 s apart here). So the read uses none. It does not retry either: what a second read
-    /// could wait for — entries not yet filed — was not found (one read contained everything written
-    /// before it, and entries written after it too), while a window's head lost to eviction, the one
-    /// loss pklnx/dokumentum-legacy#409 and pklnx/dokumentum-legacy#411 measured, cannot be waited back; a read that misses its marker fails at
-    /// once, and the strict rule stands (`statements(from:marker:thread:)`). The activity only
+    /// 2.34 s apart here). So the read uses none. It retries one thing only (#43): a read the store
+    /// refuses with the empty `nilError` (`isLogdRefusal`) is repeated, up to 3 attempts in all, on the
+    /// read's own thread, each with a fresh store (`readRetryingRefusals`); a third refusal fails the
+    /// recording as `logRefused`. A read that returns without its marker is never retried: what a
+    /// second read could wait for — entries not yet filed — was not found (one read contained
+    /// everything written before it, and entries written after it too), while a window's head lost to
+    /// eviction, the one loss pklnx/dokumentum-legacy#409 and pklnx/dokumentum-legacy#411 measured, cannot be waited back; a read that misses its
+    /// marker fails at once, and the strict rule stands (`statements(from:marker:thread:)`). A retry
+    /// can still end in `markerNotFound`: a late attempt can lose the window's head (measured for late
+    /// reads on the normal pool, `isCooperativePoolStrict`), which fails loudly as before; the report
+    /// line of the refusal makes that traceable. A refusal costs up to 3 times the read's own cost
+    /// (4 to 37 s at a full run's volume), on the read's thread. The activity only
     /// narrows the read; the recording still keeps only the statements of its own thread, in
     /// order: work it dispatches to another queue carries the activity too, and the thread check
     /// keeps that out.
@@ -104,8 +112,8 @@ public enum SQLLog {
     /// thread until the next recording there: harmless, since only a recording reads that activity, but that next
     /// recording throws `nested` once, and the thread is clean again after it.
     public struct Recording {
-        private let marker: String
-        private let thread: UInt64
+        let marker: String
+        let thread: UInt64
         private let activity: RecordingActivity
 
         /// Turns the log on and starts recording on the current thread. A recording checks that the log
@@ -154,14 +162,24 @@ public enum SQLLog {
         /// always ran (`isCooperativePoolStrict`): the pool there is as wide as the CPUs, the reads were never
         /// its bottleneck (pklnx/dokumentum-legacy#228, pklnx/dokumentum-legacy#419), and reads that all left the pool at once overloaded logd when the
         /// suite's reads piled up — measured in full runs, during the Vision and model suites' compilation.
+        /// A read the store refuses is retried, 3 attempts in all, on the thread that reads (#43).
         public func statements(isolation: isolated (any Actor)? = #isolation) async throws -> [String] {
+            try await statements(read: SQLLog.defaultReader, report: SQLLog.reportRefusal, isolation: isolation)
+        }
+
+        /// The same with the reader and the report of a refusal injected, so a test can run the whole path
+        /// (the window's end, the retry, the strict-pool `WindowRead`, the marker rule) on synthetic entries.
+        func statements(
+            read: @escaping SQLLog.EntryReader, report: @escaping @Sendable (String) -> Void,
+            isolation: isolated (any Actor)? = #isolation
+        ) async throws -> [String] {
             let ended = try endWindow()
             let entries: [SQLLog.CapturedEntry]
             if SQLLog.isCooperativePoolStrict {
-                let read = SQLLog.WindowRead(of: ended)
-                entries = try await read.entries()
+                let window = SQLLog.WindowRead(of: ended, read: read, report: report)
+                entries = try await window.entries()
             } else {
-                entries = try SQLLog.readEntries(of: ended)
+                entries = try SQLLog.readRetryingRefusals(of: ended, report: report, read: read)
             }
             return try SQLLog.statements(from: entries, marker: marker, thread: thread)
         }
@@ -192,15 +210,86 @@ public enum SQLLog {
         let thread: UInt64
     }
 
-    /// The store's read of one window: the activity's entries, of which it keeps only the subsystems a window
-    /// consumes — `com.apple.coredata` and the marker's, the same pair the pure function filters. One read, no
-    /// position and no retry (see `Recording`, "What pklnx/dokumentum-legacy#412 changed, and what it dropped"); a fresh store per
-    /// read, which pklnx/dokumentum-legacy#419's review measured to change nothing. The read blocks its thread for the enumerator's
+    /// One read of the log: what the store returns for an activity, as entries.
+    typealias EntryReader = @Sendable (os_activity_id_t) throws -> [CapturedEntry]
+
+    /// The domain of the error `OSLogStore` throws when logd answers nothing. `_GenericObjCError` has one case,
+    /// `nilError`, which Swift gives an Objective-C method that returns `nil` without setting its error; the
+    /// type cannot be named in Swift (`swiftc`: "module 'Foundation' has no member named
+    /// '_GenericObjCError'"), so the classifier matches its NSError bridge.
+    static let refusalDomain = "Foundation._GenericObjCError"
+
+    /// Whether `error` is logd's refusal: the bridged `nilError`, which is that domain, code 0 and no user info.
+    /// Probed on macOS 27.0.1 (#43): an Objective-C method returning `nil` without setting its error, called
+    /// from Swift, throws `Foundation._GenericObjCError` (`String(reflecting:)`), described as `nilError`, and
+    /// its `NSError` has domain `Foundation._GenericObjCError`, code 0 and an empty `userInfo`. Swift cannot
+    /// create the real type, so that probe is the only place the real error is covered; the tests throw an
+    /// `NSError` of the same domain and code. A Swift error enum's first case also has code 0 but bridges to
+    /// its own module's domain; a `CocoaError` has `NSCocoaErrorDomain`: both are rejected. Window reads run
+    /// only under `swift test` on macOS (`isReadable`), so there is no iOS runtime to probe.
+    static func isLogdRefusal(_ error: any Error) -> Bool {
+        let bridged = error as NSError
+        return bridged.domain == refusalDomain && bridged.code == 0 && bridged.userInfo.isEmpty
+    }
+
+    /// The reads in flight, for the report of a refusal (the evidence for later: do refusals correlate with
+    /// overlapping reads?).
+    private static let readsInFlight = Mutex(0)
+
+    /// The report of one refusal: a line on standard error, not a `Logger` entry, so the report adds nothing
+    /// to the log being read. To see a gate run's refusals: `grep 'SQLLog: logd refused' <the step's log>`.
+    static let reportRefusal: @Sendable (String) -> Void = { line in
+        FileHandle.standardError.write(Data((line + "\n").utf8))
+    }
+
+    /// The read of one window, with a refusal retried (#43): a read the store refuses with `isLogdRefusal`
+    /// is repeated at once — no sleep, each attempt costs seconds by itself and the rule is to count rounds,
+    /// not the clock (pklnx/dokumentum-legacy#419) — up to `attempts` in all, each by `read` (the default opens a fresh store). A
+    /// refusal means the log was not read, so it says nothing about the SQL. Every other error propagates at
+    /// once, and so does a result without the marker later (`statements(from:marker:thread:)`: not retried).
+    /// After `attempts` refusals it throws `RecordingError.logRefused`: it never skips and never returns an
+    /// empty window. The retry runs on the calling thread, which in a `WindowRead` is the read's own.
+    static func readRetryingRefusals(
+        of activity: os_activity_id_t, attempts: Int = 3, report: (String) -> Void = SQLLog.reportRefusal,
+        read: EntryReader
+    ) throws -> [CapturedEntry] {
+        for attempt in 1...attempts {
+            readsInFlight.withLock { $0 += 1 }
+            do {
+                let entries = try read(activity)
+                readsInFlight.withLock { $0 -= 1 }
+                return entries
+            } catch {
+                // This read is still counted: the report says how many were in flight with it.
+                let inFlight = readsInFlight.withLock { count -> Int in
+                    defer { count -= 1 }
+                    return count
+                }
+                guard isLogdRefusal(error) else { throw error }
+                report(
+                    "SQLLog: logd refused a log read (\(refusalDomain).nilError), attempt \(attempt) of "
+                        + "\(attempts), \(inFlight) reads in flight"
+                        + (attempt < attempts ? "; retrying" : "; giving up"))
+            }
+        }
+        throw RecordingError.logRefused(attempts: attempts)
+    }
+
+    /// The store's read of one window, with a refusal retried (`readRetryingRefusals`): for the in-place read
+    /// of a window on the normal pool and for the canary. The read blocks its thread for the enumerator's
     /// setup, seconds at a full run's volume (see `Recording`, "Why an activity"), so where it runs decides
     /// what it holds: under the strict pool a window reads off the pool (`WindowRead`), elsewhere in place on
     /// the caller's own thread (`isCooperativePoolStrict`), and the canary always reads in place, once per
     /// process, early (`LogCheck`).
     static func readEntries(of activity: os_activity_id_t) throws -> [CapturedEntry] {
+        try readRetryingRefusals(of: activity, read: defaultReader)
+    }
+
+    /// One attempt: the activity's entries of the process's log, kept to the subsystems a window consumes —
+    /// `com.apple.coredata` and the marker's, the same pair the pure function filters. One read, no
+    /// position (see `Recording`, "What pklnx/dokumentum-legacy#412 changed, and what it dropped"); a fresh store per attempt,
+    /// which pklnx/dokumentum-legacy#419's review measured to change nothing for a window's own read.
+    static let defaultReader: EntryReader = { activity in
         let store = try OSLogStore(scope: .currentProcessIdentifier)
         var entries: [SQLLog.CapturedEntry] = []
         for entry in try store.getEntries(
@@ -226,7 +315,8 @@ public enum SQLLog {
     /// consumes), while reads that all left the pool at once overloaded logd when the suite's windows piled up
     /// — measured in full runs on the normal pool, always while the Vision and model suites compiled their
     /// models: bursts of 37 concurrent reads, 8 to 11 answered with an empty error at a stroke
-    /// (`Foundation._GenericObjCError`, code 0, no user info), and the windows whose retried reads started
+    /// (`Foundation._GenericObjCError`, code 0, no user info; #43 retries exactly that refusal, 3 attempts
+    /// in all), and the windows whose retried reads started
     /// late lost their heads to the log's eviction, 2 to 3 `markerNotFound` a run against none before. A
     /// ceiling on the reads is no answer there either: reads waiting for a slot age their windows' heads the
     /// same way (measured: 22 `markerNotFound` in a one-thread run whose reads queued ten wide).
@@ -266,10 +356,13 @@ public enum SQLLog {
     /// process goes on and the reads of tests running in parallel overlap instead of holding the pool in
     /// turn. A `Thread` per read, not a queue or a shared executor: the reads must overlap, and a pool
     /// blocked once kept even a `DispatchQueue.global()` timer from running (pklnx/dokumentum-legacy#164). A read the store
-    /// refuses is not retried — pklnx/dokumentum-legacy#419's rule holds here too (`Recording`, "What pklnx/dokumentum-legacy#412 changed, and what it
-    /// dropped"): the one recording it belonged to fails, like a store that does not open; no refusal was
-    /// measured on this path (the refusals of pklnx/dokumentum-legacy#420's rejected designs were all measured on the normal pool
-    /// with the reads off the pool). The caller resumes on its own executor when the read ends, with the
+    /// refuses with the empty `nilError` is retried on this thread, 3 attempts in all (#43,
+    /// `readRetryingRefusals`), so the strict pool's one thread stays free during the retries; the third
+    /// refusal fails the one recording it belonged to as `logRefused`, like a store that does not open. Any
+    /// other error is not retried, and neither is a read without its marker (pklnx/dokumentum-legacy#419's rule, `Recording`, "What
+    /// pklnx/dokumentum-legacy#412 changed, and what it dropped"). The refusal was seen on this path once, in a gate run (#43, pklnx/dokumentum-legacy#455's
+    /// review could not reproduce it in 9 reruns); overlapping reads are the conjecture, which the report
+    /// line (reads in flight) is there to confirm or refute. The caller resumes on its own executor when the read ends, with the
     /// entries in hand; what runs after them needs no particular thread.
     final class WindowRead: @unchecked Sendable {
         // Guarded by `lock`; `result` is set by the read's thread, `waiter` by the caller's.
@@ -277,9 +370,12 @@ public enum SQLLog {
         private var result: Result<[CapturedEntry], any Error>?
         private var waiter: CheckedContinuation<[CapturedEntry], any Error>?
 
-        init(of activity: os_activity_id_t) {
-            let read = Thread {
-                let outcome = Result { try SQLLog.readEntries(of: activity) }
+        init(
+            of activity: os_activity_id_t, read: @escaping EntryReader = SQLLog.defaultReader,
+            report: @escaping @Sendable (String) -> Void = SQLLog.reportRefusal
+        ) {
+            let thread = Thread {
+                let outcome = Result { try SQLLog.readRetryingRefusals(of: activity, report: report, read: read) }
                 self.lock.lock()
                 if let waiter = self.waiter {
                     self.waiter = nil
@@ -290,8 +386,8 @@ public enum SQLLog {
                     self.lock.unlock()
                 }
             }
-            read.name = "SQLLog.read"
-            read.start()
+            thread.name = "SQLLog.read"
+            thread.start()
         }
 
         /// The read's result; the caller suspends until the thread ends, and the entries are kept for it if
@@ -483,7 +579,7 @@ public enum SQLLog {
         if canaryStatements.isEmpty { throw RecordingError.logOff }
     }
 
-    public enum RecordingError: Error, CustomStringConvertible {
+    public enum RecordingError: Error, Equatable, CustomStringConvertible {
         /// The recording's marker is not in the read: the window's head was evicted from the unified log
         /// (a level loses its head first), so the window is incomplete — its statements cannot show what
         /// ran before the cut (pklnx/dokumentum-legacy#409).
@@ -495,6 +591,9 @@ public enum SQLLog {
         /// Core Data's SQL log is off for this whole process: a Core Data container was created before
         /// `SQLLog.enable()`. Find the test that creates one without calling `enable()` first (pklnx/dokumentum-legacy#275).
         case logOff
+        /// logd refused the read of the log `attempts` times in a row (#43): the log was not read, so no
+        /// statement can be judged either way. Fails the one recording; not remembered by `LogCheck`.
+        case logRefused(attempts: Int)
 
         public var description: String {
             switch self {
@@ -505,6 +604,10 @@ public enum SQLLog {
             case .logOff:
                 "logOff: Core Data's SQL log is off for this process, because a Core Data container was created "
                     + "before SQLLog.enable(); the test that creates it must call SQLLog.enable() first"
+            case .logRefused(let attempts):
+                "logRefused: logd refused the read of the SQL log \(attempts) times in a row "
+                    + "(\(SQLLog.refusalDomain).nilError); the log was not read, so no statement can be judged "
+                    + "either way"
             }
         }
     }
