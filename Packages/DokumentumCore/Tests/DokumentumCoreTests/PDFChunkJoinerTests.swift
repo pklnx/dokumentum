@@ -91,8 +91,8 @@ struct PDFChunkJoinerTests {
     }
 
     /// Plan test 5 with a Type 0 font (N16), which the redraw of the test's lines does not write: a hand-written
-    /// chunk file whose Type 0 font, its descendant and the descriptor share Quartz's tag, joined after a chunk of
-    /// the real redraw with the same tag. The joined file's Type 0 font, descendant and descriptor carry one new tag.
+    /// chunk file whose Type 0 font, its descendant and the descriptor share one tag, joined after a chunk of the
+    /// real redraw. The joined file's Type 0 font, descendant and descriptor carry one new tag.
     /// *Counter-proof:* a joiner that maps `/BaseFont` of a Type 0 font apart from its descendant fails.
     @Test func aType0FontKeepsOneTagWithItsDescendant() throws {
         let (folder, chunks, rotations) = try Self.chunks(of: Self.source(pages: 2), lines: Self.lines(pages: 2))
@@ -317,8 +317,8 @@ enum HandWrittenChunk {
             ])
     }
 
-    /// One page with a Type 0 font whose descendant and descriptor carry Quartz's first tag, as the redraw of the
-    /// test's lines does not write one.
+    /// One page with a Type 0 font whose descendant and descriptor share one tag (not one the joiner hands out
+    /// next, so a font the joiner leaves out of the mapping shows), as the redraw of the test's lines writes none.
     static func type0() -> Data {
         written([
             Array("<< /Type /Catalog /Pages 2 0 R >>".utf8),
@@ -326,10 +326,10 @@ enum HandWrittenChunk {
             Array("<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>".utf8),
             Array("<< /Length 0 >>\nstream\n\nendstream".utf8),
             Array(
-                "<< /Type /Font /Subtype /Type0 /BaseFont /AAAAAB+Song-Identity-H /Encoding /Identity-H /DescendantFonts [6 0 R] >>"
+                "<< /Type /Font /Subtype /Type0 /BaseFont /QWERTY+Song-Identity-H /Encoding /Identity-H /DescendantFonts [6 0 R] >>"
                     .utf8),
-            Array("<< /Type /Font /Subtype /CIDFontType2 /BaseFont /AAAAAB+Song /FontDescriptor 7 0 R >>".utf8),
-            Array("<< /Type /FontDescriptor /FontName /AAAAAB+Song /Flags 4 /FontFile2 8 0 R >>".utf8),
+            Array("<< /Type /Font /Subtype /CIDFontType2 /BaseFont /QWERTY+Song /FontDescriptor 7 0 R >>".utf8),
+            Array("<< /Type /FontDescriptor /FontName /QWERTY+Song /Flags 4 /FontFile2 8 0 R >>".utf8),
             Array("<< /Length 4 >>\nstream\nfont\nendstream".utf8),
         ])
     }

@@ -154,7 +154,20 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
     folder peaks at the chunk files of the chunk being drawn plus `layered.pdf`, then the store copies the file into its
     own external file at the save: beyond the stored file, about twice the PDF's size at that moment. The figures of
     #44 part 1 (`ProcessingQueue.run()` on a synthetic photo PDF, lifetime peak of the physical footprint minus the
-    start, one process per figure): FIGURES_PLACEHOLDER
+    start, one process per figure; a `PDFBuilder` PDF of 2400 × 1800 photo-like pages, 1.14 MiB a page; the
+    stub recogniser; 2026-12-03, macOS 27 and the iOS 27 simulator on the Mac mini):
+
+    | | 100 pages (114 MiB) | 500 pages (570 MiB) |
+    |---|---|---|
+    | Mac, before #44 | 1,264 MiB | 6,279 MiB |
+    | Mac, with #44 | 186 MiB | 648 MiB |
+    | iOS simulator, before #44 | 1,030 MiB | 5,152 MiB |
+    | iOS simulator, with #44 | 156 MiB | 612 MiB |
+
+    So what is left is the load (the PDF's size) plus about 70 MiB on the Mac and 40 MiB on the simulator, the same
+    at 100 and 500 pages. A 500-page run took 40.8 s (39.0 s before) on the Mac and 65.6 s (73.1 s) on the simulator;
+    the same file with a broken `startxref` took 356 s (42 s before), because every open rebuilds the table. The work
+    folder peaked at 570 MiB, the layered file's size (1.001 × the source).
 - **Re-queue of step 3's documents** (pklnx/dokumentum-legacy#6, part 2, T6, N7): `ProcessingRequeue`, run by the queue at the start of each
   run until one pass completed, then never again on this device (the flag `processingRequeue.textV1` in the per-device
   defaults). Every `Document` that is `done` with `textSource == .none` (trashed ones too) goes back to `pending` **with
