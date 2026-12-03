@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Observation
 
-/// Asks this device for permission to show reminders (#12, part 3; plan §7, maintainer decision Q4), and nothing else
+/// Asks this device for permission to show reminders (pklnx/dokumentum-legacy#12, part 3; plan §7, maintainer decision Q4), and nothing else
 /// does: the only caller of `NotificationScheduling.requestAuthorization()`. It asks only from **a user action on this
 /// device**, and only while the system has not been asked (`notDetermined`):
 /// - saving a deadline here, by hand or by accepting a suggestion, while reminders are on;

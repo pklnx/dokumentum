@@ -5,8 +5,8 @@ The other topics: [index.md](./index.md).
 
 ## Look
 
-The app icon and the accent colour (step 8, #9: decisions P3 and P4, part 2b in #184; the owl icon of #232, replaced by
-the design system's symbol in #427).
+The app icon and the accent colour (step 8, #2: decisions P3 and P4, part 2b in pklnx/dokumentum-legacy#184; the owl icon of pklnx/dokumentum-legacy#232, replaced by
+the design system's symbol in pklnx/dokumentum-legacy#427).
 
 **The app icon** is `Dokumentum/AppIcon.icon`, an Icon Composer bundle of text only: `icon.json` and five SVG layers in
 `Assets/`. It shows two sheets of paper with text lines and a bookmark, indigo, the mark in
@@ -53,24 +53,24 @@ or `translucency` key: Icon Composer's defaults supply the glass and the soft sh
 |---|---|---|---|
 | **Tint**, `AccentColor` | `#484aaa` (indigo): 7.41:1 on `#ffffff`, 6.64:1 on `#f2f2f7` | `#9791f1` (periwinkle): 7.64:1 on `#000000`, 6.19:1 on `#1c1c1e`, 5.07:1 on `#2c2c2e` | tinted text and glyphs and the system controls on the iPhone (`.tint`, `Color.accentColor`) |
 | **Fill**, `AccentFill` | `#484aaa`, white on it 7.41:1 | the same | only where white sits on the colour, all `Color(.accentFill)`: the restore swipe action (`TrashViews.swift`), the cleanup sheet's corner handles, a dot with a white ring (`PhotoCleanupView.swift`), and the prominent and default buttons: the three `.borderedProminent` buttons everywhere (`StoreRefusedView.swift`, `FallbackTakeoverNotice.swift`), and on the Mac the default and confirmation buttons too (archive export and import "Done" and confirm, the notes, matching rule and cleanup sheets' Save) |
-| **Destructive fill**, `DestructiveFill` (#464) | `#d70015`, white on it 5.38:1 | the same | only a destructive swipe action, where white sits on the colour: "Move to Trash" (`TrashViews.swift`) and the saved view's "Delete" (`SavedViewRows.swift`), both `Color(.destructiveFill)`; what is white inside the fill, 5.38:1 measured on the iPhone simulator (iOS 27) in light and dark, is the icon for Move to Trash and the icon and the word for the saved view's Delete (see "What a swipe action draws" below). The system red it replaces: white on `#ff383c` 3.57:1 in light and on `#ff4245` 3.43:1 in dark (measured); published before iOS 27: `#ff3b30` / `#ff453a`, 3.55 / 3.41. The fill as a shape against the window (WCAG 1.4.11, 3:1): `#d70015` on `#ffffff` 5.38, `#f2f2f7` 4.83, `#000000` 3.90, `#1c1c1e` 3.16, `#2c2c2e` 2.59; the label identifies the action, as for the restore fill (`#484aaa` on `#2c2c2e` 1.88). The same red as `BarDestructive` in light (`PhotoCleanupView.swift`), which is text there |
+| **Destructive fill**, `DestructiveFill` (pklnx/dokumentum-legacy#464) | `#d70015`, white on it 5.38:1 | the same | only a destructive swipe action, where white sits on the colour: "Move to Trash" (`TrashViews.swift`) and the saved view's "Delete" (`SavedViewRows.swift`), both `Color(.destructiveFill)`; what is white inside the fill, 5.38:1 measured on the iPhone simulator (iOS 27) in light and dark, is the icon for Move to Trash and the icon and the word for the saved view's Delete (see "What a swipe action draws" below). The system red it replaces: white on `#ff383c` 3.57:1 in light and on `#ff4245` 3.43:1 in dark (measured); published before iOS 27: `#ff3b30` / `#ff453a`, 3.55 / 3.41. The fill as a shape against the window (WCAG 1.4.11, 3:1): `#d70015` on `#ffffff` 5.38, `#f2f2f7` 4.83, `#000000` 3.90, `#1c1c1e` 3.16, `#2c2c2e` 2.59; the label identifies the action, as for the restore fill (`#484aaa` on `#2c2c2e` 1.88). The same red as `BarDestructive` in light (`PhotoCleanupView.swift`), which is text there |
 | **Extension**, `DokumentumShare/Assets.xcassets/AccentColor` | `#484aaa`, white on it 7.41:1 | the same | the share sheet's prominent OK button, its only accent use, so it carries the fill |
 
-The accent follows the design system's palette (#427): one hue per product, so the indigo icon has indigo controls
+The accent follows the design system's palette (pklnx/dokumentum-legacy#427): one hue per product, so the indigo icon has indigo controls
 (before: tint `#6929c4` and dark `#be95ff`, fill `#8a3ffc`). `#9791f1` is the palette's interactive colour on dark; the
 icon's tile top `#7d80dc` was rejected as the dark tint (3.98:1 on `#2c2c2e`, and white on it 3.50:1).
 
 - `check-project.py` computes these ratios from the colour sets and fails `lint` below 4.5:1 (see [checks.md](./checks.md), "Checks"). The UISmoke
   audit does not see a closed swipe action; `TrashSmokeTests` measures the open one on the iPhone. The division of
   labour: the helper measures the capsule's own pixels — the list around it inside the element's frame, whose black
-  reaches 4.5:1 on any light colour (review of #192), touches the frame's edge and is dropped (#276) — and asserts
-  the measured ratio as well as the pixel count (#193); the call site keeps the pin of the fill, the app's own
+  reaches 4.5:1 on any light colour (review of pklnx/dokumentum-legacy#192), touches the frame's edge and is dropped (pklnx/dokumentum-legacy#276) — and asserts
+  the measured ratio as well as the pixel count (pklnx/dokumentum-legacy#193); the call site keeps the pin of the fill, the app's own
   colour, which the helper cannot know, and which also covers the case the helper misreads: a surround that is the
   most common pixel is taken for the background. The corner handles were the tint at first; under their white ring
   the then dark tint `#be95ff` gave 2.35:1 (the palette's `#9791f1` would give 2.75:1), which the iPhone's audit
   reported as "Contrast failed".
 - **The `.borderedProminent` buttons** (`StoreRefusedView.swift`, `FallbackTakeoverNotice.swift`) filled with the tint
-  under a white label, which in dark was 2.75:1 with `#9791f1` (2.35:1 with the old tint). Since #458 each takes
+  under a white label, which in dark was 2.75:1 with `#9791f1` (2.35:1 with the old tint). Since pklnx/dokumentum-legacy#458 each takes
   `.tint(Color(.accentFill))` after the style: white on `#484aaa`, 7.41:1 in light and dark. The share extension's
   button takes the extension's accent, which is the fill, 7.41:1, and stays as it is.
 - **The Mac's default and confirmation buttons** (`.keyboardShortcut(.defaultAction)` and `placement:
@@ -86,7 +86,7 @@ icon's tile top `#7d80dc` was rejected as the dark tint (3.98:1 on `#2c2c2e`, an
   as alerts and confirmation dialogs (an iPhone alert's buttons are grey capsules under a white or black label; a Mac
   alert's default button follows the system accent) and the compact date pickers.
 - **On the Mac the app keeps the user's system accent** (P4's fallback). The Mac's document list draws the selected row
-  in a colour the system derives from the accent, with white text. Measured on #184 with the then tint (`#6929c4`, dark `#be95ff`) as the Mac accent, not re-measured with `#9791f1`:
+  in a colour the system derives from the accent, with white text. Measured on pklnx/dokumentum-legacy#184 with the then tint (`#6929c4`, dark `#be95ff`) as the Mac accent, not re-measured with `#9791f1`:
   `#5418a9` in light (white on it 10.09:1) but `#9671d1` in dark, where white reaches only 3.76:1. So
   `DOKUMENTUM_ACCENT_Dokumentum[sdk=macosx*]` is empty, the Mac app has no `NSAccentColorName`, and the brand shows
   on the Mac in the icon and in `AccentFill`. With the system accent (Multicolor, blue) the selection measured
@@ -102,7 +102,7 @@ icon's tile top `#7d80dc` was rejected as the dark tint (3.98:1 on `#2c2c2e`, an
   does not see a custom style, a white made another way, a style passed in as a parameter,
   `.keyboardShortcut(.return, modifiers: [])` or `KeyboardShortcut.defaultAction` (the tree has neither), so those are
   measured by hand.
-- **Destructive swipe actions and red fills (#464).** The system draws a destructive swipe action as white on its
+- **Destructive swipe actions and red fills (pklnx/dokumentum-legacy#464).** The system draws a destructive swipe action as white on its
   red, 3.57:1 in light and 3.43:1 in dark (measured; table above), so a destructive swipe action is
   `.tint(Color(.destructiveFill))`, 5.38:1, and `check-project.py` fails `lint` for a `.swipeActions` block (bare,
   with arguments, or with a `content:` closure) with fewer `.tint(` than `Button(` or `Button {`, or none, for a
@@ -119,12 +119,12 @@ icon's tile top `#7d80dc` was rejected as the dark tint (3.98:1 on `#2c2c2e`, an
   alerts, dialogs and menus (red text, drawn by the system) and the red warning glyphs (`.foregroundStyle(.red)`,
   next to primary text). The Mac's "Empty Trash" alert button: drawn by the system as red text on a pale red capsule,
   not a red fill with a white label (`5-empty-trash-asks`, light only: dark needs the Mac's global appearance, which
-  no session changes; #464). On the Mac a trackpad swipe cannot be driven by XCUITest; it runs the same line as the
+  no session changes; pklnx/dokumentum-legacy#464). On the Mac a trackpad swipe cannot be driven by XCUITest; it runs the same line as the
   iPhone's and is covered by the check.
-- **What a swipe action draws on iOS 27 (#464, measured on the iPhone simulator, light and dark).** The layout depends
+- **What a swipe action draws on iOS 27 (pklnx/dokumentum-legacy#464, measured on the iPhone simulator, light and dark).** The layout depends
   on the row, not only on the label. On the document row a `Label` (title and icon) in a swipe action is drawn as the
   icon alone in the capsule, white on the fill: 5.38:1 on `#d70015` (Move to Trash) and 7.41:1 on `#484aaa` (Restore,
-  the glyph's figure, as #458 measured), one component each. The title is drawn by the system below the capsule, in
+  the glyph's figure, as pklnx/dokumentum-legacy#458 measured), one component each. The title is drawn by the system below the capsule, in
   grey on the list: `#8a8a8e` on `#ffffff`, 3.44:1 in light, and `#8d8d93` on `#000000`, 6.36:1 in dark (pixel
   samples of the fix-round-2 screenshots, both actions, German). That caption is accepted as system-drawn, like the
   system's alerts and menus (maintainer, 2026-12-02): no public API tried moves it into the fill with the icon kept

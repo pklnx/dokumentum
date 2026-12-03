@@ -1,13 +1,13 @@
 import Foundation
 
-/// A filter chip of the search field (plan of #7, P3).
+/// A filter chip of the search field (plan of pklnx/dokumentum-legacy#7, P3).
 public enum SearchToken: Sendable, Hashable, Identifiable {
     /// The tag and every tag below it.
     case tag(UUID)
     case correspondent(UUID)
     case documentType(UUID)
     case inbox
-    /// The favorites (#14, part 3; maintainer decision Q5).
+    /// The favorites (pklnx/dokumentum-legacy#14, part 3; maintainer decision Q5).
     case favorites
 
     /// Itself: a chip of the search field is identified by what it filters (`.searchable` needs `Identifiable`).
@@ -25,7 +25,7 @@ public enum SearchToken: Sendable, Hashable, Identifiable {
     }
 }
 
-/// Where the search looks (plan of #7, P2).
+/// Where the search looks (plan of pklnx/dokumentum-legacy#7, P2).
 public enum SearchScope: Sendable, Hashable {
     /// The list selected in the sidebar.
     case selection
@@ -33,7 +33,7 @@ public enum SearchScope: Sendable, Hashable {
     case all
 }
 
-/// What the search field holds, and how it turns the index's matches into the list's rows (plan of #7,
+/// What the search field holds, and how it turns the index's matches into the list's rows (plan of pklnx/dokumentum-legacy#7,
 /// Approach 4).
 public struct LibrarySearch: Sendable, Hashable {
     public var text: String
@@ -67,9 +67,9 @@ public struct LibrarySearch: Sendable, Hashable {
     ///   (`LibrarySelection.matchesIgnoringTrash`).
     /// - With a text, only `result`'s matches stay; with a text and no result yet, nothing does. A text that is an
     ///   archive serial number ("0042", "ASN 42") matches by the number too, with or without a result, and with its
-    ///   prefix by the number only (`textMatches`; #14, part 3).
+    ///   prefix by the number only (`textMatches`; pklnx/dokumentum-legacy#14, part 3).
     /// - Not active: the selection's own list.
-    /// - A saved view (#15, part 4) as the list: `view`'s documents (`SavedViewListing`), which the search then narrows
+    /// - A saved view (pklnx/dokumentum-legacy#15, part 4) as the list: `view`'s documents (`SavedViewListing`), which the search then narrows
     ///   with the scope "this list"; the scope All Documents searches All Documents as everywhere. Without `view` a
     ///   saved view lists nothing.
     public func apply(
@@ -92,7 +92,7 @@ public struct LibrarySearch: Sendable, Hashable {
         }
     }
 
-    /// The documents among `documents` that a search text matches (#14, part 3). The search field, a saved view's text
+    /// The documents among `documents` that a search text matches (pklnx/dokumentum-legacy#14, part 3). The search field, a saved view's text
     /// and Find Documents all go through it.
     /// - A text that is only an archive serial number with its prefix ("ASN 42", "asn0042"; `SerialNumber(query:)`)
     ///   matches the documents with that number and nothing else. The index alone would also match every numbered
@@ -113,7 +113,7 @@ public struct LibrarySearch: Sendable, Hashable {
     /// The tokens offered for the text typed: tags (by display path), correspondents, types, the Inbox and the
     /// Favorites, whose name has a word that starts with each term of the text; tags first, each kind by name, at most
     /// `suggestionLimit`. Tokens already chosen are not offered, nor the Inbox and the Favorites when the search looks
-    /// in the Trash (P3; #14, part 3). No text, no suggestions.
+    /// in the Trash (P3; pklnx/dokumentum-legacy#14, part 3). No text, no suggestions.
     /// - Parameters:
     ///   - inboxName: the Inbox's name as the app shows it (Kit has no strings of its own).
     ///   - favoritesName: the Favorites' name as the app shows it.
@@ -162,7 +162,7 @@ public struct LibrarySearch: Sendable, Hashable {
     }
 }
 
-// MARK: Saved views (#15, part 4)
+// MARK: Saved views (pklnx/dokumentum-legacy#15, part 4)
 
 extension SearchToken {
     /// The chip as a saved view stores it.
@@ -178,14 +178,14 @@ extension SearchToken {
 }
 
 extension LibrarySearch {
-    /// The criteria "Save View…" stores for this search in `selection` (#15, Q6), or `nil` when it cannot be saved:
+    /// The criteria "Save View…" stores for this search in `selection` (pklnx/dokumentum-legacy#15, Q6), or `nil` when it cannot be saved:
     /// - no search (no text, no chip);
     /// - the scope "this list" in the Trash or Deadlines, which no view can hold (a view never looks in the Trash);
     /// - the scope "this list" in a saved view whose criteria this build cannot use (`view` is that view; a newer,
     ///   unreadable or missing one), or in a view `view` is not;
     /// - over a cap of `SavedViewCriteria` (20 chips, 500 characters or 2,000 bytes of text).
     ///
-    /// **The list becomes a chip:** with the scope "this list", the Inbox, the Favorites (#14, part 3), a tag, a
+    /// **The list becomes a chip:** with the scope "this list", the Inbox, the Favorites (pklnx/dokumentum-legacy#14, part 3), a tag, a
     /// correspondent or a type is stored as its chip, before the search's own. Inside a saved view its criteria are combined with the search's: its chips
     /// come first, the search's are added, and the texts are joined with a space (the terms are ANDed anyway). The scope
     /// All Documents stores the search alone. A chip already there counts once. A text without a term is not stored.

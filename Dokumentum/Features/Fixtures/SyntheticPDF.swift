@@ -6,7 +6,7 @@
 
     /// Generated PDFs with real text pages, for sample documents in Debug builds and UI tests. Nothing is
     /// read from disk. Drawn with CoreGraphics and CoreText as the predecessor's `UITestSeed.renderPage`,
-    /// but written as PDF pages, so the text can be selected and searched. #31's Sync lab reuses it.
+    /// but written as PDF pages, so the text can be selected and searched. pklnx/dokumentum-legacy#31's Sync lab reuses it.
     enum SyntheticPDF {
         /// A4 in points.
         static let pageSize = CGSize(width: 595, height: 842)
@@ -41,7 +41,7 @@
             return data as Data
         }
 
-        /// A `SyntheticLetters` entry (#11) as a one-page text PDF at its millimetres on its page size: every line in
+        /// A `SyntheticLetters` entry (pklnx/dokumentum-legacy#11) as a one-page text PDF at its millimetres on its page size: every line in
         /// Helvetica at its font size, its top at the letter's `top`. The app's counterpart of the packages'
         /// `TestLetter`, which Debug app code cannot import.
         static func makeLetter(_ letter: SyntheticLetter) -> Data {

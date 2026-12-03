@@ -7,7 +7,7 @@
         import UIKit
     #endif
 
-    /// `-UITestImportSynthetic YES` (Debug builds only, plan of #4, parts 2 and 3, N4): once the first library
+    /// `-UITestImportSynthetic YES` (Debug builds only, plan of pklnx/dokumentum-legacy#4, parts 2 and 3, N4): once the first library
     /// window appears, the app writes generated files into a folder of its temporary directory and imports
     /// them through the window's `ImportController`, as the files picker would: two different PDFs
     /// (`SyntheticPDF`), a portrait photo stored with EXIF orientation 6 (`SyntheticImage`), then the first

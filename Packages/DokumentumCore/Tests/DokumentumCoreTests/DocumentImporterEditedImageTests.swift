@@ -8,8 +8,8 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Edited photos become one document (#5, step 4, plan tests 7 and 8): pages in order with their edits, and
-/// the duplicate hash of today's photo import (the coordinator's decision on #5: the original bytes of the
+/// Edited photos become one document (pklnx/dokumentum-legacy#5, step 4, plan tests 7 and 8): pages in order with their edits, and
+/// the duplicate hash of today's photo import (the coordinator's decision on pklnx/dokumentum-legacy#5: the original bytes of the
 /// images that keep a page, each image once; the edits do not enter it). Every image is rendered in the test.
 struct DocumentImporterEditedImageTests {
     static func importer(_ container: ModelContainer) throws -> DocumentImporter {
@@ -140,7 +140,7 @@ struct DocumentImporterEditedImageTests {
         #expect(documents.contains { $0.contentHash == ContentHash.sha256(photos[0]) && $0.pageCount == 1 })
     }
 
-    /// Findings 1 and 2 of the plan review on #5: a multi-page TIFF expanded to a page per frame is hashed
+    /// Findings 1 and 2 of the plan review on pklnx/dokumentum-legacy#5: a multi-page TIFF expanded to a page per frame is hashed
     /// once, so it is a duplicate of `importImages` of the same file, with edits and with a frame removed.
     @Test func aTIFFExpandedToFramesIsHashedOnce() async throws {
         let container = try TestSupport.makeContainer()
@@ -188,7 +188,7 @@ struct DocumentImporterEditedImageTests {
         #expect(try Self.documents(in: container).isEmpty)
     }
 
-    // MARK: One photo at a time (#73, item 2)
+    // MARK: One photo at a time (pklnx/dokumentum-legacy#73, item 2)
 
     /// A read that fails.
     struct Unreadable: Error {}

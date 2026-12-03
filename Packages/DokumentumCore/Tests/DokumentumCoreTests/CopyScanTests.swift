@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The scans decide by the pick among all copies (#339, part 1b-W of #281; B1 of the plan review, tests 2 and 3):
+/// The scans decide by the pick among all copies (pklnx/dokumentum-legacy#339, part 1b-W of #32; B1 of the plan review, tests 2 and 3):
 /// `ProcessingQueue.scan`, `ProcessingRequeue.scan`, `forgetCounters` and `OpenDocuments` read the pick's state, so a
 /// hidden open copy causes no work and the write meets the row the decision was made on. The pick is the copy modified
 /// last; in every fixture it also has the later `createdAt` and the larger token, so a reader that picks by the oldest

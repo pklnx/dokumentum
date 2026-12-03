@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The writers' history events (#339, part 1b-W of #281; test 17): 1b-R's search index decides from the store's
+/// The writers' history events (pklnx/dokumentum-legacy#339, part 1b-W of #32; test 17): 1b-R's search index decides from the store's
 /// persistent history, so each writer's save must list `modifiedAt` in the `Document` update it makes (the move and the
 /// restore also `deletedAt`), and a processing write must not (it lists `processingStateRaw`). Measured on the plan
 /// review for local saves and for a second container on the same file. **Not verified:** which attributes the real

@@ -9,7 +9,7 @@
         import UIKit
     #endif
 
-    /// `-UITestArchiveImport <mode>` (Debug builds only, #268, part 2): File › Import Archive… and the iPhone's "Import
+    /// `-UITestArchiveImport <mode>` (Debug builds only, pklnx/dokumentum-legacy#268, part 2): File › Import Archive… and the iPhone's "Import
     /// Archive" import an archive folder the app itself wrote into `<tmp>/DokumentumUITestImport`, without the system's
     /// folder picker, so a UI test drives the import without the picker (which shows the device's own files) and no
     /// folder is shared between the test runner and the app. Honoured only with an in-memory store (`-UITestSeed`,

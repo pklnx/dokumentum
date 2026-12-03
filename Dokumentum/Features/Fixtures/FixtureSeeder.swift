@@ -4,24 +4,24 @@
     import Foundation
     import SwiftData
 
-    /// Writes the sample library (`FixtureCatalog`) into a store (plan of #3, part 2). Debug builds only.
+    /// Writes the sample library (`FixtureCatalog`) into a store (plan of pklnx/dokumentum-legacy#3, part 2). Debug builds only.
     ///
     /// Two uses:
     /// - **`-UITestSeed`:** the in-memory store of UI tests and screenshots, which never syncs. Its records
     ///   keep the catalog's fixed `instanceID`s, so UI tests can address each one.
     /// - **"Add Sample Documents":** the debug command, into the open store, which may sync. Every record it
-    ///   writes gets a fresh `instanceID` and `createdAt`, as #2 requires ("never copied": `keeperOrder` relies
+    ///   writes gets a fresh `instanceID` and `createdAt`, as pklnx/dokumentum-legacy#2 requires ("never copied": `keeperOrder` relies
     ///   on unique `instanceID`s); the catalog's fixed `5EED…` values are only the `id`. A second run adds
     ///   nothing: documents are matched by `id`. Metadata is reused by normalized name, tags by parent plus
     ///   normalized name, so the command creates no duplicate the repair would merge later. Two devices that
-    ///   run it before their samples synced get documents with equal `id`s: #2's known, counted case.
+    ///   run it before their samples synced get documents with equal `id`s: pklnx/dokumentum-legacy#2's known, counted case.
     ///
     /// The sample view (`FixtureCatalog.savedViewCriteria`) is written once, matched by its `id` like the documents, with
     /// its chips naming the store's own records (fresh `instanceID`s for "Add Sample Documents").
     ///
     /// Each document is written with its `DocumentText` (at most `textLimit` bytes) and, unless it is the
     /// "still downloading" sample, its `DocumentFile`, and for a PDF its `DocumentThumbnail` as the importer makes it
-    /// (#6, part 4), in one save, in the catalog's processing state (a processed sample with its text as `.pdfText`). Every PDF is generated (`SyntheticPDF`);
+    /// (pklnx/dokumentum-legacy#6, part 4), in one save, in the catalog's processing state (a processed sample with its text as `.pdfText`). Every PDF is generated (`SyntheticPDF`);
     /// nothing is read from disk.
     enum FixtureSeeder {
         enum InstanceIDs {
@@ -53,7 +53,7 @@
             try write(into: context, instanceIDs: .fresh, now: now, today: today)
         }
 
-        /// - Parameter today: the day the samples' deadlines are relative to (#12, plan review B2).
+        /// - Parameter today: the day the samples' deadlines are relative to (pklnx/dokumentum-legacy#12, plan review B2).
         @discardableResult
         static func write(
             into context: ModelContext, instanceIDs: InstanceIDs, now: Date = Date(),

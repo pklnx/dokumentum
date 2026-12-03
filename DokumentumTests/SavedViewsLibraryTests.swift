@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Saved views in the library (#15, part 4), on an in-memory store with the sample documents and their sample view
+/// Saved views in the library (pklnx/dokumentum-legacy#15, part 4), on an in-memory store with the sample documents and their sample view
 /// ("Stadtwerke Tax": the electricity bill and the water bill): "Save View…" saves the search and the view lists what the
 /// search listed; a view with text waits for the index and shows its newest answer; rename, move and delete; a view whose
 /// tag is gone or that a newer build set lists nothing and says why; a selected view deleted elsewhere falls back to All

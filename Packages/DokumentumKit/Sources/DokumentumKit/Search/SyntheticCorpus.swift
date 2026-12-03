@@ -1,6 +1,6 @@
 import Foundation
 
-/// A seeded, deterministic archive for the search's tests and benchmark (plan of #7, Approach 9): values only,
+/// A seeded, deterministic archive for the search's tests and benchmark (plan of pklnx/dokumentum-legacy#7, Approach 9): values only,
 /// the benchmark (part 2) writes them into models. The same seed and count give the same corpus on every
 /// platform: only integer arithmetic, no clock, no system random source.
 ///
@@ -9,9 +9,9 @@ import Foundation
 ///   2025, 10 % in the Inbox, 1 % trashed.
 /// - Texts (P-f): 60 % one page, 30 % 2–5, 9 % 6–20, 1 % 30–100 pages of about 2,000 characters, pages joined
 ///   with a form feed; German and English words with umlauts and ß, compounds, line-end hyphenations, numbers,
-///   dates and codes. Three documents have a text at the 500,000-byte cap of #6 (T7).
+///   dates and codes. Three documents have a text at the 500,000-byte cap of pklnx/dokumentum-legacy#6 (T7).
 public struct SyntheticCorpus: Sendable {
-    /// The cap of `DocumentText.extractedText` in UTF-8 bytes (#6, T7).
+    /// The cap of `DocumentText.extractedText` in UTF-8 bytes (pklnx/dokumentum-legacy#6, T7).
     public static let textCap = 500_000
 
     public struct Document: Sendable, Hashable {

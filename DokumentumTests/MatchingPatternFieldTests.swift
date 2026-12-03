@@ -8,7 +8,7 @@ import Testing
     import AppKit
 #endif
 
-/// The rule sheet's pattern field (#10, part 2; plan review N8, re-review N5): a regular expression is stored as
+/// The rule sheet's pattern field (pklnx/dokumentum-legacy#10, part 2; plan review N8, re-review N5): a regular expression is stored as
 /// typed, so the field makes no corrections and no substitutions. The UI test types `("--` and checks the value; this
 /// test pins the settings themselves, which a simulator's `typeText` may bypass.
 @MainActor
@@ -27,7 +27,7 @@ struct MatchingPatternFieldTests {
             #expect(field.accessibilityIdentifier == AccessibilityID.matchingPattern)
         }
 
-        /// The field's font is as large as body text at every text size, scaled once, and monospaced (review of #210,
+        /// The field's font is as large as body text at every text size, scaled once, and monospaced (review of pklnx/dokumentum-legacy#210,
         /// B1). Counter-proof: scaled again with `UIFontMetrics`, as before the fix → larger than body at XXXL and
         /// AccessibilityXXXL.
         @Test(arguments: [

@@ -12,14 +12,14 @@ public enum DedupeHold: String, Sendable, CaseIterable {
     case incomplete
 }
 
-/// What pass 6 did in one run (#281, part 3b, #362; plan rev 4 on #337, 1.5). Counts and keys only; the log never names
+/// What pass 6 did in one run (#32, part 3b, pklnx/dokumentum-legacy#362; plan rev 4 on #38, 1.5). Counts and keys only; the log never names
 /// a title or an `instanceID`.
 public struct DedupeReport: Sendable, Equatable {
     /// Whether the pass ran: passes 1 to 5 applied nothing, none failed and none met another save (G-state).
     public var ran = false
     /// The mode the settle decided with (`DedupeGate.effectiveMode`): under `.never` the groups in `counts.settling` are
-    /// held by the mode, and the count never runs down; under `.importGate` they wait for the settle (#363, N4 of the
-    /// second review of #367).
+    /// held by the mode, and the count never runs down; under `.importGate` they wait for the settle (pklnx/dokumentum-legacy#363, N4 of the
+    /// second review of pklnx/dokumentum-legacy#367).
     public var mode: TrashPurgeMode = .never
     /// The deletes that were saved, in the plan's order. Each group's deletes are here all together or not at all.
     public var applied: [DedupeOperation<DedupeKey>] = []
@@ -44,13 +44,13 @@ public struct DedupeReport: Sendable, Equatable {
     public func heldCount(_ reason: DedupeHold) -> Int { held[reason]?.count ?? 0 }
 }
 
-/// Pass 6 of the repair, the dedupe (#281, part 3b, #362; plan rev 4 on #337, 1.3 and 1.4). It plans with Kit's
+/// Pass 6 of the repair, the dedupe (#32, part 3b, pklnx/dokumentum-legacy#362; plan rev 4 on #38, 1.3 and 1.4). It plans with Kit's
 /// `DedupePlanner` on every document row of the run's planning read (`RepairStore.read`), lets the settle
 /// (`DedupeSettle`, with the gate's mode) release whole groups, and deletes their losers. **A group's deletes are applied
 /// all together or not at all**: rule 4c judges them together, so applying only some could change what a reader shows.
 /// Nothing is written to a keeper or to any other surviving row.
 ///
-/// **The sightings** (`DedupeSightings`, part 3c, #363) are read before the settle and written right after it, in one
+/// **The sightings** (`DedupeSightings`, part 3c, pklnx/dokumentum-legacy#363) are read before the settle and written right after it, in one
 /// write and before any delete, so a run that ends early (a crash in the bytes step's window, a failed batch) keeps them.
 /// Without a sightings store (`nil`: a test run, an in-memory store, a `-UITest*` launch) every run is a first sighting,
 /// so `.importGate` with a settle above zero releases nothing. The app's gate comes from `DedupeLaunch`.
@@ -58,14 +58,14 @@ public struct DedupeReport: Sendable, Equatable {
 /// **What every check compares.** A row is the same when its `RowState.capture` (every field the row stores, the links
 /// by identifier) **and** its `DedupeSnapshot` (every input of the planner, `hasDanglingReference` included, which a
 /// row state cannot see: a reference that became a tombstone leaves the row unchanged) equal the planning read's. So the
-/// applier never deletes what the planner would not plan on the state it checked (second review of #380, B1).
+/// applier never deletes what the planner would not plan on the state it checked (second review of pklnx/dokumentum-legacy#380, B1).
 ///
 /// **Each batch** (at most `groupsPerSave` groups, one save), in one synchronous step with nothing awaited:
 /// 1. **The re-check (G-cas)**, in a fresh context with the blobs as faults: every row of each group is fetched again by
 ///    the group's `id`. The set of `persistentModelID`s and each row must equal the plan's read: a new row, a missing row
 ///    or any changed field holds the whole group. 4c reads the siblings and the rows shown for the keepers'
 ///    `instanceID`, so all of them are compared, not only the loser and its keeper. The records a delete writes only as
-///    an inverse (each loser's correspondent, type and tags; probe N10 (a) on #362: they are not in `changedModelsArray`
+///    an inverse (each loser's correspondent, type and tags; probe N10 (a) on pklnx/dokumentum-legacy#362: they are not in `changedModelsArray`
 ///    before the save, they show only in `didSave`) are captured here, by `persistentModelID`.
 /// 2. **The delete context**, a second fresh context: every row of the group again by `id`, **with `file`, `thumbnail`
 ///    and `text` loaded** (probe N10 and the purge's measurement: a context that holds a cascaded blob as an unloaded
@@ -87,7 +87,7 @@ public struct DedupeReport: Sendable, Equatable {
 /// the bytes step. No code writes such a save today: the processing queue writes a linked file's data only under a
 /// claim, which changes the row; a sync import that replaced the file's data alone would be the case.
 ///
-/// **The crash window of the bytes step** (first review of #380, B1). A PDF above SwiftData's external-storage
+/// **The crash window of the bytes step** (first review of pklnx/dokumentum-legacy#380, B1). A PDF above SwiftData's external-storage
 /// threshold lives in a file of its own. When another save deletes the keeper between the bytes step's fetch of its file
 /// record and the read of `pdfData`, the read raises an uncaught `NSInternalInconsistencyException` ("External data
 /// reference can't find underlying file"), which ends the process (`DedupeProbeTests`, the large-file case). The step
@@ -182,7 +182,7 @@ enum DedupePass {
             }
             try flush()
         } catch {
-            // The batches saved before it stay in the report (first review of #380, N6).
+            // The batches saved before it stay in the report (first review of pklnx/dokumentum-legacy#380, N6).
             report.failed = true
             Log.repair.error("Dedupe pass stopped: \(Log.code(of: error), privacy: .public)")
         }
@@ -316,7 +316,7 @@ enum DedupePass {
     /// data right after its record's fetch; dropped with the context. `nil` when the bytes are there; `.incomplete` when
     /// they are not; `.changed` when the keeper or its file record is gone since the delete context read them (another
     /// save deleted the keeper: the group changed, its bytes did not go missing; carried over from the second review of
-    /// #380 for 3c).
+    /// pklnx/dokumentum-legacy#380 for 3c).
     private static func keeperBytes(
         _ operations: [DedupeOperation<DedupeKey>], files: [(keeper: DedupeKey, file: PersistentIdentifier?)],
         planned: [DedupeRow], deleting: [Document], in container: ModelContainer

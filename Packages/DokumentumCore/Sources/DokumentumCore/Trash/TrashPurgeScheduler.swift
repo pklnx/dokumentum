@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 extension TrashPurgeMode {
-    /// The purge mode of a launch (#16, part 1b; plan §2, B1 and N4), from the launch's choice and the store that
+    /// The purge mode of a launch (pklnx/dokumentum-legacy#16, part 1b; plan §2, B1 and N4), from the launch's choice and the store that
     /// opened **together**; `nil` means no scheduler at all:
     ///
     /// | Launch | Mode |
@@ -35,7 +35,7 @@ extension TrashPurgeMode {
     public static let uiTestArgumentPrefix = "-UITest"
 }
 
-/// Decides when the trash purge runs (#16, part 1b; plan §2), modelled on `RepairScheduler` and `ProcessingScheduler`:
+/// Decides when the trash purge runs (pklnx/dokumentum-legacy#16, part 1b; plan §2), modelled on `RepairScheduler` and `ProcessingScheduler`:
 /// - at launch (`start()`);
 /// - after each debounced store change (`StoreChangeObserver`): a move to the trash, a restore, another device's
 ///   changes. The purge's own save is one too; the run it triggers finds nothing due and saves nothing;
@@ -80,7 +80,7 @@ public final class TrashPurgeScheduler {
     /// The purge time the wake timer waits for, if any. For tests and the Sync lab.
     public private(set) var scheduledWake: Date?
     /// The report of the last run that ended (`nil` before the first, or when it failed), as `RepairScheduler`'s. The
-    /// Sync lab shows its counts (#31, part 2; case T-D), so it never takes over `didFinishRun`.
+    /// Sync lab shows its counts (pklnx/dokumentum-legacy#31, part 2; case T-D), so it never takes over `didFinishRun`.
     public private(set) var lastReport: TrashPurgeReport?
     /// Called on the main actor after each run, with its report (`nil` if it failed). For tests.
     public var didFinishRun: (@MainActor (TrashPurgeReport?) -> Void)?

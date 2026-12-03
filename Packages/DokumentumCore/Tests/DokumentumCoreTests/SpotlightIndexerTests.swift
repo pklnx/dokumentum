@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The indexer keeps the in-memory index in step with the store (#13, part 1; plan §3, D1–D3): one test per event of
+/// The indexer keeps the in-memory index in step with the store (pklnx/dokumentum-legacy#13, part 1; plan §3, D1–D3): one test per event of
 /// the plan's table, the copies, launches, failures, the setting and an unavailable index. Every test uses
 /// `InMemorySpotlightIndex`; nothing here reaches the system's index.
 struct SpotlightIndexerTests {
@@ -190,7 +190,7 @@ struct SpotlightIndexerTests {
         #expect(Set(await harness.items().keys) == [ids[1]])
     }
 
-    /// A document that has left the Trash (#16, part 1a: trashed 40 days before the trash's fixed clock) has no item,
+    /// A document that has left the Trash (pklnx/dokumentum-legacy#16, part 1a: trashed 40 days before the trash's fixed clock) has no item,
     /// and a restore through the trash is refused, so the next pass brings none back.
     @Test func anExpiredDocumentHasNoItemAndARefusedRestoreBringsNoneBack() async throws {
         let harness = try SpotlightHarness()
@@ -217,8 +217,8 @@ struct SpotlightIndexerTests {
         #expect(Set(await harness.items().keys) == [ids[1]])
     }
 
-    /// Two documents sharing an `instanceID` (#205, #213) give one item, and the item follows the **pick** (#344, part
-    /// 1b-R of #281): the copy modified last, for the title and the other metadata and for the text. Here the **newer**
+    /// Two documents sharing an `instanceID` (pklnx/dokumentum-legacy#205, pklnx/dokumentum-legacy#213) give one item, and the item follows the **pick** (pklnx/dokumentum-legacy#344, part
+    /// 1b-R of #32): the copy modified last, for the title and the other metadata and for the text. Here the **newer**
     /// copy was modified last, so it is the pick, where the oldest-copy rule of before showed the other. When the pick
     /// and its text are deleted, the next event pushes the other copy's.
     @Test func copiesGiveOneItemFromThePickUntilItGoes() async throws {
@@ -268,8 +268,8 @@ struct SpotlightIndexerTests {
         #expect(item.textContent == (smallerInsertedFirst ? "erster Text" : "zweiter Text"))
     }
 
-    /// The pick is chosen **before** the trash filter (#222's review B, N7): when the pick is in the trash, the document is
-    /// not live, and another copy outside the trash does not show through. The text falls back per slot (#344, N14): a
+    /// The pick is chosen **before** the trash filter (pklnx/dokumentum-legacy#222's review B, N7): when the pick is in the trash, the document is
+    /// not live, and another copy outside the trash does not show through. The text falls back per slot (pklnx/dokumentum-legacy#344, N14): a
     /// pick with an empty text keeps its title and takes the other copy's text, and with no text anywhere the item's text
     /// stays empty.
     @Test func thePickIsChosenBeforeTheTrashFilterAndAnEmptyTextFallsBack() async throws {
@@ -353,7 +353,7 @@ struct SpotlightIndexerTests {
         let failed = await indexer.runPass()
         #expect(failed.outcome == .failed)
         #expect(failing.failed == 1)
-        // Committed state unchanged; only the batch's identifiers are noted in flight (#231 review A, N1).
+        // Committed state unchanged; only the batch's identifiers are noted in flight (pklnx/dokumentum-legacy#231 review A, N1).
         var committed = harness.state.state
         committed?.inFlight = nil
         #expect(committed == before)
@@ -487,7 +487,7 @@ struct SpotlightIndexerTests {
 
         let reports = await indexer.reports
         #expect(reports[1].outcome == .stopped)
-        // Only the note of its batch in flight (#231 review A, N1), no committed state.
+        // Only the note of its batch in flight (pklnx/dokumentum-legacy#231 review A, N1), no committed state.
         #expect(harness.state.saves == saves + 1, "the held pass committed nothing")
         let calls = await harness.index.calls
         #expect(!calls.contains { $0.operation == .endBatch })
@@ -498,7 +498,7 @@ struct SpotlightIndexerTests {
         #expect(harness.state.state == nil)
     }
 
-    /// The reviewer's probe `r226OffAndOnWhileHeldInIndex` (#226 review, B1): off and on again while a pass is held
+    /// The reviewer's probe `r226OffAndOnWhileHeldInIndex` (pklnx/dokumentum-legacy#226 review, B1): off and on again while a pass is held
     /// inside `index`, with its batch begun and not ended. The held pass abandons its batch, so the next passes can
     /// begin theirs (the in-memory index enforces the header's rule), and everything ends up indexed.
     @Test func offAndOnWhileAPassIsHeldInIndexIndexesEverything() async throws {
@@ -533,7 +533,7 @@ struct SpotlightIndexerTests {
         #expect(await harness.index.batchViolations == 0)
     }
 
-    /// The reviewer's probe `r226TextRowDeletedAlone` (#226 review, N1): a `DocumentText` deleted on its own nullifies
+    /// The reviewer's probe `r226TextRowDeletedAlone` (pklnx/dokumentum-legacy#226 review, N1): a `DocumentText` deleted on its own nullifies
     /// `Document.text`, which the history records as a `Document` update in `text`; the item is pushed again with no
     /// text.
     @Test func aTextRowDeletedAloneEmptiesTheItemsText() async throws {

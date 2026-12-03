@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// How Shortcuts finds documents (#13, part 3; plan §6): by `instanceID` (gone and trashed ones are not found), the
+/// How Shortcuts finds documents (pklnx/dokumentum-legacy#13, part 3; plan §6): by `instanceID` (gone and trashed ones are not found), the
 /// newest Inbox documents as suggestions, and one entity for copies sharing an `instanceID`.
 @MainActor
 struct DocumentQueryTests {
@@ -81,7 +81,7 @@ struct DocumentQueryTests {
         #expect(DocumentQuery.suggestionLimit == 10)
     }
 
-    /// Two records sharing an `instanceID` (#205, #213) give one entity, from the **pick** (#344: the copy modified last);
+    /// Two records sharing an `instanceID` (pklnx/dokumentum-legacy#205, pklnx/dokumentum-legacy#213) give one entity, from the **pick** (pklnx/dokumentum-legacy#344: the copy modified last);
     /// when the pick is in the trash, the document counts as trashed. The older copy has the earlier `createdAt` here, so
     /// the rule of before (the oldest copy) would show the other.
     @Test func copiesGiveOneEntityFromThePick() async throws {

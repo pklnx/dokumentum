@@ -22,27 +22,27 @@ enum DetailState: Equatable {
 }
 
 /// The library's state for the views: the sidebar's rows and counts, the selected list, and the open
-/// document. The views see only values from a `LibrarySource`, never model objects (plan of #3,
+/// document. The views see only values from a `LibrarySource`, never model objects (plan of pklnx/dokumentum-legacy#3,
 /// T1). Sidebar filters and counts run in memory (`LibrarySelection`, `LibraryCounts`).
 @MainActor @Observable
 final class LibraryModel {
     let source: any LibrarySource
-    /// The app's one search index (#7, part 2), shared by every window; `nil` for fixture sources in unit tests.
+    /// The app's one search index (pklnx/dokumentum-legacy#7, part 2), shared by every window; `nil` for fixture sources in unit tests.
     /// The search field queries it.
     let searcher: (any DocumentSearching)?
     /// The index's newest state: `observeSearchIndex()` follows its updates. `nil` until the first one.
     private(set) var searchIndexState: SearchIndexState?
-    /// "Try again" for a failed document (#6, P2): the app's processing scheduler, or for an in-memory store a queue
+    /// "Try again" for a failed document (pklnx/dokumentum-legacy#6, P2): the app's processing scheduler, or for an in-memory store a queue
     /// that no scheduler runs; `nil` for fixture sources in unit tests, which then show no button.
     let retrier: (any ProcessingRetrying)?
     /// The document whose "Try again" is being written, so the button is not pressed twice.
     private(set) var retrying: UUID?
 
     /// Counts the reads of the source: a row's thumbnail that has not arrived is looked for again at each one, so it
-    /// shows once it arrives by sync (#6, part 4).
+    /// shows once it arrives by sync (pklnx/dokumentum-legacy#6, part 4).
     private(set) var revision = 0
 
-    /// The search field's text, filter chips and scope (#7, part 3). It stays when the sidebar's selection changes
+    /// The search field's text, filter chips and scope (pklnx/dokumentum-legacy#7, part 3). It stays when the sidebar's selection changes
     /// (P7); on the iPhone it ends when the stack goes back to the sidebar. A new text runs a query at once, without a
     /// debounce (T10); chips and scope filter the last result again without a query.
     var search = LibrarySearch() {
@@ -73,27 +73,27 @@ final class LibraryModel {
     private(set) var tree = TagTree([])
     private(set) var counts = LibraryCounts()
 
-    /// The local day the deadlines' status and the Deadlines count are computed for (#12, part 2a): `AppDay`'s, read
+    /// The local day the deadlines' status and the Deadlines count are computed for (pklnx/dokumentum-legacy#12, part 2a): `AppDay`'s, read
     /// again at each read of the library and when the day changes (`observeDayChanges`).
     private(set) var today: DeadlineDay
     /// Where "today" comes from: `AppDay`, or a test's fixed day.
     private let readToday: @MainActor () -> DeadlineDay
-    /// The Trash's rule (#16, part 1a): a trashed document past its expiry is dropped at each read of the library.
+    /// The Trash's rule (pklnx/dokumentum-legacy#16, part 1a): a trashed document past its expiry is dropped at each read of the library.
     let retention: TrashRetention
     /// The device's time zone, in which `deletedAt` is read as a day; tests fix one.
     private let readTimeZone: @MainActor () -> TimeZone
     /// The instant, for the interval form of the rule (part 1b's Debug override); tests fix one.
     private let readNow: @MainActor () -> Date
-    /// The Deadlines count's lead time in days (maintainer decision Q7 on #12): a deadline at most this many days
-    /// ahead counts. In the app this device's reminder lead time (#12, part 3, `ReminderSettingsModel`), read at each
+    /// The Deadlines count's lead time in days (maintainer decision Q7 on pklnx/dokumentum-legacy#12): a deadline at most this many days
+    /// ahead counts. In the app this device's reminder lead time (pklnx/dokumentum-legacy#12, part 3, `ReminderSettingsModel`), read at each
     /// count; `LibraryCounts.defaultDeadlineLeadDays` (3) without one (unit tests).
     private let deadlineLeadDays: @MainActor () -> Int
     /// Called after a user's edit on this device saved a deadline's day (a new deadline, by hand or from a suggestion):
-    /// the app may then ask for permission to remind (#12, part 3, maintainer decision Q4). Never after a read of the
+    /// the app may then ask for permission to remind (pklnx/dokumentum-legacy#12, part 3, maintainer decision Q4). Never after a read of the
     /// library, so a sync never asks.
     private let deadlineSaved: @MainActor () -> Void
     /// Called when a document opened from outside the library is gone (`open(_:for:)`): the app removes its Spotlight
-    /// item (#13, Q5).
+    /// item (pklnx/dokumentum-legacy#13, Q5).
     private let documentGone: @MainActor (UUID) -> Void
     /// The documents of `selection`, in list order.
     private(set) var documents: [LibraryDocument] = []
@@ -116,7 +116,7 @@ final class LibraryModel {
         }
     }
 
-    /// Called after each change of `selection`: the window's trash ends its undo notice there (#16, part 2), whether or
+    /// Called after each change of `selection`: the window's trash ends its undo notice there (pklnx/dokumentum-legacy#16, part 2), whether or
     /// not the list view is on screen.
     @ObservationIgnored var selectionDidChange: @MainActor () -> Void = {}
 
@@ -134,7 +134,7 @@ final class LibraryModel {
 
     /// The document whose last title edit could not be saved (the save failed and was rolled back): the info
     /// panel says so under the title field until the next edit or until another document opens (maintainer
-    /// decision on #74). A title refused because the document was trashed or deleted on the other device sets
+    /// decision on pklnx/dokumentum-legacy#74). A title refused because the document was trashed or deleted on the other device sets
     /// nothing: the document leaves the list and the panel closes with it.
     private(set) var titleSaveFailure: UUID?
 
@@ -156,9 +156,9 @@ final class LibraryModel {
     ///   - retention: the Trash's rule (`TrashRetention.standard`).
     ///   - timeZone: the time zone the retention reads `deletedAt` in; the device's.
     ///   - now: the instant the retention's interval form compares with.
-    ///   - deadlineLeadDays: the Deadlines count's lead time (#12, Q7): this device's reminder lead time in the app.
-    ///   - deadlineSaved: a user's edit saved a deadline's day (#12, part 3).
-    ///   - documentGone: a document opened from outside the library is gone (#13, part 2).
+    ///   - deadlineLeadDays: the Deadlines count's lead time (pklnx/dokumentum-legacy#12, Q7): this device's reminder lead time in the app.
+    ///   - deadlineSaved: a user's edit saved a deadline's day (pklnx/dokumentum-legacy#12, part 3).
+    ///   - documentGone: a document opened from outside the library is gone (pklnx/dokumentum-legacy#13, part 2).
     init(
         source: any LibrarySource, searcher: (any DocumentSearching)? = nil,
         retrier: (any ProcessingRetrying)? = nil, loadNow: Bool = true,
@@ -191,10 +191,10 @@ final class LibraryModel {
 
     /// Reads the source again and refilters. A selected document that left the list is deselected.
     ///
-    /// **Expired documents are dropped here** (#16, part 1a): a trashed document past its expiry (`TrashRetention`)
+    /// **Expired documents are dropped here** (pklnx/dokumentum-legacy#16, part 1a): a trashed document past its expiry (`TrashRetention`)
     /// has left the Trash, so it is not in the snapshot. The lists, the counts, the Trash's search scope, Empty Trash's
     /// count and `open(_:for:)` all read the snapshot, so they follow from this one place. Its data stays in the store
-    /// until part 1b's purge (#237).
+    /// until part 1b's purge (pklnx/dokumentum-legacy#237).
     func reload() {
         isLoaded = true
         revision += 1
@@ -209,7 +209,7 @@ final class LibraryModel {
             snapshot.documents, expiry: (retention: retention, moment: moment))
         dropGoneTokens()
         if case .savedView(let id) = selection, snapshot.savedView(id) == nil {
-            // The selected view was deleted, here or on the other device (#15, Revision 1, N6): All Documents, with the
+            // The selected view was deleted, here or on the other device (pklnx/dokumentum-legacy#15, Revision 1, N6): All Documents, with the
             // search kept as on every selection change.
             selection = .all
         }
@@ -236,7 +236,7 @@ final class LibraryModel {
     }
 
     /// The notifications after which "today" is read again. On the iPhone also the significant time change, which iOS
-    /// queues for a suspended app (review N4 of #219: whether a suspended app gets `NSCalendarDayChanged` after midnight
+    /// queues for a suspended app (review N4 of pklnx/dokumentum-legacy#219: whether a suspended app gets `NSCalendarDayChanged` after midnight
     /// is not documented). The root view also reads it again when the scene becomes active.
     nonisolated static var dayChangeNotifications: [Notification.Name] {
         #if os(iOS)
@@ -247,7 +247,7 @@ final class LibraryModel {
     }
 
     /// Reads "today" again; a new day recounts. The Deadlines list does not depend on the day: it lists every open
-    /// deadline. **A listed trashed document that has reached its expiry reloads the library** (#16, part 1a, N3), so
+    /// deadline. **A listed trashed document that has reached its expiry reloads the library** (pklnx/dokumentum-legacy#16, part 1a, N3), so
     /// it leaves the Trash, and its detail if it was open.
     func dayMayHaveChanged() {
         let day = readToday()
@@ -261,7 +261,7 @@ final class LibraryModel {
         recount()
     }
 
-    // MARK: Trash retention (#16, part 1a)
+    // MARK: Trash retention (pklnx/dokumentum-legacy#16, part 1a)
 
     /// The moment the Trash's retention is read at: now, today and the time zone. `DocumentTrash.restore` reads it
     /// too (`LibraryTrash`), so a document the library hides is one the restore refuses.
@@ -273,7 +273,7 @@ final class LibraryModel {
         TrashRetention.Moment(now: readNow(), today: today, timeZone: readTimeZone())
     }
 
-    /// "N days left" of a trashed document (#16, part 2): 30 right after the move, 1 on the last day, clamped to 1–30
+    /// "N days left" of a trashed document (pklnx/dokumentum-legacy#16, part 2): 30 right after the move, 1 on the last day, clamped to 1–30
     /// (`TrashRetention.daysLeft`), on the library's `today`, so it follows the day change; `nil` outside the trash.
     func daysLeft(of document: LibraryDocument) -> Int? {
         document.deletedAt.flatMap { retention.daysLeft(deletedAt: $0, at: retentionMoment(today: today)) }
@@ -284,15 +284,15 @@ final class LibraryModel {
         document.deletedAt.map { retention.isExpired(deletedAt: $0, at: moment) } ?? false
     }
 
-    /// This device's reminder lead time changed (#12, part 3): the Deadlines count follows it (Q7).
+    /// This device's reminder lead time changed (pklnx/dokumentum-legacy#12, part 3): the Deadlines count follows it (Q7).
     func leadTimeMayHaveChanged() {
         recount()
     }
 
     /// A document opened from outside the library (`DocumentRouter`): reads the library, ends a search that could hide
     /// the document, and selects a list and the document.
-    /// - **A reminder** (#12, part 3): Deadlines; a document whose deadline is done meanwhile opens in All Documents.
-    /// - **A Spotlight result or a shortcut** (#13, plan §4): All Documents.
+    /// - **A reminder** (pklnx/dokumentum-legacy#12, part 3): Deadlines; a document whose deadline is done meanwhile opens in All Documents.
+    /// - **A Spotlight result or a shortcut** (pklnx/dokumentum-legacy#13, plan §4): All Documents.
     /// - Either way a document in the trash opens in the Trash (Q5).
     /// - **A document that is gone** (deleted meanwhile, or never on this device) opens nothing and shows no message:
     ///   the selection stays as it is, and `documentGone` is called, so its Spotlight item is removed (Q5).
@@ -362,14 +362,14 @@ final class LibraryModel {
 
     /// "Indexing texts… 12 of 40" while the index's texts are being read and a search is active (P5).
     var indexingProgress: (indexed: Int, total: Int)? {
-        // A view with text asks the index too (#15, part 4), so its list shows the line while the index builds.
+        // A view with text asks the index too (pklnx/dokumentum-legacy#15, part 4), so its list shows the line while the index builds.
         guard isSearchActive || selectedSavedView?.searchText != nil,
             case .building(let indexed, let total) = searchIndexState, total > 0
         else { return nil }
         return (indexed, total)
     }
 
-    /// The chips offered for the text typed (P3): tags, correspondents, types, the Inbox and the Favorites (#14, part 3;
+    /// The chips offered for the text typed (P3): tags, correspondents, types, the Inbox and the Favorites (pklnx/dokumentum-legacy#14, part 3;
     /// neither in the Trash).
     var searchSuggestions: [SearchToken] {
         guard let selection else { return [] }
@@ -472,7 +472,7 @@ final class LibraryModel {
     /// Whether the source takes edits (the store does; the fixtures of unit tests do not).
     var canEdit: Bool { source.editor != nil }
 
-    /// Applies one edit to the document with `instanceID` (plan of #3, part 3) and reads the library again at
+    /// Applies one edit to the document with `instanceID` (plan of pklnx/dokumentum-legacy#3, part 3) and reads the library again at
     /// once, so the info panel shows the new value without waiting for the change event. An edit that was not
     /// saved (the document was trashed or deleted meanwhile, or the save failed and was rolled back) reads it
     /// again too, so the panel shows what the store holds now. `nil`: the source takes no edits, or the save
@@ -480,7 +480,7 @@ final class LibraryModel {
     @discardableResult
     func edit(_ change: DocumentEditor.Change, of instanceID: UUID) -> DocumentEditor.Outcome? {
         // The library's Trash rule, so a number held only by a document the library hides as expired is reported as
-        // reserved (#14, part 3).
+        // reserved (pklnx/dokumentum-legacy#14, part 3).
         let moment: () -> TrashRetention.Moment = { [weak self] in self?.retentionMoment() ?? .system() }
         guard let editor = source.editor?.expiring(by: retention, at: moment) else { return nil }
         // The next edit ends the "could not be saved" line; `commitTitle` sets it again if this one fails too.
@@ -509,7 +509,7 @@ final class LibraryModel {
     /// Saves the info panel's title draft to its own document if the user changed it (`TitleDraft`). When the
     /// edit is not saved (the document was trashed or deleted meanwhile, or the save failed and was rolled back),
     /// the draft starts again from the stored title: the field never keeps a title that is not stored and that
-    /// would not be saved again (reviews of #57).
+    /// would not be saved again (reviews of pklnx/dokumentum-legacy#57).
     func commitTitle(_ draft: inout TitleDraft) {
         guard let commit = draft.commit() else { return }
         let outcome = edit(.title(commit.title), of: commit.document)
@@ -552,8 +552,8 @@ final class LibraryModel {
         return outcome
     }
 
-    /// Saves the info panel's deadline label draft to its own document if the user changed it (#12, part 2a). A label-only
-    /// edit (`.deadlineLabel`, review N1 of #219): it carries no day, so a snapshot older than the store can never send
+    /// Saves the info panel's deadline label draft to its own document if the user changed it (pklnx/dokumentum-legacy#12, part 2a). A label-only
+    /// edit (`.deadlineLabel`, review N1 of pklnx/dokumentum-legacy#219): it carries no day, so a snapshot older than the store can never send
     /// an old day back, set `deadlineSetAt` or clear `deadlineDoneAt`. A draft that was not saved (the deadline was
     /// removed, the document trashed or gone, the save failed) starts again from the stored label.
     func commitDeadlineLabel(_ draft: inout TitleDraft) {
@@ -568,7 +568,7 @@ final class LibraryModel {
         }
     }
 
-    // MARK: Favorites and archive serial numbers (#14, part 3)
+    // MARK: Favorites and archive serial numbers (pklnx/dokumentum-legacy#14, part 3)
 
     /// The star in the detail's toolbar and the info panel's "Favorite" switch: adds the document to the favorites or
     /// removes it.
@@ -623,7 +623,7 @@ final class LibraryModel {
         number.map(Self.serialNumberLabel) ?? ""
     }
 
-    /// "ASN 42" (#14, Q2: the plain number, no padding, no grouping).
+    /// "ASN 42" (pklnx/dokumentum-legacy#14, Q2: the plain number, no padding, no grouping).
     nonisolated static func serialNumberLabel(_ number: SerialNumber) -> String {
         String(localized: "ASN \(String(number.value))")
     }
@@ -632,7 +632,7 @@ final class LibraryModel {
     /// "ASN" prefix ignored (`SerialNumber(query:)`); an empty field removes the number. Anything else, or a number
     /// outside 1…999,999, shows "Enter a number from 1 to …" and saves nothing. A draft that was not saved starts
     /// again from the stored number, and the line says why; so does one whose number is the stored one written
-    /// differently (`.unchanged`, review N1 of #259): the field shows the stored label again.
+    /// differently (`.unchanged`, review N1 of pklnx/dokumentum-legacy#259): the field shows the stored label again.
     func commitSerialNumber(_ draft: inout TitleDraft) {
         guard let commit = draft.commit() else { return }
         let text = commit.title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -674,7 +674,7 @@ final class LibraryModel {
         return outcome
     }
 
-    // MARK: Deadline suggestion (#12, part 2b)
+    // MARK: Deadline suggestion (pklnx/dokumentum-legacy#12, part 2b)
 
     /// The suggestion the open document's text gives, with the document it was read for
     /// (`LibrarySource.loadDeadlineSuggestion`): also while the document has a deadline, so "Remove Deadline" can
@@ -779,7 +779,7 @@ final class LibraryModel {
             }
     }
 
-    // MARK: Saved views (#15, part 4)
+    // MARK: Saved views (pklnx/dokumentum-legacy#15, part 4)
 
     /// The index's answer for a saved view's text, with the view and the text it was asked for.
     struct SavedViewTextResult: Equatable {
@@ -838,7 +838,7 @@ final class LibraryModel {
         }
     }
 
-    /// Why the selected view lists nothing, when its criteria cannot be used (#15, V3). Not while the search looks in
+    /// Why the selected view lists nothing, when its criteria cannot be used (pklnx/dokumentum-legacy#15, V3). Not while the search looks in
     /// All Documents: that list is not the view's.
     enum SavedViewNotice: Equatable {
         /// A chip names a tag, correspondent or type that is not in the archive.
@@ -991,7 +991,7 @@ final class LibraryModel {
 
     // MARK: Matching rules
 
-    /// The rule sheet's draft while the sheet is shown (#10, part 2).
+    /// The rule sheet's draft while the sheet is shown (pklnx/dokumentum-legacy#10, part 2).
     var matchingRuleDraft: MatchingRuleDraft?
 
     /// Whether the sidebar offers "Edit Matching…": the source saves rules.
@@ -1009,7 +1009,7 @@ final class LibraryModel {
     /// Whether "Try again" can be offered: the library has a retrier.
     var canRetryProcessing: Bool { retrier != nil }
 
-    /// "Try again" for the failed document with `instanceID` (#6, P2): the queue sets it back to `pending` with this
+    /// "Try again" for the failed document with `instanceID` (pklnx/dokumentum-legacy#6, P2): the queue sets it back to `pending` with this
     /// device's claim and clears this device's failure counter (`ProcessingQueue.retry(_:)`); the library is read
     /// again at once, so the status line shows the new state without waiting for the change event. Nothing while a
     /// retry is being written.

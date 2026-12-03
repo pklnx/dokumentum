@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The backup export's content (#17, part 1; plan §1–§2 and "Tests (part 1)"). Expected values come from the model's
+/// The backup export's content (pklnx/dokumentum-legacy#17, part 1; plan §1–§2 and "Tests (part 1)"). Expected values come from the model's
 /// properties, read directly, and the files are read with `JSONSerialization` alone, never through the exporter's
 /// record mapping or the Kit reader (B4). Dates are compared with the strings the format must write for the seeded
 /// values, rounded down to the millisecond.
@@ -75,7 +75,7 @@ struct ArchiveExporterTests {
             name: "Strom", filter: #"{"text":"strom","tokens":[],"v":1}"#, sortOrder: 2_048, createdAt: created)
 
         let full = Document(title: "Stromrechnung 11/2026", createdAt: created)
-        // `init` rounds `createdAt` to a whole millisecond (#339); the sub-millisecond value is set after it, so the
+        // `init` rounds `createdAt` to a whole millisecond (pklnx/dokumentum-legacy#339); the sub-millisecond value is set after it, so the
         // test still reaches the archive's own rounding of `createdAt`.
         full.createdAt = created
         full.modifiedAt = modified
@@ -365,8 +365,8 @@ struct ArchiveExporterTests {
     // MARK: Copies
 
     /// Records sharing an `instanceID` are one record. For **documents** the pick is written (the copy modified last,
-    /// here the younger one, which is also inserted first; #339); for **tags, correspondents and types** the pick too
-    /// (the smaller token, here the younger one's; #331, test 11); for saved views and unlinked blobs the oldest copy
+    /// here the younger one, which is also inserted first; pklnx/dokumentum-legacy#339); for **tags, correspondents and types** the pick too
+    /// (the smaller token, here the younger one's; pklnx/dokumentum-legacy#331, test 11); for saved views and unlinked blobs the oldest copy
     /// (counter-proof: `oldestPerInstance` for tags, correspondents and types writes "older").
     @Test func ofCopiesSharingAnInstanceIDThePickIsWrittenAndTheOldestForTheRest() async throws {
         let container = try TestSupport.makeContainer()
@@ -425,7 +425,7 @@ struct ArchiveExporterTests {
         #expect(try String(contentsOf: ownerFolder.appending(path: "text.txt"), encoding: .utf8) == "older")
     }
 
-    /// Records that share only an `id` are distinct records until the dedupe of #281: all are written.
+    /// Records that share only an `id` are distinct records until the dedupe of #32: all are written.
     @Test func recordsSharingOnlyAnIDAreAllWritten() async throws {
         let container = try TestSupport.makeContainer()
         let context = ModelContext(container)

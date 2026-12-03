@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Which of the two store files a refusal came from: the archive's file, or the second fallback's (#54, PR B). The
+/// Which of the two store files a refusal came from: the archive's file, or the second fallback's (pklnx/dokumentum-legacy#54, PR B). The
 /// refused screen's "Try Again" checks that file again, so a refusal from the fallback file cannot loop.
 public enum StoreFile: Sendable, Equatable {
     case primary
@@ -22,7 +22,7 @@ public struct LaunchRefusal: Equatable, Sendable {
 
 /// What the app's launch works with once the store is opened (or refused): the container, and the choice and store
 /// it actually runs on. On a refused launch the choice is `ArchiveStore.refusedLaunchChoice`, never the requested
-/// one, so everything that keys on `choice.isOnDisk` stays off (#54, PR B).
+/// one, so everything that keys on `choice.isOnDisk` stays off (pklnx/dokumentum-legacy#54, PR B).
 public struct LaunchResult {
     /// The effective choice: the requested one when a store opened, `ArchiveStore.refusedLaunchChoice` when refused.
     public let choice: StoreChoice
@@ -45,7 +45,7 @@ public struct LaunchResult {
     }
 }
 
-/// What a refused launch does in the background (#54, PR B): the pure rule, so Linux tests can run it.
+/// What a refused launch does in the background (pklnx/dokumentum-legacy#54, PR B): the pure rule, so Linux tests can run it.
 public enum LaunchRefusalPolicy {
     /// Whether the process ends at once: only an `unreadable` refusal while protected data is unavailable. That is the
     /// store of a device that has not been unlocked since it started; waiting does not change `tooNew` or

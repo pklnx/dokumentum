@@ -1,6 +1,6 @@
 import Foundation
 
-/// When a taken-over document of the second fallback may leave it (#54 item 11, part 3; plan §2, B4): decided over what
+/// When a taken-over document of the second fallback may leave it (pklnx/dokumentum-legacy#54 item 11, part 3; plan §2, B4): decided over what
 /// this process observed, **in the order it observed it**, never over dates. The observations carry the dates the system
 /// reports (an export's start and end, the wall clock of a record write) so that a log reads like the event log, but no
 /// decision reads them: a clock set back or forward cannot reorder what was seen.
@@ -15,7 +15,7 @@ import Foundation
 ///   An entry this process did not write was written by an earlier launch, so every export this process observes
 ///   started after it.
 ///
-///   Both exports must be under one iCloud account (the amendment for N2 of the review of #438: the store identifier
+///   Both exports must be under one iCloud account (the amendment for N2 of the review of pklnx/dokumentum-legacy#438: the store identifier
 ///   stays when the account changes). The mark carries the account it was set under (`firstExportAccount`). With no
 ///   current account known the gate waits; a mark of another account, or a mark without an account (written before
 ///   the amendment), starts the gate over (`restart`: the marks are cleared and the entry counts as written now). An
@@ -100,7 +100,7 @@ public enum FallbackReleaseGate {
                 started.insert(identifier)
             } else if started.remove(identifier) != nil, succeeded {
                 // Any end closes its start: a later successful end of the same identifier counts for nothing (N2 of
-                // the second review of #438).
+                // the second review of pklnx/dokumentum-legacy#438).
                 return true
             }
         }

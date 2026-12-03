@@ -9,7 +9,7 @@ import Testing
 
 @testable import DokumentumCore
 
-// The two-device simulation of the dedupe (#281, part 3d, #364; `sync-repair.md`, "The two-device simulation"): two
+// The two-device simulation of the dedupe (#32, part 3d, pklnx/dokumentum-legacy#364; `sync-repair.md`, "The two-device simulation"): two
 // stores on disk, each with its own clock, sightings, import start and `hasCompletedImport`, and a simulated cloud
 // between them that carries records by record name. `DedupeTwoDeviceTests` holds the cases.
 //
@@ -28,10 +28,10 @@ import Testing
 
 // MARK: Off the cooperative pool
 
-/// Runs every case of the suite on a few threads of its own, outside the cooperative pool (#164; `testing.md`, "Tests
+/// Runs every case of the suite on a few threads of its own, outside the cooperative pool (pklnx/dokumentum-legacy#164; `testing.md`, "Tests
 /// never block a thread of the cooperative pool"). A case does seconds of synchronous store work between its
 /// suspension points. On the pool, about a hundred such cases in parallel held every pool thread long enough that other
-/// suites' safety nets and scheduler wake-ups waited past their 30 s (the pre-merge gate's macOS run of #407).
+/// suites' safety nets and scheduler wake-ups waited past their 30 s (the pre-merge gate's macOS run of pklnx/dokumentum-legacy#407).
 /// Here they share `threads` serial executors in turn, so at most that many CPUs go to the suite and the pool stays free.
 struct OffThePool: SuiteTrait, TestTrait, TestScoping {
     /// The number of threads the suite's cases share.

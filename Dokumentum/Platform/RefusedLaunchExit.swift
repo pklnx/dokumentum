@@ -3,7 +3,7 @@
     import Foundation
     import UIKit
 
-    /// Ends a refused launch at once when nobody can see it (#54, item 1, PR B; maintainer decision 4): a launch that
+    /// Ends a refused launch at once when nobody can see it (pklnx/dokumentum-legacy#54, item 1, PR B; maintainer decision 4): a launch that
     /// finds the archive `unreadable` while protected data is unavailable, which is a launch in the background before the
     /// first unlock after a restart. The process exits with status 0 (no crash report), so the next launch, after the
     /// unlock, opens the store.

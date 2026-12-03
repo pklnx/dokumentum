@@ -1,8 +1,8 @@
 import DokumentumKit
 import Foundation
 
-/// Turns the store's light values into the library's (plan of #3, part 2). Pure and read only: it never
-/// writes, and re-pointing references stays the repair's job (#30, pass 1).
+/// Turns the store's light values into the library's (plan of pklnx/dokumentum-legacy#3, part 2). Pure and read only: it never
+/// writes, and re-pointing references stays the repair's job (pklnx/dokumentum-legacy#30, pass 1).
 ///
 /// **References to tombstones.** A document can still point at a correspondent, type or tag that the repair
 /// merged away: before pass 1 has run, or while the chain's end has not arrived. The mapping follows the
@@ -12,11 +12,11 @@ import Foundation
 /// - it ends nowhere (a missing end or a loop): the row shows the tombstone's own name and matches no sidebar
 ///   entry, so the document stays under Inbox and All Documents only.
 ///
-/// **Saved views** (#15, part 4) follow the same chains: a chip of a merged tag, correspondent or type stands for the
+/// **Saved views** (pklnx/dokumentum-legacy#15, part 4) follow the same chains: a chip of a merged tag, correspondent or type stands for the
 /// live record its chain ends at; a chip whose record is unknown, of another kind, or whose chain ends nowhere makes the
 /// view `.missingReference`. Copies sharing an `instanceID` are one view, the oldest (`createdAt`, then `id`): saved views
 /// are not picked yet (their copies get their own plan), unlike documents, which the list shows by the pick (`DocumentCopies`,
-/// #344); the views come in sidebar order (`SavedViewOrder`).
+/// pklnx/dokumentum-legacy#344); the views come in sidebar order (`SavedViewOrder`).
 public enum LibraryMapping {
     /// The library for `documents` (trashed ones included), every metadata record, tombstones included, and the saved
     /// views. The sidebar lists only the live records.
@@ -141,7 +141,7 @@ public enum LibraryMapping {
     }
 }
 
-/// A saved view's stored values (#15, part 4), as `StoreLibrarySource` reads them: light, so the mapping stays pure.
+/// A saved view's stored values (pklnx/dokumentum-legacy#15, part 4), as `StoreLibrarySource` reads them: light, so the mapping stays pure.
 public struct SavedViewSummary: Sendable, Hashable {
     public var id: UUID
     public var instanceID: UUID

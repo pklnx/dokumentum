@@ -6,10 +6,10 @@
     python3 scripts/check-localization.py --self-test
 
 Two catalogs, one per target that shows text: the app's Dokumentum/Localizable.xcstrings and the
-share extension's DokumentumShare/Localizable.xcstrings (plan of #4, part 4). A third, the app's
-Dokumentum/InfoPlist.xcstrings, holds the Info.plist texts (the camera's usage text, #5, part 2). It
+share extension's DokumentumShare/Localizable.xcstrings (plan of pklnx/dokumentum-legacy#4, part 4). A third, the app's
+Dokumentum/InfoPlist.xcstrings, holds the Info.plist texts (the camera's usage text, pklnx/dokumentum-legacy#5, part 2). It
 has no `.stringsdata` (its keys come from the generated Info.plist), so only --catalog checks it. A
-fourth, the app's Dokumentum/AppShortcuts.xcstrings, holds the App Shortcuts' phrases (#13, part 3).
+fourth, the app's Dokumentum/AppShortcuts.xcstrings, holds the App Shortcuts' phrases (pklnx/dokumentum-legacy#13, part 3).
 The App Intents metadata processor writes them into the table `AppShortcuts`, which the build mode
 does not read (it reads `Localizable` only), so only --catalog checks it too.
 
@@ -201,7 +201,7 @@ def self_test_targets(fine):
         assert run(check_build, derived, targets + [info]) == 0, "the build mode skips the Info.plist catalog"
         cases += 3
 
-        # The App Shortcuts' phrases (#13, part 3): the real TARGETS check their catalog in --catalog mode only, and a
+        # The App Shortcuts' phrases (pklnx/dokumentum-legacy#13, part 3): the real TARGETS check their catalog in --catalog mode only, and a
         # phrase without a German translation fails it; their table is not Localizable, so the build mode skips them.
         shortcuts = [target for target in TARGETS if target["catalog"].name == "AppShortcuts.xcstrings"]
         assert len(shortcuts) == 1 and shortcuts[0]["build"] is None, "TARGETS checks AppShortcuts.xcstrings, --catalog only"

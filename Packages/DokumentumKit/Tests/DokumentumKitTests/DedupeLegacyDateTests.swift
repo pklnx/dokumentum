@@ -2,8 +2,8 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Oracle D (#281, part 3a, #337; plan rev 4, 2.2 and 4.1): **a legacy date read one millisecond apart**. A row written
-/// before #339 (2026-11-21) keeps a full-precision `modifiedAt`; the device that did not write it reads it back through
+/// Oracle D (#32, part 3a, #38; plan rev 4, 2.2 and 4.1): **a legacy date read one millisecond apart**. A row written
+/// before pklnx/dokumentum-legacy#339 (2026-11-21) keeps a full-precision `modifiedAt`; the device that did not write it reads it back through
 /// CloudKit, which may round it up to the next millisecond. Both devices hold the same rows and read one date
 /// differently, so the settle does not help. The maintainer's decision of 2026-11-22 is option (c): **accept it and
 /// document it**, with a reset of the CloudKit Development data before the soak (`release.md`, "M2. Soak test"), which
@@ -74,11 +74,11 @@ struct DedupeLegacyDateTests {
     /// The generators with a legacy share of 0, 10, 50 and 100 percent, over 40,000 groups each: the number of groups in
     /// which the union of two devices' plans changes what a reader may show, and the rows the union deletes, **as
     /// measured** and accepted (option (c)). With no legacy row nothing changes, as oracles A to C say. The pins were
-    /// re-measured once, when the test generator began to mix its seed (#378, `SeededGenerator.init(seed:)`): each seed
+    /// re-measured once, when the test generator began to mix its seed (pklnx/dokumentum-legacy#378, `SeededGenerator.init(seed:)`): each seed
     /// now names a start far apart on the generator's cycle instead of the same stream shifted. The plan's table
     /// (rev 4, 2.2) gave 223, 1,018 and 1,785 groups: it was measured with the old subset check **and the old, unmixed
     /// generator**; the strict check (equality, open point 1) on the mixed stream finds more of the same kind. A
-    /// planner change that moves a number fails here. 4c's trash clause of the keepers' `instanceID` (#388) moved the
+    /// planner change that moves a number fails here. 4c's trash clause of the keepers' `instanceID` (pklnx/dokumentum-legacy#388) moved the
     /// rows deleted by 0, 1, 1 and 2 (from 40,983, 40,964, 41,598 and 42,094): it defers a trashed row where a row of
     /// the keepers' `instanceID` trashed an hour earlier stays. The groups that change did not move.
     /// The exact pins also follow from how the standard library maps a 64-bit draw to a range (`Int.random`,

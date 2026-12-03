@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// What the editor checks before it saves a rule (plan of #10, §8, T8).
+/// What the editor checks before it saves a rule (plan of pklnx/dokumentum-legacy#10, §8, T8).
 struct MatchingRuleValidationTests {
     @Test func aValidRuleHasNoProblem() async {
         #expect(MatchingRuleValidation.check(mode: .regex, pattern: "Stadtwerke\\s+Musterstadt-S(ü|ue)d") == nil)
@@ -51,7 +51,7 @@ struct MatchingRuleValidationTests {
         }
     }
 
-    /// Review B of #205, N1: a back-reference can overshoot the budget by seconds, so it is refused; an escaped
+    /// Review B of pklnx/dokumentum-legacy#205, N1: a back-reference can overshoot the budget by seconds, so it is refused; an escaped
     /// backslash before a digit is no reference (counter-proof: drop the back-reference check).
     @Test func aBackReferenceIsRefused() {
         #expect(MatchingRuleValidation.check(mode: .regex, pattern: "(a+)\\1b") == .backReference)

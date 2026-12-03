@@ -1,9 +1,9 @@
 import XCTest
 
-/// The Mac's selected rows keep their text readable (#9, P4; plan of #9, part 2b). The system derives the document
+/// The Mac's selected rows keep their text readable (#2, P4; plan of #2, part 2b). The system derives the document
 /// list's selection colour from the accent and draws white text on it, so the contrast is measured from the rows' own
 /// screenshots, never the screen's. With the brand's tint as the Mac accent, white on the list's selection reached only
-/// 3.76:1 in dark (#9671d1, measured on #184), so the Mac keeps the user's system accent (P4's fallback,
+/// 3.76:1 in dark (#9671d1, measured on pklnx/dokumentum-legacy#184), so the Mac keeps the user's system accent (P4's fallback,
 /// `Config/Project.xcconfig`). The sidebar's selection is grey on macOS 27, whatever the accent. Run it in both
 /// appearances (`TEST_RUNNER_DOKUMENTUM_UI_APPEARANCE=light|dark` in the environment of `xcodebuild`).
 final class SelectionContrastSmokeTests: XCTestCase {
@@ -43,19 +43,19 @@ final class SelectionContrastSmokeTests: XCTestCase {
         }
 
         /// Attaches the column's screenshot and asserts the selected row's text contrast (white on the list's
-        /// selection reaches 3.76:1 in dark with the brand's tint as the Mac accent, measured on #184); the helper
-        /// asserts the measured ratio as well as the pixel count (#193), on the row's own pixels: the list around
-        /// the selection's rounded rectangle touches the frame's edge and is dropped (#276). No majority rule here
+        /// selection reaches 3.76:1 in dark with the brand's tint as the Mac accent, measured on pklnx/dokumentum-legacy#184); the helper
+        /// asserts the measured ratio as well as the pixel count (pklnx/dokumentum-legacy#193), on the row's own pixels: the list around
+        /// the selection's rounded rectangle touches the frame's edge and is dropped (pklnx/dokumentum-legacy#276). No majority rule here
         /// (`minimumShare: 0`): the row's other content, its secondary lines, is legitimately weaker than the title
-        /// (5 of 22 components reach in dark, plan of #276).
+        /// (5 of 22 components reach in dark, plan of pklnx/dokumentum-legacy#276).
         @MainActor
         private func measureSelection(_ identifier: String, screenshotOf column: String, ui: UITestApp) {
             let attachment = XCTAttachment(screenshot: ui.element(column).screenshot())
             attachment.name = UITestApp.attachmentName("selection-" + column)
             attachment.lifetime = .keepAlways
             add(attachment)
-            // A selection's surround is dropped at the edge (#276); its dropped share is not measured on the Mac
-            // (#287), so that check is off here as the share rule is.
+            // A selection's surround is dropped at the edge (pklnx/dokumentum-legacy#276); its dropped share is not measured on the Mac
+            // (pklnx/dokumentum-legacy#287), so that check is off here as the share rule is.
             ui.assertTextContrast(identifier, minimumShare: 0, maximumDroppedShare: 1, in: self)
         }
     #endif

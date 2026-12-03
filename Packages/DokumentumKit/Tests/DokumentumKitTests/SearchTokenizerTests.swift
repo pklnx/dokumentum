@@ -38,7 +38,7 @@ struct SearchTokenizerTests {
         #expect(SearchTokenizer.words(of: text) == expected)
     }
 
-    /// A page end is a line end too (#132, N-e): a form feed, alone or with one line break before or after it.
+    /// A page end is a line end too (pklnx/dokumentum-legacy#132, N-e): a form feed, alone or with one line break before or after it.
     @Test(arguments: [
         ("Steuer-\u{000C}bescheid", ["steuerbescheid"]),
         ("Steuer-\n\u{000C}bescheid", ["steuerbescheid"]),
@@ -56,7 +56,7 @@ struct SearchTokenizerTests {
         #expect(SearchTokenizer.words(of: text) == expected)
     }
 
-    /// A soft hyphen inside a line is a break opportunity, not a separator (review of #125, N3).
+    /// A soft hyphen inside a line is a break opportunity, not a separator (review of pklnx/dokumentum-legacy#125, N3).
     @Test(arguments: [
         ("Steuer\u{00AD}bescheid", ["steuerbescheid"]),
         ("Grund\u{00AD}\u{00AD}steuer", ["grundsteuer"]),
@@ -75,7 +75,7 @@ struct SearchTokenizerTests {
             SearchTokenizer.terms(of: "steuer\u{00AD}bescheid").map(\.forms) == [["steuerbescheid", "steurbescheid"]])
     }
 
-    /// The infix rule reads the length typed (review of #125, N2): "Mül" has 3 characters, its transcription
+    /// The infix rule reads the length typed (review of pklnx/dokumentum-legacy#125, N2): "Mül" has 3 characters, its transcription
     /// `muel` 4.
     @Test func aTermAllowsInfixByItsTypedLength() {
         let short = SearchTokenizer.terms(of: "Mül")
@@ -86,7 +86,7 @@ struct SearchTokenizerTests {
         #expect(SearchTokenizer.terms(of: "ung nung").map(\.allowsInfix) == [[false], [true]])
     }
 
-    /// An alternative also needs 4 characters of its own (#132, N-a): "muel" infix-matches as typed, but its
+    /// An alternative also needs 4 characters of its own (pklnx/dokumentum-legacy#132, N-a): "muel" infix-matches as typed, but its
     /// 3-letter form `mul` only by prefix. The first form keeps the typed-length rule alone.
     @Test func anAlternativeAllowsInfixOnlyWithFourCharactersOfItsOwn() {
         let term = SearchTokenizer.terms(of: "muel")

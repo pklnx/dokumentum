@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Vision
 
-/// Finds the corners of a page in a photo (#5, step 4); the cleanup sheet stubs it in tests.
+/// Finds the corners of a page in a photo (pklnx/dokumentum-legacy#5, step 4); the cleanup sheet stubs it in tests.
 public protocol PageCornerDetecting: Sendable {
     /// The page's corners in `image` (displayed orientation), or `nil` when no page was found that the
     /// detector accepts: the sheet then uses the full page.
@@ -29,9 +29,9 @@ public struct PageCornerDetection: Sendable, Hashable {
 
 /// Vision's page detection (T1): `VNDetectDocumentSegmentationRequest` first, and
 /// `VNDetectRectanglesRequest` when it gives nothing acceptable. On macOS the segmentation request returns the
-/// whole image with confidence 0 when there is no page (probes on #5), so the confidence threshold is needed.
+/// whole image with confidence 0 when there is no page (probes on pklnx/dokumentum-legacy#5), so the confidence threshold is needed.
 /// **The simulator uses the rectangle request only:** there the segmentation request does not work (the plan's
-/// probe got the whole image with confidence 0; #110's runs got that for a page in one run and wrong corners
+/// probe got the whole image with confidence 0; pklnx/dokumentum-legacy#110's runs got that for a page in one run and wrong corners
 /// with confidence 0.97 for an empty desk in another, which the threshold accepts).
 ///
 /// Accepted (T2): confidence at least `minimumConfidence`, a convex quad, at least `minimumArea` of the image.

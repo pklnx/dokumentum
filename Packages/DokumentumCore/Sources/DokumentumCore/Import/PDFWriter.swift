@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-/// One page's image as the PDF embeds it (#451): the JPEG bytes and what they hold. Width, height and colour space
+/// One page's image as the PDF embeds it (pklnx/dokumentum-legacy#451): the JPEG bytes and what they hold. Width, height and colour space
 /// are read back from the JPEG bytes themselves (`CGImageSourceCreateImageAtIndex`, which does not decode), never
 /// taken from the image that was encoded, so the image dictionary describes exactly what is embedded.
 struct EncodedPage {
@@ -35,7 +35,7 @@ struct EncodedPage {
     }
 }
 
-/// The app's own PDF writer (#451): writes each page straight to a file as it comes, so building a PDF of many photos
+/// The app's own PDF writer (pklnx/dokumentum-legacy#451): writes each page straight to a file as it comes, so building a PDF of many photos
 /// does not hold the pages in memory. Quartz's PDF context keeps every drawn image until it closes the PDF, whether it
 /// writes into memory or into a file (`capture.md`, "Picked photos wait on disk").
 ///

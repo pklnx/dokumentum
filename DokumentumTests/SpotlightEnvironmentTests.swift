@@ -6,7 +6,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The Spotlight state of a launch (#13, part 2; plan §5, T7, D5): the index, the suite and the state chosen together,
+/// The Spotlight state of a launch (pklnx/dokumentum-legacy#13, part 2; plan §5, T7, D5): the index, the suite and the state chosen together,
 /// in memory for the test host and every `-UITest*` launch, and the in-memory suite emptied at every such launch. Only
 /// the choice is computed for the system case: no test creates `SystemSpotlightIndex`.
 @MainActor

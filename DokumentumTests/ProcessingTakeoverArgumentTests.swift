@@ -3,7 +3,7 @@
 
     @testable import Dokumentum
 
-    /// The Debug-only `-ProcessingTakeoverSeconds` (plan of #4, part 5, M4).
+    /// The Debug-only `-ProcessingTakeoverSeconds` (plan of pklnx/dokumentum-legacy#4, part 5, M4).
     struct ProcessingTakeoverArgumentTests {
         @Test func aPositiveNumberOfSecondsIsTaken() {
             #expect(ProcessingTakeoverArgument.seconds(arguments: ["app", "-ProcessingTakeoverSeconds", "120"]) == 120)

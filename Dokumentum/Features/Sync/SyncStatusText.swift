@@ -2,8 +2,8 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The words of the sync status (plan of #31, P2): every line of the footer and every value of the detail view, from
-/// the catalog. #2's P1 texts keep their English.
+/// The words of the sync status (plan of pklnx/dokumentum-legacy#31, P2): every line of the footer and every value of the detail view, from
+/// the catalog. pklnx/dokumentum-legacy#2's P1 texts keep their English.
 enum SyncStatusText {
     /// The footer's line for a CloudKit store. `now` and `locale` make the relative time of "last synced".
     static func line(_ line: SyncStatusLine, now: Date, locale: Locale) -> LocalizedStringResource {
@@ -25,7 +25,7 @@ enum SyncStatusText {
         }
     }
 
-    /// The footer's line for a store that does not sync (#2's P1 "Sync off: <reason>", reasons PQ13 of #3).
+    /// The footer's line for a store that does not sync (pklnx/dokumentum-legacy#2's P1 "Sync off: <reason>", reasons PQ13 of pklnx/dokumentum-legacy#3).
     static func storeLine(_ reason: StoreSyncOffReason) -> LocalizedStringResource {
         "Sync off: \(storeReason(reason))"
     }

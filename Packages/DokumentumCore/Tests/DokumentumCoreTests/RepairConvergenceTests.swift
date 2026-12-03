@@ -4,7 +4,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Two devices that hold the same records repair to the same state (plan of #2, part 3). Each device is a
+/// Two devices that hold the same records repair to the same state (plan of pklnx/dokumentum-legacy#2, part 3). Each device is a
 /// store of its own, seeded with the same shared records (same `id`s, `instanceID`s and values) in a different
 /// order, plus records each device created offline, which then arrive on the other one (copied over after its
 /// own). The repair runs on each store; their canonical dumps (records by `instanceID`, every value except

@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Every window's library follows the app's one search index (plan of #7, part 2, B3): each model subscribes on
+/// Every window's library follows the app's one search index (plan of pklnx/dokumentum-legacy#7, part 2, B3): each model subscribes on
 /// its own and sees every state the index publishes.
 @MainActor
 struct LibraryModelSearchIndexTests {

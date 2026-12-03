@@ -1,11 +1,11 @@
 import Foundation
 
-/// How long a trashed document stays in the Trash (#16, part 1a; maintainer decisions Q1 and Q2).
+/// How long a trashed document stays in the Trash (pklnx/dokumentum-legacy#16, part 1a; maintainer decisions Q1 and Q2).
 ///
 /// **Expiry** is what the user sees: from the local calendar day `day(deletedAt) + 30` on, a trashed document is
 /// removed from the Trash. It is not listed or counted, it cannot be opened or restored (`DocumentTrash.restore`
 /// refuses it), and its file no longer counts as a duplicate, so adding it again imports a new document (Q8). Its data
-/// stays in the store, unseen. Part 1b's purge (#237, `TrashPurgeRules`) deletes it on day 37 at the earliest (the 7-day
+/// stays in the store, unseen. Part 1b's purge (pklnx/dokumentum-legacy#237, `TrashPurgeRules`) deletes it on day 37 at the earliest (the 7-day
 /// grace, Q2), and only on a device whose purge can run: never on a device that does not purge, and on a CloudKit store
 /// only after a later import.
 ///
@@ -14,7 +14,7 @@ import Foundation
 /// (that device's clock runs ahead) only delays: "days left" is clamped to the period.
 ///
 /// **One rule, two forms.** `period` is a number of calendar days in every Release build (`standard`, 30 days). The
-/// Debug-only override in minutes (`-TrashRetentionMinutes`, for #155's case T-D; `TrashRetention.minutes`) makes the
+/// Debug-only override in minutes (`-TrashRetentionMinutes`, for pklnx/dokumentum-legacy#155's case T-D; `TrashRetention.minutes`) makes the
 /// period an interval: `deletedAt + n`, with a grace and a gate margin of `n` each. Every reader of the expiry (the library's read, the restore cutoff, the importer's
 /// duplicate check) goes through `isExpired(deletedAt:at:)`, so the override reaches all of them.
 public struct TrashRetention: Hashable, Sendable {
@@ -54,7 +54,7 @@ public struct TrashRetention: Hashable, Sendable {
     /// Part 1b's purge reads it.
     public static let graceDays = 7
     /// On a CloudKit store, the purge waits for an import that started at least this long after the purge time
-    /// (plan of #16, N2). Part 1b's purge reads it.
+    /// (plan of pklnx/dokumentum-legacy#16, N2). Part 1b's purge reads it.
     public static let importGateMargin: TimeInterval = 3_600
     /// The most documents one save of the purge deletes. Part 1b's purge reads it.
     public static let purgeBatchSize = 50

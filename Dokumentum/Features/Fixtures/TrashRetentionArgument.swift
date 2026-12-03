@@ -2,8 +2,8 @@
     import DokumentumKit
     import Foundation
 
-    /// `-TrashRetentionMinutes <n>` (Debug builds only, #16 part 1b): the Trash's rule in minutes instead of days, for
-    /// #155's case T-D on two devices. A document then expires `n` minutes after its move (the library, the restore
+    /// `-TrashRetentionMinutes <n>` (Debug builds only, pklnx/dokumentum-legacy#16 part 1b): the Trash's rule in minutes instead of days, for
+    /// pklnx/dokumentum-legacy#155's case T-D on two devices. A document then expires `n` minutes after its move (the library, the restore
     /// cutoff and the importer all read it), the grace is `n` minutes, so the purge time is `2n` minutes after the later
     /// of the move and this device's first sighting, and on a CloudKit store the gate needs an import that started `n`
     /// minutes after that (`TrashRetention.minutes`). Release builds do not contain it.

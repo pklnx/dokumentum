@@ -1,9 +1,9 @@
 import Foundation
 
-/// The limits of what the app gives Spotlight (#13, plan §1 and §3, T12).
+/// The limits of what the app gives Spotlight (pklnx/dokumentum-legacy#13, plan §1 and §3, T12).
 public enum SpotlightLimits {
     /// `textContent` is the head of the recognised text, at most this many UTF-8 bytes (N3). The stored text is at most
-    /// 500,000 bytes (#6, T7). Part of the item format: a change bumps `SpotlightItem.formatVersion`.
+    /// 500,000 bytes (pklnx/dokumentum-legacy#6, T7). Part of the item format: a change bumps `SpotlightItem.formatVersion`.
     public static let textBytes = 200_000
     /// A batch of upserts holds at most this many items …
     public static let batchItems = 100
@@ -13,13 +13,13 @@ public enum SpotlightLimits {
     public static let deleteBatch = 500
 }
 
-/// One document as Spotlight gets it (#13, plan §1; Q1): plain values, so the engine and its tests never touch
+/// One document as Spotlight gets it (pklnx/dokumentum-legacy#13, plan §1; Q1): plain values, so the engine and its tests never touch
 /// CoreSpotlight. Part 2's `SystemSpotlightIndex` maps it to a `CSSearchableItem`.
 public struct SpotlightItem: Sendable, Hashable {
     /// The version of the mapping from a document to an item. **Bump it with every change of the mapping**, a new field
-    /// read or a new cap included: a stored state of another version triggers a full re-index. Version 2 (#14, part 2):
-    /// the notes lead `textContent`. Version 3 (#14, part 3): the archive serial number is a keyword, "ASN 42".
-    /// Version 4 (#344, part 1b-R of #281): of copies sharing an `instanceID`, an item holds the pick's metadata, and an
+    /// read or a new cap included: a stored state of another version triggers a full re-index. Version 2 (pklnx/dokumentum-legacy#14, part 2):
+    /// the notes lead `textContent`. Version 3 (pklnx/dokumentum-legacy#14, part 3): the archive serial number is a keyword, "ASN 42".
+    /// Version 4 (pklnx/dokumentum-legacy#344, part 1b-R of #32): of copies sharing an `instanceID`, an item holds the pick's metadata, and an
     /// empty text or thumbnail slot of the pick is filled from another copy, so an item kept from version 3 can hold
     /// another copy's title or an empty slot.
     public static let formatVersion = 4
@@ -39,10 +39,10 @@ public struct SpotlightItem: Sendable, Hashable {
     public var title: String
     /// What a result shows under its title: correspondent · type · document date. Never text of the document (Q1).
     public var contentDescription: String
-    /// The correspondent, the type, every tag's display path and the archive serial number ("ASN 42"; #14, Q7).
+    /// The correspondent, the type, every tag's display path and the archive serial number ("ASN 42"; pklnx/dokumentum-legacy#14, Q7).
     public var keywords: [String]
     /// The notes, then the recognised text, together at most `SpotlightLimits.textBytes`: searchable, never shown (Q1;
-    /// #14, Q7).
+    /// pklnx/dokumentum-legacy#14, Q7).
     public var textContent: String
     /// The document date.
     public var contentCreationDate: Date
@@ -74,8 +74,8 @@ public struct SpotlightItem: Sendable, Hashable {
     }
 }
 
-/// The metadata of one live document that its item and its fingerprint are made of (#13, plan §1 and §3): what the
-/// light list query gives, of the pick of the copies sharing an `instanceID` (`DocumentCopies`, #344).
+/// The metadata of one live document that its item and its fingerprint are made of (pklnx/dokumentum-legacy#13, plan §1 and §3): what the
+/// light list query gives, of the pick of the copies sharing an `instanceID` (`DocumentCopies`, pklnx/dokumentum-legacy#344).
 public struct SpotlightDocument: Sendable, Hashable {
     public var instanceID: UUID
     public var title: String
@@ -87,9 +87,9 @@ public struct SpotlightDocument: Sendable, Hashable {
     public var createdAt: Date
     public var modifiedAt: Date
     public var isInbox: Bool
-    /// The notes as stored (#14, part 2): searchable through `textContent`, never shown.
+    /// The notes as stored (pklnx/dokumentum-legacy#14, part 2): searchable through `textContent`, never shown.
     public var notes: String
-    /// The archive serial number (#14, part 3): a keyword, "ASN 42"; `nil` for none.
+    /// The archive serial number (pklnx/dokumentum-legacy#14, part 3): a keyword, "ASN 42"; `nil` for none.
     public var serialNumber: SerialNumber?
 
     public init(

@@ -1,15 +1,15 @@
 import Foundation
 
 /// One word of a query: the document must have a word that starts with one of `forms`, or, for a form whose
-/// `allowsInfix` is set, contains it (plan of #7, Approach 4).
+/// `allowsInfix` is set, contains it (plan of pklnx/dokumentum-legacy#7, Approach 4).
 public struct SearchTerm: Sendable, Hashable {
     /// The normalised word first, then its alternatives: the *a/o/u* form of *ae/oe/ue*, and the transcription of
     /// a word typed with ä, ö or ü.
     public let forms: [String]
     /// Whether each form (same order as `forms`) also matches inside a word. Every form needs the word as typed
     /// to have `SearchIndex.infixMinimumLength` or more characters, so "Mül" (3) does not infix-match through its
-    /// 4-letter transcription `muel` (review of #125, N2). An alternative also needs that many characters of its
-    /// own, so "muel" (4) does not infix-match "Formular" through its 3-letter form `mul` (#132, N-a). The first
+    /// 4-letter transcription `muel` (review of pklnx/dokumentum-legacy#125, N2). An alternative also needs that many characters of its
+    /// own, so "muel" (4) does not infix-match "Formular" through its 3-letter form `mul` (pklnx/dokumentum-legacy#132, N-a). The first
     /// form keeps the typed-length rule alone.
     public let allowsInfix: [Bool]
 
@@ -24,15 +24,15 @@ public struct SearchTerm: Sendable, Hashable {
     }
 }
 
-/// Splits texts and queries into normalised words (plan of #7, Approach 5).
+/// Splits texts and queries into normalised words (plan of pklnx/dokumentum-legacy#7, Approach 5).
 ///
 /// A word is a maximal run of letters, digits and combining marks; everything else separates it (space,
 /// punctuation, hyphen, U+2011, slash, apostrophe, the form feed between pages). Numbers split at their
 /// punctuation: "12.03.2024" is `12`, `03`, `2024`. A hyphen at the end of a line followed by a lowercase letter
 /// joins the two parts ("Steuer-\nbescheid" is `steuerbescheid`); before anything else it separates ("Kfz-\nSteuer"
 /// stays two words). The line end is one line break, one form feed (a page end), or one of each in either order
-/// (#132, N-e); two line breaks or two form feeds separate. A soft hyphen (U+00AD) inside a word is removed
-/// ("Steuer\u{AD}bescheid" is `steuerbescheid`; review of #125, N3); at a line end it joins like a hyphen.
+/// (pklnx/dokumentum-legacy#132, N-e); two line breaks or two form feeds separate. A soft hyphen (U+00AD) inside a word is removed
+/// ("Steuer\u{AD}bescheid" is `steuerbescheid`; review of pklnx/dokumentum-legacy#125, N3); at a line end it joins like a hyphen.
 ///
 /// Plain ASCII words are only lowercased (the fast path); other words are normalised once per distinct raw form
 /// through `SearchNormalizer.Cache`.
@@ -62,7 +62,7 @@ public enum SearchTokenizer {
         }
     }
 
-    /// The terms of a query, each once, in the order typed. Every term must match (plan of #7, P1).
+    /// The terms of a query, each once, in the order typed. Every term must match (plan of pklnx/dokumentum-legacy#7, P1).
     public static func terms(of query: String) -> [SearchTerm] {
         var cache = SearchNormalizer.Cache()
         var result: [SearchTerm] = []

@@ -58,7 +58,7 @@ public struct ArchiveImportReport: Sendable, Equatable {
     /// Present and in the Trash here, while the archive's document is not trashed: skipped. With
     /// `ArchiveImportPlan.Unit.anotherCopyInTrash`: every entry of its `id` is in the Trash here.
     public var presentInTrash: [ArchiveImportItem] = []
-    /// Of `present` and `presentInTrash`, the documents skipped by their `id` (#381). Logged only.
+    /// Of `present` and `presentInTrash`, the documents skipped by their `id` (pklnx/dokumentum-legacy#381). Logged only.
     public var anotherCopies = 0
     /// Damaged documents: not inserted.
     public var damaged: [ArchiveImportDamage] = []
@@ -104,7 +104,7 @@ public struct ArchiveImportReport: Sendable, Equatable {
     }
 }
 
-/// Whether the backup import may run (#268, P8; the app applies it, part 2): on a CloudKit store only after a CloudKit
+/// Whether the backup import may run (pklnx/dokumentum-legacy#268, P8; the app applies it, part 2): on a CloudKit store only after a CloudKit
 /// import of this store succeeded in this app session (`RepairScheduler.hasCompletedImport`), because records that
 /// are still on their way down would be inserted a second time under their `instanceID`. No "import anyway".
 ///
@@ -115,7 +115,7 @@ public struct ArchiveImportReport: Sendable, Equatable {
 /// | choice `.cloudKit`, opened `local` or `local fallback` (the synced file without the mirroring: no event comes) | blocked for the launch |
 ///
 /// **Residual:** one successful import event does not prove that a new device's first download is complete, and two
-/// devices can import the same folder before they sync; copies sharing an `instanceID` can still arise (#281).
+/// devices can import the same folder before they sync; copies sharing an `instanceID` can still arise (#32).
 public enum ArchiveImportGate: String, Sendable, Equatable {
     case open
     case blocked
@@ -134,7 +134,7 @@ public enum ArchiveImportGate: String, Sendable, Equatable {
     }
 }
 
-/// The backup import (#268, part 1): inserts the records of an archive folder (`ArchiveFormat`,
+/// The backup import (pklnx/dokumentum-legacy#268, part 1): inserts the records of an archive folder (`ArchiveFormat`,
 /// `docs/development/archive-format.md`) that the store does not have. The decisions are DokumentumKit's
 /// `ArchiveImportPlan`; this type reads the store, asks there, and writes.
 ///
@@ -146,7 +146,7 @@ public enum ArchiveImportGate: String, Sendable, Equatable {
 ///   of each document that would be inserted against `pdfByteCount` and `pdfSHA256`, and what an import would do in
 ///   the store as it is (the summary the user confirms). `run(_:progress:)` writes, and decides everything again in the same synchronous step as each save,
 ///   because sync can change the store after the summary; the hashes are checked again on the bytes it inserts.
-/// - **Presence of a document** is by its `instanceID`, then by its `id` (#381): a copy of an `id` the store holds is
+/// - **Presence of a document** is by its `instanceID`, then by its `id` (pklnx/dokumentum-legacy#381): a copy of an `id` the store holds is
 ///   skipped and listed with the present ones (`ArchiveImportPlan.unit`).
 /// - **Not atomic, resumable by repetition.** The saves, in order: every tag to insert with its parent, in one save;
 ///   every correspondent, one save; every document type, one save; then **one save per group of one `id`** (each
@@ -155,8 +155,8 @@ public enum ArchiveImportGate: String, Sendable, Equatable {
 ///   (one PDF for a group of one); the saved views, one save. A kill leaves whole groups only, and importing the folder
 ///   again skips or matches them. Nothing is rolled back. A group is decided, read, decided again, built and saved
 ///   (`decide`). **Residual:** a row of its `id` that another save commits after the second decision and before the
-///   save gives two rows of one `id`, as before #381; a local store's dedupe reduces them since #384, a CloudKit store
-///   waits for 3e (#281).
+///   save gives two rows of one `id`, as before pklnx/dokumentum-legacy#381; a local store's dedupe reduces them since pklnx/dokumentum-legacy#384, a CloudKit store
+///   waits for 3e (#32).
 /// - **A used record stays unchanged, also under a concurrent edit.** Linking a new document to a tag, correspondent
 ///   or document type that is already in the store makes the save write that record's row too (for the inverse
 ///   relationship; `ArchiveImportLinkMeasurement`), and a context that saves over a row changed since it read it
@@ -536,7 +536,7 @@ public struct ArchiveImporter: Sendable {
         case inserted(withoutPDF: Bool, waitsWithoutText: Bool, dropped: Int)
     }
 
-    /// The archive's documents of one `id`, decided in `context` (#381; the check and the run alike):
+    /// The archive's documents of one `id`, decided in `context` (pklnx/dokumentum-legacy#381; the check and the run alike):
     /// 1. **Decide** every member against the store. The members do not see each other, so with no row of the `id` in
     ///    the store each is inserted, unless it is a duplicate, damaged or in conflict.
     /// 2. **Read** the files of each member that is `.insert` (coordinated reads, which can download from iCloud), and
@@ -858,7 +858,7 @@ public struct ArchiveImporter: Sendable {
 
     /// The unit of one archive document in the store as `context` reads it. The documents are read by the archive's
     /// `instanceID` or its `id` in one fetch, no blobs: by `instanceID` first, so a store row with the archive's
-    /// `instanceID` under another `id` is present (a hand-edited archive can hold one), then by `id` (#381). A file or
+    /// `instanceID` under another `id` is present (a hand-edited archive can hold one), then by `id` (pklnx/dokumentum-legacy#381). A file or
     /// text record is only counted, never fetched: a fetch would load the PDF or the text. `claimed` adds the file and
     /// text records of the earlier members of the document's group.
     static func unit(
@@ -869,7 +869,7 @@ public struct ArchiveImporter: Sendable {
         let (instanceID, id) = (record.instanceID, record.id)
         let rows = try context.fetch(
             FetchDescriptor<Document>(predicate: #Predicate { $0.instanceID == instanceID || $0.id == id }))
-        // The pick reports the trash state (#339): the copy the list shows.
+        // The pick reports the trash state (pklnx/dokumentum-legacy#339): the copy the list shows.
         let others = DocumentCopies.picks(rows.filter { $0.instanceID != instanceID })
         if let document = DocumentCopies.pick(rows.filter { $0.instanceID == instanceID }) {
             store.documents[instanceID] = document.deletedAt != nil
@@ -893,7 +893,7 @@ public struct ArchiveImporter: Sendable {
     }
 
     /// Every record of `kind` in the store as the plan reads it, the pick of an `instanceID` only (`MetadataCopies`,
-    /// #331, as the repair reads copies, `RowRecords`), and for tags the records by `instanceID`.
+    /// pklnx/dokumentum-legacy#331, as the repair reads copies, `RowRecords`), and for tags the records by `instanceID`.
     static func snapshots(
         _ kind: MetadataKind, in context: ModelContext
     ) throws -> (snapshots: [MetadataSnapshot], tags: [UUID: Tag]) {
@@ -929,7 +929,7 @@ public struct ArchiveImporter: Sendable {
         }
     }
 
-    /// The pick among the records of `type` with this `instanceID` (`MetadataCopies.pick`, #331), as the repair
+    /// The pick among the records of `type` with this `instanceID` (`MetadataCopies.pick`, pklnx/dokumentum-legacy#331), as the repair
     /// reads copies: the row-state guard captures the same row that the link writes, and the check reads it.
     private static func first(_: Tag.Type, _ instanceID: UUID, in context: ModelContext) throws -> Tag? {
         MetadataCopies.pick(

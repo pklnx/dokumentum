@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-// Shared helpers of the reminder tests (#12, part 3): fixed instants in named time zones, deadlines, and one device
+// Shared helpers of the reminder tests (pklnx/dokumentum-legacy#12, part 3): fixed instants in named time zones, deadlines, and one device
 // (its in-memory center, its scheduled set and its reconciler) whose clock, zone, settings and deadlines the test sets.
 // Nothing reads the real clock.
 

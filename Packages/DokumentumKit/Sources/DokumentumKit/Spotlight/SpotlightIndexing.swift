@@ -1,6 +1,6 @@
 import Foundation
 
-/// A Spotlight index as the engine uses it (#13, plan §5), in plain values: `InMemorySpotlightIndex` for every test,
+/// A Spotlight index as the engine uses it (pklnx/dokumentum-legacy#13, plan §5), in plain values: `InMemorySpotlightIndex` for every test,
 /// every `-UITest*` launch and every in-memory store, and otherwise part 2's `SystemSpotlightIndex`, the only file that
 /// will import CoreSpotlight (`SpotlightIndexChoice`).
 ///
@@ -27,7 +27,7 @@ public protocol SpotlightIndexing: Sendable {
     func endBatch(expected: Data?, new: Data) async throws
     /// Ends the open batch without storing its client state. The batch is closed afterwards whatever happens, so it does
     /// not throw. Whether its items and deletes are dropped is not promised: the system index may have journaled them
-    /// already (#231 review A, N1), so the engine notes every batch's identifiers as in flight and asks for them again.
+    /// already (pklnx/dokumentum-legacy#231 review A, N1), so the engine notes every batch's identifiers as in flight and asks for them again.
     /// `SystemSpotlightIndex` ends it with an `endIndexBatch` whose expected client state cannot match.
     func abandonBatch() async
 }

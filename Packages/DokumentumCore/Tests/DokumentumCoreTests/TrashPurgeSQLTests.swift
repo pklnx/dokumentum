@@ -5,7 +5,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The purge's plan reads no blob (#16, part 1b; plan Tests, not-verified item 4): the read of the trashed documents
+/// The purge's plan reads no blob (pklnx/dokumentum-legacy#16, part 1b; plan Tests, not-verified item 4): the read of the trashed documents
 /// and the sightings never name `ZDOCUMENTFILE`, `ZDOCUMENTTHUMBNAIL` or `ZDOCUMENTTEXT`; the links are read from the
 /// document row by identifier. The delete's own statements (the cascade must reach the blob rows) are recorded for
 /// the PR body when `DOKUMENTUM_TRASH_PURGE_SQL` names a file.
@@ -42,7 +42,10 @@ struct TrashPurgeSQLTests {
 
     /// The plan alone (nothing due: `.never`): the trashed documents' read and the sightings. Counter-proof:
     /// prefetch `file`, and a statement names `ZDOCUMENTFILE`.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func thePlanReadsNoBlobTable() async throws {
         let store = try PurgeStore()
         defer { store.remove() }
@@ -63,7 +66,10 @@ struct TrashPurgeSQLTests {
 
     /// The whole run with five due documents: the re-check reads each document by its key, and the delete reaches
     /// the blob rows through the cascade. The statements go to the PR body.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theDeleteStatementsAreRecorded() async throws {
         let store = try PurgeStore()
         defer { store.remove() }

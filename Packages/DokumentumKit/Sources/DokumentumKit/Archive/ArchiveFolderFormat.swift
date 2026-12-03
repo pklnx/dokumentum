@@ -1,6 +1,6 @@
 import Foundation
 
-/// The archive folder format 1.0 (#17, part 1; the normative text is `docs/development/archive-format.md`): a folder a
+/// The archive folder format 1.0 (pklnx/dokumentum-legacy#17, part 1; the normative text is `docs/development/archive-format.md`): a folder a
 /// person can read without the app.
 ///
 /// ```
@@ -38,7 +38,7 @@ public enum ArchiveFormat {
     public static let partialSuffix = ".partial"
 
     /// The name of the top-level folder: `Dokumentum Archive yyyy-MM-dd HHmm` in `timeZone`. Not localized, as the
-    /// README (#17, part 2's strings, #270).
+    /// README (pklnx/dokumentum-legacy#17, part 2's strings, pklnx/dokumentum-legacy#270).
     public static func folderName(exportedAt date: Date, timeZone: TimeZone) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -127,7 +127,7 @@ public enum ArchiveFormat {
     public static let documentKeysBeyondSchema: Set<String> = ["pdfSHA256", "pdfByteCount"]
 
     /// The title of a folder whose document has neither a title nor an original file name. Not localized, as the
-    /// README (#17, part 2's strings, #270).
+    /// README (pklnx/dokumentum-legacy#17, part 2's strings, pklnx/dokumentum-legacy#270).
     public static let untitledFolderTitle = "Untitled"
 
     static func pad(_ value: Int, _ width: Int) -> String {
@@ -158,7 +158,7 @@ public enum ArchiveDate {
 
     /// `date` in whole milliseconds since 1970, rounded down; a date beyond the range of `Int64` clamps. The reverse,
     /// `date(from:)`, builds its `Date` through `CopyDates.date(milliseconds:)`, the function that gives every
-    /// document its whole-millisecond dates (#339).
+    /// document its whole-millisecond dates (pklnx/dokumentum-legacy#339).
     public static func milliseconds(_ date: Date) -> Int64 {
         let value = (date.timeIntervalSince1970 * 1_000 + 0.001).rounded(.down)
         return Int64(exactly: value) ?? (value < 0 ? Int64.min / 2 : Int64.max / 2)
@@ -183,7 +183,7 @@ public enum ArchiveDate {
 
     /// Reads exactly the form `string(from:)` writes; anything else is `nil`. The `Date` is built by `CopyDates` (at or
     /// just above the millisecond), the same function `Document.init` and `touch` use, so an original and its
-    /// importer copy carry the same bits (#339). The string a date gives back is unchanged.
+    /// importer copy carry the same bits (pklnx/dokumentum-legacy#339). The string a date gives back is unchanged.
     public static func date(from string: String) -> Date? {
         var text = Substring(string)
         var sign: Int64 = 1

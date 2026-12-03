@@ -1,11 +1,11 @@
 import Foundation
 
-/// The order of the saved views in the sidebar (#15), the same on every device. `SavedView.sortOrder` is an `Int`
+/// The order of the saved views in the sidebar (pklnx/dokumentum-legacy#15), the same on every device. `SavedView.sortOrder` is an `Int`
 /// with gaps, so a move writes only the moved view's number and moves on two devices merge per record.
 /// - **Sort:** by `sortOrder`, then `createdAt` at millisecond precision, then `instanceID` (its `uuidString`), so two
 ///   views with equal numbers (created on two devices at the same time) are ordered the same everywhere. Milliseconds,
 ///   because a date the CloudKit mirroring brings back is cut to them, while the creating device keeps the full value
-///   (review B2 of #249): at full precision, two views created within one millisecond would sort by `createdAt` on one
+///   (review B2 of pklnx/dokumentum-legacy#249): at full precision, two views created within one millisecond would sort by `createdAt` on one
 ///   device and by `instanceID` on the other.
 /// - **Append:** a new view gets the highest `sortOrder` plus `gap`.
 /// - **Move:** the moved view gets the midpoint between its new neighbours, one record written. At the start or the

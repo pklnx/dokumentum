@@ -6,11 +6,11 @@ import Testing
 
 @testable import Dokumentum
 
-/// Archive serial numbers in the library (#14, part 3; plan §5, Revision 1 R1.5, Q8), on an in-memory store with the
+/// Archive serial numbers in the library (pklnx/dokumentum-legacy#14, part 3; plan §5, Revision 1 R1.5, Q8), on an in-memory store with the
 /// sample documents (the account statement has ASN 1, the car insurance ASN 2, the Golf inspection and the water bill
 /// both ASN 3): the info panel's number field reads digits with leading zeros and an "ASN" prefix, says why a number is
 /// refused (in use, reserved, out of range), shows a collision until one of the two gets the next number, and the row
-/// reads "ASN 3". A commit that changes nothing shows the stored label again (review N1 of #259).
+/// reads "ASN 3". A commit that changes nothing shows the stored label again (review N1 of pklnx/dokumentum-legacy#259).
 @MainActor
 struct SerialNumberEditingTests {
     private static let electricityBill = FixtureCatalog.documentID(1)
@@ -84,7 +84,7 @@ struct SerialNumberEditingTests {
     }
 
     /// A commit that changes nothing — the stored number typed with leading zeros or without the "ASN" prefix
-    /// (`.unchanged`) — shows the stored label again (review N1 of #259: the field kept "0002" until another
+    /// (`.unchanged`) — shows the stored label again (review N1 of pklnx/dokumentum-legacy#259: the field kept "0002" until another
     /// document was selected), and no line says why: nothing was refused.
     @Test func anUnchangedCommitShowsTheStoredLabelAgain() throws {
         let (model, _) = try makeModel()

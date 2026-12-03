@@ -2,7 +2,7 @@
     import Foundation
 
     /// `-ProcessingTakeoverSeconds <n>` (Debug builds only): the processing queue takes another device's claim over
-    /// after `n` seconds instead of 6 hours, for the two-device claim check (plan of #4, part 5, M4). Release builds
+    /// after `n` seconds instead of 6 hours, for the two-device claim check (plan of pklnx/dokumentum-legacy#4, part 5, M4). Release builds
     /// do not contain it.
     enum ProcessingTakeoverArgument {
         static let argument = "-ProcessingTakeoverSeconds"

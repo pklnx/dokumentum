@@ -1,10 +1,10 @@
 import DokumentumKit
 import Foundation
 
-/// **The one pick for tags, correspondents and document types sharing an `instanceID`** (#331), the counterpart of
+/// **The one pick for tags, correspondents and document types sharing an `instanceID`** (pklnx/dokumentum-legacy#331), the counterpart of
 /// `DocumentCopies`. Two devices that import one folder before they sync make two rows with the same `id`,
 /// `instanceID`, name and `createdAt` (`ArchiveImporter` inserts by `instanceID`); the token `tiebreaker` (V5) tells
-/// them apart. **The copies are kept** (the maintainer's decision on #331): no code path deletes one. Every reader and
+/// them apart. **The copies are kept** (the maintainer's decision on pklnx/dokumentum-legacy#331): no code path deletes one. Every reader and
 /// every writer meets one of them, the pick, and the other copies stay hidden rows.
 ///
 /// **The pick** is `CopyOrder.pick` with one constant date for every copy (`date`), as `CopyOrder.pick` prescribes for
@@ -14,7 +14,7 @@ import Foundation
 ///
 /// **Tied groups** (`uniquePick` is `nil`: no token on two rows, or equal tokens; CloudKit Development data only) have
 /// no pick that is the same in every context. Matching, the checks and the classification write leave them out
-/// (`MatchingStore.picks`), as #205 and #207 left out every copy; the readers show the first of them in fetch order.
+/// (`MatchingStore.picks`), as pklnx/dokumentum-legacy#205 and pklnx/dokumentum-legacy#207 left out every copy; the readers show the first of them in fetch order.
 ///
 /// It is the helper for what a caller fetched: the SQL of a fetch is never changed, the order is applied in memory.
 public enum MetadataCopies {
@@ -89,7 +89,7 @@ public enum MetadataCopies {
 
     /// How copies relate to each other, per run of the repair (`RepairReport.metadataCopies`): never resolved, only
     /// counted. A **conflict** is a group whose rows differ in a compared field (`fieldRules`); the pick is shown and
-    /// applied until the record is saved again (the maintainer's option (a) on #331).
+    /// applied until the record is saved again (the maintainer's option (a) on pklnx/dokumentum-legacy#331).
     public struct Counts: Sendable, Equatable {
         /// `instanceID`s with more than one row.
         public var groups = 0

@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `CopyDates` (#339, part 1b-W of #281): whole milliseconds at the source, and the clock rule of a write.
+/// `CopyDates` (pklnx/dokumentum-legacy#339, part 1b-W of #32): whole milliseconds at the source, and the clock rule of a write.
 struct CopyDatesTests {
     /// How a transfer can read a date back: the three readings of the plan (rounded to the nearest millisecond, and
     /// every date truncated, cutting the 1970 value or the reference-date value that `Date` stores).
@@ -70,7 +70,7 @@ struct CopyDatesTests {
         #expect(lost < Self.dates.count / 2)
     }
 
-    /// The result is at or above the millisecond in **exact** arithmetic (the review of #346, N1), also for dates before
+    /// The result is at or above the millisecond in **exact** arithmetic (the review of pklnx/dokumentum-legacy#346, N1), also for dates before
     /// 2018, where the reference-date value has the finer step. In `Double` arithmetic the product of a value that lies
     /// below the millisecond by under 60 ns can round up to the millisecond: a check on that product misses 25 % of
     /// today's dates. `fma` has the exact sign of `seconds * 1000 - millisecond`.

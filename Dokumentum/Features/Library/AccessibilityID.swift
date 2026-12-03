@@ -8,9 +8,9 @@ enum AccessibilityID {
     static let sidebar = "sidebar"
     static let sidebarInbox = "sidebar.inbox"
     static let sidebarAll = "sidebar.all"
-    /// "Favorites" (#14, part 3).
+    /// "Favorites" (pklnx/dokumentum-legacy#14, part 3).
     static let sidebarFavorites = "sidebar.favorites"
-    /// "Deadlines" (#12, part 2a).
+    /// "Deadlines" (pklnx/dokumentum-legacy#12, part 2a).
     static let sidebarDeadlines = "sidebar.deadlines"
     static let sidebarTrash = "sidebar.trash"
 
@@ -28,7 +28,7 @@ enum AccessibilityID {
         }
     }
 
-    /// Saved views (#15, part 4): the list's "Save View…", the alerts' name field and Save, a view row's menu items,
+    /// Saved views (pklnx/dokumentum-legacy#15, part 4): the list's "Save View…", the alerts' name field and Save, a view row's menu items,
     /// the delete alert's Delete, and the notice of a view that lists nothing because it cannot be used.
     static let saveView = "search.saveView"
     static let savedViewName = "savedView.name"
@@ -55,15 +55,15 @@ enum AccessibilityID {
     static let detailNoSelection = "documentDetail.noSelection"
     static let detailLoading = "documentDetail.loading"
 
-    /// The detail's processing status line in each state, and its "Try again" (#6, P2).
+    /// The detail's processing status line in each state, and its "Try again" (pklnx/dokumentum-legacy#6, P2).
     static let detailProcessingPending = "documentDetail.processing.pending"
     static let detailProcessingRunning = "documentDetail.processing.running"
     static let detailProcessingFailed = "documentDetail.processing.failed"
     static let detailProcessingRetry = "documentDetail.processing.retry"
-    /// The line while suggestions are made for the document (#8, part 3).
+    /// The line while suggestions are made for the document (#1, part 3).
     static let detailProcessingClassify = "documentDetail.processing.classify"
 
-    /// The detail's deadline bar (#12, part 2a): the line, named by the deadline's status, and its two buttons.
+    /// The detail's deadline bar (pklnx/dokumentum-legacy#12, part 2a): the line, named by the deadline's status, and its two buttons.
     static func detailDeadline(_ status: DeadlineStatus) -> String {
         switch status {
         case .overdue: "documentDetail.deadline.overdue"
@@ -74,7 +74,7 @@ enum AccessibilityID {
     }
     static let detailDeadlineMarkDone = "documentDetail.deadline.markDone"
     static let detailDeadlineEdit = "documentDetail.deadline.edit"
-    /// The same bar's due-date suggestion (#12, part 2b): the line, named by the suggested day (`yyyy-MM-dd`), so a UI
+    /// The same bar's due-date suggestion (pklnx/dokumentum-legacy#12, part 2b): the line, named by the suggested day (`yyyy-MM-dd`), so a UI
     /// test checks the day without reading localized text, and its two buttons.
     static func detailDeadlineSuggestion(_ day: DeadlineDay) -> String {
         "documentDetail.deadlineSuggestion.\(day.storedValue)"
@@ -84,17 +84,17 @@ enum AccessibilityID {
 
     /// The detail's toolbar button that shows the info panel.
     static let detailShowInfo = "documentDetail.showInfo"
-    /// The detail's toolbar star: "Add to Favorites" or "Remove from Favorites" (#14, part 3).
+    /// The detail's toolbar star: "Add to Favorites" or "Remove from Favorites" (pklnx/dokumentum-legacy#14, part 3).
     static let detailFavorite = "documentDetail.favorite"
 
-    /// The info panel (plan of #3, part 3) and its controls.
+    /// The info panel (plan of pklnx/dokumentum-legacy#3, part 3) and its controls.
     static let info = "documentInfo"
     static let infoTitle = "documentInfo.title"
     /// The line under the title field when its save failed.
     static let infoTitleNotSaved = "documentInfo.titleNotSaved"
     static let infoDate = "documentInfo.date"
     static let infoInbox = "documentInfo.inbox"
-    /// The info panel's "Favorite" switch and "Archive Serial Number" row (#14, part 3): the number field, "Assign Next
+    /// The info panel's "Favorite" switch and "Archive Serial Number" row (pklnx/dokumentum-legacy#14, part 3): the number field, "Assign Next
     /// Number" without a number, the menu with "Assign Next Number" and "Remove Number" with one, the line of a refused
     /// number and the line of a number another document has too.
     static let infoFavorite = "documentInfo.favorite"
@@ -110,13 +110,13 @@ enum AccessibilityID {
     static func infoTag(_ id: UUID) -> String { "documentInfo.tag.\(id.uuidString)" }
     static let infoNewTag = "documentInfo.newTag"
     static let infoNewName = "documentInfo.newName"
-    /// The info panel's "Deadline" section (#12, part 2a).
+    /// The info panel's "Deadline" section (pklnx/dokumentum-legacy#12, part 2a).
     static let infoDeadlineAdd = "documentInfo.deadline.add"
     static let infoDeadlineDate = "documentInfo.deadline.date"
     static let infoDeadlineLabel = "documentInfo.deadline.label"
     static let infoDeadlineDone = "documentInfo.deadline.done"
     static let infoDeadlineRemove = "documentInfo.deadline.remove"
-    /// The info panel's "Notes" section (#14, part 2): the rendered note and "Add Notes…" or "Edit Notes…".
+    /// The info panel's "Notes" section (pklnx/dokumentum-legacy#14, part 2): the rendered note and "Add Notes…" or "Edit Notes…".
     static let infoNotes = "documentInfo.notes"
     static let infoNotesEdit = "documentInfo.notes.edit"
     /// The notes editor.
@@ -135,7 +135,7 @@ enum AccessibilityID {
 
     /// The sidebar footer's "Sync off" line of a store that does not sync.
     static let syncOffLine = "sidebar.syncOff"
-    /// The sidebar footer's line of a CloudKit store (#31), and its "iCloud Sync" detail: the view, its line, the
+    /// The sidebar footer's line of a CloudKit store (pklnx/dokumentum-legacy#31), and its "iCloud Sync" detail: the view, its line, the
     /// CloudKit code of a problem, and the iPhone sheet's "Done".
     static let syncStatusLine = "sidebar.syncStatus"
     static let syncStatusDetail = "syncStatus.detail"
@@ -143,19 +143,19 @@ enum AccessibilityID {
     static let syncStatusDetailCode = "syncStatus.detail.code"
     static let syncStatusDone = "syncStatus.detail.done"
 
-    /// The list toolbar's "+" menu, its "Scan…" (#5, part 2), "Files…" and "Photos…" items, and the import
-    /// notice's OK button (#4, parts 2 and 3).
+    /// The list toolbar's "+" menu, its "Scan…" (pklnx/dokumentum-legacy#5, part 2), "Files…" and "Photos…" items, and the import
+    /// notice's OK button (pklnx/dokumentum-legacy#4, parts 2 and 3).
     static let importMenu = "import.menu"
     static let importScan = "import.scan"
     /// The "Saving scan…" indicator while a scan is encoded and imported.
     static let importSavingScan = "import.savingScan"
-    /// The "Saving photos…" indicator while the cleaned photos are imported (#5, part 3).
+    /// The "Saving photos…" indicator while the cleaned photos are imported (pklnx/dokumentum-legacy#5, part 3).
     static let importSavingPhotos = "import.savingPhotos"
     static let importFiles = "import.files"
     static let importPhotos = "import.photos"
     static let importNoticeOK = "import.notice.ok"
 
-    /// The photo cleanup sheet (#5, part 3): the sheet, its large page, the corner handles (named by where they
+    /// The photo cleanup sheet (pklnx/dokumentum-legacy#5, part 3): the sheet, its large page, the corner handles (named by where they
     /// show), the thumbnails by position, and its buttons.
     static let cleanup = "cleanup"
     static let cleanupPage = "cleanup.page"
@@ -174,13 +174,13 @@ enum AccessibilityID {
     static let cleanupFilter = "cleanup.filter"
     static let cleanupEdges = "cleanup.edges"
     static let cleanupRemove = "cleanup.remove"
-    /// The titles of the bottom bar's labels, elements of their own for the audit (#153).
+    /// The titles of the bottom bar's labels, elements of their own for the audit (pklnx/dokumentum-legacy#153).
     static let cleanupRotateLabel = "cleanup.rotate.label"
     static let cleanupFilterLabel = "cleanup.filter.label"
     static let cleanupEdgesLabel = "cleanup.edges.label"
     static let cleanupRemoveLabel = "cleanup.remove.label"
 
-    /// The search (#7, part 3): the empty result, the "Indexing texts…" line, the chips and suggestions, and the scope
+    /// The search (pklnx/dokumentum-legacy#7, part 3): the empty result, the "Indexing texts…" line, the chips and suggestions, and the scope
     /// switch's two segments.
     static let searchEmpty = "search.empty"
     static let searchIndexing = "search.indexing"
@@ -200,7 +200,7 @@ enum AccessibilityID {
         }
     }
 
-    /// The settings (#8, part 3): the view, the iPhone sidebar's button that opens it and the sheet's "Done", and the
+    /// The settings (#1, part 3): the view, the iPhone sidebar's button that opens it and the sheet's "Done", and the
     /// "Suggestions" section's switch, availability note and privacy statement.
     static let settings = "settings"
     static let settingsOpen = "settings.open"
@@ -209,7 +209,7 @@ enum AccessibilityID {
     static let settingsSuggestionsAvailability = "settings.suggestions.availability"
     static let settingsSuggestionsPrivacy = "settings.suggestions.privacy"
 
-    /// The settings' "Matching" section (#10, part 2): "Apply Matching Rules to All Documents…", its confirmation's
+    /// The settings' "Matching" section (pklnx/dokumentum-legacy#10, part 2): "Apply Matching Rules to All Documents…", its confirmation's
     /// Apply and Cancel, the progress line with its Cancel, and the last run's result.
     static let settingsMatchingApply = "settings.matching.apply"
     static let settingsMatchingConfirm = "settings.matching.confirm"
@@ -218,7 +218,7 @@ enum AccessibilityID {
     static let settingsMatchingCancel = "settings.matching.cancel"
     static let settingsMatchingResult = "settings.matching.result"
 
-    /// The settings' "Reminders" section (#12, part 3): the switch; the lead-time picker and the time picker, each named
+    /// The settings' "Reminders" section (pklnx/dokumentum-legacy#12, part 3): the switch; the lead-time picker and the time picker, each named
     /// by its value (`settings.reminders.lead.3`, `settings.reminders.time.0900`), so a UI test reads the value without
     /// localized text; the status line named by the status (`authorized`, `notDetermined`, `denied`), "Allow
     /// Notifications", the button to the system's settings, and the footnote.
@@ -235,17 +235,17 @@ enum AccessibilityID {
     static let settingsRemindersAllow = "settings.reminders.allow"
     static let settingsRemindersOpenSettings = "settings.reminders.openSettings"
     static let settingsRemindersFootnote = "settings.reminders.footnote"
-    /// The settings' "Spotlight" section (#13, part 2): the switch, the note on a device that cannot index, and the
+    /// The settings' "Spotlight" section (pklnx/dokumentum-legacy#13, part 2): the switch, the note on a device that cannot index, and the
     /// footnote.
     static let settingsSpotlightSwitch = "settings.spotlight.switch"
     static let settingsSpotlightUnavailable = "settings.spotlight.unavailable"
     static let settingsSpotlightFootnote = "settings.spotlight.footnote"
-    /// The Deadlines list's notice and its "Allow Notifications" (#12, part 3).
+    /// The Deadlines list's notice and its "Allow Notifications" (pklnx/dokumentum-legacy#12, part 3).
     static let deadlinesReminderNotice = "documentList.reminderNotice"
     /// The notice's bounded scroll view: its frame is the visible sentence (the text's own is the whole sentence).
     static let deadlinesReminderSentences = "documentList.reminderNotice.sentences"
     static let deadlinesReminderAllow = "documentList.reminderNotice.allow"
-    /// The take-over bar of the second fallback (#54 item 11, part 2; plan §3, N4): the notice, "Take Over", the line
+    /// The take-over bar of the second fallback (pklnx/dokumentum-legacy#54 item 11, part 2; plan §3, N4): the notice, "Take Over", the line
     /// that says why it is off, the progress line, Cancel, the result and "OK".
     static let fallbackTakeoverNotice = "fallbackTakeover.notice"
     static let fallbackTakeoverTakeOver = "fallbackTakeover.takeOver"
@@ -254,10 +254,10 @@ enum AccessibilityID {
     static let fallbackTakeoverCancel = "fallbackTakeover.cancel"
     static let fallbackTakeoverResult = "fallbackTakeover.result"
     static let fallbackTakeoverOK = "fallbackTakeover.ok"
-    /// The bar's scroll view of sentences (review B2 of #433): its height is measured by the XXXL smoke test.
+    /// The bar's scroll view of sentences (review B2 of pklnx/dokumentum-legacy#433): its height is measured by the XXXL smoke test.
     static let fallbackTakeoverSentences = "fallbackTakeover.sentences"
 
-    /// The rule sheet (#10, part 2): the sidebar rows' "Edit Matching…", the sheet, its mode picker and each mode,
+    /// The rule sheet (pklnx/dokumentum-legacy#10, part 2): the sidebar rows' "Edit Matching…", the sheet, its mode picker and each mode,
     /// the pattern field, the explanation, the line under the field, Save and Cancel, and the states of a record with
     /// copies and of a gone one.
     static let matchingEdit = "matching.edit"
@@ -281,7 +281,7 @@ enum AccessibilityID {
     static let matchingCopies = "matching.copies"
     static let matchingGone = "matching.gone"
 
-    /// The backup export (#17, part 2): the iPhone's settings button (`start`) and the Mac's sheet (`sheet`), the
+    /// The backup export (pklnx/dokumentum-legacy#17, part 2): the iPhone's settings button (`start`) and the Mac's sheet (`sheet`), the
     /// progress line with its Cancel, the result, each listed document by its `instanceID` (`withoutPDF.<id>`,
     /// `withoutText.<id>`) under its list's heading, the cancellation's and the failure's lines, the Mac's "Show in
     /// Finder" and "Done". `running` is the note in the sheet of a window that did not start the running export.
@@ -304,7 +304,7 @@ enum AccessibilityID {
     static let archiveExportDone = "archiveExport.done"
     static let archiveExportRunning = "archiveExport.running"
 
-    /// The backup import (#268, part 2): the iPhone's settings button (`start`) and the Mac's sheet (`sheet`), the
+    /// The backup import (pklnx/dokumentum-legacy#268, part 2): the iPhone's settings button (`start`) and the Mac's sheet (`sheet`), the
     /// progress of the check and the import with its Cancel, the summary with its warning, notes and "Import"
     /// (`confirm`), the result, each list's heading and each listed record by its `instanceID` (`<list>.<id>`), the
     /// cancellation's, a refusal's and the failure's lines, and the Mac's "Done".
@@ -339,7 +339,7 @@ enum AccessibilityID {
     static let archiveImportFailed = "archiveImport.failed"
     static let archiveImportDone = "archiveImport.done"
 
-    /// The refused-store screen (#54, PR B): its title, body and buttons. It is not the library's root
+    /// The refused-store screen (pklnx/dokumentum-legacy#54, PR B): its title, body and buttons. It is not the library's root
     /// (`DokumentumApp.rootIdentifier`).
     static let storeRefusedTitle = "storeRefused.title"
     static let storeRefusedBody = "storeRefused.body"

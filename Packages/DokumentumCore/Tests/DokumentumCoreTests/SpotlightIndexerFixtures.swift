@@ -98,9 +98,9 @@ enum SpotlightStore {
         var documentDate = Date(timeIntervalSinceReferenceDate: 800_000_000)
         var createdAt = Date(timeIntervalSinceReferenceDate: 800_000_000)
         var isInbox = true
-        /// A copy of an existing document (#205, #213).
+        /// A copy of an existing document (pklnx/dokumentum-legacy#205, pklnx/dokumentum-legacy#213).
         var instanceID: UUID?
-        /// The last modification, `createdAt` by default. A copy modified last is the pick (`DocumentCopies`, #339).
+        /// The last modification, `createdAt` by default. A copy modified last is the pick (`DocumentCopies`, pklnx/dokumentum-legacy#339).
         var modifiedAt: Date?
         /// The copy-order token; the model's own by default.
         var tiebreaker: UUID?

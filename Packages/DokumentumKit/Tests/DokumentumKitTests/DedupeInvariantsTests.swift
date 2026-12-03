@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `DedupeInvariants` (#281, part 2, #336): D1 to D5 on a before state, a plan and an after state. A good plan, the
+/// `DedupeInvariants` (#32, part 2, pklnx/dokumentum-legacy#336): D1 to D5 on a before state, a plan and an after state. A good plan, the
 /// planner's own, breaks none; hand-built bad plans each break the invariant they should.
 struct DedupeInvariantsTests {
     typealias Row = DedupeRow
@@ -177,7 +177,7 @@ struct DedupeInvariantsTests {
         let noBytes: (inout Row) -> Void = { $0.fileSize = 0 }
         return [
             ("inconsistent", { _ in }, { $0.contentHash = "other" }),
-            // Another import of the same bytes: another file name, or another source (#337, question 2).
+            // Another import of the same bytes: another file name, or another source (#38, question 2).
             ("inconsistent", { _ in }, { $0.originalFileName = "Scan 12.pdf" }),
             ("inconsistent", { _ in }, { $0.sourceRaw = "scan" }),
             ("incomplete", { _ in }, { $0.linkedBlobs = [.thumbnail, .text] }),
@@ -268,7 +268,7 @@ struct DedupeInvariantsTests {
         #expect(found.contains { $0.invariant == .d5 && $0.detail.contains("tied") })
     }
 
-    // MARK: The date direction of the reader's view (open point 3 of #355, second review N1)
+    // MARK: The date direction of the reader's view (open point 3 of pklnx/dokumentum-legacy#355, second review N1)
 
     /// The trash date of the pair below; K's is an hour later or an hour earlier.
     static let trashed = DedupeFixture.epoch.addingTimeInterval(86_400)
@@ -328,14 +328,14 @@ struct DedupeInvariantsTests {
         #expect(DedupePlanner.plan(rows).plan.isEmpty)
     }
 
-    /// D4's trash clause of the keepers' `instanceID` (#388): k (instance 1, token 1), a (instance 1, token 3, of
+    /// D4's trash clause of the keepers' `instanceID` (pklnx/dokumentum-legacy#388): k (instance 1, token 1), a (instance 1, token 3, of
     /// another source and edited last, so shown, and deferred at condition 1, so it stays) and t (instance 2) are
     /// trashed at one date; w′ (instance 1, token 2, being processed, so it stays) was trashed an hour earlier. A plan
     /// that deletes t breaks only that clause: a reader shows a for the entry after it, which shows what t showed, but
     /// where another plan deletes a, a reader shows w′ and the entry leaves the Trash an hour sooner. The same plan with
     /// w′ trashed at t's date is no violation. The planner defers t in the first case and deletes it in the second;
     /// because a stays and is shown, only 4c's trash clause defers t there (without it, the planner deletes t in both;
-    /// N1 of the first and N5 of the second review of #401).
+    /// N1 of the first and N5 of the second review of pklnx/dokumentum-legacy#401).
     @Test func aRowOfTheKeepersInstanceTrashedEarlierBreaksD4() {
         let trashed = DedupeFixture.epoch.addingTimeInterval(86_400)
         func rows(earlier: Bool) -> [Row] {
@@ -368,7 +368,7 @@ struct DedupeInvariantsTests {
     }
 
     /// D4's trash clause reads the rows of the keeper's `instanceID` that are **left** after the plan, not those
-    /// before it (N1 of the second review of #401): k (instance 1, token 1) and t (instance 2) are trashed at one
+    /// before it (N1 of the second review of pklnx/dokumentum-legacy#401): k (instance 1, token 1) and t (instance 2) are trashed at one
     /// date, r (instance 1, token 2) an hour earlier. The planner deletes r and t, and no row trashed earlier is left
     /// beside k, so the plan breaks nothing. Counter-proof: D4 reading the keeper's `instanceID` before the plan
     /// reports t.

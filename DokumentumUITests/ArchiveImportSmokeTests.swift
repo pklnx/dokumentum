@@ -1,6 +1,6 @@
 import XCTest
 
-/// The backup import (#268, part 2): File › Import Archive… on the Mac, Settings › Import Archive on the iPhone.
+/// The backup import (pklnx/dokumentum-legacy#268, part 2): File › Import Archive… on the Mac, Settings › Import Archive on the iPhone.
 /// `-UITestArchiveImport <mode>` (Debug builds, in-memory stores) imports an archive folder the app itself exported
 /// into its own temporary directory, without the system's folder picker, which shows the device's own files: `plain`
 /// is the samples' archive, `lists` one that fills every list of the result and makes the summary warn, `blocked`
@@ -72,7 +72,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
         ui.assertTextContrast("archiveImport.summary", in: self)
         #if os(iOS)
             // As the summary appeared, before any scrolling: with the summary scrolled, the audit reported the
-            // Dynamic Type of "Import" and "Cancel" "partially unsupported" (two runs of 2026-11-17, #283).
+            // Dynamic Type of "Import" and "Cancel" "partially unsupported" (two runs of 2026-11-17, pklnx/dokumentum-legacy#283).
             audit("import-summary-warning", ui)
         #endif
         // In full view first: a text the screen's foot cuts has nothing clear of its edge to measure.
@@ -189,7 +189,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
             reveal("archiveImport.cancel", ui)
             ui.assertTextContrast("archiveImport.cancel", in: self)
         #else
-            // The Mac sheet's default button is the accent's fill under a white label, whatever the system accent (#458).
+            // The Mac sheet's default button is the accent's fill under a white label, whatever the system accent (pklnx/dokumentum-legacy#458).
             ui.assertFilledButton("archiveImport.confirm", in: self)
         #endif
         reveal("archiveImport.summary", ui)
@@ -262,7 +262,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
         XCTAssertTrue(progress.waitForExistence(timeout: 30), "no progress")
         XCTAssertTrue(ui.element("archiveImport.cancel").waitForExistence(timeout: 10), "no Cancel")
         attach("import-5a-progress", ui)
-        // Measured, not audited, on both devices, as the export's running progress (#270).
+        // Measured, not audited, on both devices, as the export's running progress (pklnx/dokumentum-legacy#270).
         ui.waitUntilProgressHasANumber(progress, name: "archiveImport.progress")
         ui.assertTextContrast("archiveImport.progress", excludingBottom: UITestApp.progressBarBand, in: self)
         #if os(iOS)
@@ -486,7 +486,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
     }
 
     #if os(iOS)
-        /// Closing the settings with the summary waiting lets it go (#293, point 2): the folder's scope is given back, so
+        /// Closing the settings with the summary waiting lets it go (pklnx/dokumentum-legacy#293, point 2): the folder's scope is given back, so
         /// the import's row is the start again, no summary stays, and "Export Archive" is enabled.
         @MainActor
         func testClosingTheSettingsLetsAWaitingSummaryGo() {
@@ -504,7 +504,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
             XCTAssertTrue(ui.element("archiveExport.start").isEnabled, "“Export Archive” stayed off")
         }
 
-        /// Closing the settings during the check cancels it (#293, point 2, with point 4): reopened, the cancelled
+        /// Closing the settings during the check cancels it (pklnx/dokumentum-legacy#293, point 2, with point 4): reopened, the cancelled
         /// check's line shows, no progress stays, and "Export Archive" is enabled.
         @MainActor
         func testClosingTheSettingsCancelsARunningCheck() {
@@ -668,8 +668,8 @@ final class ArchiveImportSmokeTests: XCTestCase {
             // high), so a slow swipe's step does not reach the "Backup" section in 14 tries: a row that does not exist
             // yet is looked for with a drag of two thirds of the window's height along the left margin (a drag in the
             // middle starts on the compact time picker, which keeps the form from scrolling), and with more tries
-            // (#306). There the "Export Archive" row lies above every import row, so it is looked for upward first
-            // (#312). The other sizes keep the swipe.
+            // (pklnx/dokumentum-legacy#306). There the "Export Archive" row lies above every import row, so it is looked for upward first
+            // (pklnx/dokumentum-legacy#312). The other sizes keep the swipe.
             let large = UITestApp.contentSize?.hasPrefix("Accessibility") == true
             let searchTries = large ? 30 : 14
             let upFirst = large && identifier.hasPrefix("archiveExport.")
@@ -739,7 +739,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
 
         @MainActor
         private func openFileMenu(_ titles: [String], _ ui: UITestApp) -> (menu: XCUIElement, item: XCUIElement) {
-            // In front again first: the item is disabled without a focused window (review B of #53).
+            // In front again first: the item is disabled without a focused window (review B of pklnx/dokumentum-legacy#53).
             ui.app.activate()
             let file = ui.app.menuBars.menuBarItems.matching(NSPredicate(format: "title IN %@", Self.fileMenuTitles))
                 .firstMatch
@@ -779,7 +779,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
     /// rows (the summary with the existing records, the result with its
     /// lists). In the short states the "Backup" section is the last thing in the settings, where the audit reports
     /// Dynamic Type "unsupported" and "Text clipped" on whatever row stands there, in one language and not in another
-    /// (#270 found it for "Export Archive"); those states are measured for contrast instead.
+    /// (pklnx/dokumentum-legacy#270 found it for "Export Archive"); those states are measured for contrast instead.
     @MainActor
     private func audit(_ name: String, _ ui: UITestApp) {
         XCTAssertTrue(ui.waitUntilWindowSettles(), "the settings did not come to rest before the audit")

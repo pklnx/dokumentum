@@ -1,14 +1,14 @@
 import Foundation
 
-/// The documents that share an archive serial number (#14, part 3; plan §5): two devices that assign numbers offline can
+/// The documents that share an archive serial number (pklnx/dokumentum-legacy#14, part 3; plan §5): two devices that assign numbers offline can
 /// both give out 42. After sync both documents show the collision in their info, with "Assign Next Number" as the fix.
 /// Nothing renumbers them: the number may already be written on the paper.
 ///
 /// - **Over the documents that have not expired**, trashed ones included: a trashed document keeps its number reserved
-///   until the purge (#14, Q8), but a document whose time in the Trash has run out (`TrashRetention`) is one nobody can
+///   until the purge (pklnx/dokumentum-legacy#14, Q8), but a document whose time in the Trash has run out (`TrashRetention`) is one nobody can
 ///   find, so a collision with it is not shown; the purge resolves it.
 /// - **Copies sharing an `instanceID` are one document**, the **first row of that `instanceID` in the list it is given**
-///   standing for it (#344, part 1b-R of #281). The caller gives the collapsed list (`StoreLibrarySource.read`:
+///   standing for it (pklnx/dokumentum-legacy#344, part 1b-R of #32). The caller gives the collapsed list (`StoreLibrarySource.read`:
 ///   one row per `instanceID`, the pick, `CopyOrder.pick`), so the row is the one the list shows; `LibraryDocument` has
 ///   neither `modifiedAt` nor the token, so Kit cannot pick here. The row is chosen **before** the number filter: a pick
 ///   without a number is not replaced by a hidden copy that has one.

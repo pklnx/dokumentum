@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-/// The sender that detection found in a text result write that set `classify` (plan of #11, Approach 5; the
+/// The sender that detection found in a text result write that set `classify` (plan of pklnx/dokumentum-legacy#11, Approach 5; the
 /// maintainer's Q3: Apple Intelligence wins): per document, in the per-device `UserDefaults` next to
 /// `ProcessingFailures` and `ClaimSightings`, **never synced**.
 ///
@@ -75,7 +75,7 @@ public struct DetectionStash: Sendable {
 
     private var stored: [String: Any] {
         get { defaults.dictionary(forKey: Self.defaultsKey) ?? [:] }
-        // Empty is written as an empty dictionary, never removed (#251, see `ProcessingFailures`).
+        // Empty is written as an empty dictionary, never removed (pklnx/dokumentum-legacy#251, see `ProcessingFailures`).
         nonmutating set { defaults.set(newValue, forKey: Self.defaultsKey) }
     }
 

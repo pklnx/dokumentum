@@ -129,7 +129,7 @@ struct LibraryWindowTests {
     }
 
     #if os(macOS)
-        /// `-UITestAppearance dark` asks for the dark appearance; anything else leaves the system's (#82).
+        /// `-UITestAppearance dark` asks for the dark appearance; anything else leaves the system's (pklnx/dokumentum-legacy#82).
         @Test func theUITestAppearanceIsDarkOnlyWhenAsked() {
             #expect(UITestAppearance.requested(arguments: ["-UITestAppearance", "dark"]) == .darkAqua)
             for arguments in [

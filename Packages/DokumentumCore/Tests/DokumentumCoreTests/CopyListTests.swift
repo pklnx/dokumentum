@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The list and the Spotlight reader collapse copies the same way (#344, part 1b-R of #281; tests 4, 5 and 9b): one row
+/// The list and the Spotlight reader collapse copies the same way (pklnx/dokumentum-legacy#344, part 1b-R of #32; tests 4, 5 and 9b): one row
 /// per `instanceID`, the pick, at the position the pick's dates give, with the pick's `modifiedAt`.
 struct CopyListTests {
     static let start = processingStart

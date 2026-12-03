@@ -1,6 +1,6 @@
 import Foundation
 
-/// A saved view as the sidebar and the list see it (#15, part 4): its name, its place in the order and what its
+/// A saved view as the sidebar and the list see it (pklnx/dokumentum-legacy#15, part 4): its name, its place in the order and what its
 /// stored criteria mean in this archive now. Core maps the store's records to it (`LibraryMapping`).
 public struct SavedViewRecord: Sendable, Hashable, Identifiable {
     /// What a view's `filter` gives in this build and this archive.
@@ -80,7 +80,7 @@ extension SavedViewRecord.Content {
     }
 }
 
-/// A selected saved view with the index's answer for its text (#15, part 4): what the library lists for it.
+/// A selected saved view with the index's answer for its text (pklnx/dokumentum-legacy#15, part 4): what the library lists for it.
 public struct SavedViewListing: Sendable, Equatable {
     public var view: SavedViewRecord
     /// The index's answer for the view's text (`SavedViewRecord.searchText`); `nil` until it comes back, and for a view

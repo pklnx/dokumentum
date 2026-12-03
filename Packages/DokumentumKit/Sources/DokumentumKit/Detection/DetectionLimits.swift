@@ -1,6 +1,6 @@
 import Foundation
 
-/// The numbers of sender and issue-date detection (plan of #11, Approach 2 and 3, review B1.4).
+/// The numbers of sender and issue-date detection (plan of pklnx/dokumentum-legacy#11, Approach 2 and 3, review B1.4).
 ///
 /// Positions are DIN 5008 millimetres, measured from the visible page's top-left edge against the page's **real
 /// size** (`PageGeometry`, N-r4): a page within 3 % of A4, US Letter or US Legal is measured as it is; any other
@@ -33,7 +33,7 @@ public enum DetectionLimits {
     public static let returnLineMinimumLinesBelow = 2
     /// Without a return-address line, every line of this area counts as a recipient line: forms A and B together.
     public static let recipientArea = 27.0...90.0
-    /// A right-window letter (Swiss and French C5/DL windows; review B1 of #204): when no line starts in
+    /// A right-window letter (Swiss and French C5/DL windows; review B1 of pklnx/dokumentum-legacy#204): when no line starts in
     /// `acceptedFieldX` within `recipientArea`, the field is the lines starting at or right of this x. Without a
     /// return-address line there, its lines within `rightWindowArea` (by their middle) are recipient lines.
     public static let rightWindowLeft = 110.0
@@ -46,7 +46,7 @@ public enum DetectionLimits {
     public static let infoBlockBottom = 100.0
     /// The footer: the lines below `footerTop` (250 mm), or in the page's last `footerHeight` (47 mm) when that starts
     /// lower: on A4 and US Letter the footer starts at 250 mm, on US Legal and on tall scaled photos 47 mm above the
-    /// bottom edge (review N4 of #204).
+    /// bottom edge (review N4 of pklnx/dokumentum-legacy#204).
     public static let footerTop = 250.0
     public static let footerHeight = 47.0
     /// Two lines belong to one column block while the vertical gap between them is below this many line heights.
@@ -63,7 +63,7 @@ public enum DetectionLimits {
 
     /// A detected date lies from 1900-01-01 to this many days after the document's `createdAt`.
     public static let dateWindowDays = 31
-    /// A due date (#12, part 2b; plan §5) lies from this many days before the document's `createdAt`…
+    /// A due date (pklnx/dokumentum-legacy#12, part 2b; plan §5) lies from this many days before the document's `createdAt`…
     public static let dueWindowBefore = 60
     /// …to this many days after it (three years); a two-digit due year pivots on this end's year (review N4).
     public static let dueWindowAfter = 1_095

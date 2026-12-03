@@ -1,7 +1,7 @@
 #if DEBUG
     import Foundation
 
-    /// `-UITestOpenDocument <reason>:<instanceID>` (Debug builds only; #13, part 2, plan §4): at launch, the request a
+    /// `-UITestOpenDocument <reason>:<instanceID>` (Debug builds only; pklnx/dokumentum-legacy#13, part 2, plan §4): at launch, the request a
     /// tapped Spotlight result (`spotlight`) or reminder (`reminder`) makes. For `spotlight` it builds the same
     /// `NSUserActivity` the system hands the app and gives it to the same continuation (`SpotlightContinuation`), so
     /// `SearchSmokeTests` opens a document "from Spotlight" without the system index. One value, not two: a second bare

@@ -1,11 +1,11 @@
 import Foundation
 
-// A saved view's criteria (#15): the search's chips and text, stored as versioned JSON in `SavedView.filter`
+// A saved view's criteria (pklnx/dokumentum-legacy#15): the search's chips and text, stored as versioned JSON in `SavedView.filter`
 // (schema V4). The frozen-enum rule applied to a structure: what this build cannot read is kept as it is, never
 // rewritten, and shown for what it is.
 
 /// The criteria of a saved view: the search's text and its chips. A view always looks in the documents that are not
-/// trashed; the Trash is never part of it (#15, Q6).
+/// trashed; the Trash is never part of it (pklnx/dokumentum-legacy#15, Q6).
 ///
 /// **The stored format, version 1:** a JSON object with exactly the keys `v` (the format version, `1`), `text` (a
 /// string) and `tokens` (an array of chips). A chip is an object with exactly the keys `kind` and, for a tag, a
@@ -33,7 +33,7 @@ public struct SavedViewCriteria: Hashable, Sendable {
     public static let maxTokens = 20
     /// At most this many characters of text are saved.
     public static let maxTextCharacters = 500
-    /// At most this many UTF-8 bytes of text are saved (#15, part 4; review B6 of #249). One grapheme cluster can hold
+    /// At most this many UTF-8 bytes of text are saved (pklnx/dokumentum-legacy#15, part 4; review B6 of pklnx/dokumentum-legacy#249). One grapheme cluster can hold
     /// any number of combining marks, so the character cap alone bounds no bytes: 500 clusters of 200 marks each would
     /// give a filter of about 200 KB, in every `SavedView` record and every sidebar read. German and English text stays
     /// near 1 to 1.2 bytes per character and reaches the character cap first; CJK (3 bytes) reaches this one at about
@@ -101,7 +101,7 @@ public struct SavedViewCriteria: Hashable, Sendable {
     }
 }
 
-/// A saved view's `filter` as this build reads it (#15). **The read rule:**
+/// A saved view's `filter` as this build reads it (pklnx/dokumentum-legacy#15). **The read rule:**
 /// - `.filter`: version 1 with only the keys and kinds this build knows;
 /// - `.newer`: a higher version, or a key or a chip kind this build does not know, at the top level or in a chip.
 ///   Otherwise a newer build's narrowing key would be ignored, and the view would show more than it asked for. Swift's

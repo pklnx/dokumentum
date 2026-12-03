@@ -6,7 +6,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// `MetadataCopies` (#331): the pick of tags, correspondents and document types sharing an `instanceID` (test 2), and
+/// `MetadataCopies` (pklnx/dokumentum-legacy#331): the pick of tags, correspondents and document types sharing an `instanceID` (test 2), and
 /// the counts and field rules of copies that differ (test 14).
 struct MetadataCopiesTests {
     static let created = Date(timeIntervalSince1970: 1_794_571_200)
@@ -117,7 +117,7 @@ struct MetadataCopiesTests {
 
     /// Test 14: `MetadataCopies.counts` on the repair's planning read (`RepairStore.read`). Each case makes one pair of
     /// copies (a tag, or for the rule fields a correspondent) and changes one thing. Groups count every pair, tied the
-    /// pair without tokens, differing a difference in a compared field. Two cases (N3 of the plan review of #331) are
+    /// pair without tokens, differing a difference in a compared field. Two cases (N3 of the plan review of pklnx/dokumentum-legacy#331) are
     /// **not** differing: a merged pick next to a live hidden copy (`mergedIntoID` ignored), and a tag whose pick's
     /// parent a merge re-pointed while the hidden copy keeps the loser as its parent (`parent` compared after the merge
     /// chains). A raw parent that differs without a merge is differing (counter-proofs: removing `colorHex` from the

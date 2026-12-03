@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 
 @testable import DokumentumCore
 
-/// Images and photos become PDFs (plan of #4, part 3): the hash is the input's (T3), duplicates by that hash,
+/// Images and photos become PDFs (plan of pklnx/dokumentum-legacy#4, part 3): the hash is the input's (T3), duplicates by that hash,
 /// several photos in one document in their order, unreadable images. Every image is generated in the test.
 struct DocumentImporterImageTests {
     static func importer(_ container: ModelContainer) throws -> DocumentImporter {
@@ -158,7 +158,7 @@ struct DocumentImporterImageTests {
         #expect(document.contentHash == ContentHash.sha256(photos.reduce(Data(), +)))
     }
 
-    /// The image path never rasterizes a PDF (#86, T3): Photos goes there without a type check. Alone it fails;
+    /// The image path never rasterizes a PDF (pklnx/dokumentum-legacy#86, T3): Photos goes there without a type check. Alone it fails;
     /// among photos it is left out and counted, and its bytes stay in the hash.
     @Test func aPDFAmongPhotosIsNeverRasterized() async throws {
         let container = try TestSupport.makeContainer()
@@ -231,7 +231,7 @@ struct DocumentImporterImageTests {
     }
 
     /// A multi-page TIFF through Files, ⌘O or drop (no type) and through the share queue (a declared type) is one
-    /// document with a page per frame (#90); the hash is still the file's bytes, so the same TIFF again is a
+    /// document with a page per frame (pklnx/dokumentum-legacy#90); the hash is still the file's bytes, so the same TIFF again is a
     /// duplicate.
     @Test(arguments: [("Fax.tiff", nil), ("Fax", UTType.tiff)] as [(String, UTType?)])
     func aMultiPageTIFFFileBecomesOneDocumentWithAPagePerFrame(fileName: String, contentType: UTType?) async throws {
@@ -259,7 +259,7 @@ struct DocumentImporterImageTests {
         #expect(try Self.documents(in: container).count == 1)
     }
 
-    /// A TIFF picked in Photos together with a photo: its frames follow the photo (#90).
+    /// A TIFF picked in Photos together with a photo: its frames follow the photo (pklnx/dokumentum-legacy#90).
     @Test func aTIFFAmongPhotosGivesAPagePerFrame() async throws {
         let container = try TestSupport.makeContainer()
         let photos = [TestImage.make(width: 640, height: 480), TestImage.makeTIFF(frames: PDFBuilderTests.faxFrames)]
@@ -292,7 +292,7 @@ struct DocumentImporterImageTests {
     }
 }
 
-/// The PDF of an image import is built into a file and stored from it (#451): the bytes handed to the store are the
+/// The PDF of an image import is built into a file and stored from it (pklnx/dokumentum-legacy#451): the bytes handed to the store are the
 /// file's, mapped; the build folder goes on every end; a build that cannot be written stores nothing.
 extension DocumentImporterImageTests {
     /// The two image paths.

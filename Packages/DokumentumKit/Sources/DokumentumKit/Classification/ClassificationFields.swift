@@ -1,13 +1,13 @@
 import Foundation
 
-/// Which of a document's fields a suggestion may fill (plan of #8, Approach 4, T2; maintainer's P2 and P7).
+/// Which of a document's fields a suggestion may fill (plan of #1, Approach 4, T2; maintainer's P2 and P7).
 ///
 /// - **Correspondent and type:** empty by value: none set.
-/// - **Tags (#10, T13, maintainer's P1):** empty unless the document has a **user tag**: a tag that the matching rules
+/// - **Tags (pklnx/dokumentum-legacy#10, T13, maintainer's P1):** empty unless the document has a **user tag**: a tag that the matching rules
 ///   do not explain. A document whose only tags are rule tags still gets the classifier's tags, added to its own.
 ///   No field records who set a tag, so the classification write evaluates the rules of the document's own tags on
 ///   its text (`hasUserTags`). A tag whose rule is invalid, times out or sits on a tombstone counts as a user tag
-///   (review N2), and so does a tag with copies sharing its `instanceID` (#207); a tag the user set by hand that its
+///   (review N2), and so does a tag with copies sharing its `instanceID` (pklnx/dokumentum-legacy#207); a tag the user set by hand that its
 ///   rule also matches counts as a rule tag (the plan's R8).
 /// - **Title and date** always hold an automatic value (the file name or "Scan …", and the import time), which a
 ///   value cannot tell from the user's own. They count as empty only while the document **has never been edited**:
@@ -65,7 +65,7 @@ public struct ClassificationFields: Equatable, Sendable {
     }
 }
 
-/// Whether a document in `classify` that waits for a model that is not ready yet keeps waiting (plan of #8,
+/// Whether a document in `classify` that waits for a model that is not ready yet keeps waiting (plan of #1,
 /// Approach 2; review N4). The wait counts no attempt and ends once this device's own claim is stale (6 hours by
 /// `ProcessingClaimRules.isFresh`): then the document is finished without suggestions.
 ///

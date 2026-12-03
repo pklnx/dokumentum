@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The model side of the rule sheet (plan of #10, §8): only changed fields, live records only, `unknown` kept, a
+/// The model side of the rule sheet (plan of pklnx/dokumentum-legacy#10, §8): only changed fields, live records only, `unknown` kept, a
 /// failed save rolled back, invalid values refused.
 @MainActor
 struct MatchingRuleEditorTests {
@@ -88,7 +88,7 @@ struct MatchingRuleEditorTests {
         #expect(try editor.save(.tag, id, mode: MatchMode.none) == .saved, "no rule: the pattern is not checked")
     }
 
-    /// Review A of #205, N6: tied copies sharing an `instanceID` (no unique pick) are not edited, as matching never
+    /// Review A of pklnx/dokumentum-legacy#205, N6: tied copies sharing an `instanceID` (no unique pick) are not edited, as matching never
     /// uses them (counter-proof: edit the first live copy).
     @Test func tiedCopiesAreNotEdited() throws {
         let store = try ProcessingStore()
@@ -101,7 +101,7 @@ struct MatchingRuleEditorTests {
         #expect(try store.rawRules(.correspondent, id) == [RawRule("any", "Stadtwerke"), RawRule("any", "Stadtwerke")])
     }
 
-    /// #200: the sheet tells tied copies from a gone record and from a record it edits (counter-proof: tied copies
+    /// pklnx/dokumentum-legacy#200: the sheet tells tied copies from a gone record and from a record it edits (counter-proof: tied copies
     /// read as gone, as `rule(of:)` gives `nil` for both).
     @Test(arguments: [false, true])
     func theStateTellsCopiesFromAGoneRecord(tombstoneFirst: Bool) throws {
@@ -120,7 +120,7 @@ struct MatchingRuleEditorTests {
         #expect(try editor.state(of: .correspondent, keeper) == .rule(MatchingRuleValue(mode: .none, pattern: "")))
     }
 
-    // MARK: Copies with a pick (#331, test 6)
+    // MARK: Copies with a pick (pklnx/dokumentum-legacy#331, test 6)
 
     /// Two live copies whose rules differ (the pick's or the hidden copy's edited before the other arrived), in both
     /// insertion orders: the sheet shows the pick's rule, and a save writes the new rule to both copies, which then
@@ -146,7 +146,7 @@ struct MatchingRuleEditorTests {
         #expect(try editor.save(.correspondent, copies.instanceID, pattern: "Stadtwerke Musterstadt") == .unchanged)
     }
 
-    /// N2 of the plan review of #331: the pick is a merge's tombstone next to a live hidden copy with a rule, in both
+    /// N2 of the plan review of pklnx/dokumentum-legacy#331: the pick is a merge's tombstone next to a live hidden copy with a rule, in both
     /// insertion orders: the sheet says `.gone`, and a save returns `.noMetadata` and writes nothing (counter-proof:
     /// today's "any live row" check gives `.rule` for the tombstone pick).
     @Test(arguments: CopyTokens.picked)

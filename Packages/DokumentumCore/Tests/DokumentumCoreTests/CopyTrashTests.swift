@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Trash and restore touch only the pick, and mixed trash (#339, part 1b-W of #281; tests 6, 9a and the clock rule of 13).
+/// Trash and restore touch only the pick, and mixed trash (pklnx/dokumentum-legacy#339, part 1b-W of #32; tests 6, 9a and the clock rule of 13).
 @MainActor
 struct CopyTrashTests {
     static let start = processingStart

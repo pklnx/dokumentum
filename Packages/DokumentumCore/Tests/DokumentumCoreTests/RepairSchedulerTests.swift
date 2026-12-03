@@ -91,7 +91,7 @@ struct RepairSchedulerTests {
         #expect(setup.scheduler.completedRuns == 1)
         #expect(runner.started.count == 1, "a second start() does not run again")
         #expect(runner.hasCompletedImportPerRun == [false])
-        // The Sync lab shows the last report's counts (#31, part 2).
+        // The Sync lab shows the last report's counts (pklnx/dokumentum-legacy#31, part 2).
         #expect(setup.scheduler.lastReport?.counts.tombstones == 1)
     }
 
@@ -280,7 +280,7 @@ struct RepairSchedulerTests {
         #expect(onMainThread.withLock { $0 } == [false, false], "the repair ran on the main thread")
     }
 
-    // MARK: The dedupe's gate (#363)
+    // MARK: The dedupe's gate (pklnx/dokumentum-legacy#363)
 
     nonisolated static let importBase = Date(timeIntervalSinceReferenceDate: 800_000_000)
     nonisolated static let cloudKitLaunch = DedupeLaunch(
@@ -350,7 +350,7 @@ struct RepairSchedulerTests {
         #expect(runner.dedupeGates.map(\.lastImportStart) == [nil, nil, real], "a fresh import counts")
     }
 
-    /// The order within a run (plan rev 4 on #337, 1.1): the gate is built before the run reads the store. An import
+    /// The order within a run (plan rev 4 on #38, 1.1): the gate is built before the run reads the store. An import
     /// that ends while the run is under way (held at the stub's checkpoint, where the real runner reads) does not reach
     /// that run's gate; its end queues the next run, in the same drain, which has it. *Counter-proof:* building the gate
     /// once per drain gives the queued run no start. That the running run's gate cannot change is the hand-over's type:
@@ -443,7 +443,7 @@ struct RepairSchedulerTests {
         #expect(scheduler.storeIdentifier != nil)
     }
 
-    /// T5 (#416): the app's path hands the hold to the runner. A Release launch of a CloudKit choice whose store opened
+    /// T5 (pklnx/dokumentum-legacy#416): the app's path hands the hold to the runner. A Release launch of a CloudKit choice whose store opened
     /// locally, through the factory, gives its run a gate with `holdsRelink`. *Counter-proof:* `DedupeLaunch.gate`
     /// dropping the field fails it.
     @Test func theFactoryHandsTheHoldOfACloudKitChoiceOpenedLocallyToTheRun() async throws {
@@ -465,7 +465,7 @@ struct RepairSchedulerTests {
         #expect(scheduler.lastGate?.mode == .never)
     }
 
-    /// The app's path of the dedupe's sightings (#363, N1 of the reviews of #384), through the factory and the real
+    /// The app's path of the dedupe's sightings (pklnx/dokumentum-legacy#363, N1 of the reviews of pklnx/dokumentum-legacy#384), through the factory and the real
     /// runner on a store on disk: a launch with a mode (a CloudKit launch with the switch off, as every Release build
     /// today) stores the planned group's sighting under the store's own identifier (`ArchiveStore.storeIdentifier(of:)`);
     /// `DedupeLaunch.none` plans the same group and stores nothing. *Counter-proofs:* `start` handing the runner no
@@ -511,7 +511,7 @@ struct RepairSchedulerTests {
     }
 }
 
-/// The import filter: only an import that has ended counts (review B of #56).
+/// The import filter: only an import that has ended counts (review B of pklnx/dokumentum-legacy#56).
 struct CloudImportEventsTests {
     @Test func onlyAnEndedImportCounts() {
         let now = Date()

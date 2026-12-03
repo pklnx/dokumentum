@@ -9,7 +9,7 @@ import Testing
 @testable import Dokumentum
 
 #if DEBUG
-    /// The Debug-only `-TrashRetentionMinutes` (#16, part 1b; #155's case T-D). Release builds do not contain the
+    /// The Debug-only `-TrashRetentionMinutes` (pklnx/dokumentum-legacy#16, part 1b; pklnx/dokumentum-legacy#155's case T-D). Release builds do not contain the
     /// type, so they always use `TrashRetention.standard` (`DokumentumApp.init`).
     struct TrashRetentionArgumentTests {
         @Test func aPositiveNumberOfMinutesIsTaken() {
@@ -67,7 +67,7 @@ struct TrashRetentionOverrideLibraryTests {
     }
 }
 
-/// Add File and copies sharing an `instanceID` (delta review N5 of PR #240, for part 1b; #344): an expired trashed copy
+/// Add File and copies sharing an `instanceID` (delta review N5 of PR pklnx/dokumentum-legacy#240, for part 1b; pklnx/dokumentum-legacy#344): an expired trashed copy
 /// that is the pick (modified last) and a live copy. Before the purge, the duplicate check reports the pick, the trashed
 /// copy, as the intents' library does, so Add File returns no document. The purge of the expired pick resolves it: the
 /// live copy is the pick, and Add File then returns it.

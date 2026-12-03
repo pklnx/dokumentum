@@ -3,7 +3,7 @@ import XCTest
 /// The real app starts on a local store on disk and shows its root view, on iOS and on macOS. The store
 /// is a new one in the app's temporary directory (`-UITestLocalStore`), never the archive's path.
 ///
-/// Detection (#11, part 2) on the same launch, where the processing queue runs: `-UITestImportLetter` imports a
+/// Detection (pklnx/dokumentum-legacy#11, part 2) on the same launch, where the processing queue runs: `-UITestImportLetter` imports a
 /// synthetic letter as a text PDF, and `-UITestClassifierAvailability deviceNotEligible` makes it the `done` path,
 /// where only detection fills fields. The letter's info shows the detected correspondent and date. It extends this
 /// test, so the suite keeps its count (plan §4); the `classify` path is covered by the queue tests (N10).
@@ -24,7 +24,7 @@ final class LaunchSmokeTests: XCTestCase {
             .localOnDisk(name: "LaunchSmoke"),
             extraArguments: [
                 "-UITestImportLetter", Self.letter, "-UITestClassifierAvailability", "deviceNotEligible",
-                // The date's forms below are this locale's, whatever the runner's (review B N5 of #209).
+                // The date's forms below are this locale's, whatever the runner's (review B N5 of pklnx/dokumentum-legacy#209).
                 "-AppleLocale", Self.dateLocale,
             ])
         defer { quit(launched.app) }
@@ -82,7 +82,7 @@ final class LaunchSmokeTests: XCTestCase {
             let day = value.map { Calendar.current.dateComponents([.year, .month, .day], from: $0) }
             XCTAssertEqual(day, DateComponents(year: 2026, month: 11, day: 13), "not the detected date: \(shown)")
         } else {
-            // 13 November 2026 as the app's date picker writes it in the pinned locale (review B N1, N5 of #209).
+            // 13 November 2026 as the app's date picker writes it in the pinned locale (review B N1, N5 of pklnx/dokumentum-legacy#209).
             var components = DateComponents(year: 2026, month: 11, day: 13, hour: 12)
             components.calendar = Calendar.current
             let day = try XCTUnwrap(components.date)
@@ -103,7 +103,7 @@ final class LaunchSmokeTests: XCTestCase {
     }
 
     /// Ends the launch. On the Mac a normal quit (⌘Q), so the app removes its `-UITestLocalStore` folder in
-    /// `willTerminate`; `terminate()` ends it without that notification (measured on #53). On the iPhone the
+    /// `willTerminate`; `terminate()` ends it without that notification (measured on pklnx/dokumentum-legacy#53). On the iPhone the
     /// folder is in the app's own container and is removed at its next launch.
     @MainActor
     private func quit(_ app: XCUIApplication) {

@@ -4,7 +4,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The take-over bar's words, in English and German (#54 item 11, part 2; plan §3, "Strings", A7): every text of the
+/// The take-over bar's words, in English and German (pklnx/dokumentum-legacy#54 item 11, part 2; plan §3, "Strings", A7): every text of the
 /// plan's table, each plural form, and the result's sentences in their order. The texts are the maintainer's to
 /// approve with the `takeover-*` screenshots.
 @MainActor

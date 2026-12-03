@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-// The dedupe's store tools (#281, part 3b, #362): rows of one `id` written field by field, so a test knows which row
+// The dedupe's store tools (#32, part 3b, pklnx/dokumentum-legacy#362): rows of one `id` written field by field, so a test knows which row
 // the planner keeps, and one run of the repair with pass 6 on the test's thread.
 
 /// The time of every dedupe run in these tests.

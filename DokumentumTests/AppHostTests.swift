@@ -39,7 +39,7 @@ struct AppHostTests {
         #expect(container.configurations.first?.cloudKitContainerIdentifier == nil)
     }
 
-    /// The app launched on the in-memory Spotlight index, suite and state (#13, part 2; plan §5, D5), and never created
+    /// The app launched on the in-memory Spotlight index, suite and state (pklnx/dokumentum-legacy#13, part 2; plan §5, D5), and never created
     /// the system's index: no test run reaches `CSSearchableIndex`.
     @Test @MainActor func theHostLaunchedOnTheInMemorySpotlightIndex() throws {
         let launched = try #require(SpotlightEnvironment.launched)
@@ -51,7 +51,7 @@ struct AppHostTests {
         #expect(SystemSpotlightIndex.instancesCreated == 0)
     }
 
-    /// The App Intents' services outside any test's override (#13, part 3, B3): the ones `DokumentumApp.init` set, on
+    /// The App Intents' services outside any test's override (pklnx/dokumentum-legacy#13, part 3, B3): the ones `DokumentumApp.init` set, on
     /// the launch's container, whose Spotlight index is the in-memory one. The system runs an intent like this, on a
     /// task of its own.
     @Test @MainActor func theIntentsSeeTheLaunchsServicesOutsideAnyOverride() throws {

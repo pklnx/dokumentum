@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// "Apply Matching Rules to All Documents…" (#10, part 2; plan §9, maintainer's P3): it asks first, shows the progress,
+/// "Apply Matching Rules to All Documents…" (pklnx/dokumentum-legacy#10, part 2; plan §9, maintainer's P3): it asks first, shows the progress,
 /// can be cancelled, and shows a result built from the run's report. In-memory stores only.
 @MainActor
 struct MatchingRunModelTests {

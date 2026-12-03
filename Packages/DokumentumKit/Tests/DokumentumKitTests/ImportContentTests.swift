@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// A PDF is known by its bytes (#86): `%PDF-` within the first 1,024 bytes, whatever comes before it.
+/// A PDF is known by its bytes (pklnx/dokumentum-legacy#86): `%PDF-` within the first 1,024 bytes, whatever comes before it.
 struct ImportContentTests {
     static let header = Data("%PDF-1.7\n".utf8)
 

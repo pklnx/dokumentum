@@ -4,18 +4,18 @@ import Foundation
 import ImageIO
 import Observation
 
-/// The photo cleanup of one pick (#5, part 3): the photos picked in Photos, a page each (a multi-page TIFF a page
+/// The photo cleanup of one pick (pklnx/dokumentum-legacy#5, part 3): the photos picked in Photos, a page each (a multi-page TIFF a page
 /// per frame, T8), each with its edit: the detected page edges, applied automatically when found, the filter
 /// (Enhanced by default, P3), clockwise quarter turns, and remove page. *Save* hands the kept pages to
 /// `importEditedImages` (`ImportController.saveCleanup`); *Cancel* imports nothing.
 ///
-/// **One detection at a time** (finding 3 of the plan review on #5): one task decodes, detects and releases the
+/// **One detection at a time** (finding 3 of the plan review on pklnx/dokumentum-legacy#5): one task decodes, detects and releases the
 /// pages in sequence, the selected page first, then the others in order, so a large pick never holds more than one
 /// detection image. Save and Cancel stop it (`stop()`); a page still waiting for its detection is saved with the
 /// edit it has then (the full page), so Save never waits for Vision. A detection that ends after the user set the
 /// corners does not move them.
 ///
-/// **Memory** (#73, item 2): the photos wait in the pick's folder (`StagingFolder`) and are read only when a page is
+/// **Memory** (pklnx/dokumentum-legacy#73, item 2): the photos wait in the pick's folder (`StagingFolder`) and are read only when a page is
 /// decoded, so while the cleanup is open at most two photos' bytes are in memory, one detection read and one preview
 /// read, and none while it is idle. Reads and decodes run in `ImageCoding.atDefaultQuality`; the bytes go when the
 /// decode returns, before the detection runs. One preview read at a time: each preview task first awaits the one it
@@ -302,7 +302,7 @@ final class PhotoCleanupModel: Identifiable {
         let wanted = wantedPreviewIDs
         for id in previews.keys where !wanted.contains(id) { previews[id] = nil }
         if let shown = filteredPreview, shown.pageID != selectedPageID { filteredPreview = nil }
-        // One preview read at a time (#73, item 2): the new task waits for the one it replaces, which ends at its
+        // One preview read at a time (pklnx/dokumentum-legacy#73, item 2): the new task waits for the one it replaces, which ends at its
         // next check for cancellation.
         let previous = previewTask
         previous?.cancel()
@@ -331,7 +331,7 @@ final class PhotoCleanupModel: Identifiable {
     }
 
     /// Reads the photo and decodes the frame at `previewPixelSize`, in `ImageCoding.atDefaultQuality` (off the
-    /// cooperative pool, at the class ImageIO waits at, #108). The bytes and the ImageIO source live only inside that
+    /// cooperative pool, at the class ImageIO waits at, #16). The bytes and the ImageIO source live only inside that
     /// work; the decoded image does not keep them. `nil` when the photo cannot be read or decoded.
     nonisolated static func decode(_ photo: any ImageBytesSource, frame: Int) async -> CGImage? {
         await ImageCoding.atDefaultQuality {

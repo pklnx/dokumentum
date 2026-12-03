@@ -5,7 +5,7 @@ import DokumentumTestSupport
 import Foundation
 import Testing
 
-/// The benchmark's runner on a 300-document corpus (plan of #7, Approach 9): the shape of its report and that its
+/// The benchmark's runner on a 300-document corpus (plan of pklnx/dokumentum-legacy#7, Approach 9): the shape of its report and that its
 /// results are those of the index itself. No time assertion: a time bound in CI would be a wait on the clock in
 /// disguise; the measurement is the device run (M1).
 @MainActor

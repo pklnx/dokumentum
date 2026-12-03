@@ -8,7 +8,7 @@
         import UIKit
     #endif
 
-    /// `-UITestImportLetter <id>` (Debug builds only; #11, part 2, N10): once the first library window appears, the
+    /// `-UITestImportLetter <id>` (Debug builds only; pklnx/dokumentum-legacy#11, part 2, N10): once the first library window appears, the
     /// app imports the `SyntheticLetters` entry `<id>` as a text PDF (`SyntheticPDF.makeLetter`) through the window's
     /// `ImportController`, as the files picker would. The UI smoke then waits for the detected correspondent and
     /// date in the document's info.

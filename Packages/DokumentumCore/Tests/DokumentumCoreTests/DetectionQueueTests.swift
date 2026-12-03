@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Detection in the text result write, the `done` path (#11, part 2; plan Approach 4, Tests part 2): no classifier,
+/// Detection in the text result write, the `done` path (pklnx/dokumentum-legacy#11, part 2; plan Approach 4, Tests part 2): no classifier,
 /// so detection fills the empty correspondent and date in the text write itself, never over a user's value or a
 /// rule's, never with `touch()`, and its check backs off on an edit in the window. Stub stages return a letter's
 /// text and layout; one case runs the real stage on a rendered letter.
@@ -79,7 +79,7 @@ struct DetectionQueueTests {
         #expect(try store.correspondents() == ["Meine Wahl"], "nothing created")
     }
 
-    /// After any edit the date counts as the user's (#8's rule): it is kept, the correspondent is still filled.
+    /// After any edit the date counts as the user's (#1's rule): it is kept, the correspondent is still filled.
     @Test func aDateAfterAnyEditIsKept() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
@@ -199,7 +199,7 @@ struct DetectionQueueTests {
         #expect(try store.detected(first).correspondentID == store.detected(second).correspondentID)
     }
 
-    /// Review A N2 of #209: two live records of one name (two devices before the repair, the newer stored first):
+    /// Review A N2 of pklnx/dokumentum-legacy#209: two live records of one name (two devices before the repair, the newer stored first):
     /// detection links the repair's keeper, the older one, so the repair's merge leaves the document where it is
     /// (counter-proof: reverse the keeper order in `detectSender` and `fillSender`).
     @Test func ofTwoLiveRecordsOfOneNameTheKeeperIsLinked() async throws {
@@ -223,7 +223,7 @@ struct DetectionQueueTests {
         #expect(try store.detected(id).correspondentID == keeper)
     }
 
-    /// Delta review A of #209 (DN1): a collection agency's letter with a correctly read return-address line, through
+    /// Delta review A of pklnx/dokumentum-legacy#209 (DN1): a collection agency's letter with a correctly read return-address line, through
     /// the `done` path. The owner known and named in the info block, a known record in the recipient block (c/o), and
     /// a known creditor in the info block (`Auftraggeber: …`) never win over the return line: the agency is created
     /// (counter-proof: round 1's order, every top-zone known name before any structural name).
@@ -319,7 +319,7 @@ struct DetectionQueueTests {
         #expect(try store.correspondents() == [stadtwerkeName])
     }
 
-    /// A rule's correspondent is kept (rules first, #10); an ambiguous rule match leaves the field to detection.
+    /// A rule's correspondent is kept (rules first, pklnx/dokumentum-legacy#10); an ambiguous rule match leaves the field to detection.
     @Test func aRulesCorrespondentIsKeptAndAnAmbiguousOneLeavesTheFieldToDetection() async throws {
         let store = try ProcessingStore()
         defer { store.remove() }

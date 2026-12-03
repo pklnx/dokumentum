@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 
 @testable import DokumentumCore
 
-/// PDF bytes are a PDF whatever the label (#86): a PDF named or declared as an image keeps all its pages and is
+/// PDF bytes are a PDF whatever the label (pklnx/dokumentum-legacy#86): a PDF named or declared as an image keeps all its pages and is
 /// stored byte for byte; image bytes keep going by their label, also when their metadata holds `%PDF-`.
 extension DocumentImporterTests {
     static let threePages = TestPDF.make(pages: ["Vertrag", "Seite 2", "Seite 3"])
@@ -75,7 +75,7 @@ extension DocumentImporterTests {
         #expect(documents.first?.pageCount == 3, "the duplicate's original holds every page")
     }
 
-    /// No PDF name and no type, or a name of another type: the bytes decide (T1; #69).
+    /// No PDF name and no type, or a name of another type: the bytes decide (T1; #14).
     @Test(arguments: ["Scan", "Notiz.txt"])
     func aPDFWithoutAPDFNameIsAPDF(_ fileName: String) async throws {
         let container = try TestSupport.makeContainer()
@@ -110,7 +110,7 @@ extension DocumentImporterTests {
     }
 
     /// `%PDF-` in an image's metadata, within the first KB: the bytes look like a PDF, PDFKit does not open
-    /// them, and the label says image, so the import goes on as an image, as before #86 (plan review finding 1).
+    /// them, and the label says image, so the import goes on as an image, as before pklnx/dokumentum-legacy#86 (plan review finding 1).
     @Test(arguments: [
         (MetadataImage.jpegComment, Label(fileName: "Bild.jpg", contentType: nil)),
         (.jpegComment, Label(fileName: "Bild", contentType: .jpeg)),

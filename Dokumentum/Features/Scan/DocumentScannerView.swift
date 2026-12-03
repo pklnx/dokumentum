@@ -2,7 +2,7 @@
     import SwiftUI
     import VisionKit
 
-    /// VisionKit's document camera (#5, part 2): edge detection, perspective correction, its own filters, retake
+    /// VisionKit's document camera (pklnx/dokumentum-legacy#5, part 2): edge detection, perspective correction, its own filters, retake
     /// and page delete in its own review screen. Its coordinator only forwards the three delegate calls; what
     /// follows them is `ImportController`'s, tested through `ScannedPages`. The camera itself, the permission
     /// prompt and the denied path are the device check (M2): this view cannot run in the simulator.

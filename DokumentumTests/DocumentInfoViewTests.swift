@@ -9,7 +9,7 @@
 
     @testable import Dokumentum
 
-    /// The info panel's wiring, hosted in a window (review A of #57, D1): which document the title field saves
+    /// The info panel's wiring, hosted in a window (review A of pklnx/dokumentum-legacy#57, D1): which document the title field saves
     /// to, that it saves before it shows the next document, and that it saves only through `TitleDraft`. The
     /// value rules themselves are in `TitleDraftTests`. In-memory store only.
     @MainActor

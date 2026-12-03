@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The reminder state a launch uses (#12, part 3; plan §7, N10, N2): the notification center, the settings suite and the
+/// The reminder state a launch uses (pklnx/dokumentum-legacy#12, part 3; plan §7, N10, N2): the notification center, the settings suite and the
 /// scheduled set `S`, chosen together by `NotificationCenterChoice`, so a run touches either all of this device's real
 /// reminder state or none of it.
 /// - **In memory** (every test run, every `-UITest*` launch, every in-memory store): `InMemoryNotificationCenter`, the

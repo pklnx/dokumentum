@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Not a test: the export's peak memory (#17, part 1, N1). Off unless `DOKUMENTUM_MEASURE_ARCHIVE_EXPORT` is set; it
+/// Not a test: the export's peak memory (pklnx/dokumentum-legacy#17, part 1, N1). Off unless `DOKUMENTUM_MEASURE_ARCHIVE_EXPORT` is set; it
 /// prints the figures and asserts nothing about them. Two processes, as `NotesRefreshMeasurement`, so nothing was
 /// allocated before the measurement's `before`:
 /// 1. `DOKUMENTUM_MEASURE_ARCHIVE_EXPORT=build:<documents>x<bytes>` writes that many documents, each with its own PDF of
@@ -80,7 +80,7 @@ struct ArchiveExportMeasurement {
         let url = directory.appending(path: "Export.store")
         if request[0] == "build" {
             #expect(!FileManager.default.fileExists(atPath: url.path), "the store exists already")
-            SQLLog.enable()  // before any Core Data container (#275)
+            SQLLog.enable()  // before any Core Data container (pklnx/dokumentum-legacy#275)
             let container = try ArchiveStore.open(ArchiveStore.configuration(for: .local, at: url))
             var bytes = 0
             for index in 0..<shape[0] {
@@ -106,7 +106,7 @@ struct ArchiveExportMeasurement {
 
         let before = Int64(SearchBenchmark.physFootprint())
         let peakBeforeOpen = NotesRefreshMeasurement.lifetimePeak()
-        SQLLog.enable()  // before any Core Data container (#275)
+        SQLLog.enable()  // before any Core Data container (pklnx/dokumentum-legacy#275)
         let container = try ArchiveStore.open(ArchiveStore.configuration(for: .local, at: url))
         let started = ContinuousClock.now
         let report = try await ArchiveExporter(appVersion: "measurement", appBuild: "0").export(

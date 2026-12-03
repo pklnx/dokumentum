@@ -9,7 +9,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// A refused launch (#54, PR B) switches every App Intent off: each throws `IntentServicesError.storeRefused` before it
+/// A refused launch (pklnx/dokumentum-legacy#54, PR B) switches every App Intent off: each throws `IntentServicesError.storeRefused` before it
 /// touches the container, the importer, the searcher or the router. The spies count what reaches them; the store holds a
 /// document that no answer may show.
 @MainActor

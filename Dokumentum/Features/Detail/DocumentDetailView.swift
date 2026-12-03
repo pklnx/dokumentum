@@ -3,15 +3,15 @@ import DokumentumKit
 import SwiftUI
 
 /// The detail column: the open document's PDF, or why there is none (PQ12), its processing state when it is not
-/// processed yet (`ProcessingStatusBar`, #6 P2), its open deadline or the due date found in its text (`DeadlineBar`,
-/// #12 parts 2a and 2b), and its info panel. The toolbar's star adds the document to the favorites or removes it (#14,
+/// processed yet (`ProcessingStatusBar`, pklnx/dokumentum-legacy#6 P2), its open deadline or the due date found in its text (`DeadlineBar`,
+/// pklnx/dokumentum-legacy#12 parts 2a and 2b), and its info panel. The toolbar's star adds the document to the favorites or removes it (pklnx/dokumentum-legacy#14,
 /// part 3), next to Show Info.
 struct DocumentDetailView: View {
     @Bindable var model: LibraryModel
 
     var body: some View {
         content
-            // The deadline under the processing line (#12, part 2a): the inner inset lies below the outer one.
+            // The deadline under the processing line (pklnx/dokumentum-legacy#12, part 2a): the inner inset lies below the outer one.
             .safeAreaInset(edge: .top, spacing: 0) { DeadlineBar(model: model) }
             .safeAreaInset(edge: .top, spacing: 0) { ProcessingStatusBar(model: model) }
             .navigationTitle(title)
@@ -21,7 +21,7 @@ struct DocumentDetailView: View {
             .task(id: model.selectedDocumentID) {
                 await model.loadDetail(for: model.selectedDocumentID)
             }
-            // The due-date suggestion in the text (#12, part 2b), read again with every read of the library.
+            // The due-date suggestion in the text (pklnx/dokumentum-legacy#12, part 2b), read again with every read of the library.
             .task(id: model.deadlineSuggestionKey) {
                 await model.loadDeadlineSuggestion()
             }
@@ -108,7 +108,7 @@ struct DocumentDetailView: View {
         }
     }
 
-    /// The Mac's own placeholder, with the identifier on its title (#82); the iPhone's system view.
+    /// The Mac's own placeholder, with the identifier on its title (pklnx/dokumentum-legacy#82); the iPhone's system view.
     @ViewBuilder
     private func placeholder(
         _ title: LocalizedStringKey, systemImage: String, description: Text? = nil, identifier: String

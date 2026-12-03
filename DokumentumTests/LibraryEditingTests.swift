@@ -6,7 +6,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Editing from the info panel (plan of #3, part 3): `LibraryModel` hands each edit to the store's
+/// Editing from the info panel (plan of pklnx/dokumentum-legacy#3, part 3): `LibraryModel` hands each edit to the store's
 /// `DocumentEditor` and shows the result at once. In-memory stores only.
 @MainActor
 struct LibraryEditingTests {
@@ -41,7 +41,7 @@ struct LibraryEditingTests {
     }
 
     /// Switching "In Inbox" off in the Inbox takes the document out of the list; the selection clears, and the
-    /// info panel closes with it instead of showing "No document selected" (reviews of #57).
+    /// info panel closes with it instead of showing "No document selected" (reviews of pklnx/dokumentum-legacy#57).
     @Test func theInfoPanelClosesWhenTheSelectionClears() throws {
         let (model, _) = try makeModel()
         model.selectedDocumentID = Self.electricityBill
@@ -103,7 +103,7 @@ struct LibraryEditingTests {
     }
 
     /// The user typed a title while the other device moved the document to the trash: the edit is refused, and
-    /// the draft shows the stored title again instead of text that is not stored (reviews of #57).
+    /// the draft shows the stored title again instead of text that is not stored (reviews of pklnx/dokumentum-legacy#57).
     @Test func aRefusedTitleShowsTheStoredTitleAgain() throws {
         let (model, container) = try makeModel()
         model.selectedDocumentID = Self.electricityBill
@@ -120,7 +120,7 @@ struct LibraryEditingTests {
         // Out of the Inbox list: the panel closes.
         #expect(model.selectedDocumentID == nil)
         #expect(!model.isInfoPresented)
-        // No "could not be saved" line: the document left the list (maintainer decision on #74).
+        // No "could not be saved" line: the document left the list (maintainer decision on pklnx/dokumentum-legacy#74).
         #expect(model.titleSaveFailure == nil)
     }
 
@@ -145,7 +145,7 @@ struct LibraryEditingTests {
     }
 
     /// The "could not be saved" line stays until the next edit, typing in the field, or another document opens
-    /// (maintainer decision on #74).
+    /// (maintainer decision on pklnx/dokumentum-legacy#74).
     @Test func theNotSavedLineLastsUntilTheNextEditOrSelection() throws {
         let container = try makeInMemoryContainer()
         FixtureSeeder.seedForUITests(container.mainContext)

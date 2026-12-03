@@ -4,7 +4,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The backup export in the app (#17, part 2; plan §4): File › Export Archive… on the Mac, Settings › Export Archive on
+/// The backup export in the app (pklnx/dokumentum-legacy#17, part 2; plan §4): File › Export Archive… on the Mac, Settings › Export Archive on
 /// the iPhone. The user picks a folder; the export (`ArchiveExporter`, part 1) writes a new archive folder into it, with
 /// its progress and Cancel, and ends with its result, the failure, or the cancellation. The app holds one, so one
 /// export runs at a time, and every window shows the same one: on the Mac each window presents the sheet while the
@@ -40,7 +40,7 @@ final class ArchiveExportModel {
     private(set) var task: Task<Void, Never>?
     /// The folder a Debug UI test launch exports into without a folder picker (`UITestArchiveExport`); `nil` in the app.
     var folderWithoutPicker: URL?
-    /// Whether the backup import is under way (#268, part 2): nothing starts then. The app sets it.
+    /// Whether the backup import is under way (pklnx/dokumentum-legacy#268, part 2): nothing starts then. The app sets it.
     var isExcluded: @MainActor () -> Bool = { false }
     private let run: Run
     private let background: ArchiveExportBackground?
@@ -113,7 +113,7 @@ final class ArchiveExportModel {
     }
 
     #if os(macOS)
-        /// What a Mac window does with the answer of its folder panel (#280): a folder starts the export only while
+        /// What a Mac window does with the answer of its folder panel (pklnx/dokumentum-legacy#280): a folder starts the export only while
         /// there is nothing to show, and a failure is recorded only then. The panel may have been open through another
         /// window's whole export; its folder then replaces no running export and no result that is still shown, and the
         /// window shows what the model has. Returns whether this window started an export.

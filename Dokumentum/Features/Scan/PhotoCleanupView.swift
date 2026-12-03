@@ -1,7 +1,7 @@
 import DokumentumCore
 import SwiftUI
 
-/// The photo cleanup sheet (#5, part 3), the same on both devices: the selected page large, the whole photo
+/// The photo cleanup sheet (pklnx/dokumentum-legacy#5, part 3), the same on both devices: the selected page large, the whole photo
 /// turned as it will be saved, with the page's outline and four corner handles; the pages as thumbnails below;
 /// Rotate, Filter, Full Page / Detected Edges and Remove Page in the bottom bar; Cancel and Save.
 struct PhotoCleanupView: View {
@@ -32,7 +32,7 @@ struct PhotoCleanupView: View {
                         .accessibilityIdentifier(AccessibilityID.cleanupSave)
                         #if os(macOS)
                             // The Mac sheet's confirmation button is the system accent otherwise (white on blue: 4.02:1); the
-                            // iPhone's is system glass and stays (#458).
+                            // iPhone's is system glass and stays (pklnx/dokumentum-legacy#458).
                             .tint(Color(.accentFill))
                         #endif
                 }
@@ -165,8 +165,8 @@ private struct CornerHandle: View {
     let nudge: (_ outward: Bool) -> Void
 
     var body: some View {
-        // White sits on the colour (the ring), so the accent's fill role (#9, P4): white on it is 7.41:1 in light and
-        // dark. The tint's dark #9791f1 under the white ring is 2.75:1, which the iPhone's audit fails (review of #192).
+        // White sits on the colour (the ring), so the accent's fill role (#2, P4): white on it is 7.41:1 in light and
+        // dark. The tint's dark #9791f1 under the white ring is 2.75:1, which the iPhone's audit fails (review of pklnx/dokumentum-legacy#192).
         Circle()
             .fill(Color(.accentFill))
             .overlay { Circle().stroke(.white, lineWidth: 2) }
@@ -178,7 +178,7 @@ private struct CornerHandle: View {
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
                     .onChanged { move($0.location) }
             )
-            // For VoiceOver a stepper: its role is known on both devices (the Mac's audit, a review of #133), and
+            // For VoiceOver a stepper: its role is known on both devices (the Mac's audit, a review of pklnx/dokumentum-legacy#133), and
             // increment and decrement move the corner 2 % outwards and inwards.
             .accessibilityRepresentation {
                 Stepper {
@@ -261,7 +261,7 @@ private struct CleanupBar: View {
             Spacer()
             // VoiceOver's name for the menu, "Filter" (the iPhone's label, the Mac's title; asserted in `ScanSmokeTests`).
             // The label's title gives the same name today; the modifier keeps it if the label ever becomes an icon,
-            // whose symbol's own name is read otherwise (measured, #136).
+            // whose symbol's own name is read otherwise (measured, pklnx/dokumentum-legacy#136).
             filterControl
                 .accessibilityLabel(Text("Filter"))
                 .accessibilityIdentifier(AccessibilityID.cleanupFilter)
@@ -281,7 +281,7 @@ private struct CleanupBar: View {
     }
 
     /// The filter menu, in the bar's look. The Mac's accessibility audit reports "Action is missing" on it, as on the
-    /// "+" menu and also on a pop-up picker in its place (measured, #112 fix round 1): accepted in `UITestApp`.
+    /// "+" menu and also on a pop-up picker in its place (measured, pklnx/dokumentum-legacy#112 fix round 1): accepted in `UITestApp`.
     private var filterControl: some View {
         Menu {
             Picker(selection: filter) {
@@ -342,11 +342,11 @@ private struct CleanupBar: View {
 /// The bar's labels: the symbol above a short title, so four fit next to each other on the iPhone.
 ///
 /// The enabled colours are explicit, because the system's own destructive red fails 4.5:1 on a white bar (#ff383c,
-/// 3.57:1 in light) (#153). Every label is the accent, which measures 7.41:1 in light and 6.19:1 in dark; the
+/// 3.57:1 in light) (pklnx/dokumentum-legacy#153). Every label is the accent, which measures 7.41:1 in light and 6.19:1 in dark; the
 /// destructive "Remove Page" label is the asset `BarDestructive`: #d70015 in light (5.38:1 on white) and #ff6961 in
 /// dark (6.03:1 on #1c1c1e), because #d70015 would measure only 3.16:1 there. The colours are the three `static`
 /// values below, so a change of colour is one place. The title grows to as many lines as it needs (`lineLimit(nil)`)
-/// and is never cut: a German title such as "Seite entfernen" needs the room (#153). `identifier` names the title for
+/// and is never cut: a German title such as "Seite entfernen" needs the room (pklnx/dokumentum-legacy#153). `identifier` names the title for
 /// the accessibility audit, which reports it as an element of its own and so judges it only with an app identifier.
 ///
 /// An explicit foreground style replaces SwiftUI's own dimming of a disabled control, so the style reads

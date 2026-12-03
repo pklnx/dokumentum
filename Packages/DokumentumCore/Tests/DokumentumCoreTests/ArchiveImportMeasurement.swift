@@ -7,13 +7,13 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Not a test: the import's peak memory (#268, part 1). Off unless `DOKUMENTUM_MEASURE_ARCHIVE_IMPORT` is set; it
+/// Not a test: the import's peak memory (pklnx/dokumentum-legacy#268, part 1). Off unless `DOKUMENTUM_MEASURE_ARCHIVE_IMPORT` is set; it
 /// prints the figures and asserts nothing about them. Two processes, as `ArchiveExportMeasurement`, so nothing was
 /// allocated before the measurement's `before`:
 /// 1. `DOKUMENTUM_MEASURE_ARCHIVE_IMPORT=build:<documents>x<bytes>` writes an archive folder with that many
 ///    documents, each with its own PDF of random gray pixels of about `<bytes>`, into `archive/` in the directory
 ///    `DOKUMENTUM_MEASURE_ARCHIVE_DIR` names, and ends; `build:<documents>x<bytes>x<group>` gives every `<group>`
-///    consecutive documents one `id`, so the import saves them as one group (#381);
+///    consecutive documents one `id`, so the import saves them as one group (pklnx/dokumentum-legacy#381);
 /// 2. `DOKUMENTUM_MEASURE_ARCHIVE_IMPORT=measure:<documents>x<bytes>`, in a new `swift test --filter
 ///    ArchiveImportMeasurement` process, checks that folder and imports it into a new store `Import.store` next to it.
 ///
@@ -37,7 +37,7 @@ struct ArchiveImportMeasurement {
         if request[0] == "build" {
             #expect(!FileManager.default.fileExists(atPath: archive.path), "the archive exists already")
             try FileManager.default.createDirectory(at: archive, withIntermediateDirectories: true)
-            SQLLog.enable()  // before any Core Data container (#275)
+            SQLLog.enable()  // before any Core Data container (pklnx/dokumentum-legacy#275)
             let source = try ArchiveStore.open(
                 ArchiveStore.configuration(for: .local, at: directory.appending(path: "Source.store")))
             var groupID = UUID()
@@ -70,7 +70,7 @@ struct ArchiveImportMeasurement {
 
         let before = Int64(SearchBenchmark.physFootprint())
         let peakBeforeOpen = NotesRefreshMeasurement.lifetimePeak()
-        SQLLog.enable()  // before any Core Data container (#275)
+        SQLLog.enable()  // before any Core Data container (pklnx/dokumentum-legacy#275)
         let container = try ArchiveStore.open(ArchiveStore.configuration(for: .local, at: url))
         let importer = ArchiveImporter(container: container, deviceID: "measurement")
         let started = ContinuousClock.now

@@ -7,8 +7,8 @@ import Testing
 
 @testable import DokumentumCore
 
-/// What part 2 adds to the indexer (#13, part 2): the system's re-index requests return only once a pass that started
-/// after them has ended, its state written (N8), and the setting changes nothing when it is set to its own value (#226
+/// What part 2 adds to the indexer (pklnx/dokumentum-legacy#13, part 2): the system's re-index requests return only once a pass that started
+/// after them has ended, its state written (N8), and the setting changes nothing when it is set to its own value (pklnx/dokumentum-legacy#226
 /// review, N3). Every test uses `InMemorySpotlightIndex`.
 struct SpotlightIndexerAcknowledgementTests {
     /// Runs a call that must wait on its own task, and says when it came back.
@@ -98,7 +98,7 @@ struct SpotlightIndexerAcknowledgementTests {
         await stopped.reindexAllAndWait()
     }
 
-    /// A caller that waits for a pass when the indexer stops is released by the loop's end (#231 review B, N3): the pass
+    /// A caller that waits for a pass when the indexer stops is released by the loop's end (pklnx/dokumentum-legacy#231 review B, N3): the pass
     /// it waits for never comes.
     @Test func aWaitingCallerIsReleasedWhenTheIndexerStops() async throws {
         let held = Checkpoint()
@@ -119,7 +119,7 @@ struct SpotlightIndexerAcknowledgementTests {
         #expect(await indexer.reports.count == 1, "the pass it waited for never ran")
     }
 
-    /// #226 review, N3: `setEnabled(true)` while the setting is on is no event: no `deleteAll`, no full pass.
+    /// pklnx/dokumentum-legacy#226 review, N3: `setEnabled(true)` while the setting is on is no event: no `deleteAll`, no full pass.
     @Test func turningOnWhileOnChangesNothing() async throws {
         let harness = try SpotlightHarness()
         try SpotlightStore.insert(count: 2, in: harness.container)

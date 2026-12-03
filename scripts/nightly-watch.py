@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns a red (or missing) Xcode Cloud `Nightly` run on `main` into an issue (#415;
+"""Turns a red (or missing) Xcode Cloud `Nightly` run on `main` into an issue (pklnx/dokumentum-legacy#415;
 docs/development/checks.md, "A red nightly run").
 
 The GitHub Actions workflow `nightly-watch` (.github/workflows/nightly-watch.yml) runs this daily at
@@ -41,7 +41,7 @@ and URL replaced by a synthetic one that keeps their order:
 adapted to `Nightly`: beside every completed run sits its in-progress or queued placeholder with
 the same `started_at`, and the completed run must win by id) and
 `scripts/nightly-watch-fixture-red.json` (`GET repos/pklnx/dokumentum/commits/<sha>/check-runs?filter=all`,
-2026-11-21, #349: the macOS run `action_required`, `## 2 Test Failures` before `## 18 Warnings`,
+2026-11-21, pklnx/dokumentum-legacy#349: the macOS run `action_required`, `## 2 Test Failures` before `## 18 Warnings`,
 with its placeholders beside the completed runs, the names adapted from `PR` to `Nightly`,
 everything else verbatim).
 """
@@ -834,7 +834,7 @@ def self_test():
          "1 of 2" in body and ios in body and mac not in body,
          f"body={body!r}")
 
-    # A real red run (the trimmed `filter=all` answer of #349's `action_required` macOS run, its
+    # A real red run (the trimmed `filter=all` answer of pklnx/dokumentum-legacy#349's `action_required` macOS run, its
     # placeholders beside the completed runs): the report carries the failures, not the warnings
     # behind them — and the placeholders do not make it "still in progress".
     red_now = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)

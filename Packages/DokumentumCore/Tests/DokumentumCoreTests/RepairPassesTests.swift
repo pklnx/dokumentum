@@ -4,7 +4,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The repair passes on real stores (plan of #2, part 3, DW3): each case is seeded into a SwiftData store on
+/// The repair passes on real stores (plan of pklnx/dokumentum-legacy#2, part 3, DW3): each case is seeded into a SwiftData store on
 /// disk, repaired through `RepairRunner`, and read back. `CheckedRepair` checks `RepairInvariants` on the
 /// store's snapshots and that the store ends exactly where `RepairPlanner`'s simulation ends. Ported cases
 /// from the predecessor's `MetadataMaintenanceTests` and `TagHierarchyTests` keep the loser as a tombstone.

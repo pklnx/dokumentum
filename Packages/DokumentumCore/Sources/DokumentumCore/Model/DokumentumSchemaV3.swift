@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The third synced schema (3.0.0): V2 with a document's deadline (#12, part 1). It adds five fields to
+/// The third synced schema (3.0.0): V2 with a document's deadline (pklnx/dokumentum-legacy#12, part 1). It adds five fields to
 /// `Document`: `deadlineDay`, `deadlineLabel` and `deadlineDismissedDay` (`String`, default `""`), and `deadlineSetAt`
 /// and `deadlineDoneAt` (`Date?`); nothing else changes. `DokumentumMigrationPlan` reaches it from V2 by one
 /// lightweight stage, and `schema-v3.txt` differs from `schema-v2.txt` by added lines only
@@ -23,7 +23,7 @@ public enum DokumentumSchemaV3: VersionedSchema {
 
     /// One archived document: its metadata only. The PDF, the thumbnail and the extracted text are records of
     /// their own (`file`, `thumbnail`, `text`), so a list never loads them: SwiftData on 27 reads every column
-    /// of a fetched entity and ignores `propertiesToFetch` (measured on #29), so a large field here would load
+    /// of a fetched entity and ignores `propertiesToFetch` (measured on pklnx/dokumentum-legacy#29), so a large field here would load
     /// with every list.
     @Model
     public final class Document {
@@ -53,13 +53,13 @@ public enum DokumentumSchemaV3: VersionedSchema {
         public var sourceRaw: String = "file"
         /// Set while the document is in the trash (step 2).
         public var deletedAt: Date?
-        /// The deadline's day (#12) as ISO 8601 `yyyy-MM-dd`; `""` is no deadline. Read it through `deadline`, which
+        /// The deadline's day (pklnx/dokumentum-legacy#12) as ISO 8601 `yyyy-MM-dd`; `""` is no deadline. Read it through `deadline`, which
         /// reads only the first ten characters (a later build may append a time) and never writes back a value it
         /// cannot read. A calendar day, not a `Date`: it has no time zone.
         public var deadlineDay: String = ""
         /// The deadline's optional short text ("Pay").
         public var deadlineLabel: String = ""
-        /// When a user last set the day (#12, §3): a reminder never fires at the moment of entry.
+        /// When a user last set the day (pklnx/dokumentum-legacy#12, §3): a reminder never fires at the moment of entry.
         public var deadlineSetAt: Date?
         /// When the deadline was marked done; `nil` while it is open.
         public var deadlineDoneAt: Date?
@@ -168,11 +168,11 @@ public enum DokumentumSchemaV3: VersionedSchema {
         public var colorHex: String = "#3B82F6"
         public var createdAt: Date = Date()
         /// Set when the repair merged this tag into another (that tag's `id`): a hidden tombstone, never
-        /// deleted in #2. Only the repair's revive rule clears it.
+        /// deleted in pklnx/dokumentum-legacy#2. Only the repair's revive rule clears it.
         public var mergedIntoID: UUID?
         /// When it became a tombstone.
         public var mergedAt: Date?
-        /// Frozen enum `MatchMode` of this record's matching rule (#10); `""` is no rule. Read and write it
+        /// Frozen enum `MatchMode` of this record's matching rule (pklnx/dokumentum-legacy#10); `""` is no rule. Read and write it
         /// through `matchMode`.
         public var matchModeRaw: String = ""
         /// The rule's words, phrase or regular expression, as the user typed it.

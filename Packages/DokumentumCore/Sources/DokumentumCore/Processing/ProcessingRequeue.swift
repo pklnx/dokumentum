@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The one-time re-queue of documents that step 3 processed without text (#6, part 2; plan point 6, T6, N7): every
+/// The one-time re-queue of documents that step 3 processed without text (pklnx/dokumentum-legacy#6, part 2; plan point 6, T6, N7): every
 /// `Document` that is `done` with `textSource == .none` goes back to `pending`, **with this device's claim**
 /// (`processingDeviceID`, `processingClaimedAt = now`), so this device processes it at once and the other device
 /// waits for the claim instead of taking it over. Trashed documents are included; they wait for a restore.
@@ -18,7 +18,7 @@ import SwiftData
 /// (`RowState.read`) and saves only when every field is unchanged. The scan reads only `Document` rows.
 ///
 /// It also records the documents it re-queued that have no thumbnail (`thumbnailBackfillKey`): step 5's thumbnail
-/// backfill (#6, part 4) renders one only for those, so a document imported by a newer build is never backfilled
+/// backfill (pklnx/dokumentum-legacy#6, part 4) renders one only for those, so a document imported by a newer build is never backfilled
 /// (N3). The link is read from the document row, without loading a blob. The queue prunes the record
 /// (`forgetThumbnailBackfill`) when a document's result write saved, or when it sees the document `done` or gone;
 /// the queue is its only writer, so it needs no lock.
@@ -69,7 +69,7 @@ public struct ProcessingRequeue: Sendable {
         defaults.set(all.map(\.uuidString).sorted(), forKey: Self.thumbnailBackfillKey)
     }
 
-    /// Removes `documents` from the backfill record; the last one leaves an empty list, never a removed key (#251, see
+    /// Removes `documents` from the backfill record; the last one leaves an empty list, never a removed key (pklnx/dokumentum-legacy#251, see
     /// `ProcessingFailures`).
     public func forgetThumbnailBackfill(_ documents: Set<UUID>) {
         let recorded = thumbnailBackfill
@@ -124,7 +124,7 @@ public struct ProcessingRequeue: Sendable {
     /// The documents whose **pick** is `done` with `textSource == .none`, oldest first, one per `instanceID`: only
     /// `Document` rows. The predicate fetch is a filter; if it returns rows, a second fetch reads every `Document` row
     /// of their `instanceID`s (no blob, groups of 500) and a document counts only if its pick passes the predicate
-    /// (`DocumentCopies`, #339), so a hidden copy that is `done` without a text source asks for no re-queue.
+    /// (`DocumentCopies`, pklnx/dokumentum-legacy#339), so a hidden copy that is `done` without a text source asks for no re-queue.
     static func scan(in container: ModelContainer) throws -> [UUID] {
         let done = ProcessingState.done.storedValue ?? "done"
         let none = TextSource.none.storedValue ?? ""

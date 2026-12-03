@@ -1,6 +1,6 @@
 import Foundation
 
-// A document's deadline (#12): the day it is due, as a calendar day, and the values stored with it. The model keeps
+// A document's deadline (pklnx/dokumentum-legacy#12): the day it is due, as a calendar day, and the values stored with it. The model keeps
 // the day as an ISO 8601 string (`Document.deadlineDay`, schema V3); these are its plain values.
 
 /// A calendar day with no time and no time zone: a deadline is due on a day, wherever the device is. A `Date` at
@@ -10,7 +10,7 @@ import Foundation
 /// `yyyy-MM-dd`. So a later build may append to the string (a time, `2026-11-27T14:00`) without a schema change, and
 /// this build still reads the day. A value that does not read as a day is "no day"; the caller never writes it back,
 /// so the stored string stays as it is. `storedValue` writes exactly ten characters with a four-digit year, which is
-/// why only the years 1000–9999 are days (review N8 of #12's plan).
+/// why only the years 1000–9999 are days (review N8 of pklnx/dokumentum-legacy#12's plan).
 public struct DeadlineDay: Hashable, Comparable, Sendable, CustomStringConvertible {
     public let year: Int
     public let month: Int
@@ -72,7 +72,7 @@ public struct DeadlineDay: Hashable, Comparable, Sendable, CustomStringConvertib
 
     public var description: String { storedValue }
 
-    // MARK: Day arithmetic (#12, part 2a)
+    // MARK: Day arithmetic (pklnx/dokumentum-legacy#12, part 2a)
 
     /// Days since 1970-01-01 in the proleptic Gregorian calendar: plain integer arithmetic, with no `Calendar` and no
     /// time zone, so a day is always 1 apart from the next, across daylight saving changes too.

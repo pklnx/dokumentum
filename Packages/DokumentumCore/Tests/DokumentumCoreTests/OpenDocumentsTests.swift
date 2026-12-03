@@ -7,11 +7,11 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The documents the background tasks wait for (plan of #6, part 5): `pending`, `processing` and `classify` (#8,
+/// The documents the background tasks wait for (plan of pklnx/dokumentum-legacy#6, part 5): `pending`, `processing` and `classify` (#1,
 /// review N2), not trashed, each `instanceID` once.
 @MainActor
 struct OpenDocumentsTests {
-    /// A copy (`instanceID`) gets the explicit `token` and `modifiedAt` the test names, so the pick is known (#339): the
+    /// A copy (`instanceID`) gets the explicit `token` and `modifiedAt` the test names, so the pick is known (pklnx/dokumentum-legacy#339): the
     /// copy modified last is the pick.
     @discardableResult
     private func insert(
@@ -50,7 +50,7 @@ struct OpenDocumentsTests {
         #expect(try OpenDocuments.count(in: container, among: []) == 0)
     }
 
-    /// A document counts only if its **pick** is open (#339, test 3): the copy modified last. A hidden open copy adds no
+    /// A document counts only if its **pick** is open (pklnx/dokumentum-legacy#339, test 3): the copy modified last. A hidden open copy adds no
     /// work, a done hidden copy hides nothing, and a trashed pick is a trashed document whatever its other copy says.
     /// The hidden copy has the smaller token and is inserted first, the pick the larger and second.
     @Test func itCountsByThePickOfEachDocument() throws {
@@ -72,7 +72,7 @@ struct OpenDocumentsTests {
         #expect(try OpenDocuments.count(in: container, among: [hiddenOpen, openPick, trashedPick]) == 1)
     }
 
-    /// A document waiting for the classification step is open work for a background task (#8, review N2); one in a
+    /// A document waiting for the classification step is open work for a background task (#1, review N2); one in a
     /// state of a newer build (`unknown`) is not, since this build never touches it.
     @Test func itCountsDocumentsWaitingForClassification() throws {
         let container = try TestSupport.makeContainer()

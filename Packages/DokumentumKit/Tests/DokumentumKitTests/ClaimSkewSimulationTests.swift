@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// #97 point 1 (A-N1, T8 in the plan of #6): two devices whose clocks differ, each with its own replica of one
+/// pklnx/dokumentum-legacy#97 point 1 (A-N1, T8 in the plan of pklnx/dokumentum-legacy#6): two devices whose clocks differ, each with its own replica of one
 /// document that syncs with a delay, a stage that takes longer than the sync, and exact claims (a result is written
 /// only while the replica still holds the claim the work ran under). With step 3's rule ("a claim more than 6 h in the
 /// future counts as expired"), two devices more than 6 h apart take the document from each other in turn and every

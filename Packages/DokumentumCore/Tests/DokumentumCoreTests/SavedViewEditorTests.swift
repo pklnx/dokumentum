@@ -6,7 +6,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Writing saved views (#15, part 4): a new view goes after the others; a rename writes only `name` and a move only
+/// Writing saved views (pklnx/dokumentum-legacy#15, part 4): a new view goes after the others; a rename writes only `name` and a move only
 /// `sortOrder`, so the stored filter stays byte for byte, also one a newer build set; a move writes one record, or
 /// every changed one on a renumbering; a view gone meanwhile is reported; a failed save leaves nothing pending.
 @MainActor
@@ -71,7 +71,7 @@ struct SavedViewEditorTests {
     }
 
     /// A rename writes `name` alone: every other field, the filter byte for byte, stays, also a newer build's filter
-    /// that this build reads as `.newer` (the test deferred from #249, review B N7). An equal name writes nothing.
+    /// that this build reads as `.newer` (the test deferred from pklnx/dokumentum-legacy#249, review B N7). An equal name writes nothing.
     @Test func aRenameWritesOnlyTheName() throws {
         let container = try TestSupport.makeContainer()
         let newer = try insert("Strom", filter: Self.newerFilter, sortOrder: 1_024, in: container)

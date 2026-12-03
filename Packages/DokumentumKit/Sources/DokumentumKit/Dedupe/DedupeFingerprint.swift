@@ -1,11 +1,11 @@
 import Foundation
 
-/// The text a group's fingerprint is made of (#281, part 3a, #337; plan rev 4, 1.3, "The fingerprint (N2)"). Kit builds
+/// The text a group's fingerprint is made of (#32, part 3a, #38; plan rev 4, 1.3, "The fingerprint (N2)"). Kit builds
 /// the text, Core hashes it with SHA-256 (as `SpotlightFingerprint` does; never `hashValue`, which is seeded per
 /// process) and stores the hash in the group's `DedupeSighting`. Any change of the text restarts that group's settle.
 ///
 /// **What is in it.** The group's rows, **every field of `DedupeSnapshot` except `Key`**, the operations the planner
-/// names for the group, and **the identity of each blob a row links** (#408, version 2): `linkedBlobs` holds only the
+/// names for the group, and **the identity of each blob a row links** (pklnx/dokumentum-legacy#408, version 2): `linkedBlobs` holds only the
 /// kinds, so a link that moves from one blob to another of the same kind (pass 4's relink, the mirroring's re-pairing,
 /// an old build's relink) changed no text, and the settle did not start again, while the cascade of a delete takes
 /// whatever blob the loser links on each store. The identities are opaque per-device strings from Core (the blob's
@@ -18,7 +18,7 @@ import Foundation
 /// blobs', not the rows', and they enter through the row texts). **An operation is written as the
 /// loser's row text and the sorted texts of every minimal row that precedes it** (the tied keepers), not as the keeper
 /// it names: that keeper is the first of the tied ones in `totalOrder`, which ends in `Key`, so writing its text would
-/// let a renamed `Key` change the text (first review of #367, B1). The set of keepers follows from the rows and
+/// let a renamed `Key` change the text (first review of pklnx/dokumentum-legacy#367, B1). The set of keepers follows from the rows and
 /// `CopyOrder.precedes` alone and holds no `Key`. So a planner change shows in the operations only where it changes
 /// which rows lose, or changes `CopyOrder.precedes`; which of the tied keepers it names does not show. The keepers'
 /// texts are sorted, and so are the operations.
@@ -34,7 +34,7 @@ import Foundation
 /// - **Sets** (`tags`, `linkedBlobs`) are sorted.
 /// - **A format version** starts the text. Changing the text in any way changes `formatVersion`, which restarts every
 ///   settle once. Nothing stores a fingerprint before part 3c, so a change before then needs no new version. Version 2
-///   (#408) added the blob identities.
+///   (pklnx/dokumentum-legacy#408) added the blob identities.
 public enum DedupeFingerprint {
     /// The version of this format. A new one restarts every settle once.
     public static let formatVersion = 2

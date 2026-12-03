@@ -7,13 +7,13 @@ The other topics: [index.md](./index.md).
 
 The model is `DokumentumSchemaV5` in `Packages/DokumentumCore/Sources/DokumentumCore/Model/`, eight `@Model` classes
 that `NSPersistentCloudKitContainer` mirrors to the private database of `iCloud.space.pklnx.Dokumentum` (record types
-`CD_<entity>`). V2 (#10, part 1a) is V1 plus the matching rule of a tag, correspondent or document type: `matchModeRaw`
-(frozen enum `MatchMode`, `""` for no rule) and `matchPattern`, both `String` with the default `""`. V3 (#12, part 1) is
+`CD_<entity>`). V2 (pklnx/dokumentum-legacy#10, part 1a) is V1 plus the matching rule of a tag, correspondent or document type: `matchModeRaw`
+(frozen enum `MatchMode`, `""` for no rule) and `matchPattern`, both `String` with the default `""`. V3 (pklnx/dokumentum-legacy#12, part 1) is
 V2 plus one deadline per document, five `Document` fields: `deadlineDay` (`String`, `""` for no deadline),
 `deadlineLabel` (`String`, `""`), `deadlineSetAt` and `deadlineDoneAt` (`Date?`), and `deadlineDismissedDay` (`String`,
-`""`; due-date suggestions are dismissed up to this day). V4 (#14 and #15, part 1) is V3 plus three `Document` fields,
+`""`; due-date suggestions are dismissed up to this day). V4 (pklnx/dokumentum-legacy#14 and pklnx/dokumentum-legacy#15, part 1) is V3 plus three `Document` fields,
 `notes` (`String`, `""` for none), `isFavorite` (`Bool`, `false`) and `archiveSerialNumber` (`Int`, `0` for none), and
-the entity `SavedView` (below). V5 (#281, part 1a, #335) is V4 plus the copy-order token `tiebreaker` (`UUID?`, **no
+the entity `SavedView` (below). V5 (#32, part 1a, pklnx/dokumentum-legacy#335) is V4 plus the copy-order token `tiebreaker` (`UUID?`, **no
 default**) on `Document`, `Tag`, `Correspondent`, `DocumentType` and `SavedView`; the blob models get none, because they
 are never compared and a blob follows its document. Each `init` assigns `UUID()`, as it does for `instanceID`; nothing
 sets it later, so no edit, repair, processing, trash or matching write touches it, and the archive format does not hold
@@ -23,25 +23,25 @@ devices need the V5 build before either one creates a record**, or stale `nil` r
 for good ([sync.md](./sync.md), "Sync lab"). V1 to V4 stay in the code for the migration. Features name the typealiases
 in `Model.swift` (`Document`, `Tag`, …), never a schema version. Fields and reasons: [plan.md](./plan.md), section 3.3.
 
-**The dates of a new document** (#281, part 1b-W, #339): `Document.init` gives `createdAt`, `modifiedAt` and `documentDate` one
+**The dates of a new document** (#32, part 1b-W, pklnx/dokumentum-legacy#339): `Document.init` gives `createdAt`, `modifiedAt` and `documentDate` one
 **whole-millisecond** value (`CopyDates.wholeMilliseconds`), and `touch` writes whole milliseconds, so the copy order reads
 dates that survive any rounding of the mirroring and "never edited" (`modifiedAt == createdAt`) stays an exact compare on
 every device. Blob rows keep the `createdAt` they are given. [sync-repair.md](./sync-repair.md), "Whole milliseconds and the
 clock rule", has the reasons.
 
-**A deadline is a day, not a `Date`** (#12, T2): ISO 8601 `yyyy-MM-dd`, a calendar day with no time zone (a `Date` at
+**A deadline is a day, not a `Date`** (pklnx/dokumentum-legacy#12, T2): ISO 8601 `yyyy-MM-dd`, a calendar day with no time zone (a `Date` at
 Berlin midnight reads as the day before in London), which sorts in day order and reads plainly in a dump. Kit's
 `DeadlineDay` is the value, `DocumentDeadline` (day, label, `setAt`, `doneAt`) what `Document.deadline` returns.
 **The read rule**, frozen like the enums: `Document.deadline` and `Document.dismissedSuggestionDay` read only the first
 ten characters of the string (`DeadlineDay(storedValue:)`), so a later build may append a time (`2026-11-27T14:00`)
 without a schema change. A value that does not read as a day (`""`, `garbage`, `2026-02-30`) reads as none, and
 reading never rewrites it. `DeadlineDay.storedValue` writes exactly ten characters: only the years 1000–9999 are days.
-The accessors only read; `DocumentEditor` writes these fields (#12, part 2a; see [deadlines.md](./deadlines.md), "Deadlines"), and
+The accessors only read; `DocumentEditor` writes these fields (pklnx/dokumentum-legacy#12, part 2a; see [deadlines.md](./deadlines.md), "Deadlines"), and
 nothing automatic (processing, repair, rules, classifier, detection) writes them. `RowState.DocumentRow` holds all
 five, so a background writer's whole-row save backs off instead of writing an old deadline back ("Concurrent saves
 (I6)" in [sync-repair.md](./sync-repair.md)).
 
-**Notes, favorites and serial numbers** (#14, part 1; the UI follows in parts 2 and 3). All three are fields of
+**Notes, favorites and serial numbers** (pklnx/dokumentum-legacy#14, part 1; the UI follows in parts 2 and 3). All three are fields of
 `Document`, so they merge per field, last writer wins, like `isInbox`; nothing new is per device.
 - **`notes`** is Markdown typed by hand, capped by Kit `NoteLimits` at **2,000 characters** (`String.count`, what the
   user sees) and **8,000 UTF-8 bytes** (`utf8.count`, what bounds the stored size; one grapheme cluster can hold any
@@ -49,7 +49,7 @@ five, so a background writer's whole-row save backs off instead of writing an ol
   them (below). Both caps are checked when a note is saved; a longer stored note (another build) is shown
   as it is, never cut or written back. A field, not an entity of its own: a separate note record would bring back the
   blob problems (two devices adding the first note offline make two records for one document). The cost is that every
-  list read loads every note (SwiftData reads every column, #29); gate G1 measured it (below). A capped note stays
+  list read loads every note (SwiftData reads every column, pklnx/dokumentum-legacy#29); gate G1 measured it (below). A capped note stays
   inline in its record: the mirroring moves a value to its `CD_<attribute>_ckAsset` field only if it would not fit
   within the record's 1 MB (Apple, "Reading CloudKit Records for Core Data").
 - **`isFavorite`** is a flag, like `isInbox`.
@@ -58,21 +58,21 @@ five, so a background writer's whole-row save backs off instead of writing an ol
   outside the range (another build) read as none, and reading never writes the stored value back. It is not unique
   (CloudKit allows no constraint): the editor refuses a number another document of this store has, trashed ones
   included, and a number given out on two devices offline is shown after sync, never rewritten (part 3, "Favorites and
-  archive serial numbers" in [library-ui.md](./library-ui.md)). **Only the shown copy holds a number** (#339, maintainer,
+  archive serial numbers" in [library-ui.md](./library-ui.md)). **Only the shown copy holds a number** (pklnx/dokumentum-legacy#339, maintainer,
   2026-11-21): of copies sharing an `instanceID` the pick counts, and a hidden copy's number counts for nothing while that
   copy stays hidden; "Assign Next Number" still reads every row, so a hidden number can only raise the next one. **Risk R3:** offline assignment on both devices can give
   out the same number; it is shown and never rewritten. A trashed document, expired ones included, keeps its number
   reserved until the purge (Q8); after the purge the number can be given out again, which happens when the purged
   document had the highest number.
 
-**Gate G1, the list cost of notes** (#14, Revision 1 R1.4, the coordinator's RN1): `ListQueryNotesMeasurement` (Core,
+**Gate G1, the list cost of notes** (pklnx/dokumentum-legacy#14, Revision 1 R1.4, the coordinator's RN1): `ListQueryNotesMeasurement` (Core,
 off unless `DOKUMENTUM_MEASURE_LIST_NOTES` names a case; an unknown case fails the run), 5,000 documents in a store on
 disk, the build machine, debug `swift test`, the three list reads of a save (the snapshot on the main context, the search
 index's metadata, Spotlight's documents), median of 5 rounds after a cold round. Case (0) is the same file at the last
 V3 commit, compiled with `-Xswiftc -DG1_V3_BASELINE` (the file's header gives the run). Memory is the `phys_footprint`
 delta of the cold round with the three results held; "with copies" also holds two retained copies of every note, the
 shape part 2 gives `LibrarySnapshot` and `SearchIndex.metadataFields` (part 1 maps no note). Measured 2026-11-15 on
-`main` after #240 + V4, three runs per case:
+`main` after pklnx/dokumentum-legacy#240 + V4, three runs per case:
 
 | Case | Per save | Memory, three reads held | Memory, with copies |
 |---|---|---|---|
@@ -85,17 +85,17 @@ shape part 2 gives `LibrarySnapshot` and `SearchIndex.metadataFields` (part 1 ma
 The like-for-like cost of the empty column is (0) against (a) without copies: 15 against about 16 MB, and +2 %, +5 %
 and −1 % per save. The gates held in part 1: (b) is within 10 % of (a) (at most +1.4 %), (c) is under twice (a)
 (1.90–1.92 times), and (c)'s retained figure, 239 MB, is under 250 MB, so part 1 keeps 10,000 characters and 20,000
-bytes. **The 250 MB limit applies to the refresh peak** (the coordinator's decision on #14 after PR #249's review A):
+bytes. **The 250 MB limit applies to the refresh peak** (the coordinator's decision on pklnx/dokumentum-legacy#14 after PR pklnx/dokumentum-legacy#249's review A):
 on a save, part 2 builds the new snapshot while the old one and the index's metadata are still held, so a third copy
-exists for a moment. A probe of that shape in case (c) gave **460.8 MB** (review A of PR #249). So before part 2
+exists for a moment. A probe of that shape in case (c) gave **460.8 MB** (review A of PR pklnx/dokumentum-legacy#249). So before part 2
 merges, G1 (c) is measured again with part 2's real code, in a fresh process that only opens an existing store; if the
 refresh peak is above 250 MB, part 2 lowers `NoteLimits` to 2,000 characters and 8,000 bytes (a constant, no
 migration: no build writes notes before part 2).
 
-**G1 (c) re-measured with part 2's code** (#243, the coordinator's G1 decision): `NotesRefreshMeasurement` (Core, off
+**G1 (c) re-measured with part 2's code** (pklnx/dokumentum-legacy#243, the coordinator's G1 decision): `NotesRefreshMeasurement` (Core, off
 unless `DOKUMENTUM_MEASURE_NOTES_REFRESH` is set). One process writes the case's store (`build:<case>`), and a fresh
 `swift test` process opens it (`measure:<case>`), so nothing was allocated before its `before` (review B's N3 of PR
-#249). It holds what the app holds: `StoreLibrarySource.snapshot()`, a `SearchIndexer` built to `.ready`, the Spotlight
+pklnx/dokumentum-legacy#249). It holds what the app holds: `StoreLibrarySource.snapshot()`, a `SearchIndexer` built to `.ready`, the Spotlight
 pass's read; then one note edit through `DocumentEditor`, the new snapshot while the old one is held, the Spotlight read,
 and the indexer's own update. The refresh peak is the lifetime maximum `phys_footprint` (`proc_pid_rusage`) minus the
 figure before the store was opened. The build machine, debug `swift test`, 5,000 documents, three fresh processes per case,
@@ -112,11 +112,11 @@ metadata are two copies, and the index build reads the metadata twice), so **par
 characters and 8,000 bytes**, the fallback fixed before the run. Measured again at those caps the peak is 237–238 MB,
 under 250 MB with a margin of about 5 %. The iPhone is not measured.
 
-**Saved views** (#15, part 1; the UI is part 4, see [library-ui.md](./library-ui.md), "Saved views in the window"). `SavedView` has `id`, `instanceID`, `createdAt`, `name`
+**Saved views** (pklnx/dokumentum-legacy#15, part 1; the UI is part 4, see [library-ui.md](./library-ui.md), "Saved views in the window"). `SavedView` has `id`, `instanceID`, `createdAt`, `name`
 (`""` shows as "Untitled view"), `sortOrder` (`Int`) and `filter` (`String`), and no relationship: the criteria name
 tags, correspondents and types by `instanceID` inside `filter`.
 - **`filter` is versioned JSON**, Kit `SavedViewCriteria` (the search's text, at most 500 characters and 2,000 UTF-8
-  bytes, part 4 after review B6 of #249: one grapheme cluster can hold any number of combining marks; and at most 20
+  bytes, part 4 after review B6 of pklnx/dokumentum-legacy#249: one grapheme cluster can hold any number of combining marks; and at most 20
   chips: `tag`, `correspondent`, `documentType` with an `id`, `inbox`, `favorites`), written with sorted keys and no
   whitespace: `{"text":"strom","tokens":[{"id":"…","kind":"tag"}],"v":1}`. **The read rule**, the frozen-enum rule for
   a structure: `SavedView.savedFilter` reads it through `SavedViewFilter(storedValue:)` as `.filter`, `.newer` (a
@@ -127,7 +127,7 @@ tags, correspondents and types by `instanceID` inside `filter`.
   uses only version-1 criteria**, so older builds can still read its views. **`v` stays an integer in every later
   format:** this build reads a fractional or string `v` (`1.5`, `"2"`) as `.unreadable`, not as `.newer`.
 - **The order** (Kit `SavedViewOrder`): by `sortOrder`, then `createdAt` in whole milliseconds, then `instanceID`, the
-  same on every device. Milliseconds (part 4, review B2 of #249), because the mirroring brings a date back cut to them
+  same on every device. Milliseconds (part 4, review B2 of pklnx/dokumentum-legacy#249), because the mirroring brings a date back cut to them
   while the creating device keeps the full value; a value within a microsecond below a whole millisecond counts as it.
   A new view gets the highest number plus 1,024; a move gives the moved view the midpoint of its new neighbours and
   writes that one record; when no integer is left between them, every view is renumbered in steps of 1,024 in one save.
@@ -136,7 +136,7 @@ tags, correspondents and types by `instanceID` inside `filter`.
   and a move past either end renumbers.
 
 **`RowState` and the new fields.** `RowState.DocumentRow` holds `notes`, `isFavorite` and `archiveSerialNumber` **with
-no default values** (review B1 of #14's plan): a row built field by field before V4 fails to compile instead of
+no default values** (review B1 of pklnx/dokumentum-legacy#14's plan): a row built field by field before V4 fails to compile instead of
 holding `""`, `false` and `0`, which would read as changed on every check (the trash purge's re-check would never purge
 such a document). The same holds for `tiebreaker` (V5), which `DocumentRow`, `TagRow` and `MetadataRow` capture: nothing
 writes it after the insert, but a whole-row save of the repair writes the column too. `SavedView` is excluded whole in
@@ -155,7 +155,7 @@ are raw `String`s read through typed accessors with a fallback (`source`, `textS
 `SchemaTests` checks the model,
 `scripts/check-schema-snapshots.py` the committed snapshots.
 
-**No field is encrypted** (#54, item 3; the maintainer's decision of 2026-12-01). No attribute of V1 to V5 sets
+**No field is encrypted** (pklnx/dokumentum-legacy#54, item 3; the maintainer's decision of 2026-12-01). No attribute of V1 to V5 sets
 `allowsCloudEncryption`, so every field is a plain CloudKit field, and every snapshot attribute reads `encrypted=no`.
 Two checks hold this: `scripts/check-schema-snapshots.py` refuses a snapshot attribute with `encrypted=yes`, and
 `scripts/check-cloudkit-schema.py` refuses any `ENCRYPTED` field in the exported Development schema before the
@@ -171,18 +171,18 @@ with the export first; only then may `check-schema-snapshots.py` accept `encrypt
 **Large data in records of their own.** `Document` holds no large field; its one text field beyond the short scalars is
 the capped `notes` (above). The PDF (`DocumentFile`), the thumbnail (`DocumentThumbnail`) and the extracted text
 (`DocumentText`) are one each per document, behind to-one cascade relationships. SwiftData on 27 ignores
-`propertiesToFetch` (measured on #29), so this shape is what keeps lists light. **A document's file and text are created
+`propertiesToFetch` (measured on pklnx/dokumentum-legacy#29), so this shape is what keeps lists light. **A document's file and text are created
 once, at import**, in the same save as the document, the text with an empty `extractedText`. Later steps write `pdfData`
 and `extractedText` in place and never insert a second file or text; processing requires `text != nil`. A second one
 that still arises (two devices before syncing) stays unlinked and is counted by the repair, never deleted. **The
-thumbnail too is made at import** (#6, part 4, T5), in the same save: page 1, crop box and rotation applied, JPEG at
+thumbnail too is made at import** (pklnx/dokumentum-legacy#6, part 4, T5), in the same save: page 1, crop box and rotation applied, JPEG at
 quality 0.7, 480 px on the long side (`Thumbnail`, about 8 KB); a page that cannot be rendered leaves it out and the
 import still succeeds. Processing makes one only for a document imported before step 5 that the re-queue pass recorded
 (N3, "Thumbnail backfill" in [processing.md](./processing.md)), never for a document imported since, so a device that
 has the document before its thumbnail (records arrive in any order) never makes a second one. The text layer does not
 change how a page looks, so a thumbnail is never made again.
 
-**The text's type** (#54, item 2; the maintainer's decision of 2026-12-01). `DocumentText.extractedText` stays a
+**The text's type** (pklnx/dokumentum-legacy#54, item 2; the maintainer's decision of 2026-12-01). `DocumentText.extractedText` stays a
 `String` in V1 to V5 (`type=string external=no` in every snapshot); case C7 of the two-device protocol's run 1
 (the Sync lab build of 2026-11-18; [sync.md](./sync.md), "Results") counts as that decision, so release.md's M1 change and
 reset for C7 do not apply. The figures:
@@ -208,7 +208,7 @@ reset for C7 do not apply. The figures:
   the list never reads `DocumentText` (`DocumentListQuerySQLTests`), and the readers that need the text read all of it
   either way; external storage would only keep up to 500 KB a row out of the SQLite file.
 
-Lifting the 500,000-byte cap is a separate change without a schema change (#31, T13); it would rely on the asset path
+Lifting the 500,000-byte cap is a separate change without a schema change (pklnx/dokumentum-legacy#31, T13); it would rely on the asset path
 C7 exercised.
 
 **The store.** `ArchiveStore` is the one boundary around it. `StoreChoice` decides per launch:
@@ -226,7 +226,7 @@ migration of a compatible store); it is never used for a refused store (below).
 
 ### Inspecting and taking over the second fallback
 
-**Part 1 of #54 item 11** is Core and Kit; **part 2** wires it into the app (the take-over bar,
+**Part 1 of pklnx/dokumentum-legacy#54 item 11** is Core and Kit; **part 2** wires it into the app (the take-over bar,
 [library-ui.md](./library-ui.md), "The take-over of the second fallback"); **part 3** releases taken-over documents
 from the fallback file ("The release" below), the only delete of the three. `LaunchResult.fallbackURL`
 names the launch's own fallback (nil for in-memory and refused launches). `FallbackArchive.inspect` runs off the main
@@ -251,14 +251,14 @@ stored PDF's checksum and byte count, and the SHA-256 of UTF-8 text come **only 
 from unlinked-blob assignment or another copy. Missing text and empty text differ. Dates use whole archive
 milliseconds; `modifiedAt` participates. Thumbnails, claims and copy-order tokens are outside the archive format.
 Every waiting fallback PDF is hashed on each inspection, off the main actor, one PDF at a time.
-`FallbackFingerprintTests.versionOneIsPinned` pins one fixed content's exact hash (N1 of the review of #430): a new
+`FallbackFingerprintTests.versionOneIsPinned` pins one fixed content's exact hash (N1 of the review of pklnx/dokumentum-legacy#430): a new
 `document.json` field, an encoder option or a change of the prefix, the names or the text hash fails it, and needs
 version 2, since every recorded entry would stop matching.
 
 **The take-over record.** `Dokumentum-local.takeover.json`, beside the fallback, is sorted-key JSON with `format: 1`,
 both files' `NSStoreUUID`s, and entries keyed by fallback instanceID: fingerprint, kind (`inserted`, `forked`, `present`),
 target instanceID, nullable `firstExportLaunch` and nullable `firstExportAccount` (the CloudKit user the mark was set
-under; added by the amendment for N2 of the review of #438, so a record written before it decodes with `null`). Missing, damaged, wrong-version and foreign-store records carry
+under; added by the amendment for N2 of the review of pklnx/dokumentum-legacy#438, so a record written before it decodes with `null`). Missing, damaged, wrong-version and foreign-store records carry
 no evidence. Inspection replaces damaged/foreign records and records only the fork-present and equal-content rows;
 an id-only match with another instanceID is changed and gets no entry. Without both store identifiers, nothing is
 recorded. Unreadable evidence, and evidence whose write failed, is unavailable for the session: no write or
@@ -271,11 +271,11 @@ with **no await between read and write**, and use `Data.write(options: .atomic)`
 Tests refuse live paths before reading/writing; the writer's injected stand-in live folder and spy make even the
 guard's counter-proof safe. Only a take-over run or an inspection creates or replaces the record (`addEntries`,
 `replaceInvalid`); `markFirstExport` and `removeEntry` change a **valid** record only and refuse a missing, damaged,
-foreign or unavailable one (`NotValid`) without writing (N6 of the review of #430). After each successful write the
+foreign or unavailable one (`NotValid`) without writing (N6 of the review of pklnx/dokumentum-legacy#430). After each successful write the
 owner logs the entries that write set (`FallbackExportObservations.entriesWritten`), for the release gate's order.
 The inspection's re-observation leaves an equal entry and its export mark alone; the take-over's `afterSave` writes
 new evidence for the rows its save really inserted, so its entry always replaces the stored one with the export mark
-cleared and is logged as written, also when it equals the stored one (B1 of the review of #438: a row inserted again
+cleared and is logged as written, also when it equals the stored one (B1 of the review of pklnx/dokumentum-legacy#438: a row inserted again
 after the earlier one left the archive needs new exports).
 
 The take-over reuses export and import, behind two Core gate reads, with content-derived UUIDv8 fork identities for
@@ -301,14 +301,14 @@ assigned stay (N6 of the plan review), and so do tags, correspondents, types and
   this launch; another such export in a later launch releases. **A later launch is another record owner**: the app
   creates its one owner per process through `FallbackArchive.makeRecordStore`, whose launch is the process's
   (`FallbackExportObservations.processLaunch`), so two owners of one process would still share a launch (N3 of the
-  second review of #438). An export's end closes its start, so a successful end after a failed end of the same
+  second review of pklnx/dokumentum-legacy#438). An export's end closes its start, so a successful end after a failed end of the same
   identifier counts for nothing. An entry this process did not write counts as written
   before every export it observes (an earlier launch wrote it). The app feeds the events in on the notification's
   posting thread (`CloudSyncEvents.observe`), so the log's order is the order of the notifications. No account or
   iCloud off: no export, so nothing is released. **Both exports count for one iCloud account only** (the amendment
-  for N2 of the review of #438; the store identifier stays when the account changes): each pass reads the current
+  for N2 of the review of pklnx/dokumentum-legacy#438; the store identifier stays when the account changes): each pass reads the current
   account (the CloudKit user of the sync monitor's latest applied answer, `currentUserRecordID`, while the account is
-  available; never an earlier answer's user, D2 of the delta review of #438) and marks with it
+  available; never an earlier answer's user, D2 of the delta review of pklnx/dokumentum-legacy#438) and marks with it
   (`firstExportAccount`). While it is not known, nothing is marked or released. A mark of another account, or a mark
   without one (written before the amendment), is never released on: the pass clears it (`restartGate`), logs the
   entry as written now, and the gate starts over under the current account. An export observed before the process
@@ -322,10 +322,10 @@ assigned stay (N6 of the plan review), and so do tags, correspondents, types and
   text and thumbnail by the cascade) and the fallback context saved; then the entry is removed. The step fingerprints
   the chosen copy (`DocumentCopies.pick`) only and deletes **every** row of that `instanceID`; a local fallback
   normally holds one row per `instanceID`, and further rows are older copies of the same document (N4 of the review of
-  #438). A pending, changed or unrecorded pick, one edited after the inspection, and one whose archive row has gone are
+  pklnx/dokumentum-legacy#438). A pending, changed or unrecorded pick, one edited after the inspection, and one whose archive row has gone are
   kept. Before its steps the pass drops the entries without a fallback row (a kill between the save and the entry's
   removal leaves one) and the entries whose target has no row in the archive: such a document reads as pending again.
-- **The binding to the archive's rows** (B1 of the second review of #438). An entry is bound to the archive's rows of
+- **The binding to the archive's rows** (B1 of the second review of pklnx/dokumentum-legacy#438). An entry is bound to the archive's rows of
   its target as stored (`targetRows`: each row's `persistentModelID` in its encoded form, sorted), set where the entry
   is written (the take-over's `afterSave`, the inspection's step 4). A store never gives an identifier twice, so a
   target deleted and inserted again (a backup import, a take-over that died before its entry write, sync bringing it
@@ -345,32 +345,32 @@ assigned stay (N6 of the plan review), and so do tags, correspondents, types and
   iCloud account the release never comes, so such a document is offered again on every launch until iCloud is back.
   A dedupe loser of two imported copies that **share an `id`** comes back as **changed** (the archive holds its `id`
   under the other copy's `instanceID`) and a new take-over forks it under a new `id`: an extra copy that stays, never
-  a loss (N3 of the review of #430; `FallbackReleaseTests` R8). The documents stay in both files while the gate
+  a loss (N3 of the review of pklnx/dokumentum-legacy#430; `FallbackReleaseTests` R8). The documents stay in both files while the gate
   waits. Whether two observed exports cover a take-over that the mirroring exports in several batches is device
-  check 3's measurement (#347). A tag, correspondent or type of a document can be lost in one narrow case: when the
+  check 3's measurement (#41). A tag, correspondent or type of a document can be lost in one narrow case: when the
   archive's record it maps to is deleted between the import's mapping and its save, the importer inserts the document
   without that link (`ArchiveImporter`, `dropped`), the entry still records the fallback's fingerprint, and the
   release deletes the fallback's copy. Only that assignment is lost; the document, its file and text are in the
-  archive, and the tag, correspondent or type itself stays in the fallback (N3 of the review of #438). A target that
+  archive, and the tag, correspondent or type itself stays in the fallback (N3 of the review of pklnx/dokumentum-legacy#438). A target that
   leaves the archive (the entry is dropped) and comes back **edited** on another device makes the fallback's
   unchanged copy read as changed, so a later take-over forks it: an extra copy, never a loss (D1 of the delta review
-  of #438). One case defeats the binding to the archive's rows: the archive's store file **alone** is put back to an
+  of pklnx/dokumentum-legacy#438). One case defeats the binding to the archive's rows: the archive's store file **alone** is put back to an
   older state with the same `NSStoreUUID` (a file-level restore of that one file, while the fallback and its record
   stay), and a later insert of the target happens to get the primary key of the row the entry was bound to; the entry
   then names the new row and an old mark could cover it. No app path does this, and a device restore brings the
-  record back together with the store (D-N3 of the second delta review of #438).
+  record back together with the store (D-N3 of the second delta review of pklnx/dokumentum-legacy#438).
 - **Debug aids** for the device checks: `-DebugSeedFallbackArchive <n>` (and `-DebugSeedFallbackPDFMegabytes <m>`)
   writes `n` synthetic documents into the launch's own fallback, only when it is absent or holds none, never in a test
   run or on a `-UITest*` launch; the Sync lab's line "Fallback" ([sync.md](./sync.md), "This device").
 
-**The downgrade guard** (#54, item 1). Before a store file is opened, `StoreCompatibility.check` reads its metadata and
+**The downgrade guard** (pklnx/dokumentum-legacy#54, item 1). Before a store file is opened, `StoreCompatibility.check` reads its metadata and
 compares the model with every version in `DokumentumMigrationPlan.schemas`. The verdict is `absent` (the file is empty, or its
 name is missing inside a folder that exists: a first launch), `compatible(isCurrent:)`, `tooNew` (matches no known version and carries a version identifier
 above the current one), `incompatible` (matches no known version) or `unreadable` (the file exists and is not empty, but
 its metadata cannot be read: a mode-000 file, junk; or the path cannot be stat'ed, or a directory or a link sits at the store
 path, or a link in the folder path is broken). The last three are refused: `ArchiveStore.open` throws
 `StoreRefused`, and `makeContainer` returns `.refused` at once, for the CloudKit, the local and the fallback step alike,
-so no migration, no empty store and no fallback store ever follows. The app then shows the refused screen (PR B of #54)
+so no migration, no empty store and no fallback store ever follows. The app then shows the refused screen (PR B of pklnx/dokumentum-legacy#54)
 on a throwaway store: `openAtLaunch` returns a `LaunchResult` whose choice is `ArchiveStore.refusedLaunchChoice`,
 `.inMemory(seed: false)` (an empty store in memory, no sample documents), and which names the refusal and the refused
 file (`LaunchRefusal`: the reason, and the archive's or the second fallback's file, for "Try Again" only; never logged).
@@ -406,7 +406,7 @@ effective one only, so no later use of the requested choice compiles.
   `Refused launch: <reason>, protected data <yes|no>, <exiting|screen>` is written for every refused iOS launch. The Mac has
   no exit. **`AddFileIntent` and `FindDocumentsIntent` run in the background: before the first unlock a refused launch ends
   with the exit, not with the intent's error.** Not measured: that the notification is posted for a background launch, and
-  the value of protected data there (#347's device check).
+  the value of protected data there (#41's device check).
 - `absent` is decided by `lstat` of the store, never by `fileExists` and never by the metadata error code (the read of an
   existing store with mode 000 fails with 260, the same code as a missing file). `absent` is ENOENT under a real folder, or a
   0-byte file. Every other stat error is `unreadable(NSPOSIXErrorDomain <errno>)`: 13 (a folder that cannot be searched), 20
@@ -414,7 +414,7 @@ effective one only, so no later use of the requested choice compiles.
   directory or any link at the store path, dangling or not, is `unreadable(notAFile)`; a link is never followed or opened. After ENOENT the check goes up to the
   nearest existing ancestor: a folder, or a link to one, is `absent`; a link that does not resolve (a gone volume) is
   `unreadable(brokenLink)`. errno is read inside the closure of the stat call. A dangling link at the store path used to read
-  as `absent`: the open failed and the second fallback opened an empty store beside it (#352). `-wal` and `-shm` are not
+  as `absent`: the open failed and the second fallback opened an empty store beside it (pklnx/dokumentum-legacy#352). `-wal` and `-shm` are not
   stat'ed; a faulty one beside an existing store fails the metadata read, which is `unreadable`. **Known limit:** any
   existing folder is trusted, so an empty mount point reached through a valid folder link, or a gone volume with no link in
   its path, reads as `absent`; neither can happen in the app's container.
@@ -445,14 +445,14 @@ effective one only, so no later use of the requested choice compiles.
   `StoreRefusedSmokeTests` (`ui-tests.md`); `StoreDowngradeGuardTests` (future stores are written with Core Data from a copy of the current model: an
   extra attribute or entity, with and without the version identifier `99.0.0`, checkpointed and with a live `-wal`;
   junk and mode-000 stores are refused as `unreadable` through `open` and `makeContainer`, with no fallback file and
-  the file's hash unchanged; stat errors, links at the store path and broken folder links, #352).
+  the file's hash unchanged; stat errors, links at the store path and broken folder links, pklnx/dokumentum-legacy#352).
 
 The store is in the app's own container, never in the app group. UI tests pass the launch arguments as
 `-key value` pairs: a bare flag swallows the next argument. Tests get containers from
 `DokumentumCoreTestSupport` (`TestSupport.makeContainer()`, `makeContainerOnDisk()`), which keeps them alive
 until the end of the run.
 
-**The live-path guard (#54, item 8).** It keeps tests from opening or creating a store where the user's archive lives.
+**The live-path guard (pklnx/dokumentum-legacy#54, item 8).** It keeps tests from opening or creating a store where the user's archive lives.
 - **Where it acts.** `ArchiveStore.refuseLiveStorePath(url, isRunningTests:)` throws `LiveStorePathRefused` when
   `isRunningTests && isLiveStorePath(url)`. It runs first in `ArchiveStore.open` and first in `StoreCompatibility.check`,
   so `makeContainer` reaches it through its default opener and check; a test that injects its own opener is
@@ -485,10 +485,10 @@ until the end of the run.
 **The list query.** `DocumentListQuery` is the only list fetch of documents and returns `DocumentSummary`
 values (inbox, all, trash). `DocumentListQuerySQLTests` records the SQL of the fetch with `SQLLog` and fails if
 a statement names `ZDOCUMENTTEXT`, `ZDOCUMENTFILE` or `ZDOCUMENTTHUMBNAIL`. Core Data's SQL can be read only
-under `swift test` (in the `xctest` runner of `xcodebuild` it logs none, measured on #29), so that test runs
+under `swift test` (in the `xctest` runner of `xcodebuild` it logs none, measured on pklnx/dokumentum-legacy#29), so that test runs
 in `swift test --package-path Packages/DokumentumCore` and is skipped in Xcode. Core Data reads the SQL
 setting once per process, when the first persistent container or store is created, even a container that never
-loads a store (#275). Rule: a test that creates any Core Data container calls `SQLLog.enable()` first (the
+loads a store (pklnx/dokumentum-legacy#275). Rule: a test that creates any Core Data container calls `SQLLog.enable()` first (the
 container helpers do). A container created before it leaves the log off for the whole process; the first
 `SQLLog.Recording` of a process therefore records a canary fetch and throws `RecordingError.logOff` if nothing
 was logged, instead of every recording being empty. Only `logOff` is remembered for the process; any other error
@@ -499,15 +499,15 @@ an `os_activity` of its own and reads only that activity's entries, which the lo
 read). It still keeps only its own thread's statements: work it dispatches to a queue carries the activity, and
 the thread check keeps that out. One recording per thread at a
 time: a second `Recording()` while one runs on the same thread throws, and so does the first one's `statements()`
-(#221, `SQLLogTests`).
+(pklnx/dokumentum-legacy#221, `SQLLogTests`).
 
-**The trash and its retention.** `DocumentTrash` (DokumentumCore) and the automatic purge (`TrashPurger`, #16 part 1b,
-below) are the only code outside DEBUG tools that deletes a `Document` (#3, part 4). What moving to the trash and
+**The trash and its retention.** `DocumentTrash` (DokumentumCore) and the automatic purge (`TrashPurger`, pklnx/dokumentum-legacy#16 part 1b,
+below) are the only code outside DEBUG tools that deletes a `Document` (pklnx/dokumentum-legacy#3, part 4). What moving to the trash and
 restoring change, the expiry, the restore cutoff, the importer's rule (Q8), Empty Trash and its window (B4), and what
 goes with a deleted document, also across devices, are in [sync.md](./sync.md), "The trash and its retention" (moved
-there with #31, part 2, as #16's plan says). The purge itself follows here.
+there with pklnx/dokumentum-legacy#31, part 2, as pklnx/dokumentum-legacy#16's plan says). The purge itself follows here.
 
-**The automatic purge** (#16, part 1b, #237; plan §1 and §2). `TrashPurger` (DokumentumCore `Trash/`) deletes expired
+**The automatic purge** (pklnx/dokumentum-legacy#16, part 1b, pklnx/dokumentum-legacy#237; plan §1 and §2). `TrashPurger` (DokumentumCore `Trash/`) deletes expired
 documents with their linked file, thumbnail and text, off the main actor, like the repair (I6):
 - **Purge time:** `max(deletedAt, firstSeen) + 30 days + 7 days` (37 × 24 h) by this device's clock
   (`TrashRetention.purgeTime`). `firstSeen` is this device's **sighting** (`TrashSightings`, the pattern of
@@ -527,17 +527,17 @@ documents with their linked file, thumbnail and text, off the main actor, like t
   its batch back, keeps the sightings and logs the code; the next run retries. A second run finds nothing due and saves
   nothing. The log holds counts only.
 - **Copies sharing an `instanceID`** are planned, re-checked and deleted each by its own `persistentModelID`, never
-  through `RowState.read` (which keeps the pick, `DocumentCopies`, #339) and never by `instanceID`: a live pick never hides
+  through `RowState.read` (which keeps the pick, `DocumentCopies`, pklnx/dokumentum-legacy#339) and never by `instanceID`: a live pick never hides
   a trashed younger copy, and a due copy never takes a younger one that is not due. After a copy is purged, every reader
-  switches to the remaining copy **by the pick** (`CopyOrder.pick`, #344), so the document can reappear in its list or in
-  the Trash, and Add File then returns it (delta review N5 of #240). That is correct. **Mixed trash** (maintainer,
+  switches to the remaining copy **by the pick** (`CopyOrder.pick`, pklnx/dokumentum-legacy#344), so the document can reappear in its list or in
+  the Trash, and Add File then returns it (delta review N5 of pklnx/dokumentum-legacy#240). That is correct. **Mixed trash** (maintainer,
   2026-11-21): a document trashed on one device before the other copy arrived has a trashed pick that hides the live copy
   (the list collapses the union of the live and the trashed rows to the pick, so it shows one row, in the Trash). When the
   purge deletes the trashed pick, or **Empty Trash deletes it at once**, the live copy is the pick and the document is back
   in the library. **Between the expiry and the purge the document is shown nowhere**: `LibraryModel.reload` drops an
   expired trashed row after the collapse, and the live copy stays hidden until the purge deletes the pick; then it
   returns. Nothing is lost; the alternative would delete a live copy, which neither the purge nor Empty Trash does.
-  `CopyTrashTests` pins the store side for both, `CopyListTests` and `LibraryTrashTests` the list side (#344). Trash and
+  `CopyTrashTests` pins the store side for both, `CopyListTests` and `LibraryTrashTests` the list side (pklnx/dokumentum-legacy#344). Trash and
   restore touch only the pick ([sync-repair.md](./sync-repair.md)).
 - **Purge mode** (`TrashPurgeMode.decide`, once per launch, from the choice and the opened store together, B1):
 
@@ -555,8 +555,8 @@ documents with their linked file, thumbnail and text, off the main actor, like t
   its own store's: `ArchiveStore.storeIdentifier(of:)`, the store file's `NSStoreUUIDKey` from
   `NSPersistentStoreCoordinator.metadataForPersistentStore`, read once the container opened (delta plan review item 3).
   `StoreIdentifierTests` checks that value against the store's own `NSPersistentStoreRemoteChange` and its persistent
-  history; a wrong one would keep the gate shut forever, and #155's T-D (b) checks it on the device. Another container
-  in the process (the Debug `DebugSchemaInitializer`) never opens the gate. The repair counts the same way (#248):
+  history; a wrong one would keep the gate shut forever, and pklnx/dokumentum-legacy#155's T-D (b) checks it on the device. Another container
+  in the process (the Debug `DebugSchemaInitializer`) never opens the gate. The repair counts the same way (pklnx/dokumentum-legacy#248):
   `RepairScheduler` follows only imports of its own store's identifier, so that other container never sets the flag
   the revive rule needs, and without an identifier (the metadata read failed on a mirrored store the container holds
   open — unreachable in practice; the purge accepts the same for its gate) no import counts, so the revive rule waits
@@ -572,11 +572,11 @@ documents with their linked file, thumbnail and text, off the main actor, like t
   import and purges at its next launch or import. One run at a time; a request during a run queues exactly one more.
   No iOS background task.
 - **Why the grace:** a purge is a record deletion, and a restore that reaches the server after it cannot be merged with
-  it (#155's C4 and T-C measure what happens then). The design keeps the two apart: no device restores after expiry (the
+  it (pklnx/dokumentum-legacy#155's C4 and T-C measure what happens then). The design keeps the two apart: no device restores after expiry (the
   cutoff in Core), and no device purges before expiry + 7 days by its own clock, a CloudKit store only after a later
   import. So a restore made on the other device while offline is safe if it syncs within 7 days minus the clock
   difference of the two devices, minus at most the daylight-saving hour: expiry by the local day can come up to about
-  one hour after `deletedAt + 30 × 24 h` (review A of #246, probe P1b over every time zone) (`TrashTwoDeviceSimulationTests`, `TrashTwoStoreTests`).
+  one hour after `deletedAt + 30 × 24 h` (review A of pklnx/dokumentum-legacy#246, probe P1b over every time zone) (`TrashTwoDeviceSimulationTests`, `TrashTwoStoreTests`).
 - **Residuals** (documented, not guarded):
   - a restore made on a device that stays offline after the document's expiry for longer than the grace minus the
     clock difference, and an edit on a device that has not synced for more than 37 days: CloudKit decides the outcome
@@ -594,7 +594,7 @@ documents with their linked file, thumbnail and text, off the main actor, like t
   - an older build on the other device (before part 1a) neither hides nor refuses expired documents: a restore there is
     safe if it syncs within the grace.
 - **Debug only:** `-TrashRetentionMinutes <n>` (`TrashRetentionArgument`) replaces the 30 days by `n` minutes for
-  #155's case T-D: a document expires `n` minutes after its move (the library, the restore cutoff and the importer all
+  pklnx/dokumentum-legacy#155's case T-D: a document expires `n` minutes after its move (the library, the restore cutoff and the importer all
   read it), the grace is `n` minutes and the gate's margin `n` minutes, so the purge time is `2n` minutes after the
   later of the move and the sighting, and a CloudKit store needs an import that started `3n` minutes after the move.
   The library hides an expired document at its next read (the day change does not fire for minutes). Release builds
@@ -637,5 +637,5 @@ the migration tests write real V1 to V4 stores. Deploying the schema to Producti
 `DebugSchemaInitializer.run()` (DEBUG, from the Sync lab, on a temporary store; never at launch and never
 from tests or an unsigned build).
 
-**Across devices** (#31, part 2): the Debug **Sync lab**, "Export state", the two-device protocol (runs 1 and 2), its
+**Across devices** (pklnx/dokumentum-legacy#31, part 2): the Debug **Sync lab**, "Export state", the two-device protocol (runs 1 and 2), its
 results and the known behaviour between the iPhone and the Mac are in [sync.md](./sync.md).

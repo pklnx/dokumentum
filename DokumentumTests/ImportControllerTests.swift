@@ -40,7 +40,7 @@ final class StubImporter: DocumentImporting {
     var fileNames: [String] { calls.withLock { $0 } }
     /// The items, titles and sources `importImages` was given, per call.
     var imageImports: [(items: [Data], title: String?, source: DocumentSource)] { imageCalls.withLock { $0 } }
-    /// The edited images, titles and sources `importEditedImages` was given, per call (#5, part 3).
+    /// The edited images, titles and sources `importEditedImages` was given, per call (pklnx/dokumentum-legacy#5, part 3).
     var editedImports: [(items: [EditedImage], title: String, source: DocumentSource)] {
         editedCalls.withLock { $0 }
     }
@@ -56,7 +56,7 @@ final class StubImporter: DocumentImporting {
         return imagesResult
     }
 
-    /// The cleanup's edited import (#5, part 3) answers like `importImages`.
+    /// The cleanup's edited import (pklnx/dokumentum-legacy#5, part 3) answers like `importImages`.
     func importEditedImages(_ items: [EditedImage], title: String, source: DocumentSource) async
         -> ImageImportResult
     {
@@ -112,12 +112,12 @@ final class SnapshotSource: LibrarySource {
     nonisolated func loadPDF(instanceID: UUID) async -> PDFLoadState { .noDocument }
 }
 
-/// The window's imports (plan of #4, part 2): batch order, reader errors, the selection afterwards (PQ1), the
+/// The window's imports (plan of pklnx/dokumentum-legacy#4, part 2): batch order, reader errors, the selection afterwards (PQ1), the
 /// notice queue (PQ4), two windows on one importer, and the dropped files' copies.
 @MainActor
 struct ImportControllerTests {
     static let date = Date(timeIntervalSinceReferenceDate: 820_000_000)
-    /// The library's fixed day and zone where a row is trashed at `date` (#16, part 1a): 10 days later, in UTC, so the
+    /// The library's fixed day and zone where a row is trashed at `date` (pklnx/dokumentum-legacy#16, part 1a): 10 days later, in UTC, so the
     /// row is in the Trash whatever day the test runs (review A, B1).
     static let utc = TimeZone(identifier: "UTC")!
     static let today = DeadlineDay.today(in: utc, now: date)!.adding(days: 10)!
@@ -294,7 +294,7 @@ struct ImportControllerTests {
         }
     }
 
-    /// Photos picked together (#5, part 3, plan test 17): they open the cleanup, a page per photo in selection
+    /// Photos picked together (pklnx/dokumentum-legacy#5, part 3, plan test 17): they open the cleanup, a page per photo in selection
     /// order, and nothing is imported until Save; Save imports the kept pages as one edited import, titled with the
     /// time, which opens (PQ1).
     @Test func photosOpenTheCleanupAndSaveImportsThemTogetherWithAPhotoTitle() async throws {
@@ -365,7 +365,7 @@ struct ImportControllerTests {
         #expect(notice.message == String(localized: "\(4) photos could not be read and were left out."))
     }
 
-    /// A review of #133, finding 3: a Save whose sheet never reported its dismissal is imported when the next pick
+    /// A review of pklnx/dokumentum-legacy#133, finding 3: a Save whose sheet never reported its dismissal is imported when the next pick
     /// opens, before that pick's cleanup, and never by the next sheet's dismissal (here after its Cancel).
     @Test func aSaveWhoseSheetDidNotReportItsDismissalIsImportedBeforeTheNextPick() async throws {
         let id = UUID()
@@ -423,7 +423,7 @@ struct ImportControllerTests {
         #expect(controller.notices.shown != nil)
     }
 
-    // MARK: Picked photos wait on disk, one at a time (#73, item 2)
+    // MARK: Picked photos wait on disk, one at a time (pklnx/dokumentum-legacy#73, item 2)
 
     /// A controller for the staging tests, with its stub importer, on a temporary staging root.
     static func stagingController(
@@ -663,7 +663,7 @@ struct ImportControllerTests {
                 launchStore: LaunchStore(choice: .inMemory(seed: false), opened: .inMemory)))
     }
 
-    /// Saving is "gespeichert" in German, never "gesichert" (maintainer decision of 2026-11-11, #160): the title line
+    /// Saving is "gespeichert" in German, never "gesichert" (maintainer decision of 2026-11-11, pklnx/dokumentum-legacy#160): the title line
     /// of the info panel and the import notice's line for a store failure.
     @Test func theGermanSaveFailureTextsSayGespeichert() throws {
         let path = try #require(Bundle.main.path(forResource: "de", ofType: "lproj"), "no German localization")

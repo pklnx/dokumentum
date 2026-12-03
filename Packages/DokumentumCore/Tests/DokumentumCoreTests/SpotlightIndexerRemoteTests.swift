@@ -7,7 +7,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Changes from the other device (#13, part 1; plan §3, P-a of #7): a second container on the same file writes, as the
+/// Changes from the other device (pklnx/dokumentum-legacy#13, part 1; plan §3, P-a of pklnx/dokumentum-legacy#7): a second container on the same file writes, as the
 /// CloudKit mirroring does, and the store's remote change reaches the indexer through the shared `StoreChangeObserver`,
 /// whose debounce the test ends (`ManualDebounce`). An insert, a text written later, a thumbnail linked later and a
 /// trash move each reach the index.

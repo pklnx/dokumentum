@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The undo notice after a move to the trash and "N days left" (#16, part 2; plan §3 and §4; Q3, Q4; N5), on the sample
+/// The undo notice after a move to the trash and "N days left" (pklnx/dokumentum-legacy#16, part 2; plan §3 and §4; Q3, Q4; N5), on the sample
 /// store in memory. The notice's timer and the announcement's wait for the pop are `ManualDebounce`s: a test ends them
 /// with a signal, never with time.
 @MainActor
@@ -45,7 +45,7 @@ struct LibraryTrashUndoTests {
     /// The sample library with a notice time of 8 s (or none) that sleeps on `timer`, and an announcement that waits for
     /// the pop on `pop`. Both sleep with `sleepOnCallersActor`, so the timer's task and the announcement's start
     /// their sleep on the main actor and return from it without a thread of the cooperative pool, and `ended()`
-    /// cannot run out while they wait for one (#288).
+    /// cannot run out while they wait for one (pklnx/dokumentum-legacy#288).
     private func makeLibrary(
         duration: Duration? = TrashUndoNoticeTiming.standardDuration, clock: Clock? = nil
     ) throws -> Library {
@@ -150,7 +150,7 @@ struct LibraryTrashUndoTests {
         #expect(library.model.counts.count(for: .trash) == 1, "the timer undid the move")
     }
 
-    /// The notice's timer starts its sleep on the main actor, not on the cooperative pool (#288).
+    /// The notice's timer starts its sleep on the main actor, not on the cooperative pool (pklnx/dokumentum-legacy#288).
     @Test func theTimerStartsItsSleepOnTheMainActor() async throws {
         let library = try makeLibrary()
         library.trash.moveToTrash(Fixtures.documentID(1))
@@ -165,7 +165,7 @@ struct LibraryTrashUndoTests {
     }
 
     /// With every thread of the cooperative pool blocked, the timer still ends the notice and `ended()` sees it: on
-    /// the loaded CI runner the timer's task waited for a pool thread while the net of `ended()` ran out (#288).
+    /// the loaded CI runner the timer's task waited for a pool thread while the net of `ended()` ran out (pklnx/dokumentum-legacy#288).
     @Test(.enabled(if: TestSupport.detectsCooperativePool))
     func theTimerEndsTheNoticeWhileThePoolIsFull() async throws {
         let library = try makeLibrary()
@@ -300,7 +300,7 @@ struct LibraryTrashUndoTests {
     }
 
     /// The notice ends in `LibraryTrash`, not only in the list view: on the way back to its list it stays gone, and its
-    /// timer stopped (review of #241, finding 1).
+    /// timer stopped (review of pklnx/dokumentum-legacy#241, finding 1).
     @Test func anotherSelectionEndsTheNotice() async throws {
         let library = try makeLibrary()
         library.trash.moveToTrash(Fixtures.documentID(1))
@@ -320,7 +320,7 @@ struct LibraryTrashUndoTests {
     }
 
     /// A move that replaces the notice keeps a focus or hover hold that is still on: the bar stays on screen, so its
-    /// hover and focus do not change (review of #241, finding 2).
+    /// hover and focus do not change (review of pklnx/dokumentum-legacy#241, finding 2).
     @Test func aReplacingMoveKeepsAnActiveHold() async throws {
         let library = try makeLibrary()
         library.trash.moveToTrash(Fixtures.documentID(1))
@@ -344,7 +344,7 @@ struct LibraryTrashUndoTests {
     }
 
     /// A focus or hover hold left over while no notice was on screen does not hold the next notice: there was no bar
-    /// to hold it (delta review of #241). VoiceOver's hold stays.
+    /// to hold it (delta review of pklnx/dokumentum-legacy#241). VoiceOver's hold stays.
     @Test func aStaleHoldDoesNotHoldANewNotice() async throws {
         let library = try makeLibrary()
         library.trash.setUndoNoticeHold(.hover, true)
@@ -366,7 +366,7 @@ struct LibraryTrashUndoTests {
         #expect(library.trash.undoNoticeTimer == nil)
     }
 
-    /// A hold that begins after the sleep returned, before the timer's job ran, keeps the notice (review of #241,
+    /// A hold that begins after the sleep returned, before the timer's job ran, keeps the notice (review of pklnx/dokumentum-legacy#241,
     /// finding 3). The test holds the main actor between the two, so the order is fixed.
     @Test func aHoldAfterTheSleepEndedKeepsTheNotice() async throws {
         let library = try makeLibrary()
@@ -484,7 +484,7 @@ struct LibraryTrashUndoTests {
         #expect(library.announcements.texts == [notice.announcement])
     }
 
-    /// The announcement's wait for the pop starts on the main actor, like the timer's sleep (#288).
+    /// The announcement's wait for the pop starts on the main actor, like the timer's sleep (pklnx/dokumentum-legacy#288).
     @Test func theAnnouncementStartsItsWaitForThePopOnTheMainActor() async throws {
         let library = try makeLibrary()
         let electricity = Fixtures.documentID(1)

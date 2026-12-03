@@ -130,7 +130,7 @@ struct LibrarySelectionTests {
         }
     }
 
-    // MARK: Deadlines (#12, part 2a)
+    // MARK: Deadlines (pklnx/dokumentum-legacy#12, part 2a)
 
     private static let today = DeadlineDay(year: 2026, month: 11, day: 14)!
 

@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-/// Where the sidebar footer's line comes from (plan of #31, P1): the store of the launch when it does not sync,
+/// Where the sidebar footer's line comes from (plan of pklnx/dokumentum-legacy#31, P1): the store of the launch when it does not sync,
 /// otherwise the CloudKit store's monitor.
 @MainActor
 enum SyncStatusSource {
@@ -47,7 +47,7 @@ enum SyncFooterContent: Hashable {
     case store(StoreSyncOffReason)
     case status(SyncStatusLine)
 
-    /// `sidebar.syncOff` for a store that does not sync (the identifier of #3's "Sync off" line, kept for its tests),
+    /// `sidebar.syncOff` for a store that does not sync (the identifier of pklnx/dokumentum-legacy#3's "Sync off" line, kept for its tests),
     /// `sidebar.syncStatus` for a CloudKit store's line.
     var accessibilityIdentifier: String {
         switch self {
@@ -79,8 +79,8 @@ enum SyncFooterContent: Hashable {
     }
 }
 
-/// The sidebar footer for every store, on the iPhone and the Mac (plan of #31, P1): one line, which opens "iCloud
-/// Sync" (a popover on the Mac, a sheet on the iPhone). It keeps the look of #3's "Sync off" line.
+/// The sidebar footer for every store, on the iPhone and the Mac (plan of pklnx/dokumentum-legacy#31, P1): one line, which opens "iCloud
+/// Sync" (a popover on the Mac, a sheet on the iPhone). It keeps the look of pklnx/dokumentum-legacy#3's "Sync off" line.
 struct SyncStatusFooter: View {
     let source: SyncStatusSource
     @State private var isDetailPresented = false
@@ -102,7 +102,7 @@ struct SyncStatusFooter: View {
             }
             .font(.footnote)
             // Primary, not secondary: over the bar background the secondary colour measured 4.04:1 in light mode on
-            // the Mac, below 4.5:1 (maintainer decision on #74, round 3). The background stays.
+            // the Mac, below 4.5:1 (maintainer decision on pklnx/dokumentum-legacy#74, round 3). The background stays.
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, alignment: .leading)
             #if os(iOS)
@@ -115,12 +115,12 @@ struct SyncStatusFooter: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         // The rows scroll beneath the footer: without a background they showed through its text, at large
-        // Dynamic Type sizes over a whole row (iPhone, XXXL; plan of #3, part 5).
+        // Dynamic Type sizes over a whole row (iPhone, XXXL; plan of pklnx/dokumentum-legacy#3, part 5).
         .background(.bar)
         .accessibilityIdentifier(content.accessibilityIdentifier)
         #if os(macOS)
             // Anchored at the footer's trailing end, not its centre: the detail is wider than the sidebar, and centred
-            // on the footer it ran past the window's left edge (review of #149, N1). A one-point view there carries
+            // on the footer it ran past the window's left edge (review of pklnx/dokumentum-legacy#149, N1). A one-point view there carries
             // the popover: with `attachmentAnchor: .point(.topTrailing)` on the footer, the UI test saw none open.
             .overlay(alignment: .topTrailing) {
                 Color.clear

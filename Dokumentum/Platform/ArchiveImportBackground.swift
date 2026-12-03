@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The backup import's own continued processing on the iPhone (#268, part 2): each import asks for a
+/// The backup import's own continued processing on the iPhone (pklnx/dokumentum-legacy#268, part 2): each import asks for a
 /// `BGContinuedProcessingTask` of its own when the user confirms the summary, so it goes on when the user leaves the
 /// app. The same pattern as the export's (`ArchiveExportBackground`), with its own request and texts; the check
 /// before the summary only reads and asks for none.
@@ -10,12 +10,12 @@ import Foundation
 /// - **Identifier:** `continuedPrefix` followed by a new UUID per import, registered just before its submission and
 ///   submitted only when that registration succeeded. The Info.plist's `space.pklnx.Dokumentum.continued.*` covers
 ///   it, so the plist and its pin stay unchanged. Each identifier is registered once per process: the scheduler is
-///   the app's `SystemBackgroundTasks`, whose process-wide set refuses a second registration (#194).
+///   the app's `SystemBackgroundTasks`, whose process-wide set refuses a second registration (pklnx/dokumentum-legacy#194).
 /// - **Strategy `.fail`:** when the system cannot start the task now, the import runs in the foreground only.
 /// - **Progress** (the SDK requires it): "Importing archive", documents handled of all, after each group of one `id`.
 /// - **Expiry:** the import is cancelled; what it saved stays, and importing the folder again continues. The task
 ///   completes (without success) when the import has ended. A process the system ends before that leaves whole
-///   groups only (part 1: one save per group of one `id`, a single document unless the archive holds copies, #381).
+///   groups only (part 1: one save per group of one `id`, a single document unless the archive holds copies, pklnx/dokumentum-legacy#381).
 /// - **The end:** the task completes with success when the import finished, without when it failed or was cancelled.
 ///   A launch of a request that is no longer asked for (the import ended before the system started it) completes at
 ///   once.

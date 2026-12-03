@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The conditions of the table (#281, part 2, #336), one test per reason: a loser L against a keeper K. The pair
+/// The conditions of the table (#32, part 2, pklnx/dokumentum-legacy#336), one test per reason: a loser L against a keeper K. The pair
 /// (`DedupeFixture.pair`) meets every condition, so L goes; each test breaks exactly one and sees the pair stay,
 /// counted under that reason, and its opposite go. Each has a counter-proof: remove the condition and it fails.
 struct DedupeConditionTests {
@@ -53,7 +53,7 @@ struct DedupeConditionTests {
         #expect(Self.outcome(loser: { $0.contentHash = "other" }).counts == DedupeCounts(inconsistentGroups: 1))
     }
 
-    /// `originalFileName` and `sourceRaw` must be equal (the maintainer's decision of 2026-11-22 on #337, question 2):
+    /// `originalFileName` and `sourceRaw` must be equal (the maintainer's decision of 2026-11-22 on #38, question 2):
     /// the importer sets both once and `ArchiveImporter` copies them, so a pair that differs came from two imports, and
     /// deleting L would lose its name or its source. A difference defers as `inconsistent`, next to the hash, whichever
     /// row holds which value. Counter-proof: drop the two comparisons, and both pairs are deleted.

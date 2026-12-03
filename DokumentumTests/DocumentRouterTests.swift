@@ -3,15 +3,15 @@ import Testing
 
 @testable import Dokumentum
 
-/// The router of documents opened from outside the library (#13, part 2; #12's reminder router, generalised, plan §4,
-/// T9): #12's cases, now with the reason, and a Spotlight result's.
+/// The router of documents opened from outside the library (pklnx/dokumentum-legacy#13, part 2; pklnx/dokumentum-legacy#12's reminder router, generalised, plan §4,
+/// T9): pklnx/dokumentum-legacy#12's cases, now with the reason, and a Spotlight result's.
 @MainActor
 struct DocumentRouterTests {
     private static let waterBill = FixtureCatalog.documentID(3)
     private static let carInsurance = FixtureCatalog.documentID(7)
     private static let golfInspection = FixtureCatalog.documentID(8)
 
-    /// A request goes to the window that was active last; with none open, a window opens and takes it (#12's test).
+    /// A request goes to the window that was active last; with none open, a window opens and takes it (pklnx/dokumentum-legacy#12's test).
     @Test func aRequestGoesToTheLastActiveWindow() {
         let router = DocumentRouter()
         var opened = 0

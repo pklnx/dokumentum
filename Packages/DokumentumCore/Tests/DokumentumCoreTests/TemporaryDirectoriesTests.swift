@@ -3,7 +3,7 @@ import DokumentumTestSupport
 import Foundation
 import Testing
 
-/// The test folders are removed (#54, item 9): the registry creates them in `$TMPDIR` as
+/// The test folders are removed (pklnx/dokumentum-legacy#54, item 9): the registry creates them in `$TMPDIR` as
 /// `DokumentumTests-<UUID>`, and `removeAll()` (what the exit hook runs) takes exactly those away.
 struct TemporaryDirectoriesTests {
     /// A scratch parent of its own, so the test counts only its own folders and never touches `$TMPDIR` at large.

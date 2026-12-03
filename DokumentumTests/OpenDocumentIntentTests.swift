@@ -4,7 +4,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// "Open Document" (#13, part 3; plan §4, §6): `perform()` hands the document to the app's router with the reason
+/// "Open Document" (pklnx/dokumentum-legacy#13, part 3; plan §4, §6): `perform()` hands the document to the app's router with the reason
 /// `.shortcut`; the library window that was active last takes it (`DocumentRouterTests`, `LibraryModelOpenTests`).
 @MainActor
 struct OpenDocumentIntentTests {

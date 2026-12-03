@@ -2,8 +2,8 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The processing queue's decision table, its clock-skew rules (plan of #4, part 5, B2; #97 point 1, T8) and the
-/// retry backoff (#97 point 2, T9).
+/// The processing queue's decision table, its clock-skew rules (plan of pklnx/dokumentum-legacy#4, part 5, B2; pklnx/dokumentum-legacy#97 point 1, T8) and the
+/// retry backoff (pklnx/dokumentum-legacy#97 point 2, T9).
 struct ProcessingClaimTests {
     static let me = "DEVICE-A"
     static let other = "DEVICE-B"
@@ -100,7 +100,7 @@ struct ProcessingClaimTests {
     }
 
     /// T8: a claim in the future is never taken over at once, however far ahead; it waits until this device has
-    /// seen it unchanged for 6 hours by its own clock (#97 point 1).
+    /// seen it unchanged for 6 hours by its own clock (pklnx/dokumentum-legacy#97 point 1).
     @Test func aFutureClaimWaitsUntilThisDeviceHasSeenItForSixHours() {
         for ahead in [Self.interval - 1, Self.interval, 7 * Self.hour, 3 * 24 * Self.hour] {
             #expect(
@@ -180,7 +180,7 @@ struct ProcessingClaimTests {
         #expect(decide(state, by: Self.other, age: Self.interval, hasFile: false, hasText: false) == .wait(.noFile))
     }
 
-    /// The classification step (#8) reads the text, never the file: a document in `classify` waits for its text
+    /// The classification step (#1) reads the text, never the file: a document in `classify` waits for its text
     /// record only.
     @Test func classifyNeedsTheTextRecordButNotTheFile() {
         #expect(decide(.classify, by: Self.me, age: 0, hasFile: false) == .process(.keep))
@@ -189,7 +189,7 @@ struct ProcessingClaimTests {
         #expect(decide(.classify, by: "", age: nil, hasFile: false) == .process(.claim))
     }
 
-    /// The new raw value on an older build (frozen-enum rule, #8): a build that does not know `classify` reads it
+    /// The new raw value on an older build (frozen-enum rule, #1): a build that does not know `classify` reads it
     /// as `.unknown`, and the rules skip `.unknown` before trash, claims, files and backoff, so such a build never
     /// claims, takes over or writes a document waiting for classification.
     @Test func aStateAnOlderBuildDoesNotKnowIsSkippedBeforeEveryOtherRule() {

@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The importer never writes the copy-order token (#335, schema V5): every import makes a fresh one, so two devices
+/// The importer never writes the copy-order token (pklnx/dokumentum-legacy#335, schema V5): every import makes a fresh one, so two devices
 /// that import one folder get copies that are equal in `id`, `instanceID`, `createdAt` and `modifiedAt` and differ in
 /// the token. It builds its rows with the models' own `init`s, which assign it.
 struct ArchiveImporterTokenTests {

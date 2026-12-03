@@ -9,7 +9,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// When the processing queue runs (plan of #4, part 5): at launch, after an import, after a debounced store
+/// When the processing queue runs (plan of pklnx/dokumentum-legacy#4, part 5): at launch, after an import, after a debounced store
 /// change, at the next claim expiry, and never two runs at once.
 @MainActor
 struct ProcessingSchedulerTests {
@@ -41,7 +41,7 @@ struct ProcessingSchedulerTests {
         }
     }
 
-    /// Records the scheduler's activity (#130): how often it began and ended, and the most held at once.
+    /// Records the scheduler's activity (pklnx/dokumentum-legacy#130): how often it began and ended, and the most held at once.
     @MainActor
     final class ActivityLog: ProcessingActivityHolding {
         let ended = TestSignal()
@@ -136,7 +136,7 @@ struct ProcessingSchedulerTests {
         await gate.reached()
         setup.insertions.yield()
         // The insertion reaches the scheduler through its subscription task: wait until it was handled, so it
-        // cannot land after the gate is released and queue a third run (#119).
+        // cannot land after the gate is released and queue a third run (pklnx/dokumentum-legacy#119).
         await requests.wait(for: 2, "the insertion was not handled")
         for _ in 0..<5 { scheduler.requestRun() }
         #expect(runner.started.count == 1, "no second run while the first is going on")
@@ -158,7 +158,7 @@ struct ProcessingSchedulerTests {
         #expect(runner.started.count == 2)
     }
 
-    /// #8, T17: each change of the classifier's availability (a model that became ready) runs the queue.
+    /// #1, T17: each change of the classifier's availability (a model that became ready) runs the queue.
     @Test func aChangeOfTheClassifiersAvailabilityTriggersARun() async throws {
         let runner = StubRunner()
         let (changes, availability) = AsyncStream<ClassifierAvailability>.makeStream()
@@ -283,7 +283,7 @@ struct ProcessingSchedulerTests {
         #expect(runner.interrupts.count == 1)
     }
 
-    // MARK: The hold (#31, T14)
+    // MARK: The hold (pklnx/dokumentum-legacy#31, T14)
 
     /// While held, neither `resume()` (a scene activation, a background task) nor a store change nor an import starts
     /// a run; `releaseHold()` runs the queue.
@@ -379,7 +379,7 @@ struct ProcessingSchedulerTests {
     }
 
     /// A `releaseHold()` while the run that `hold()` interrupted is still ending queues one more run, which starts
-    /// once the interrupted one has returned (review B, N3 of PR #155; as `resume()` does after a `pause()`).
+    /// once the interrupted one has returned (review B, N3 of PR pklnx/dokumentum-legacy#155; as `resume()` does after a `pause()`).
     @Test func aReleaseWhileTheInterruptedRunIsEndingRunsAgain() async throws {
         let gate = Checkpoint()
         defer { gate.release() }
@@ -441,7 +441,7 @@ struct ProcessingSchedulerTests {
         #expect(try store.row(id).stateRaw == "done")
     }
 
-    /// `didDrain` (the background tasks' hook, plan of #6, part 5) comes once when the runs end and none follows:
+    /// `didDrain` (the background tasks' hook, plan of pklnx/dokumentum-legacy#6, part 5) comes once when the runs end and none follows:
     /// not after each run of a queued chain, and not after a run that `pause()` ended.
     @Test func theRunsDrainOnceAndNotWhenPaused() async throws {
         let gate = Checkpoint()
@@ -484,7 +484,7 @@ struct ProcessingSchedulerTests {
         #expect(pausedAtDrain.withLock { $0 } == [false])
     }
 
-    /// With the real queue: a failed attempt (#97 point 2) names its backoff, and the scheduler's timer runs the
+    /// With the real queue: a failed attempt (pklnx/dokumentum-legacy#97 point 2) names its backoff, and the scheduler's timer runs the
     /// queue again when it ends, not before.
     @Test func aFailedAttemptWakesTheSchedulerWhenItsBackoffEnds() async throws {
         let store = try ProcessingStore()
@@ -524,7 +524,7 @@ struct ProcessingSchedulerTests {
         #expect(scheduler.scheduledWake == clock.now.addingTimeInterval(10 * 60))
     }
 
-    /// A run holds one activity from its start until it ends (#130); nothing is held before or after.
+    /// A run holds one activity from its start until it ends (pklnx/dokumentum-legacy#130); nothing is held before or after.
     @Test func aRunHoldsOneActivityUntilItEnds() async throws {
         let gate = Checkpoint()
         defer { gate.release() }

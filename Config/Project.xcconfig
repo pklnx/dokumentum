@@ -57,10 +57,10 @@ PRODUCT_BUNDLE_IDENTIFIER = space.pklnx.Dokumentum$(DOKUMENTUM_BUNDLE_ID_SUFFIX_
 // empty (measured: the extension got an empty NSCameraUsageDescription, an empty LSApplicationCategoryType, an
 // ITSAppUsesNonExemptEncryption of false and an empty orientation list; the Mac app got that empty list from the
 // iPhone-only line). The files hold:
-// - Config/Info-iOS.plist: the background modes and task identifiers, the camera usage text (#5, part 2; its German
+// - Config/Info-iOS.plist: the background modes and task identifiers, the camera usage text (pklnx/dokumentum-legacy#5, part 2; its German
 //   is in Dokumentum/InfoPlist.xcstrings), the iPhone orientations, and the App Store keys of step 8: export
-//   compliance (P6 on #9: no encryption of its own; CloudKit's TLS is the system's, SHA-256 for duplicates is
-//   hashing) and the category (P7 on #9);
+//   compliance (P6 on #2: no encryption of its own; CloudKit's TLS is the system's, SHA-256 for duplicates is
+//   hashing) and the category (P7 on #2);
 // - Config/Info-macOS.plist: the same two App Store keys (a Mac upload needs LSApplicationCategoryType);
 // - Config/DokumentumShare-Info.plist: the extension's NSExtension.
 // They live in Config/: a plist inside a synchronized folder fails with "Multiple commands produce". The settings
@@ -78,9 +78,9 @@ DOKUMENTUM_IOS_APP_SCENES_Dokumentum = YES
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphone*] = $(DOKUMENTUM_IOS_APP_SCENES_$(TARGET_NAME))
 INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphone*] = $(DOKUMENTUM_IOS_APP_SCENES_$(TARGET_NAME))
 
-// Assets and previews (step 8, P3 and P4 on #9; docs/development/look.md, "Look"). The app icon is
+// Assets and previews (step 8, P3 and P4 on #2; docs/development/look.md, "Look"). The app icon is
 // Dokumentum/AppIcon.icon, an Icon Composer bundle of text only: icon.json and five SVG layers, copied unmodified
-// from the design system (#427; check-project.py pins them and icon.json's values). actool builds the iOS and Mac
+// from the design system (pklnx/dokumentum-legacy#427; check-project.py pins them and icon.json's values). actool builds the iOS and Mac
 // renditions from it. The accent has two roles: AccentColor is the tint (text, glyphs and system controls), AccentFill the
 // fill under white text. The share extension's own catalog has an AccentColor with the fill's value, because its
 // only accent use is the prominent OK button. check-project.py computes the contrast of both roles. One variable
@@ -90,7 +90,7 @@ DOKUMENTUM_APPICON_Dokumentum = AppIcon
 ASSETCATALOG_COMPILER_APPICON_NAME = $(DOKUMENTUM_APPICON_$(TARGET_NAME))
 DOKUMENTUM_ACCENT_Dokumentum = AccentColor
 DOKUMENTUM_ACCENT_DokumentumShare = AccentColor
-// P4's Mac fallback, measured on #184 with the then tint #be95ff (the tint is now #9791f1, #427, not measured on the
+// P4's Mac fallback, measured on pklnx/dokumentum-legacy#184 with the then tint #be95ff (the tint is now #9791f1, pklnx/dokumentum-legacy#427, not measured on the
 // Mac): in dark mode the document list draws the selected row in #9671d1, derived from that tint, and white text on it
 // reaches only 3.76:1. So the Mac app keeps the user's system accent, and the
 // brand shows there in the icon (and in AccentFill, which the app names itself).
@@ -127,7 +127,7 @@ DOKUMENTUM_ENTITLEMENTS_Dokumentum[sdk=macosx*] = Config/Dokumentum-macOS.entitl
 DOKUMENTUM_ENTITLEMENTS_DokumentumShare = Config/DokumentumShare.entitlements
 CODE_SIGN_ENTITLEMENTS = $(DOKUMENTUM_ENTITLEMENTS_$(TARGET_NAME))
 
-// Hardened runtime (step 8, P1 on #9): on for the shipped app only, with no exception entitlements. The share
+// Hardened runtime (step 8, P1 on #2): on for the shipped app only, with no exception entitlements. The share
 // extension (iOS only, where the setting does nothing) and the test targets stay off: a hardened UI test runner
 // refuses to load the ad hoc test bundle ("different Team IDs", library validation), so macOS UISmoke would fail on
 // the unsigned path. An ad hoc Debug build drops the flag from the app by itself ("Disabling hardened runtime with

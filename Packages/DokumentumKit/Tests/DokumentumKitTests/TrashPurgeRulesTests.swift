@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The purge's rule (#16, part 1b): the purge time `max(deletedAt, firstSeen) + 30 + 7 days`, the three modes, the
+/// The purge's rule (pklnx/dokumentum-legacy#16, part 1b): the purge time `max(deletedAt, firstSeen) + 30 + 7 days`, the three modes, the
 /// import gate with its one-hour margin, the sightings and the next wake.
 struct TrashPurgeRulesTests {
     static let start = Date(timeIntervalSinceReferenceDate: 830_000_000)
@@ -198,7 +198,7 @@ struct TrashPurgeRulesTests {
         #expect(plan.nextWake == Self.start + 57 * Self.day)
     }
 
-    /// The Debug override's interval form: expiry, grace and margin of n minutes each (#155's T-D with n = 2:
+    /// The Debug override's interval form: expiry, grace and margin of n minutes each (pklnx/dokumentum-legacy#155's T-D with n = 2:
     /// expired after 2 minutes, purge time after 4, the gate needs an import from minute 6).
     @Test func theOverrideScalesThePeriodTheGraceAndTheMargin() {
         let override = TrashRetention.minutes(2)

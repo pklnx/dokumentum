@@ -1,6 +1,6 @@
 import Foundation
 
-/// This device's `processingDeviceID` (plan of #4, part 2): a random UUID string, stored once in the
+/// This device's `processingDeviceID` (plan of pklnx/dokumentum-legacy#4, part 2): a random UUID string, stored once in the
 /// per-device `UserDefaults` (`ProcessingEnvironment.defaultsSuite`) and never synced. A reinstall gets a new
 /// ID; claims of the old one are taken over after 6 hours like any other (part 5).
 public enum DeviceIdentity {

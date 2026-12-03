@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 @testable import Dokumentum
 
-/// `SystemSpotlightIndex` at the object level (#13, part 2; plan §1, §4, N8): the `CSSearchableItem` it builds for a
+/// `SystemSpotlightIndex` at the object level (pklnx/dokumentum-legacy#13, part 2; plan §1, §4, N8): the `CSSearchableItem` it builds for a
 /// `SpotlightItem`, the framework's constants the app writes out, the client state an abandoned batch ends with, and the
 /// re-index delegate's acknowledgement. **No test here creates a `CSSearchableIndex` or calls one**: the objects are
 /// built and read, never indexed. This file and the adapter are the only ones that import CoreSpotlight

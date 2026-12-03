@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The sender from a page's layout (#11, part 1; plan Approach 3, review B1, B2, re-review R1-B1, N-r2 to N-r4).
+/// The sender from a page's layout (pklnx/dokumentum-legacy#11, part 1; plan Approach 3, review B1, B2, re-review R1-B1, N-r2 to N-r4).
 /// Layouts are written in millimetres on A4 unless a case says otherwise.
 struct SenderDetectorTests {
     typealias L = SyntheticLetter.Line
@@ -175,7 +175,7 @@ struct SenderDetectorTests {
     ])
     func aRecipientLabelledLineIsExcluded(label: String) {
         // The owner's name only in the info-block column, after a recipient label; the field names the family, so the
-        // owner's exact name stands in no recipient line (review A2 of #204).
+        // owner's exact name stands in no recipient line (review A2 of pklnx/dokumentum-legacy#204).
         let lines = [
             L("Muster Versand GmbH", x: 25, top: 12, size: 16), L("Familie Mustermann", x: 25, top: 44.5, size: 11),
             L("Musterweg 2", x: 25, top: 49, size: 11), L("80331 München", x: 25, top: 53.5, size: 11),
@@ -263,7 +263,7 @@ struct SenderDetectorTests {
         #expect(detect(lines) == .name("Erste Muster GmbH"))
     }
 
-    // MARK: Fix round 1 of #204
+    // MARK: Fix round 1 of pklnx/dokumentum-legacy#204
 
     @Test func aRightWindowRecipientBlockIsExcluded() {
         // B1: nothing in the left field, the recipient block in a right window, the owner known.
@@ -277,7 +277,7 @@ struct SenderDetectorTests {
             let withReturnLine = [L("Muster AG, Bahnhofstrasse 1, 8001 Zürich", x: x, top: 48, size: 7)] + block
             #expect(detect([L("Muster", x: 20, top: 15, size: 20)] + withReturnLine) == .name("Muster AG"), "\(x)")
         }
-        // Both blocks on the right with label-only lines (review A3 of #204).
+        // Both blocks on the right with label-only lines (review A3 of pklnx/dokumentum-legacy#204).
         let invoice = [
             L("Contoso Supplies LLC", x: 20, top: 12, size: 16), L("BILLING ADDRESS", x: 125, top: 40, size: 9),
             L("John Smith", x: 125, top: 44, size: 9), L("SHIPPING ADDRESS", x: 165, top: 40, size: 9),
@@ -369,12 +369,12 @@ struct SenderDetectorTests {
         "Bäckerei am Markt GmbH", "Verein zur Förderung der Musik e.V.", "Bank of Muster PLC",
     ])
     func aCombinedLegalFormIsOneName(name: String) {
-        // DN1 of #204.
+        // DN1 of pklnx/dokumentum-legacy#204.
         #expect(detect([L(name, x: 25, top: 12, size: 12)] + Self.recipient) == .name(name), "\(name)")
     }
 
     @Test func aLeftBlockWithoutAPostcodeKeepsTheRightWindow() {
-        // DB2 of #204: a left reference block or place line is no recipient block.
+        // DB2 of pklnx/dokumentum-legacy#204: a left reference block or place line is no recipient block.
         let block = [
             L("Herr", x: 125, top: 53, size: 11), L("Max Mustermann", x: 125, top: 58, size: 11),
             L("Seestrasse 5", x: 125, top: 63, size: 11), L("8002 Zürich", x: 125, top: 68, size: 11),
@@ -394,7 +394,7 @@ struct SenderDetectorTests {
 
     // MARK: Review cases and page sizes
 
-    /// The review's S1–S9 (the plan review on #11): none of S1–S8 yields the recipient, the bank or the court.
+    /// The review's S1–S9 (the plan review on pklnx/dokumentum-legacy#11): none of S1–S8 yields the recipient, the bank or the court.
     @Test(arguments: [
         ("S1-us-portland", "known Northwind Dental Care"),
         ("S1b-us-city-in-zone", "known Northwind Dental Care"),

@@ -7,7 +7,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-/// When the purge runs (#16, part 1b; plan §2): at launch, after store changes, at the end of its own store's
+/// When the purge runs (pklnx/dokumentum-legacy#16, part 1b; plan §2): at launch, after store changes, at the end of its own store's
 /// imports, on activation and at one wake timer, one run at a time; the mode of choice × opened store (B1); the gate
 /// counts only its own store's successful imports (N2); on a CloudKit store the wake alone purges nothing (N8).
 /// Injected clock, sleep and import events: an `NSPersistentCloudKitContainer.Event` cannot be constructed.
@@ -262,7 +262,7 @@ struct TrashPurgeSchedulerTests {
         setup.scheduler.start()
         await setup.runs.wait(for: 1)
         #expect(setup.scheduler.scheduledWake == waiting.nextWake)
-        // The Sync lab shows the last run's report (#31, part 2): the first run's, then none for the failed one.
+        // The Sync lab shows the last run's report (pklnx/dokumentum-legacy#31, part 2): the first run's, then none for the failed one.
         #expect(setup.scheduler.lastReport == waiting)
         setup.scheduler.sceneBecameActive()
         await setup.runs.wait(for: 2)

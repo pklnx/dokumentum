@@ -8,7 +8,7 @@ import Testing
 @testable import DokumentumCore
 
 /// The readers and the user's writers meet the **pick** of tags, correspondents and document types sharing an
-/// `instanceID` (#331, tests 7, 8, 11 and 12): the sidebar, the document rows, the search's and Spotlight's metadata, the
+/// `instanceID` (pklnx/dokumentum-legacy#331, tests 7, 8, 11 and 12): the sidebar, the document rows, the search's and Spotlight's metadata, the
 /// saved views' chips, the editor, the exporter and the importer. Every case runs in both insertion orders
 /// (`CopyTokens.picked`); the copies differ in name (and a tag in its parent), so a site that meets the hidden copy
 /// names it.
@@ -183,7 +183,7 @@ struct MetadataCopyReaderTests {
         #expect(created != library.correspondent.instanceID)
     }
 
-    /// Test 8, N2 (B2 of the second review of PR #454): the tag's pick is merged into "Ziel", and its hidden copy is
+    /// Test 8, N2 (B2 of the second review of PR pklnx/dokumentum-legacy#454): the tag's pick is merged into "Ziel", and its hidden copy is
     /// live. The library shows "Ziel" on both documents, so removing "Ziel" saves and unlinks the copy on each, the
     /// one that links the live hidden copy too, in both insertion orders; both copies stay rows (counter-proof:
     /// deciding the tombstones in `tagsShownAs` by the linked row's `isLive` returns `.unchanged` for the document on

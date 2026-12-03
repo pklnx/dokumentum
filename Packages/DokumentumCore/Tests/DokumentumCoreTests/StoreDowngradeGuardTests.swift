@@ -7,9 +7,9 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The downgrade guard (#54, item 1): a store that a newer build wrote, that matches no known model or that
+/// The downgrade guard (pklnx/dokumentum-legacy#54, item 1): a store that a newer build wrote, that matches no known model or that
 /// cannot be read is refused and left untouched: no migration, no empty store, no fallback store. Every test that
-/// calls `check` turns the SQL log on first (#275). Temporary folders only; a CloudKit configuration is never
+/// calls `check` turns the SQL log on first (pklnx/dokumentum-legacy#275). Temporary folders only; a CloudKit configuration is never
 /// opened (the spy openers open in-memory containers only).
 @MainActor
 struct StoreDowngradeGuardTests {
@@ -213,7 +213,7 @@ struct StoreDowngradeGuardTests {
     @Test func aNewerFallbackStoreIsRefused() throws {
         let folder = try TestSupport.makeTemporaryDirectory()
         // A missing store in a real folder (`absent`), which the spy fails by URL: the first store cannot be opened.
-        // (A file as the parent no longer gets this far: the primary check refuses it, #352.)
+        // (A file as the parent no longer gets this far: the primary check refuses it, pklnx/dokumentum-legacy#352.)
         let url = folder.appending(path: "Archive.store")
         let fallback = folder.appending(path: "Fallback.store")
         let written = try Self.write(model: Future.entityWithNewIdentifier.model(), at: fallback)
@@ -263,7 +263,7 @@ struct StoreDowngradeGuardTests {
     }
 
     /// ENOENT under a folder that exists is a first launch: a missing file in a real folder, a missing folder two
-    /// levels deep, a missing file under a valid folder link, and a 0-byte file (#352).
+    /// levels deep, a missing file under a valid folder link, and a 0-byte file (pklnx/dokumentum-legacy#352).
     @Test func aMissingStoreIsAbsent() throws {
         let folder = try storeFolder()
         #expect(try StoreCompatibility.check(at: folder.appending(path: "Missing.store")) == .absent)
@@ -297,7 +297,7 @@ struct StoreDowngradeGuardTests {
     }
 
     /// An existing store that the process may not read answers 260 on the metadata read, like a missing file.
-    /// It must never count as a first launch (review B1 of #54).
+    /// It must never count as a first launch (review B1 of pklnx/dokumentum-legacy#54).
     @Test(.enabled(if: getuid() != 0))
     func anUnreadableStoreIsNeverAbsent() throws {
         let folder = try storeFolder()
@@ -313,7 +313,7 @@ struct StoreDowngradeGuardTests {
 
     /// Every stat error but ENOENT is `unreadable`, with the exact code: a folder that cannot be searched (13), a
     /// parent that is a file (20), a link loop (62), a name that is too long (63). None of them is a first launch
-    /// (#352). Only the EACCES row needs a user other than root.
+    /// (pklnx/dokumentum-legacy#352). Only the EACCES row needs a user other than root.
     @Test func aStatErrorIsUnreadable() throws {
         let folder = try storeFolder()
         if getuid() != 0 {
@@ -343,7 +343,7 @@ struct StoreDowngradeGuardTests {
     }
 
     /// A link at the store path is never followed: a dangling one (the target or its folder is missing) and a valid
-    /// one to a compatible store are all `notAFile`, so no empty store opens beside it (#352, #328).
+    /// one to a compatible store are all `notAFile`, so no empty store opens beside it (pklnx/dokumentum-legacy#352, pklnx/dokumentum-legacy#328).
     @Test func aLinkAtTheStorePathIsNotAFile() throws {
         let folder = try storeFolder()
         let notAFile = StoreCompatibility.Verdict.unreadable(code: StoreCompatibility.notAFile)
@@ -365,7 +365,7 @@ struct StoreDowngradeGuardTests {
     }
 
     /// A link in the store's folder path that does not resolve (a gone volume) is `brokenLink`, directly and one
-    /// folder deeper (#352).
+    /// folder deeper (pklnx/dokumentum-legacy#352).
     @Test func aBrokenFolderLinkIsUnreadable() throws {
         let folder = try storeFolder()
         let gone = folder.appending(path: "GoneVolume/Mount")
@@ -380,7 +380,7 @@ struct StoreDowngradeGuardTests {
 
     /// A store that cannot be read, through `makeContainer` for both disk choices and through `open`: refused as
     /// `unreadable`, the opener never called, no fallback file, the file's bytes unchanged. Without the refusal both
-    /// opens would fail and the fallback file would open empty (plan review B1 of #54). `lock` takes away all
+    /// opens would fail and the fallback file would open empty (plan review B1 of pklnx/dokumentum-legacy#54). `lock` takes away all
     /// permissions of the file for the calls.
     private func expectUnreadableIsRefused(at url: URL, in folder: URL, lock: Bool) throws {
         let before = Self.hash(of: url.path)
@@ -423,7 +423,7 @@ struct StoreDowngradeGuardTests {
         try expectUnreadableIsRefused(at: url, in: folder, lock: true)
     }
 
-    // MARK: A stat error is refused before any open (#352)
+    // MARK: A stat error is refused before any open (pklnx/dokumentum-legacy#352)
 
     /// A store path that cannot be stat'ed: the folder has mode 000, the parent is a file, a link sits dangling at the
     /// store path, a link in the folder path is broken. `restore` undoes a mode change.
@@ -500,7 +500,7 @@ struct StoreDowngradeGuardTests {
     }
 
     /// The real opener at a dangling link: refused, with no `Archive-local.store` beside it and nothing made at the
-    /// link's target. Before #352 the dangling link read as `absent`, the open failed, and the second fallback
+    /// link's target. Before pklnx/dokumentum-legacy#352 the dangling link read as `absent`, the open failed, and the second fallback
     /// opened an empty store.
     @Test func aDanglingStoreLinkGetsNoEmptyFallback() throws {
         let folder = try storeFolder()

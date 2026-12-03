@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The repair and the dedupe on metadata copies (#331, tests 9 and 15): the repair meets the pick, a merge moves the
+/// The repair and the dedupe on metadata copies (pklnx/dokumentum-legacy#331, tests 9 and 15): the repair meets the pick, a merge moves the
 /// documents of every copy of its loser in one pass, and the document dedupe's snapshot fill reads the linked row as
 /// before.
 struct MetadataCopyRepairTests {
@@ -115,7 +115,7 @@ struct MetadataCopyRepairTests {
     // MARK: 15. The document dedupe is untouched
 
     /// Test 15: a group of two document copies, one linking the live pick of a tag and one linking its hidden copy, a
-    /// tombstone; then the other way round. `hasDanglingReference` is read from the **linked** row, as before #331, so
+    /// tombstone; then the other way round. `hasDanglingReference` is read from the **linked** row, as before pklnx/dokumentum-legacy#331, so
     /// the snapshots and the group's fingerprint text are pinned (counter-proof: filling `hasDanglingReference` from
     /// the pick changes the flag of the row on the hidden copy and the pinned text).
     @Test(arguments: [false, true])
@@ -155,7 +155,7 @@ struct MetadataCopyRepairTests {
         #expect(Self.digest(text) == pinned, "pin: \(Self.digest(text))")
     }
 
-    /// The SHA-256 of the group's fingerprint text, as measured on `main` after #450 plus this change (the fill is unchanged).
+    /// The SHA-256 of the group's fingerprint text, as measured on `main` after pklnx/dokumentum-legacy#450 plus this change (the fill is unchanged).
     static let pinnedLivePick = "e59604c430af5f85336c28424f9e886f462eb039514651a9734e626754a9300d"
     static let pinnedTombstonePick = "b5b9f0247de84a7b48b84359ffa74f39dfd23bbf12c6122608c2762609cc666a"
 

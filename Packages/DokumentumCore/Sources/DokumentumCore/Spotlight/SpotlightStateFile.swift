@@ -1,8 +1,8 @@
 import DokumentumKit
 import Foundation
 
-/// This device's Spotlight state on disk (#13, plan §3): JSON in Application Support, **excluded from backup**, the file
-/// and its folder (as `ScheduledSetFile` of #12, part 3). A backup or a new device therefore brings no state: the index
+/// This device's Spotlight state on disk (pklnx/dokumentum-legacy#13, plan §3): JSON in Application Support, **excluded from backup**, the file
+/// and its folder (as `ScheduledSetFile` of pklnx/dokumentum-legacy#12, part 3). A backup or a new device therefore brings no state: the index
 /// is per device, and a missing state is a full pass.
 ///
 /// - A missing file is no state.

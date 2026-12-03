@@ -1,6 +1,6 @@
 # UI tests: accessibility and evidence
 
-Accessibility identifiers and audits, and evidence screenshots. Until the split of `index.md` (#292) this was part of "Library UI".
+Accessibility identifiers and audits, and evidence screenshots. Until the split of `index.md` (pklnx/dokumentum-legacy#292) this was part of "Library UI".
 The other topics: [index.md](./index.md).
 
 **Accessibility.** Tests query identifiers (`AccessibilityID`), never localized text. Every sidebar row has
@@ -9,31 +9,31 @@ the count as its VoiceOver value ("3 documents"; Deadlines: "2 overdue or due so
 accessibility action that selects the row, as a click does. Document rows read as one sentence; their thumbnail is
 decorative and hidden from VoiceOver
 (`LibraryDocument.accessibilityLabel`). On the Mac they are tagged rows too, not links, for the same reason
-the audit gave ("Unknown role" on a link's row, #82): a button to VoiceOver through its select action, which
+the audit gave ("Unknown role" on a link's row, pklnx/dokumentum-legacy#82): a button to VoiceOver through its select action, which
 selects the document. They have no button trait: the action alone makes the row a button, and without the action
-the row has "Unknown role" with or without the trait (review of #88, #89).
+the row has "Unknown role" with or without the trait (review of pklnx/dokumentum-legacy#88, pklnx/dokumentum-legacy#89).
 The Mac document list is named by its navigation title ("Inbox"). The Mac placeholders ("No document selected",
 "Inbox empty", "Still downloading" and the others) are `PlaceholderView`, not `ContentUnavailableView`: the
 system view's title is secondary (3.11:1 on white in light mode) and it gives VoiceOver its symbol and title as
 one element. `PlaceholderView` keeps the system view's positions, fonts and weights, draws the title and the
-description in the primary colour (#82, maintainer decision P1; #89, maintainer decision of 2026-11-11), hides
+description in the primary colour (pklnx/dokumentum-legacy#82, maintainer decision P1; pklnx/dokumentum-legacy#89, maintainer decision of 2026-11-11), hides
 the symbol from VoiceOver, puts the identifier on the title and `<identifier>.description` on the description
-(#82, P2; #89). The iPhone keeps `ContentUnavailableView`, whose title is already primary.
+(pklnx/dokumentum-legacy#82, P2; pklnx/dokumentum-legacy#89). The iPhone keeps `ContentUnavailableView`, whose title is already primary.
 
 The audit cannot guard the placeholders' contrast. In light it reports "Contrast failed" on the regular-weight
 15 pt description whatever its colour: `.primary`, `.secondary`, black and `labelColor` all fail, the medium and
-semibold weights pass (measured in the plan of #89; `.primary` again in its PR, while in dark it passes). The UI tests therefore measure the text
+semibold weights pass (measured in the plan of pklnx/dokumentum-legacy#89; `.primary` again in its PR, while in dark it passes). The UI tests therefore measure the text
 contrast of the placeholders' titles and descriptions from each element's own screenshot
-(`UITestApp.assertTextContrast`, on the element's own pixels since #276: the background is the most common pixel,
+(`UITestApp.assertTextContrast`, on the element's own pixels since pklnx/dokumentum-legacy#276: the background is the most common pixel,
 the content every pixel at 1.3:1 or more against it, and content connected to the frame's edge is dropped — the
 desktop behind the window's rounded corner, the list around a capsule or a selected row, a clipped neighbour. The
-text is the farthest pixel of what is kept; its ratio must reach 4.5:1 (#193), at least 10 kept pixels must reach
+text is the farthest pixel of what is kept; its ratio must reach 4.5:1 (pklnx/dokumentum-legacy#193), at least 10 kept pixels must reach
 it, and at least half of the kept components of 4 px or more must hold a pixel that reaches it, so one dark icon
 inside a label does not carry faint text; with no kept component of 4 px or more the rule has no voter and passes
-(the ratio and the pixel count still apply). Dropped content is judged too (#287): the pixels in dropped components
+(the ratio and the pixel count still apply). Dropped content is judged too (pklnx/dokumentum-legacy#287): the pixels in dropped components
 no larger than a tenth of the frame (text joined to the edge, as opposed to a surround) are set against the kept
 pixels, and a dropped share above 0.5 fails (exactly 0.5 passes), so faint text joined to the edge cannot hide behind
-a dark inner icon. Only faint components count (#356): a dropped component with 10 or more pixels at 4.5:1 or more
+a dark inner icon. Only faint components count (pklnx/dokumentum-legacy#356): a dropped component with 10 or more pixels at 4.5:1 or more
 is strong text that joined the edge, as the Mac's one-line note in dark, whose glyph halos join the first glyph at
 the edge, and it is not counted (the floor of 10 is the one for kept text; the smallest strong dropped component
 measured had 16). Faint text joined to the edge has no pixel at 4.5:1 and counts as before. Measured on the iPhone
@@ -41,13 +41,13 @@ measured had 16). Faint text joined to the edge has no pixel at 4.5:1 and counts
 share is 0.37 in English and 0.30 in German, both on `archiveImport.progress`, then 0.22 and 0.17 on
 `archiveExport.progress`. Those figures were the progress bar's fill: x 0 to 224, the bottom 10 to 12 rows, in
 the app's accent at 7.7 to 8.0:1. It is strong, so the new rule exempts it; the track is 1.27:1 and is not content,
-and the label is 21:1 and clear of the edge. After #356 the same three elements measure 0.00 there
+and the label is 21:1 and clear of the edge. After pklnx/dokumentum-legacy#356 the same three elements measure 0.00 there
 (`ArchiveExportSmokeTests` and
 `ArchiveImportSmokeTests`, iPhone 18 Pro, iOS 27.0, light, serial, 2026-11-21, call sites unchanged, band 0): their
 dropped components, 2241 to 2684 px, hold 10 or more pixels at 4.5:1 and are no longer counted. The iPhone's dark
 bar is measured too (iPhone 18 Pro, iOS 27.0, English, 2026-11-21): the fill is 5.7 to 5.9:1, the track is 1.5:1
 and joins the fill into one component larger than a tenth of the frame, so the bar counts as bulk and is never
-counted; the share is 0.00 before and after #356. The restore swipe action's
+counted; the share is 0.00 before and after pklnx/dokumentum-legacy#356. The restore swipe action's
 0.88 (English) and 0.89 (German) is the list around its capsule, which is dropped in pieces, so that call site
 turns the check off and pins the fill instead; the Mac's selection check turns it off too. A frame with nothing
 clear of its edge fails.
@@ -60,14 +60,14 @@ knows its fill pins; and a dropped component that mixes strong and faint pixels 
 at 4.5:1), so faint text joined to strong text at the edge is not counted. `TextContrastTests` holds these cases on
 synthetic bitmaps, the band and the guard included).
 
-The Mac's progress frames and the band (#356). A `ProgressView` is one AX progress indicator with no text child,
+The Mac's progress frames and the band (pklnx/dokumentum-legacy#356). A `ProgressView` is one AX progress indicator with no text child,
 so the screenshot of `archiveExport.progress` and `archiveImport.progress` (480 and 520 px wide, 35 px high at 1×)
 holds the label and the bar. The bar's fill starts at the frame's edge and never reaches 4.5:1 (#007aff is 4.02:1 on
 white and 3.65 to 3.75:1 on the dark sheet), so it was dropped as faint small content: 844 px for the export and 916
 for the import, in every setting, and in dark the track's edge rows add 370 to 400 px (1.28 to 1.36:1, across the
 1.3 content threshold). The label measured 14.94:1 in light and 10.9 to 11.2:1 in dark in every run, so only the
-dropped share failed. Measured on `main` after #357 (one run per cell, unsigned build, dropped share, F fails above
-0.5), and 0.00 in every cell after #356:
+dropped share failed. Measured on `main` after pklnx/dokumentum-legacy#357 (one run per cell, unsigned build, dropped share, F fails above
+0.5), and 0.00 in every cell after pklnx/dokumentum-legacy#356:
 
 | Element (test) | en light | en dark | de light | de dark |
 |---|---|---|---|---|
@@ -97,8 +97,8 @@ silently; if it also reports a number, the wait does nothing, and that loud fail
 `LibrarySmokeTests` measures
 "Still downloading" and
 "This PDF cannot be shown", `SampleDocumentsSmokeTests` "No documents", `ScanSmokeTests` "Inbox empty" and "No
-document selected" before the cleanup sheet covers them (#256), and `EditingSmokeTests` a note's Markdown link in
-the info panel, whose contrast the audit accepts on the Mac (#258). The descriptions'
+document selected" before the cleanup sheet covers them (pklnx/dokumentum-legacy#256), and `EditingSmokeTests` a note's Markdown link in
+the info panel, whose contrast the audit accepts on the Mac (pklnx/dokumentum-legacy#258). The descriptions'
 `documentDetail.*.description` identifiers start with an app prefix, so an audit added later in one of these
 states would fail in light on that false positive instead of only listing it.
 
@@ -108,38 +108,38 @@ attachment of the run. The accepted issues are one list per device in `UITestApp
 lists below enumerate them; two iPhone entries are named only here: the settings sheet's "Done" (`settings.done`,
 the same system toolbar button as the cleanup sheet's Cancel and Save, for Dynamic Type and contrast;
 `LibrarySmokeTests` measures its contrast in every run, 19.66:1 in light (#000000 on #f7f7fc) and 11.35:1 in
-dark (#ffffff on #3a3a3c), #139) and "Text clipped" on the settings' availability note
+dark (#ffffff on #3a3a3c), pklnx/dokumentum-legacy#139) and "Text clipped" on the settings' availability note
 (`settings.suggestions.availability`: it wraps in full at AccessibilityXXXL, checked on screenshots; the audit
-reports the same on the app's wrapping texts without an identifier, #139). Each matches the
+reports the same on the app's wrapping texts without an identifier, pklnx/dokumentum-legacy#139). Each matches the
 exact identifier, audit type and description; any other issue on the same element still fails. An accepted
 issue is listed in the attachment as `ACCEPTED (<reason>)`, and one the audit did not report in that run as
 `ACCEPTED, not reported`, without failing, because the audit is not fully stable.
 - `sidebar.syncOff`, contrast, "Contrast failed": text on the `.bar` material. The lowest measured contrast is
-  7.34:1 in light (#74) and 10.35:1 in dark (#82), on window PNGs. The bar is translucent, so the values depend
+  7.34:1 in light (pklnx/dokumentum-legacy#74) and 10.35:1 in dark (pklnx/dokumentum-legacy#82), on window PNGs. The bar is translucent, so the values depend
   on what lies behind the window. The audit fails text over the material whatever its contrast; the background
-  stays (#74, maintainer decision 4).
+  stays (pklnx/dokumentum-legacy#74, maintainer decision 4).
 - `import.menu`, action, "Action is missing": the AppKit toolbar menu button that a SwiftUI `Menu` becomes.
-  None of the 13 SwiftUI variants tried passes (#82). VoiceOver opening the menu: not verified, #3 Done-when.
+  None of the 13 SwiftUI variants tried passes (pklnx/dokumentum-legacy#82). VoiceOver opening the menu: not verified, pklnx/dokumentum-legacy#3 Done-when.
 - `cleanup.filter`, action, "Action is missing": the cleanup sheet's Filter menu, also a SwiftUI `Menu`; a
-  pop-up `Picker` in its place is reported the same (#112). `ScanSmokeTests` audits the sheet on both devices;
+  pop-up `Picker` in its place is reported the same (pklnx/dokumentum-legacy#112). `ScanSmokeTests` audits the sheet on both devices;
   its corner handles are steppers and its page an image for VoiceOver, so they have known roles. The menu's
   VoiceOver name is its label's title, "Filter": the iPhone's element has it as its label, the Mac's AppKit menu
   button as its title (its label is empty, which is why the audit lists the issue with an empty label);
   `ScanSmokeTests` asserts both. The visible title gives that name already; the menu's `.accessibilityLabel`
   keeps it when the label is only a symbol, whose own name is read otherwise ("Bearbeiten" for
-  `slider.horizontal.3`, measured on both devices, #136).
+  `slider.horizontal.3`, measured on both devices, pklnx/dokumentum-legacy#136).
 - `documentList.empty` and `documentDetail.noSelection`, contrast, "Contrast failed": the "Inbox empty" and "No
-  document selected" placeholders behind the cleanup sheet (#256). The audit measures the occluding sheet's pixels
+  document selected" placeholders behind the cleanup sheet (pklnx/dokumentum-legacy#256). The audit measures the occluding sheet's pixels
   where the hidden titles lie (their frames straddle the sheet's material and the synthetic photo's dark desk), so
-  light failed them and dark passed at #256's window frame, as on the release runners (#173), and the verdict
+  light failed them and dark passed at pklnx/dokumentum-legacy#256's window frame, as on the release runners (pklnx/dokumentum-legacy#173), and the verdict
   depends on the persisted frame (below); the audit reports the two covered
-  placeholders one after the other, so #256's issue text showed only the first. `documentList.empty` is the
+  placeholders one after the other, so pklnx/dokumentum-legacy#256's issue text showed only the first. `documentList.empty` is the
   identifier of all four list placeholders, and the cleanup audit is the only one that can see one;
   `documentDetail.noSelection` unoccluded passes the audit (`LibrarySmokeTests` and `SearchSmokeTests` audit it).
   `ScanSmokeTests` measures both titles' contrast in every run, before the sheet opens.
-- `documentList.empty`, contrast, "Contrast nearly passed" (#383): the same covered placeholder, and again the audit
+- `documentList.empty`, contrast, "Contrast nearly passed" (pklnx/dokumentum-legacy#383): the same covered placeholder, and again the audit
   measures the sheet's and photo's pixels, not the title (the element's own screenshot is a gradient). At the saved
-  window frame, for example 1100×853, the audit reports it so in light and in dark, where #256's frame (1112×917)
+  window frame, for example 1100×853, the audit reports it so in light and in dark, where pklnx/dokumentum-legacy#256's frame (1112×917)
   gave "failed" in light; the saved frame changes between runs (1100×720 and 1100×853 seen), and at 1100×720 the
   audit reported neither verdict; which pixels lie under the hidden title, and so the verdict and the appearance,
   depend on that frame. The two entries together accept every contrast verdict on `documentList.empty`.
@@ -147,32 +147,32 @@ issue is listed in the attachment as `ACCEPTED (<reason>)`, and one the audit di
   opened, and `ScanSmokeTests` measures it in every run. The cleanup audit is still the only Mac audit that can see a
   list placeholder. `documentDetail.noSelection` was not reported as "nearly passed" in either appearance: in light as
   "failed" (accepted above), in dark not at all.
-- `settings.suggestions.availability`, contrast, "Contrast failed": the settings' availability note (#139),
+- `settings.suggestions.availability`, contrast, "Contrast failed": the settings' availability note (pklnx/dokumentum-legacy#139),
   primary text in callout medium on the grouped form, its symbol hidden from VoiceOver. In light the audit fails it
   for "getting ready" and passes the same element for "turned off"; measured 14.13:1 in light (#262626 on #f7f7f7)
   and 10.14:1 in dark on its own screenshot. `LibrarySmokeTests` measures it in every run (`assertTextContrast`).
 - `settings.reminders.footnote`, contrast, "Contrast failed": the "Reminders" section's footnote on what a reminder
-  shows (#224), primary text in callout medium in the grouped form's footer, as the other sections' footnotes. The
-  audit failed it in both runs of the section's own Settings tab (the maintainer decision on PR #231) and passed it
+  shows (pklnx/dokumentum-legacy#224), primary text in callout medium in the grouped form's footer, as the other sections' footnotes. The
+  audit failed it in both runs of the section's own Settings tab (the maintainer decision on PR pklnx/dokumentum-legacy#231) and passed it
   in the one form before the tabs; measured 10.48:1 in dark (#dfdfdf on #2c2c2c) on its own screenshot, twice.
   `LibrarySmokeTests` measures it in every run (`assertTextContrast`).
 
-On the iPhone (#136):
+On the iPhone (pklnx/dokumentum-legacy#136):
 - `cleanup.cancel` and `cleanup.save`, contrast, "Contrast failed": the sheet's system toolbar buttons, a glass
   capsule with no tint, font or background of ours. Measured on the element's screenshot: 20.65:1 in light
   (#000000 on #fdfdfd) and 11.18:1 in dark (#ffffff on #3b3b3d). `ScanSmokeTests` measures both buttons in every
-  run (`assertTextContrast`), which asserts the measured ratio as well as the pixel count (#193), so a real loss
+  run (`assertTextContrast`), which asserts the measured ratio as well as the pixel count (pklnx/dokumentum-legacy#193), so a real loss
   of contrast still fails. The capsule's own colour is not pinned: it is the system's glass, varying with the
   appearance and with the bar's content behind (#fdfdfd and #f8f7fc in light, #3b3b3d and #3a3a3c in dark), so a
   pin would break on the next OS render change. No crop is needed: what lies around the capsule inside the
-  button's frame is connected to the frame's edge and is not measured (#276), so it cannot carry the pixel count
-  the way the black list did for the restore swipe action (#192); the colour the app can change on these buttons
+  button's frame is connected to the frame's edge and is not measured (pklnx/dokumentum-legacy#276), so it cannot carry the pixel count
+  the way the black list did for the restore swipe action (pklnx/dokumentum-legacy#192); the colour the app can change on these buttons
   is the label's, which fails both the ratio and the count.
 - `cleanup.cancel` and `cleanup.save`, Dynamic Type, "Dynamic Type font sizes are partially unsupported": the same
   system buttons; navigation bar buttons cap their text size and offer the large content viewer instead.
 - `cleanup.corner.*` (four), contrast, "Contrast nearly passed": the corner handles, an accent dot with a white
   ring over the photo and no text; what lies behind them depends on the photo.
-- The cleanup bar's labels (#153) are not accepted, except one: `BarLabelStyle` gives each title an identifier of its own
+- The cleanup bar's labels (pklnx/dokumentum-legacy#153) are not accepted, except one: `BarLabelStyle` gives each title an identifier of its own
   (`cleanup.rotate.label`, `.filter.label`, `.edges.label`, `.remove.label`) because the audit reports a label as an
   element apart from its button, and judges it only with an app identifier. Before, it listed "Drehen" and "Seite
   entfernen" as "Contrast nearly passed" and "Ganze Seite" and "Seite entfernen" as "Text clipped" without failing. The
@@ -193,13 +193,13 @@ On the iPhone (#136):
 - At AccessibilityXXXL the titles hyphenate mid-word ("Dre-hen", "Seite ent-fer-nen") and the symbols do not line up.
   It is readable and the test passes there; a follow-up if it needs polish.
 
-On the iPhone, with the matching rules (#200; `EditingSmokeTests` audits the rule sheet and the settings after a run):
+On the iPhone, with the matching rules (pklnx/dokumentum-legacy#200; `EditingSmokeTests` audits the rule sheet and the settings after a run):
 - `matching.cancel` and `matching.save`, contrast "Contrast failed" and Dynamic Type "partially unsupported": the rule
   sheet's system toolbar buttons, as the cleanup sheet's. Measured on the element's screenshot in every run: 19.70:1
   in light (#000000 on #f8f7fc) and 11.18:1 in dark (#ffffff on #3b3b3d), both buttons in each.
 - `matching.error`, "Text clipped": the line under the pattern field, laid out as the availability note.
 
-With the notes (#243; `EditingSmokeTests` audits the notes editor on the iPhone and the info panel with a note on the
+With the notes (pklnx/dokumentum-legacy#243; `EditingSmokeTests` audits the notes editor on the iPhone and the info panel with a note on the
 Mac; on the iPhone an audit of the whole Info sheet reports its older controls one by one, the title field "Text
 clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
 - `notesEditor.cancel` and `notesEditor.save`, contrast "Contrast failed" and Dynamic Type "partially unsupported": the
@@ -210,12 +210,12 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
 - `documentInfo.correspondent` and `documentInfo.documentType` (the Mac), "Action is missing": the info panel's menu
   pickers, drawn by AppKit as pop-up buttons, as `settings.reminders.lead.3`; reported whenever an audit sees the panel
   open, which the notes step's audit is the first to do. VoiceOver opening them is not verified.
-- `documentInfo.serialNumber.menu` (the Mac), "Action is missing": the info panel's archive serial number menu (#14,
+- `documentInfo.serialNumber.menu` (the Mac), "Action is missing": the info panel's archive serial number menu (pklnx/dokumentum-legacy#14,
   part 3), a SwiftUI `Menu` whose AppKit menu button the audit reports as it does `import.menu` and `cleanup.filter`;
   `EditingSmokeTests`' `serial-number` audit sees it. VoiceOver opening it is not verified.
-- `documentInfo.notes` (the Mac), contrast, "Contrast failed": the rendered note in the info panel (#258), whose
+- `documentInfo.notes` (the Mac), contrast, "Contrast failed": the rendered note in the info panel (pklnx/dokumentum-legacy#258), whose
   Markdown links in the accent blue measure about 4.69:1 in dark (#419cff on #322f2e), above WCAG's 4.5:1, which the
-  audit nevertheless fails there, as on earlier elements (#89, #123); `EditingSmokeTests` measures the link itself in
+  audit nevertheless fails there, as on earlier elements (pklnx/dokumentum-legacy#89, pklnx/dokumentum-legacy#123); `EditingSmokeTests` measures the link itself in
   every run, in both appearances. The acceptance covers the whole notes text, plain text included, of which only the
   links are measured: the plain text is the unstyled system primary (13.28:1 in dark) and no measurement guard is
   possible on this element — on the section, the plain text's own pixels would carry the pass. The notes audit is today
@@ -230,14 +230,14 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
   longer than the screen, while the statement shows in full on the run's screenshot.
 - `settings.reminders.lead.3` (the Mac), "Action is missing": the "Reminders" lead-time picker, SwiftUI's own `Picker`
   in a grouped `Form`, drawn by AppKit as a pop-up button; VoiceOver opening it is not verified.
-- `settings.reminders.status.authorized`, Dynamic Type "unsupported" and "Text clipped" (#12, part 3;
+- `settings.reminders.status.authorized`, Dynamic Type "unsupported" and "Text clipped" (pklnx/dokumentum-legacy#12, part 3;
   `LibrarySmokeTests` audits the "Reminders" section, which UI tests show only allowed): the status line was reported
   as the row's own text, in a stack with its button, and laid out as the availability note (a hidden symbol and the
   text in a stack) alike; it is primary callout medium text, a style that follows Dynamic Type, and wraps in full on
   the screenshot `18-settings-reminders`. Not looked at in a large size: `LibrarySmokeTests` at AccessibilityXL stops
   earlier, at the Scanned receipt row.
-- `archiveExport.start`, Dynamic Type "unsupported", "Text clipped" and, in dark, "Contrast failed" (#17, part 2,
-  #270): the settings' "Export Archive", a plain Form button with the default text style, like
+- `archiveExport.start`, Dynamic Type "unsupported", "Text clipped" and, in dark, "Contrast failed" (pklnx/dokumentum-legacy#17, part 2,
+  pklnx/dokumentum-legacy#270): the settings' "Export Archive", a plain Form button with the default text style, like
   `settings.matching.apply`. Reported only while the "Backup" section is the last thing in the form (it cannot scroll
   higher); the same button passes after a result with lists below it, and it grows and wraps on
   `ArchiveExportSmokeTests`' AccessibilityXXXL screenshots. For the contrast the audit's element screenshot showed only
@@ -246,12 +246,12 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
   also reported "Contrast failed" on the "Reminders" rows, measured under the translucent navigation bar, which
   `LibrarySmokeTests` audits in their own position. The running progress is measured, not audited: its audit could not
   finish in two runs of three ("Failed to get matching snapshot").
-  - `archiveExport.withoutPDF`, "Contrast nearly passed" (#283), is accepted: the result's "Without PDF" heading is
+  - `archiveExport.withoutPDF`, "Contrast nearly passed" (pklnx/dokumentum-legacy#283), is accepted: the result's "Without PDF" heading is
     the system's own section header, on which the app sets no colour, and measures 3.29:1 in light (#85858b on
     #f2f2f7, iOS 27.0), below 4.5:1 (5.94:1 in dark for the same style). With the contrast check back, the audit
     reported it at rest in one run of five (English, light). The test measures the heading in every run against a
     floor of 3:1. The maintainer keeps the system's colour for section headings (2026-11-17).
-- The backup import (#268, part 2, #283) adds no accepted issue. `ArchiveImportSmokeTests` measures the contrast of
+- The backup import (pklnx/dokumentum-legacy#268, part 2, pklnx/dokumentum-legacy#283) adds no accepted issue. `ArchiveImportSmokeTests` measures the contrast of
   the texts of every state a test reaches on both devices, and audits the iPhone's summary and result where sections follow the import's
   rows, scoped to `archiveImport.*`, **without the audit's contrast check** (`auditAccessibility(excluding:)`) and
   after the window has come to rest (`waitUntilWindowSettles`). Why:
@@ -271,13 +271,13 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
   - The short states (a plain summary, the blocked gate, a refusal, the cancellation, a result without lists) are not
     audited: there the "Backup" section is the last thing in the settings, and the audit reported Dynamic Type
     "unsupported" and "Text clipped" on whichever row stood there (`archiveImport.start`, `.cancel`, `.result`,
-    `.refused`), in English and not in German, as #270 found for "Export Archive".
+    `.refused`), in English and not in German, as pklnx/dokumentum-legacy#270 found for "Export Archive".
   - The summary is audited as it appears, before any scrolling: scrolled so that the warning showed in full, the
     audit reported the Dynamic Type of the summary's "Import" and "Cancel" (plain Form buttons) "partially
     unsupported", in two runs. At AccessibilityXXXL the settings are several screens long (the Spotlight switch row
-    alone is 341 pt high, its privacy text 481 pt), and the first run of #302 (German) stopped in `startImport`
+    alone is 341 pt high, its privacy text 481 pt), and the first run of pklnx/dokumentum-legacy#302 (German) stopped in `startImport`
     after 40 slow swipes.
-    Cause and fix (#306): a swipe from the middle of the form starts on the compact time picker of the reminders
+    Cause and fix (pklnx/dokumentum-legacy#306): a swipe from the middle of the form starts on the compact time picker of the reminders
     ("At 9:00 AM") at that size, and the form does not scroll. `reveal` now drags along the left margin, two thirds
     of the window's height at a time, with 70 tries instead of 40, when `TEST_RUNNER_DOKUMENTUM_UI_CONTENT_SIZE` (the
     test reads it without the prefix) begins with `Accessibility`; the other sizes keep the swipe. `ArchiveImportSmokeTests` ran at AccessibilityXXXL
@@ -301,14 +301,14 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
     text in the section, its audits had reported "Contrast nearly passed" on "Export Archive" right after Cancel,
     "Dynamic Type unsupported" on the last list's row at the screen's foot, and "Contrast failed" on the "Without
     PDF" heading, each in some runs only.
-  - At AccessibilityXXXL (#280) the long result lies between the button and the lists, and the lazy form creates only
+  - At AccessibilityXXXL (pklnx/dokumentum-legacy#280) the long result lies between the button and the lists, and the lazy form creates only
     what is near the visible part: after revealing a list's row "Export Archive" was no longer in the tree
     (`archiveExport.start did not appear`), and from the button the list's row was not. `testExportListsTheDocumentsWithoutPDFOrText`
-    now scrolls up to the button before it scrolls to it (a drag along the left margin at that size, as #306), brings the
+    now scrolls up to the button before it scrolls to it (a drag along the left margin at that size, as pklnx/dokumentum-legacy#306), brings the
     list's row into view for its two contrast measurements when it is not there, and scrolls back to the button for the
     audit. It passed at AccessibilityXXXL (English, light, iPhone 18 Pro, iOS 27.0, 2026-11-21) and at the default size.
-- The iPhone's settings audits in `LibrarySmokeTests` (#285): the audit scrolls the settings sheet itself, to its end,
-  whatever position the test left it in. Since #279 that end is the "Backup" section, so the "Reminders" footnote stood
+- The iPhone's settings audits in `LibrarySmokeTests` (pklnx/dokumentum-legacy#285): the audit scrolls the settings sheet itself, to its end,
+  whatever position the test left it in. Since pklnx/dokumentum-legacy#279 that end is the "Backup" section, so the "Reminders" footnote stood
   with its first line under the translucent navigation bar, and on main the audit failed the test on
   `settings.reminders.footnote` ("Text clipped" in German, 131072; "Contrast failed" is the same kind of issue on the
   bar's material). That was seen in German, in light; in English the audit reported the contrast on
@@ -317,7 +317,7 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
   the iPhone for "Text clipped" and "Contrast failed", `settings.reminders.status.authorized` for "Contrast failed",
   and only while the element's top lies above the navigation bar's bottom edge
   (`AcceptedAuditIssue.onlyUnderNavigationBar`): the same issue on an element in full view still fails. "Under the
-  bar" reaches 24 pt below its bottom edge (`AcceptedAuditIssue.underBarMargin`, #287): in English the audit leaves
+  bar" reaches 24 pt below its bottom edge (`AcceptedAuditIssue.underBarMargin`, pklnx/dokumentum-legacy#287): in English the audit leaves
   the footnote 18.33 pt below the sheet's bar (frame top 150.33, bar bottom 132), in full view, with crisp black text
   from its first line and a flat background from the bar's edge, so it is not the bar's scroll-edge effect; the audit
   reported its contrast in some English runs and not in others (2 of 3 in the review's runs; 0 of 3, 8 of 8 and 0 of
@@ -337,26 +337,26 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
   English (103 pt in German) and fails. The same check is not made on the Mac, and the other footnotes are not checked
   for truncation.
   On the iPhone the three settings audits (availability, reminders, Spotlight) count only `settings.*` and
-  `matching.*` (`settingsAuditScope`, the `scope` of #279's `ArchiveExportSmokeTests`): at the end of the sheet the
+  `matching.*` (`settingsAuditScope`, the `scope` of pklnx/dokumentum-legacy#279's `ArchiveExportSmokeTests`): at the end of the sheet the
   audit also reports the "Backup" section ("Dynamic Type unsupported" on "Import Archive", "Contrast nearly passed" on
-  "Export Archive", each in some runs only, as #283), which the archive tests audit themselves. In scope the audit
+  "Export Archive", each in some runs only, as pklnx/dokumentum-legacy#283), which the archive tests audit themselves. In scope the audit
   keeps every check on elements with an identifier; an issue it reports under an empty identifier is listed in the
   attachment and does not fail, so contrast is checked only where `assertTextContrast` names the element. When the
   audit fails an element, its issue is attached as `audit-<name>-FAIL` (the test stops at it, before the listing is
   attached).
-  The scope filter is `UITestApp.auditCoverage(ofIdentifier:scope:)`, pinned by `TextContrastTests` (#280): with the filter
+  The scope filter is `UITestApp.auditCoverage(ofIdentifier:scope:)`, pinned by `TextContrastTests` (pklnx/dokumentum-legacy#280): with the filter
   off, two audit runs still passed, because the issues it hides are not reported in every run, so only a unit test
   of the filter can fail without it.
-- Not in CI (#285): the pull request check (the pre-merge gate, #394) runs only the `Default` plan and compiles
+- Not in CI (pklnx/dokumentum-legacy#285): the pull request check (the pre-merge gate, pklnx/dokumentum-legacy#394) runs only the `Default` plan and compiles
   `UISmoke` without running it; `UISmoke` runs locally, at the release gate (`release.md`). So no PR run executes
-  `LibrarySmokeTests`; the failure showed on the first local run of `UISmoke` after #279.
-- The prominent and default buttons are the accent's fill under a white label (#458; `look.md`): `UITestApp.assertFilledButton`
+  `LibrarySmokeTests`; the failure showed on the first local run of `UISmoke` after pklnx/dokumentum-legacy#279.
+- The prominent and default buttons are the accent's fill under a white label (pklnx/dokumentum-legacy#458; `look.md`): `UITestApp.assertFilledButton`
   measures the label on the button's own pixels and pins the background to `#484aaa` (`TextContrast.isClose`), and logs
   and attaches the measured background (`fill-figure-*`). It covers "Take Over" and "Try Again" on both devices and,
   on the Mac, archive export's "Done", archive import's confirm and "Done", and the Save of the notes, matching rule
   and cleanup sheets. Without the fill the Mac tests fail in every run (white on the system accent, 4.02:1 on blue);
   the iPhone's fail in dark only (`xcrun simctl ui <device> appearance dark`), where the tint is `#9791f1`.
-- The swipe actions are white on their fill (#464; `look.md`): `TrashSmokeTests.testMoveToTrashAndRestore` opens the
+- The swipe actions are white on their fill (pklnx/dokumentum-legacy#464; `look.md`): `TrashSmokeTests.testMoveToTrashAndRestore` opens the
   "Move to Trash" and the restore swipe actions and `LibrarySmokeTests.testSavedViewDeleteSwipeIsTheDestructiveFill`
   the saved view's "Delete" one (iPhone). `UITestApp.assertSwipeActionFill` measures the action with
   `assertTextContrast` (dropped-share check off) and pins the background to the fill (`UITestApp.destructiveFill`
@@ -371,9 +371,9 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
   simulator has them, and the variable only renames the attachments (`-dark-`). Set the simulator's with
   `xcrun simctl ui <device> appearance dark` while it is booted, before the run, and set it back to light afterwards. Run the tests with `-parallel-testing-enabled NO`: parallel clones leave the source device shut down, so a reset in the trap does nothing (boot it, set light, shut it down).
 - None of these was looked at in AccessibilityXXXL: `EditingSmokeTests` at that size stops earlier, at revealing
-  Musterbank AG's sidebar row (`revealSidebarRow`), before the matching steps (#200, not verified).
+  Musterbank AG's sidebar row (`revealSidebarRow`), before the matching steps (pklnx/dokumentum-legacy#200, not verified).
 
-**The refused-store screen (#54, PR B).** `StoreRefusedSmokeTests` launches with `-UITestLocalStore StoreRefused
+**The refused-store screen (pklnx/dokumentum-legacy#54, PR B).** `StoreRefusedSmokeTests` launches with `-UITestLocalStore StoreRefused
 -UITestRefusedStore <tooNew|incompatible|unreadable>` (Debug builds; `UITestApp.Store.refused(reason:)`): a store file in
 the app's temporary directory that the real downgrade guard refuses, written after the folder was emptied (`UITestRefusedStore`,
 called by `DokumentumApp.openStore`). Each reason shows `storeRefused.title` and none of the library (`documentList`,
@@ -386,7 +386,7 @@ AccessibilityXXXL (or `TEST_RUNNER_DOKUMENTUM_UI_CONTENT_SIZE`) and requires the
 their lines need (the screen scrolls; a cut text falls short) and "Try Again" to work. The tests measure no contrast and
 run no audit.
 
-**The take-over bar (#54 item 11, part 2).** `FallbackTakeoverSmokeTests` launches with `-UITestLocalStore Takeover
+**The take-over bar (pklnx/dokumentum-legacy#54 item 11, part 2).** `FallbackTakeoverSmokeTests` launches with `-UITestLocalStore Takeover
 -UITestFallbackArchive <mode>` (Debug builds; `UITestApp.Store.fallback(mode:)`): `UITestFallbackArchive`, called by
 `DokumentumApp.openStore` right after `UITestRefusedStore`, writes a second fallback with three documents (one in the
 Trash) at that temporary folder's `Dokumentum-local.store` and nowhere else; the main archive there starts empty, and
@@ -395,7 +395,7 @@ arguments; a `-key value` pair, only `YES` acts) writes the sample documents int
 folder before the store opens (`UITestFallbackArchive.writeMainSamples`, the catalog's fixed instance ids, behind
 `refuseLiveStorePath`), so lists such as Deadlines have rows next to the take-over offer; the fallback's three
 documents stay on offer (other ids). `DeadlineReminderNoticeSmokeTests` uses it, with `-UITestNotifications
-notDetermined`, for the Deadlines notice and the bar together at AccessibilityXXXL (#437). `pending` takes over all three and "OK" leaves no bar; `hold`
+notDetermined`, for the Deadlines notice and the bar together at AccessibilityXXXL (pklnx/dokumentum-legacy#437). `pending` takes over all three and "OK" leaves no bar; `hold`
 holds before the third document ("Taking over 2 of 3", two documents in the list) until Cancel, ends cancelled with 2 taken over, and "OK"
 offers the one left; `failed` fails after the first and "OK" offers two; `nothing` reads every PDF as other bytes, so
 nothing is taken over and "OK" hides the bar; `blocked`, `noAccount` and `unavailable` override the availability
@@ -404,16 +404,16 @@ and the release are unchanged), and `busy` excludes the take-over as a busy back
 its line and "Take Over" off. No launch with the fixture releases anything: its kind's `allowsRelease` is `false`, the
 model asks for no release pass and Core's pass refuses too (`FallbackReleaseModelTests.aUITestLaunchNeverReleases`,
 R7). The release itself is pinned by Core tests on temporary stores (`FallbackReleaseTests`) and checked on the
-devices (#347, the take-over's device checks 1–3, with `-DebugSeedFallbackArchive` on a Debug build and the Sync
+devices (#41, the take-over's device checks 1–3, with `-DebugSeedFallbackArchive` on a Debug build and the Sync
 lab's line "Fallback"). That line's `exports this launch` counts the successful exports of the archive's store observed
 since the launch started, the launch's own sync included, not since the take-over: information only, no device check
 decides by it.
 The texts are measured with `assertTextContrast`, the offer, the progress and the result are audited with the scope
-`fallbackTakeover.` and every audit type, and the screenshots are `takeover-*`. Two issues are accepted on the iPhone (the second, "Contrast failed" on the same element at AccessibilityXXXL in dark, is the fill's capsule against the black window, 2.84:1, #458):
+`fallbackTakeover.` and every audit type, and the screenshots are `takeover-*`. Two issues are accepted on the iPhone (the second, "Contrast failed" on the same element at AccessibilityXXXL in dark, is the fill's capsule against the black window, 2.84:1, pklnx/dokumentum-legacy#458):
 "Text clipped" on `fallbackTakeover.notice`, which the audit reports in German at the default size (three lines, frame
 370 × 61.33 pt) although the text wraps inside the bar's own scroll view and shows in full; at AccessibilityXXXL it
 reports nothing. The bar's scroll view has no soft edge: it faded the last line to 1.78:1. On the Mac the window must lie within
-the screen once the bar shows and the bar's button must be hittable (review B1 of #433: with fixed-size sentences the
+the screen once the bar shows and the bar's button must be hittable (review B1 of pklnx/dokumentum-legacy#433: with fixed-size sentences the
 bar raised the window's minimum height to about 2,700 pt, so the window ran past the screen or its content rose above
 it; `FallbackTakeoverNoticeLayoutTests` pins the minimum size). On the iPhone
 `testTakeOverIsReachableAtAccessibilityXXXL` launches `pending` at AccessibilityXXXL (or
@@ -452,12 +452,12 @@ rm -rf "$R"   # keep only the window PNGs; delete any video the export wrote
 - `TEST_RUNNER_DOKUMENTUM_UI_CONTENT_SIZE=XXXL`: the Dynamic Type size on the iPhone (a `UIContentSizeCategory`
   name without its prefix, such as `XXXL` or `AccessibilityXXXL`).
 - `TEST_RUNNER_DOKUMENTUM_UI_APPEARANCE=light|dark`: the Mac app alone in light or dark mode; the system's
-  appearance setting stays as it is (#82). Light through the launch argument `-NSRequiresAquaSystemAppearance
+  appearance setting stays as it is (pklnx/dokumentum-legacy#82). Light through the launch argument `-NSRequiresAquaSystemAppearance
   YES`, dark through the app's own `-UITestAppearance dark` (Debug builds; `-AppleInterfaceStyle Dark` as a
   launch argument left the app light). The screenshot names then end with `-light-<language>` or
   `-dark-<language>`. Record the system's appearance with the run: a Mac set to "Auto" is light by day.
 - On the Mac the screen must be unlocked during a run (`ioreg -n Root -d1 | grep IOConsoleLocked`, recorded
   before the run), and the test runner needs the screen-recording permission. Without it every window
-  screenshot failed with "Failed to create screenshot. Image creation failed" (#67).
+  screenshot failed with "Failed to create screenshot. Image creation failed" (pklnx/dokumentum-legacy#67).
 - A window screenshot can still show another window lying over the app's; whoever passes PNGs on opens each
   first. PNGs never go into the repository: a PR lists each with its SHA-256.

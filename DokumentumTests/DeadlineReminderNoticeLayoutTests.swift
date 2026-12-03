@@ -10,7 +10,7 @@
 
     @testable import Dokumentum
 
-    /// The Deadlines notice never sets the Mac library window's minimum size (#434, as #433 B1 for the take-over bar).
+    /// The Deadlines notice never sets the Mac library window's minimum size (pklnx/dokumentum-legacy#434, as pklnx/dokumentum-legacy#433 B1 for the take-over bar).
     /// The Deadlines list hosted in the content column of a `NavigationSplitView` in a 1100 × 720 window, as in the
     /// library window and `FallbackTakeoverNoticeLayoutTests`, with the notice shown ("Allow Notifications" is on offer),
     /// in German and English. The notice's text is a single sentence beside its button, so it is measured here rather

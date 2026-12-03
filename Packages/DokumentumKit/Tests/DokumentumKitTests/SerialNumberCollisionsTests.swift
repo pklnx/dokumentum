@@ -2,9 +2,9 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `SerialNumberCollisions` (#14, part 3; plan §5): the documents that share an archive serial number after two devices
+/// `SerialNumberCollisions` (pklnx/dokumentum-legacy#14, part 3; plan §5): the documents that share an archive serial number after two devices
 /// gave it out offline. Copies sharing an `instanceID` are one document; trashed documents count (their number stays
-/// reserved, Q8), expired ones do not (#16's `TrashRetention`: nobody can find them).
+/// reserved, Q8), expired ones do not (pklnx/dokumentum-legacy#16's `TrashRetention`: nobody can find them).
 struct SerialNumberCollisionsTests {
     private static func id(_ number: Int) -> UUID {
         UUID(uuidString: String(format: "00000244-0000-4000-8000-%012d", number))!
@@ -55,7 +55,7 @@ struct SerialNumberCollisionsTests {
         #expect(SerialNumberCollisions.of(documents, expiry: Self.expiry).isEmpty)
     }
 
-    /// The row **given first** stands for its `instanceID` (#344, part 1b-R of #281; test 1): the caller gives the
+    /// The row **given first** stands for its `instanceID` (pklnx/dokumentum-legacy#344, part 1b-R of #32; test 1): the caller gives the
     /// collapsed list, so that row is the pick, and Kit does not read `createdAt` to choose. Fixture (i): the first row
     /// has the **later** `createdAt`, so a rule that keeps the oldest copy names the other row. Fixture (ii): the rows
     /// are equal in everything, so only the place in the list tells them apart. *Counter-proof:* keeping the oldest

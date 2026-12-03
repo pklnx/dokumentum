@@ -4,20 +4,20 @@
 
     /// The sample library of Debug builds: fictional names, generated PDFs, fixed IDs (the predecessor's
     /// `5EED…` pattern), so UI tests can address each document. Data, not UI text: nothing here is
-    /// localized. Only in Debug builds; a Release build contains none of it (plan of #3, T3).
+    /// localized. Only in Debug builds; a Release build contains none of it (plan of pklnx/dokumentum-legacy#3, T3).
     ///
     /// The fixed `instanceID`s reach a store only in the in-memory `-UITestSeed` store, which never syncs.
     /// "Add Sample Documents" writes the same samples with fresh `instanceID`s and keeps the fixed values
-    /// only as `id` (`FixtureSeeder`; plan of #3, Revision 1).
+    /// only as `id` (`FixtureSeeder`; plan of pklnx/dokumentum-legacy#3, Revision 1).
     ///
-    /// **Deadlines are relative to "today"** (#12, plan review B2), the day `AppDay` gives (`-UITestToday` in UI tests),
+    /// **Deadlines are relative to "today"** (pklnx/dokumentum-legacy#12, plan review B2), the day `AppDay` gives (`-UITestToday` in UI tests),
     /// so their status is the same whatever day a test runs: the medical invoice is overdue by 2 days, the water bill
     /// due in 2 days, the account statement in 10 and the car insurance in 30, done. With the default lead time of 3
     /// days the Deadlines count is 2, and the list shows three. The electricity bill has no deadline, and its text says
-    /// "Zahlbar bis <today + 14>" (#12, part 2b), so the detail suggests that day. Every other date stays on the fixed
-    /// anchor. The car insurance has a note with Markdown and two links (#14, part 2; `carInsuranceNote`).
+    /// "Zahlbar bis <today + 14>" (pklnx/dokumentum-legacy#12, part 2b), so the detail suggests that day. Every other date stays on the fixed
+    /// anchor. The car insurance has a note with Markdown and two links (pklnx/dokumentum-legacy#14, part 2; `carInsuranceNote`).
     ///
-    /// **Favorites and archive serial numbers** (#14, part 3): the electricity bill and the car insurance are favorites
+    /// **Favorites and archive serial numbers** (pklnx/dokumentum-legacy#14, part 3): the electricity bill and the car insurance are favorites
     /// (the Favorites count is 2). The account statement has ASN 1, the car insurance ASN 2, and the Golf inspection and
     /// the water bill both have ASN 3: the collision two devices make when both assign a number offline. So "Assign Next
     /// Number" gives ASN 4.
@@ -69,7 +69,7 @@
         static let golf = TagRecord(instanceID: id(kind: 1, 4), parentInstanceID: id(kind: 1, 3), name: "Golf")
         static let tags = [tax, important, auto, golf]
 
-        // MARK: Saved views (#15, part 4)
+        // MARK: Saved views (pklnx/dokumentum-legacy#15, part 4)
 
         /// The one sample view: Stadtwerke Musterstadt with the tag Tax, no text, so it lists the electricity bill and
         /// the water bill without the index.
@@ -96,7 +96,7 @@
             Date(timeIntervalSinceReferenceDate: 815_184_000 - Double(days) * 86_400)
         }
 
-        /// `processing`: the queue's state (#6, P2); processed unless a sample shows another. `deadline`: relative to
+        /// `processing`: the queue's state (pklnx/dokumentum-legacy#6, P2); processed unless a sample shows another. `deadline`: relative to
         /// `today`; set by a user on the sample's date, done on it too.
         private static func sample(
             _ number: Int, _ title: String, daysBefore days: Int, inbox: Bool,
@@ -128,7 +128,7 @@
             }
         }
 
-        /// How many days after today the electricity bill's text says it is payable (#12, part 2b).
+        /// How many days after today the electricity bill's text says it is payable (pklnx/dokumentum-legacy#12, part 2b).
         static let electricityBillDueDays = 14
 
         /// "Zahlbar bis 28.11.2026": the electricity bill's due line for `today`, a German numeric date.
@@ -137,7 +137,7 @@
             return String(format: "Zahlbar bis %02d.%02d.%04d", day.day, day.month, day.year)
         }
 
-        /// The car insurance's note (#14, part 2): bold, a Markdown link and a bare URL. "Schadenfreiheitsklasse" is in no
+        /// The car insurance's note (pklnx/dokumentum-legacy#14, part 2): bold, a Markdown link and a bare URL. "Schadenfreiheitsklasse" is in no
         /// sample's title, names or text, so the search finds the car insurance by its note alone.
         static let carInsuranceNote = """
             **Schadenfreiheitsklasse** SF 12 seit Januar.
@@ -214,7 +214,7 @@
 
         @MainActor func snapshot() -> LibrarySnapshot { FixtureCatalog.snapshot(today: today ?? AppDay.today()) }
 
-        /// The sample's text as `FixtureSeeder` stores it, through the detector (#12, part 2b): processed samples
+        /// The sample's text as `FixtureSeeder` stores it, through the detector (pklnx/dokumentum-legacy#12, part 2b): processed samples
         /// outside the trash only, as `DocumentTextLoader` reads the store.
         func loadDeadlineSuggestion(instanceID: UUID, today day: DeadlineDay) async -> DueDateCandidate? {
             guard

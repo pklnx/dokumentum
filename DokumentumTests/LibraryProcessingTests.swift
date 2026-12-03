@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Thumbnails and the processing state in the library (#6, part 4): the samples carry thumbnails and states as the
+/// Thumbnails and the processing state in the library (pklnx/dokumentum-legacy#6, part 4): the samples carry thumbnails and states as the
 /// importer and the queue leave them, the store's rows carry the state, a row's thumbnail is loaded by the source, and
 /// "Try again" goes through the queue and shows at once.
 @MainActor
@@ -37,7 +37,7 @@ struct LibraryProcessingTests {
         #expect(
             FixtureCatalog.samples.first { $0.document.processingState == .pending }?.document.title
                 == "Medical invoice")
-        // The letter without a title waits for its suggestions (#8, part 3), for the detail's line.
+        // The letter without a title waits for its suggestions (#1, part 3), for the detail's line.
         #expect(
             FixtureCatalog.samples.filter { $0.document.processingState == .classify }.map(\.document.instanceID)
                 == [FixtureCatalog.documentID(5)])
@@ -95,7 +95,7 @@ struct LibraryProcessingTests {
         #expect(await model.retryProcessing(of: FixtureCatalog.documentID(9)) == nil)
     }
 
-    /// The status line's states: a line for pending, processing, classify (#8, part 3) and failed; none for done and
+    /// The status line's states: a line for pending, processing, classify (#1, part 3) and failed; none for done and
     /// a newer build's state.
     @Test func theStatusLineShowsOnlyTheOpenStates() {
         #expect(ProcessingStatusBar.Status(.pending) == .pending)

@@ -3,7 +3,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Images generated in the test with CoreGraphics and ImageIO, never real photos (plan of #4, part 3). Each
+/// Images generated in the test with CoreGraphics and ImageIO, never real photos (plan of pklnx/dokumentum-legacy#4, part 3). Each
 /// shows, upright, a red band over the top quarter on white, so a test can tell where the top of a page is.
 public enum TestImage {
     /// An image that **displays** `width` × `height` pixels, encoded as `type`.
@@ -19,7 +19,7 @@ public enum TestImage {
         make(type: type, frames: [Frame(width: width, height: height, exifOrientation: exifOrientation)], shade: shade)
     }
 
-    /// One image of a file with several (#90): it **displays** `width` × `height` pixels; `exifOrientation` as
+    /// One image of a file with several (pklnx/dokumentum-legacy#90): it **displays** `width` × `height` pixels; `exifOrientation` as
     /// in `make(width:height:type:exifOrientation:shade:)`.
     public struct Frame: Sendable {
         public let width: Int

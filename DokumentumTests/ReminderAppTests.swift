@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The app's side of the reminders (#12, part 3; plan §7, §8; D7): the environment of a launch (center, suite and `S`
+/// The app's side of the reminders (pklnx/dokumentum-legacy#12, part 3; plan §7, §8; D7): the environment of a launch (center, suite and `S`
 /// chosen together, the in-memory state emptied at every in-memory launch), the permission flow that asks only on a
 /// user action on this device, the settings in the chosen suite, the Deadlines count from the lead time, opening a
 /// tapped reminder's document, and the texts in English and German. Only in-memory centers: nothing here reaches the system's.
@@ -227,7 +227,7 @@ struct ReminderAppTests {
     }
 
     /// The settings show the permission's status line and its button only while reminders are on (maintainer decision on
-    /// review B N4 of #222), whatever the status.
+    /// review B N4 of pklnx/dokumentum-legacy#222), whatever the status.
     @Test(arguments: [ReminderAuthorizationStatus.notDetermined, .denied, .authorized])
     func thePermissionLineShowsOnlyWhileRemindersAreOn(status: ReminderAuthorizationStatus) async throws {
         let suite = Self.suite()
@@ -246,7 +246,7 @@ struct ReminderAppTests {
         #expect(reminders.showsPermissionStatus)
     }
 
-    /// A tapped reminder of a document in the trash opens it in the Trash (review B N3 of #222).
+    /// A tapped reminder of a document in the trash opens it in the Trash (review B N3 of pklnx/dokumentum-legacy#222).
     @Test func aTapOnATrashedDocumentOpensTheTrash() throws {
         let container = try makeInMemoryContainer()
         FixtureSeeder.seedForUITests(container.mainContext, today: Self.today)
@@ -261,7 +261,7 @@ struct ReminderAppTests {
         #expect(model.selectedDocumentID == Self.waterBill)
     }
 
-    /// The gate in `LibraryModel.edit` (review B N1 of #222): only a saved deadline day calls `deadlineSaved`; a label,
+    /// The gate in `LibraryModel.edit` (review B N1 of pklnx/dokumentum-legacy#222): only a saved deadline day calls `deadlineSaved`; a label,
     /// done, a removal and an edit that changes nothing never do. Counted synchronously, right after each edit.
     @Test func onlyASavedDeadlineDayCallsDeadlineSaved() throws {
         let container = try makeInMemoryContainer()

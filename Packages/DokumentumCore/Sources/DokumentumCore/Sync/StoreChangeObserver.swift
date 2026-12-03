@@ -11,7 +11,7 @@ import SwiftData
 /// - `NSPersistentStoreRemoteChange` of the container's store. SwiftData keeps persistent history and posts it
 ///   after every save to the store (`StoreChangeObserverTests` checks this). The CloudKit mirroring saves what
 ///   it imports from other devices into the same store without a `ModelContext` of the app, so it arrives
-///   this way. That an import posts it is unverified (#2, part 4); the end of an import also restarts the
+///   this way. That an import posts it is unverified (pklnx/dokumentum-legacy#2, part 4); the end of an import also restarts the
 ///   debounce through `RepairScheduler`.
 ///
 /// Many saves in a short time (an import, a bulk edit) give one signal after `debounce`.

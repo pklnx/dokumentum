@@ -101,7 +101,7 @@ enum CleanupPhotos {
         bottomLeft: CGPoint(x: 0.2, y: 0.85))
 }
 
-/// The cleanup's model (#5, part 3, plan test 15; findings 3 and 5 of the plan review on #5) with a stub
+/// The cleanup's model (pklnx/dokumentum-legacy#5, part 3, plan test 15; findings 3 and 5 of the plan review on pklnx/dokumentum-legacy#5) with a stub
 /// detector and rendered photos.
 @MainActor
 struct PhotoCleanupModelTests {
@@ -341,7 +341,7 @@ struct PhotoCleanupModelTests {
         #expect(model.previews.isEmpty && model.thumbnails.isEmpty && model.filteredPreview == nil)
     }
 
-    /// Plan test 4 (#73, item 2): while the cleanup is open at most two photos' bytes are alive, one detection read
+    /// Plan test 4 (pklnx/dokumentum-legacy#73, item 2): while the cleanup is open at most two photos' bytes are alive, one detection read
     /// and one preview read, also when the selection changes quickly while a read waits; none while it is idle.
     ///
     /// Every read blocks on `held` after it handed out its bytes, inside `ImageCoding.atDefaultQuality` (a thread of

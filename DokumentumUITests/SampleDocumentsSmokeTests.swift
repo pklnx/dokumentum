@@ -1,7 +1,7 @@
 import XCTest
 
 /// The debug command "Add Sample Documents" on an empty in-memory store (`-UITestEmptyStore`): the
-/// library starts empty, says that sync is off, and the command fills the Inbox (plan of #3, part 2).
+/// library starts empty, says that sync is off, and the command fills the Inbox (plan of pklnx/dokumentum-legacy#3, part 2).
 final class SampleDocumentsSmokeTests: XCTestCase {
     /// The samples in the Inbox (`FixtureCatalog`); a UI test cannot see the app's code.
     private static let inboxSamples = 5
@@ -28,7 +28,7 @@ final class SampleDocumentsSmokeTests: XCTestCase {
         ui.attachWindowScreenshot("1-empty-sync-off", to: self)
 
         #if os(macOS)
-            // All Documents says "No documents" (#89). The placeholder keeps its identifier and its text is in its
+            // All Documents says "No documents" (pklnx/dokumentum-legacy#89). The placeholder keeps its identifier and its text is in its
             // value (the label is empty), so the test waits until the value is no longer the Inbox's.
             let empty = ui.element("documentList.empty")
             let inboxEmpty = empty.value as? String ?? ""
@@ -49,7 +49,7 @@ final class SampleDocumentsSmokeTests: XCTestCase {
 
         #if os(macOS)
             // In front again first: a system dialog can take the key focus, and the item stays disabled
-            // without a focused window (review B of #53).
+            // without a focused window (review B of pklnx/dokumentum-legacy#53).
             ui.app.activate()
             let menu = ui.app.menuBars.menuBarItems["Debug"]
             XCTAssertTrue(menu.waitForExistence(timeout: 10), "no Debug menu")
@@ -69,7 +69,7 @@ final class SampleDocumentsSmokeTests: XCTestCase {
             ui.activate("sidebar.inbox")
         #endif
         // The Inbox lists the samples that are in it, each once. The accessibility tree fills the rows over
-        // several passes, so the test waits until all of them are there (review B of #53).
+        // several passes, so the test waits until all of them are there (review B of pklnx/dokumentum-legacy#53).
         let rows = ui.app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "documentList.row."))
         let allRows = XCTNSPredicateExpectation(
@@ -84,7 +84,7 @@ final class SampleDocumentsSmokeTests: XCTestCase {
         XCTAssertFalse(ui.element("documentList.empty").exists, "the list still says it is empty")
         ui.attachWindowScreenshot("2-samples-added", to: self)
 
-        // The Sync lab (#31, part 2) opens from the same debug menu: a window on the Mac, a sheet on the iPhone.
+        // The Sync lab (pklnx/dokumentum-legacy#31, part 2) opens from the same debug menu: a window on the Mac, a sheet on the iPhone.
         #if os(macOS)
             ui.app.activate()
             XCTAssertTrue(menu.waitForExistence(timeout: 10), "no Debug menu")

@@ -57,7 +57,7 @@ public struct ArchiveExportReport: Sendable, Equatable {
     }
 }
 
-/// The backup export (#17, part 1): writes the archive folder format 1.0 (`ArchiveFormat`,
+/// The backup export (pklnx/dokumentum-legacy#17, part 1): writes the archive folder format 1.0 (`ArchiveFormat`,
 /// `docs/development/archive-format.md`) into a folder the user chose. Reads only; it never saves the store.
 ///
 /// - **Writing:** it creates `<name>.partial` (never reusing an existing folder: ` 2`, ` 3` when that name exists),
@@ -70,14 +70,14 @@ public struct ArchiveExportReport: Sendable, Equatable {
 ///   texts; then each document is loaded with its file and text in a fresh `ModelContext` (never saved) and written,
 ///   inside one `autoreleasepool` with nothing awaited, so one PDF is in memory at a time.
 /// - **Copies sharing an `instanceID`** are one record. For **documents** the pick is written (`DocumentCopies`,
-///   `CopyOrder.pick`, #339: the last modified copy), and the folders are in keeper order (`createdAt`, then
+///   `CopyOrder.pick`, pklnx/dokumentum-legacy#339: the last modified copy), and the folders are in keeper order (`createdAt`, then
 ///   `instanceID`) of the picks. For tags, correspondents, types, saved views and unlinked blobs the copy with the oldest
 ///   `createdAt` is written (`oldestPerInstance`; on a tie, the first the store returns). Records that share only an
 ///   `id` are all written.
 /// - **A PDF or text the document does not link:** the repair's assignment (`RepairPlanner.relinkBlobs`: documents in
 ///   keeper order, each without a linked record, get one unlinked record whose `documentID` names them), else the
 ///   record a younger copy of the document links; else the document is written without it and listed in the report.
-///   The export assigns at once, without pass 4's wait on a store that syncs (#408): a backup written while a blob waits
+///   The export assigns at once, without pass 4's wait on a store that syncs (pklnx/dokumentum-legacy#408): a backup written while a blob waits
 ///   can hold a copy's PDF or text under its sibling. It writes nothing to the store.
 /// - **Deletes during the export:** a document gone when its turn comes is skipped and counted (`gone`).
 /// - **Consistency:** the metadata files are written after the documents and hold every tag, correspondent and
@@ -295,7 +295,7 @@ public struct ArchiveExporter: Sendable {
         context.autosaveEnabled = false
         // The accepted window: a delete another context saves between the fetch below and the fault of `file` and
         // `text` (and their data) is not caught as `.gone`; the reads are short, nothing is awaited between them,
-        // and part 2 (#270) handles it if it shows up.
+        // and part 2 (pklnx/dokumentum-legacy#270) handles it if it shows up.
         var descriptor = FetchDescriptor<Document>(predicate: #Predicate { $0.instanceID == instanceID })
         descriptor.relationshipKeyPathsForPrefetching = [\.correspondent, \.documentType, \.tags]
         let copies = DocumentCopies.ordered(try context.fetch(descriptor))
@@ -378,7 +378,7 @@ public struct ArchiveExporter: Sendable {
     }
 
     /// Every tag, correspondent, document type and saved view of the store, tombstones included, one per
-    /// `instanceID`, in keeper order: of tags, correspondents and types the pick (`MetadataCopies.picks`, #331), the
+    /// `instanceID`, in keeper order: of tags, correspondents and types the pick (`MetadataCopies.picks`, pklnx/dokumentum-legacy#331), the
     /// copy every reader shows, so both orders of a fetch give the same bytes; of saved views the oldest copy (not
     /// picked yet).
     static func writeMetadata(

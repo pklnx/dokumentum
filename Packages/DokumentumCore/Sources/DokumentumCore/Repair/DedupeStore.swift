@@ -3,7 +3,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// The key of one document row for the dedupe (#281, part 3b, #362; plan rev 4 on #337, 1.2): the row's
+/// The key of one document row for the dedupe (#32, part 3b, pklnx/dokumentum-legacy#362; plan rev 4 on #38, 1.2): the row's
 /// `persistentModelID`, ordered by its encoded form. Copies share an `instanceID`, so a plan, its re-check and its delete
 /// meet a row by this key, never by `instanceID`. **Per device**: it names one keeper among tied keepers and orders the
 /// operations; it never decides what is deleted (`DedupePlanner`), and it is not in a group's fingerprint
@@ -37,14 +37,14 @@ struct DedupeRow {
     var group: UUID { snapshot.id }
 }
 
-/// What pass 6 may do on this store in this run (#281, parts 3b and 3c, #362, #363; plan rev 4 on #337, 1.1 and 1.3).
+/// What pass 6 may do on this store in this run (#32, parts 3b and 3c, pklnx/dokumentum-legacy#362, pklnx/dokumentum-legacy#363; plan rev 4 on #38, 1.1 and 1.3).
 /// The mode is the one of `TrashPurgeMode.decide`: `.noGate` (a local store) deletes with no settle, `.importGate`
 /// needs the settle and a successful import of this store, `.never` deletes nothing. `RepairScheduler` builds one for
 /// each run from the launch's `DedupeLaunch` and its `lastImportStart`, **before** the run reads the store, so an import
 /// that ends during the read releases nothing in that run (plan rev 4, 1.1).
 ///
-/// **Pass 4 reads `relinkMode` and `relinkImportStart`**, never `mode`, `effectiveMode` or `lastImportStart` (#408,
-/// #416): its wait is the `.importGate` rule on a CloudKit store, and the same rule with no import start on the synced
+/// **Pass 4 reads `relinkMode` and `relinkImportStart`**, never `mode`, `effectiveMode` or `lastImportStart` (pklnx/dokumentum-legacy#408,
+/// pklnx/dokumentum-legacy#416): its wait is the `.importGate` rule on a CloudKit store, and the same rule with no import start on the synced
 /// file whenever the dedupe's mode is not `.importGate` (`holdsRelink`).
 public struct DedupeGate: Sendable, Equatable {
     /// The settle length (G-settle): seven days, the Trash's length.
@@ -63,7 +63,7 @@ public struct DedupeGate: Sendable, Equatable {
     /// Whether `.importGate` may delete at all (N20, the CloudKit switch). `false` unless a caller says otherwise: the
     /// app's Release build passes `cloudKitAllowedInRelease`, a Debug build `-DedupeOnCloudKit`.
     public var cloudKitAllowed: Bool
-    /// The synced file is open with a mode other than `.importGate` (#416): a CloudKit choice whose store opened
+    /// The synced file is open with a mode other than `.importGate` (pklnx/dokumentum-legacy#416): a CloudKit choice whose store opened
     /// `.local` (the CloudKit open threw, and the same file opened locally), or a `-UITest*` launch that leaves the
     /// CloudKit choice on the synced file (no mode). Pass 4 then links nothing and keeps the sightings the launch keeps
     /// (`relinkMode`); the dedupe does not read it. Only `DedupeLaunch.gate` sets it in the app.
@@ -88,7 +88,7 @@ public struct DedupeGate: Sendable, Equatable {
         mode == .importGate && !cloudKitAllowed ? .never : mode
     }
 
-    /// The mode pass 4's wait decides with (#408, #416): `mode`, except on the hold (`holdsRelink` on `.never`), where it
+    /// The mode pass 4's wait decides with (pklnx/dokumentum-legacy#408, pklnx/dokumentum-legacy#416): `mode`, except on the hold (`holdsRelink` on `.never`), where it
     /// is `.importGate`, so the synced file links nothing and keeps and refreshes its sightings. The `.never` conjunct
     /// is not reached in the app (`DedupeLaunch` sets the hold only where the mode is `.never`) but keeps a hand-built
     /// `.noGate` gate with the field set at `.noGate` (pinned in `DedupeLaunchTests`). Not `effectiveMode`: the
@@ -102,14 +102,14 @@ public struct DedupeGate: Sendable, Equatable {
     public var relinkImportStart: Date? { mode == .importGate ? lastImportStart : nil }
 }
 
-/// The dedupe's settings of one launch (#281, part 3c, #363; plan rev 4 on #337, 1.3): the mode, the settle length and
+/// The dedupe's settings of one launch (#32, part 3c, pklnx/dokumentum-legacy#363; plan rev 4 on #38, 1.3): the mode, the settle length and
 /// the CloudKit switch. `RepairScheduler` turns it into a `DedupeGate` for each run.
 ///
 /// **The mode comes from `TrashPurgeMode.decide`**, never from "the store is on disk": the repair also runs on the
 /// `-UITestLocalStore` store on disk and in test runs, where `decide` returns `nil`, and that is `.never` here. Such a
 /// launch keeps no sightings either (`keepsSightings`), so it writes nothing to this device's defaults.
 ///
-/// **The hold** (`holdsRelink`, #416) follows the file, not `decide`: a CloudKit choice on the synced file (opened
+/// **The hold** (`holdsRelink`, pklnx/dokumentum-legacy#416) follows the file, not `decide`: a CloudKit choice on the synced file (opened
 /// `.local` or `CloudKit`) whose mode is not `.importGate` is `.never` for the dedupe, but pass 4 links nothing there,
 /// since a link written there reaches CloudKit (at once with the mirroring running, or later). That is a CloudKit open
 /// that threw, and a `-UITest*` launch that leaves the store alone (every such argument in Release; in Debug all but
@@ -119,12 +119,12 @@ public struct DedupeLaunch: Sendable, Equatable {
     public var decided: TrashPurgeMode?
     public var settle: TimeInterval
     public var cloudKitAllowed: Bool
-    /// Pass 4 links nothing on this launch (#416): set only for a CloudKit choice on the synced file (opened `.local` or
+    /// Pass 4 links nothing on this launch (pklnx/dokumentum-legacy#416): set only for a CloudKit choice on the synced file (opened `.local` or
     /// `CloudKit`) whose mode is not `.importGate`; never for the local fallback's own file (`.localFallback`, never
     /// mirrored), a local choice, or an in-memory store (test runs, `-UITestSeed`, `-UITestEmptyStore`).
     public var holdsRelink: Bool
 
-    /// No default for `holdsRelink` (as #380 and N1 of #384 ask of the app's paths): every caller says whether the
+    /// No default for `holdsRelink` (as pklnx/dokumentum-legacy#380 and N1 of pklnx/dokumentum-legacy#384 ask of the app's paths): every caller says whether the
     /// launch holds.
     public init(decided: TrashPurgeMode?, settle: TimeInterval, cloudKitAllowed: Bool, holdsRelink: Bool) {
         self.decided = decided
@@ -166,7 +166,7 @@ public struct DedupeLaunch: Sendable, Equatable {
 
     /// Whether the launch keeps sightings: only one that `TrashPurgeMode.decide` gave a mode (`.never` of a CloudKit
     /// choice whose store opened locally included, as the purge keeps its sightings there; pass 4 keeps and refreshes
-    /// its relink sightings on that launch too, #416).
+    /// its relink sightings on that launch too, pklnx/dokumentum-legacy#416).
     public var keepsSightings: Bool { decided != nil }
 
     /// The gate of one run.
@@ -183,7 +183,7 @@ public struct DedupeLaunch: Sendable, Equatable {
 enum DedupeStore {
     /// The snapshot of one row. Every field is filled from the row as stored; `tags`, `correspondent` and
     /// `documentType` hold `instanceID`s. `originalFileName` and `sourceRaw` are the stored strings, never mapped
-    /// through an enum: a constant would let pairs from different imports be deleted (#362).
+    /// through an enum: a constant would let pairs from different imports be deleted (pklnx/dokumentum-legacy#362).
     static func snapshot(of document: Document) -> DedupeSnapshot<DedupeKey> {
         var linked: Set<BlobKind> = []
         // `!= nil` reads the link from the document row; it does not fire the blob's fault.
@@ -223,7 +223,7 @@ enum DedupeStore {
     }
 
     /// The SHA-256 of a group's canonical text (`DedupeFingerprint`), as 64 lowercase hex characters. `links` are the
-    /// identities of the blobs each row links (`links(of:)`, #408): a link that moves restarts the settle.
+    /// identities of the blobs each row links (`links(of:)`, pklnx/dokumentum-legacy#408): a link that moves restarts the settle.
     static func fingerprint(
         rows: [DedupeSnapshot<DedupeKey>], operations: [DedupeOperation<DedupeKey>],
         links: [DedupeKey: [BlobKind: String]]

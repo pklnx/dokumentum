@@ -13,7 +13,7 @@
     /// answered: the button's action ends the alert's window-modal session from a main-actor job,
     /// outside the display cycle. A dismissal through the binding would end it inside the layout pass
     /// that saw the flip, the path whose close animation re-entered the update cycle and crashed the
-    /// test host under load (#410). The alert's buttons clear the presented flag themselves.
+    /// test host under load (pklnx/dokumentum-legacy#410). The alert's buttons clear the presented flag themselves.
     /// - Returns: whether `title`'s button was found on `sheet`.
     @MainActor private func pressAlertButton(_ title: String, of sheet: NSWindow?) -> Bool {
         func find(_ view: NSView) -> NSButton? {
@@ -74,7 +74,7 @@
         }
     }
 
-    /// The Mac's import and export sheets close themselves when their model is idle (#293, point 1): the phase is shared
+    /// The Mac's import and export sheets close themselves when their model is idle (pklnx/dokumentum-legacy#293, point 1): the phase is shared
     /// by every window, so a sheet whose result or summary another window dismissed (or whose start was refused) has
     /// nothing to show. Hosted in a window as `SerialNumberRowTests` hosts its view.
     ///
@@ -82,8 +82,8 @@
     /// until the hosted view has appeared (its own `.onAppear`) before `dismiss()`, so `.onAppear` has already run on
     /// the summary or result and only `.onChange` can close the sheet afterwards; the idle tests cover `.onAppear`
     /// (docs/development/backup.md). The rest are about the window: a hosted `ArchiveExportWindow` shows a sheet
-    /// while the app's export is not idle (#280), waits behind a presentation the window shows already, and holds back a
-    /// photo cleanup that arrives under its sheet (#350); the
+    /// while the app's export is not idle (pklnx/dokumentum-legacy#280), waits behind a presentation the window shows already, and holds back a
+    /// photo cleanup that arrives under its sheet (pklnx/dokumentum-legacy#350); the
     /// running app's two windows are in `ArchiveExportSmokeTests`.
     ///
     /// Serialized for its own windows: `.serialized` orders this suite's tests only — other suites' tests
@@ -92,16 +92,16 @@
     /// each, at the screen's right edge) in front of each other, as `DocumentListViewTests` is serialized
     /// for the same reason at the left edge. Each test that dismisses ends on the *end* of its sheets
     /// (`HostedWindow.sheets`), before its teardown closes them, and an alert is answered through its own
-    /// OK button, as the app's alerts are (#410: a binding's flip ends the alert's session inside the
+    /// OK button, as the app's alerts are (pklnx/dokumentum-legacy#410: a binding's flip ends the alert's session inside the
     /// layout pass, and that close animation re-entered the update cycle and crashed the test host).
     @MainActor @Suite(.serialized)
     struct ArchiveSheetClosingTests {
         private static let folder = URL(filePath: "/tmp/Dokumentum Archive", directoryHint: .isDirectory)
 
-        /// A window the test hosts, with its sheets counted (`WindowSheetTracking`, #368): a sheet that
+        /// A window the test hosts, with its sheets counted (`WindowSheetTracking`, pklnx/dokumentum-legacy#368): a sheet that
         /// animates out still counts, so `!sheets.showsSheet` says its close animation is over, which
-        /// `attachedSheet` alone does not (#410 — it reads `nil` around a sheet's transitions, measured in
-        /// #368's plan review). A test that dismisses ends only once every sheet of its windows has ended,
+        /// `attachedSheet` alone does not (pklnx/dokumentum-legacy#410 — it reads `nil` around a sheet's transitions, measured in
+        /// pklnx/dokumentum-legacy#368's plan review). A test that dismisses ends only once every sheet of its windows has ended,
         /// and its teardown closes them only then.
         @MainActor struct HostedWindow {
             let window: NSWindow
@@ -203,7 +203,7 @@
         }
 
         /// Every window shows the export's sheet while the app's export is not idle, and closes it when the model is
-        /// idle again (#280: one export for the whole app). The model is started directly, as if a third place had
+        /// idle again (pklnx/dokumentum-legacy#280: one export for the whole app). The model is started directly, as if a third place had
         /// started it. Counter-proof: remove `ArchiveExportPresenter` from `ArchiveExportWindow` → neither window gets a
         /// sheet and the first wait fails. This pins `initial: true` of the presenter's
         /// `onChange` only because the model starts before the windows' first render: the hosts are made, `start` runs,
@@ -238,7 +238,7 @@
             }
         }
 
-        /// An export that another window starts closes no sheet or alert that this window shows (#280): the export's
+        /// An export that another window starts closes no sheet or alert that this window shows (pklnx/dokumentum-legacy#280): the export's
         /// sheet waits for it and appears when it is gone. A sheet on an outer view of `ArchiveExportWindow` was closed,
         /// with its `onDismiss`, when the export started (measured): the import's sheet and the photo cleanup are such
         /// sheets, and an import result shown in one window was cleared for the app. So `LibraryRootView` makes the
@@ -246,7 +246,7 @@
         /// `OtherPresentationModifier` in `showing` → the sheet's row fails ("the export closed the other sheet", "the
         /// other sheet was dismissed"); the alert and the inspector's sheet are not closed in either order (measured),
         /// so their rows pin only that this stays so. Every kind is dismissed — the alert through its own OK button
-        /// (#410), the others through their binding — so every kind pins the take-over too.
+        /// (pklnx/dokumentum-legacy#410), the others through their binding — so every kind pins the take-over too.
         ///
         /// No row for the folder panel: a unit test opens no system panel. That the panel still opens in the window, in
         /// the modifier's background, and reaches no other panel is covered by the UI test
@@ -270,7 +270,7 @@
             defer {
                 // The alert's binding is never flipped: even a failing path closes its window with the
                 // alert up instead (the sheet is ordered out, not ended — the count stays at 1, with no
-                // window left to show it; measured, #410). The sheets dismiss through their binding.
+                // window left to show it; measured, pklnx/dokumentum-legacy#410). The sheets dismiss through their binding.
                 if kind != .alert { state.shown = false }
                 starting.close()
                 showing.close()
@@ -293,7 +293,7 @@
 
             // Every kind is dismissed, so every kind pins the take-over: the alert through its own OK
             // button — the binding's flip would end its session inside the layout pass, the path whose
-            // close animation re-entered the update cycle and crashed the host (#410) — the sheets
+            // close animation re-entered the update cycle and crashed the host (pklnx/dokumentum-legacy#410) — the sheets
             // through their binding.
             if kind == .alert {
                 #expect(pressAlertButton("OK", of: other), "the alert shows no OK button")
@@ -314,13 +314,13 @@
         }
 
         /// A hosted window composed like `LibraryRootView`: `ImportSupport` inside `ArchiveExportWindow`, as the app has
-        /// them, so the photo cleanup sits where it can take the export sheet's place (#350).
+        /// them, so the photo cleanup sits where it can take the export sheet's place (pklnx/dokumentum-legacy#350).
         private func libraryWindow(
             _ model: ArchiveExportModel, _ state: ArchiveExportWindowState
         ) throws -> (window: HostedWindow, controller: ImportController, importer: StubImporter, root: TestStagingRoot)
         {
             let importer = StubImporter()
-            // A temporary staging root for the photos the tests pick (#73, item 2); each test removes it.
+            // A temporary staging root for the photos the tests pick (pklnx/dokumentum-legacy#73, item 2); each test removes it.
             let root = TestStagingRoot()
             let controller = ImportController(
                 importer: importer, reader: StubReader(), library: LibraryModel(source: SnapshotSource([])),
@@ -332,7 +332,7 @@
             return (window, controller, importer, root)
         }
 
-        /// A photo cleanup that arrives while the window's export sheet is up waits for it (#350). Picked photos load
+        /// A photo cleanup that arrives while the window's export sheet is up waits for it (pklnx/dokumentum-legacy#350). Picked photos load
         /// asynchronously, so the export can start in any window meanwhile; the cleanup sits between the inspector and the
         /// export's modifier and took the sheet's place (measured): while the export ran, its `onDismiss` reset
         /// `startedHere`, and with the result shown it cleared the result for the whole app. Now `ImportSupport` gives
@@ -394,7 +394,7 @@
             try await TestSupport.waitUntil("Save imported nothing") { importer.editedImports.count == 1 }
         }
 
-        /// A photo cleanup that is on screen stays when another window starts an export (#350): the flag is false
+        /// A photo cleanup that is on screen stays when another window starts an export (pklnx/dokumentum-legacy#350): the flag is false
         /// while the export's sheet waits behind the cleanup, so the gate does not close it. `attachedSheet` is the
         /// cleanup's sheet still: `controller.cleanup` would stay set even if the sheet were replaced (N3 of the plan
         /// review). The export's sheet follows the cleanup's Cancel. Counter-proof: gate on `isShowingSheet` instead of
@@ -441,11 +441,11 @@
         }
 
         /// A window that started an export does not count as the starter of the next one when another window starts it
-        /// (#280, B2): the sheet's `onDismiss` resets the window's flag, so that the window carries the note for the next
+        /// (pklnx/dokumentum-legacy#280, B2): the sheet's `onDismiss` resets the window's flag, so that the window carries the note for the next
         /// export. The windows are hosted with states of their own; `export` is what File › Export Archive… runs, and
         /// "Done" is the state's `isShowingSheet = false`, as the sheet's button does. The UI test
         /// `testSecondWindowShowsTheExportAndDoneClosesBoth` pins the same reset in the app, by the File menu of the
-        /// key window (#353). Counter-proof: remove `startedHere = false` from `ArchiveExportWindowState.sheetDismissed`
+        /// key window (pklnx/dokumentum-legacy#353). Counter-proof: remove `startedHere = false` from `ArchiveExportWindowState.sheetDismissed`
         /// → the first window's flag stays set ("the first window still counts as the starter").
         @Test func aWindowThatStartedAnExportCarriesTheNoteForTheNextOneOfAnotherWindow() async throws {
             let model = ArchiveExportModel { _, _ in
@@ -493,7 +493,7 @@
             }
         }
 
-        /// The actions the File menu reads are equal for one window and different for two (#353): SwiftUI keeps the
+        /// The actions the File menu reads are equal for one window and different for two (pklnx/dokumentum-legacy#353): SwiftUI keeps the
         /// menu's closure while the focused value is equal, so an `==` that is always `true` makes the menu act on the
         /// window that used it first. This pins the contract only; `ArchiveExportSmokeTests` pins the menu. A window's
         /// action stays equal to itself with a new closure. Counter-proof: `ArchiveExportAction.==` or
@@ -517,7 +517,7 @@
             #expect(importFirst != importSecond, "different windows compare equal (import)")
         }
 
-        /// An action keeps its window's object alive (N1 of the review of #357): with only the object's address, a
+        /// An action keeps its window's object alive (N1 of the review of pklnx/dokumentum-legacy#357): with only the object's address, a
         /// new window's object could reuse it once the window closed, and a stale action would compare equal to the
         /// new one. The object is made in an inner scope, so only the action can hold it. Counter-proof: back to
         /// `ObjectIdentifier(window)` in one action → "the export action does not keep its window" (or import,

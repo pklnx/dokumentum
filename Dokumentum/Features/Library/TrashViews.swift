@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-// The trash in the library window (plan of #3, part 4): row actions, the Empty Trash button and its
+// The trash in the library window (plan of pklnx/dokumentum-legacy#3, part 4): row actions, the Empty Trash button and its
 // confirmation, and the bar over a trashed document's detail.
 
 extension AccessibilityID {
@@ -47,19 +47,19 @@ struct TrashRowActions: ViewModifier {
                         identifier: document.isTrashed ? AccessibilityID.rowRestore : AccessibilityID.rowMoveToTrash)
                 }
                 // A full swipe trashes only on the iPhone. On the Mac a trackpad swipe reveals the button and a click
-                // trashes: a full swipe there is too easily made by accident (#70).
+                // trashes: a full swipe there is too easily made by accident (#15).
                 .swipeActions(edge: .trailing, allowsFullSwipe: Self.allowsFullSwipe) {
                     button(
                         trash,
                         identifier: document.isTrashed
                             ? AccessibilityID.rowSwipeRestore : AccessibilityID.rowSwipeMoveToTrash
                     )
-                    // White sits on the colour here: the accent's fill role for Restore (#9, P4), the destructive fill
-                    // for Move to Trash (#464), never the system red (3.57:1 in light, 3.43:1 in dark, measured).
+                    // White sits on the colour here: the accent's fill role for Restore (#2, P4), the destructive fill
+                    // for Move to Trash (pklnx/dokumentum-legacy#464), never the system red (3.57:1 in light, 3.43:1 in dark, measured).
                     .tint(document.isTrashed ? Color(.accentFill) : Color(.destructiveFill))
                 }
                 // The same action for VoiceOver and other assistive technologies, named as the button (plan of
-                // #3, part 5): the row reads as one element (`DocumentRow`), so the swipe is no gesture they offer.
+                // pklnx/dokumentum-legacy#3, part 5): the row reads as one element (`DocumentRow`), so the swipe is no gesture they offer.
                 .accessibilityActions {
                     if document.isTrashed {
                         Button("Restore") { trash.restore(document.instanceID) }
@@ -81,7 +81,7 @@ struct TrashRowActions: ViewModifier {
     /// The same `Label` in the menu and the swipe action. On the document row iOS 27 draws the swipe action as the
     /// icon white on the fill (5.38:1 on `#d70015`, 7.41:1 on `#484aaa`) with the title below the capsule in the
     /// system's grey on the list (`#8a8a8e` on `#ffffff` 3.44:1 in light, `#8d8d93` on `#000000` 6.36:1 in dark): that
-    /// caption is system-drawn and accepted, like alerts and menus (maintainer, 2026-12-02; `look.md`, #464).
+    /// caption is system-drawn and accepted, like alerts and menus (maintainer, 2026-12-02; `look.md`, pklnx/dokumentum-legacy#464).
     private func button(_ trash: LibraryTrash, identifier: String) -> some View {
         Group {
             if document.isTrashed {
@@ -126,7 +126,7 @@ struct EmptyTrashConfirmation: ViewModifier {
     func body(content: Content) -> some View {
         content
             // An alert, not a confirmation dialog: on the iPhone a dialog showed no Cancel button (measured on
-            // iOS 27.0, #46), and an alert is the usual form for a delete that cannot be undone.
+            // iOS 27.0, pklnx/dokumentum-legacy#46), and an alert is the usual form for a delete that cannot be undone.
             .alert(
                 Text("Permanently delete \(trash.pendingEmptyTrash?.count ?? 0) documents?"),
                 isPresented: $trash.isConfirmingEmptyTrash
@@ -146,7 +146,7 @@ struct EmptyTrashConfirmation: ViewModifier {
     }
 }
 
-/// The open document's menu in the iPhone's detail bar: "Move to Trash" (#70). The document leaves the shown
+/// The open document's menu in the iPhone's detail bar: "Move to Trash" (#15). The document leaves the shown
 /// list, `LibraryModel` deselects it, and the stack goes back to the list. Not on a trashed document, whose bar
 /// offers Restore, and not on the Mac, which has Edit › Move to Trash (⌘⌫) and the row's context menu.
 struct DocumentDetailMenu: View {
@@ -170,7 +170,7 @@ struct DocumentDetailMenu: View {
 }
 
 /// Over the detail of a trashed document: it is in the trash, read only, and can be restored (PQ10); since when, and the
-/// days left until it leaves the Trash (#16, part 2), whose element's value is the number.
+/// days left until it leaves the Trash (pklnx/dokumentum-legacy#16, part 2), whose element's value is the number.
 struct TrashedDocumentBar: View {
     let trash: LibraryTrash
 

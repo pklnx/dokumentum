@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The issue date from a letter's text (#11, part 1; plan Approach 2).
+/// The issue date from a letter's text (pklnx/dokumentum-legacy#11, part 1; plan Approach 2).
 struct IssueDateDetectorTests {
     /// 2026-11-14 10:00 UTC.
     static let createdAt = SyntheticLetters.createdAt
@@ -113,7 +113,7 @@ struct IssueDateDetectorTests {
         "Eingang 02.11.2026", "Termin am 20.11.2026", "Your letter of 2 November 2026", "Your ref. of 2 November 2026",
         "Received 2 November 2026", "Appointment: 20 November 2026",
         "Stand: 01.10.2026",
-        // Fix round 1 of #204 (N8, N9).
+        // Fix round 1 of pklnx/dokumentum-legacy#204 (N8, N9).
         "Payment Date: 20.11.2026", "Birth Date: 1 February 1980", "Expiry Date: 31.12.2026",
         "Expiration Date: 31.12.2026", "Liefer-Datum: 10.11.2026", "Geb.-Datum: 05.03.1980",
         "Versicherungsbeginn: 01.12.2026", "Kündigungsfrist: 30.11.2026", "Vertragsende 31.12.2026",
@@ -230,7 +230,7 @@ struct IssueDateDetectorTests {
         #expect(detect("") == nil)
     }
 
-    // MARK: Fix round 1 of #204
+    // MARK: Fix round 1 of pklnx/dokumentum-legacy#204
 
     @Test func anAmbiguousInvalidOrImplausibleDateBlocksItsTier() {
         // B3: the form keeps its place in its tier, so no lower tier picks another date.
@@ -259,7 +259,7 @@ struct IssueDateDetectorTests {
         #expect(detect(bezugszeichen) == Self.november13)
     }
 
-    /// DB1 of #204: a cue that is not at the previous line's end, or a date with its own label, stops nothing.
+    /// DB1 of pklnx/dokumentum-legacy#204: a cue that is not at the previous line's end, or a date with its own label, stops nothing.
     @Test(arguments: [
         "Ihr Zeichen: AB-1\nDatum: 13.11.2026", "Your ref: 4711\nDate: 13 November 2026",
         "Termin: nach Vereinbarung\nDatum: 13.11.2026", "Bitte antworten Sie bis Ende des Monats.\nMünchen, 13.11.2026",
@@ -278,7 +278,7 @@ struct IssueDateDetectorTests {
     }
 
     @Test func aDayAndMonthWithoutAYearTakeNoPlace() {
-        // DN3 of #204 (C4): `13.11.` alone or after a label is no date form and blocks no tier.
+        // DN3 of pklnx/dokumentum-legacy#204 (C4): `13.11.` alone or after a label is no date form and blocks no tier.
         #expect(detect("13.11.\nRechnung vom 13.11.2026") == Self.november13)
         #expect(detect("Datum: 13.11.\nRechnung vom 13.11.2026") == Self.november13)
     }

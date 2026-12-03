@@ -3,7 +3,7 @@ import DokumentumTestSupport
 import Foundation
 import Testing
 
-/// `ReminderReconciler` on `InMemoryNotificationCenter` (#12, part 3; plan §4 and its tests): the diff, the prefix, the
+/// `ReminderReconciler` on `InMemoryNotificationCenter` (pklnx/dokumentum-legacy#12, part 3; plan §4 and its tests): the diff, the prefix, the
 /// scheduled set, the delivered cleanup, failing adds and reads, the system delivering at the worst moment, the texts,
 /// two devices, the cap, coalescing, and 30 days at most once. Fixed instants only; nothing waits for time.
 struct ReminderReconcilerTests {

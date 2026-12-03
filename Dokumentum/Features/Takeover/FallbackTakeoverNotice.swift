@@ -1,12 +1,12 @@
 import DokumentumCore
 import SwiftUI
 
-/// The take-over bar at the top of the document list (#54 item 11, part 2; plan §3), in every library window and for
+/// The take-over bar at the top of the document list (pklnx/dokumentum-legacy#54 item 11, part 2; plan §3), in every library window and for
 /// every sidebar selection, styled like the Deadlines' reminder notice. The app's one `FallbackTakeoverModel` drives it,
 /// so a take-over started in one Mac window shows its progress in all. Nothing without the model (every launch that is
 /// not eligible, and unit tests that build the list alone) and while the model shows nothing.
 ///
-/// **Its height is bounded** (review B1 and B2 of #433 and their delta reviews). The phase's button sits at the
+/// **Its height is bounded** (review B1 and B2 of pklnx/dokumentum-legacy#433 and their delta reviews). The phase's button sits at the
 /// bar's foot and always shows; everything else scrolls above it in one scroll view: in an offer with "Take Over" off,
 /// first the reason (never cut: it wraps in full, and scrolls with the rest if the room is short), then a divider, then
 /// the notice and the second line. The scroll view's height (`textHeightLimit`), with the column measured outside
@@ -24,7 +24,7 @@ import SwiftUI
 struct FallbackTakeoverNotice: View {
     /// The list column's height, measured outside the column's insets.
     var columnHeight: CGFloat
-    /// Told the bar's height each time it changes while the bar shows (#437). Nothing is reported when the bar goes: the
+    /// Told the bar's height each time it changes while the bar shows (pklnx/dokumentum-legacy#437). Nothing is reported when the bar goes: the
     /// last value stays, and the Deadlines notice, which shares the column with the bar, counts it only while the bar shows.
     var onHeightChange: (CGFloat) -> Void = { _ in }
     @Environment(FallbackTakeoverModel.self) private var model: FallbackTakeoverModel?
@@ -47,7 +47,7 @@ struct FallbackTakeoverNotice: View {
     /// The most the scroll view takes (see the type's comment): `barShare` of the column less the button and the
     /// padding when that holds one line; otherwise what leaves the list one row, but never less than one line;
     /// `unmeasuredTextHeight` before the column is measured. `otherHeight` is what another notice above the list already
-    /// takes (#437: the Deadlines notice gets the take-over bar's height): the two share the one bound, so it comes off
+    /// takes (pklnx/dokumentum-legacy#437: the Deadlines notice gets the take-over bar's height): the two share the one bound, so it comes off
     /// both the half and the room for the row, and the floor of one line keeps the button reachable.
     static func textHeightLimit(
         columnHeight: CGFloat, buttonHeight: CGFloat, lineHeight: CGFloat, rowHeight: CGFloat, otherHeight: CGFloat = 0
@@ -161,7 +161,7 @@ struct FallbackTakeoverNotice: View {
                 Text(FallbackTakeoverText.takeOver)
             }
             .buttonStyle(.borderedProminent)
-            // White sits on the colour here, so the accent's fill role (#9, P4), not the tint (#9791f1 in dark: 2.75:1; #458).
+            // White sits on the colour here, so the accent's fill role (#2, P4), not the tint (#9791f1 in dark: 2.75:1; pklnx/dokumentum-legacy#458).
             .tint(Color(.accentFill))
             .modifier(BarButtonSize())
             .disabled(model.availability != .on)

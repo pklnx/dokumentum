@@ -2,7 +2,7 @@
     import DokumentumKit
     import Foundation
 
-    /// `-UITestNotifications <status>` (Debug builds only; #12, part 3, plan §7): the status the in-memory notification
+    /// `-UITestNotifications <status>` (Debug builds only; pklnx/dokumentum-legacy#12, part 3, plan §7): the status the in-memory notification
     /// center of a UI-test launch answers. `UITestApp` always passes `authorized`. Without the argument, or with a value
     /// that is not a status, the center answers `notDetermined` and a request for permission answers `denied`, so a
     /// launch never needs UI. `notDetermined` lets a request answer `authorized` (the "Allow Notifications" flow, with

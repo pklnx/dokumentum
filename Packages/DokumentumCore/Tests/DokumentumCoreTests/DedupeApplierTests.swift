@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The applier of pass 6 (#281, part 3b, #362; plan rev 4 on #337, 1.3, 1.4 and 4.2): G-cas on the whole group, the
+/// The applier of pass 6 (#32, part 3b, pklnx/dokumentum-legacy#362; plan rev 4 on #38, 1.3, 1.4 and 4.2): G-cas on the whole group, the
 /// keeper's bytes (N19, N2), and two deletes at once (N1): two appliers, and the dedupe against the purge.
 struct DedupeApplierTests {
     // MARK: G-cas
@@ -82,7 +82,7 @@ struct DedupeApplierTests {
 
     /// The same edits after the delete context read the group, before the bytes step or before the last check: held as
     /// changed. A keeper deleted before the bytes step is `changed` too, not `incomplete` (its file record is gone with
-    /// it; carried over from the second review of #380 for 3c). *Counter-proof:* the bytes step answering `.incomplete`
+    /// it; carried over from the second review of pklnx/dokumentum-legacy#380 for 3c). *Counter-proof:* the bytes step answering `.incomplete`
     /// for a missing file record fails the keeper's case before the bytes.
     @Test(arguments: Edit.allCases, [true, false])
     func aChangeBeforeTheLastCheckHoldsTheGroup(edit: Edit, beforeTheBytes: Bool) throws {
@@ -108,7 +108,7 @@ struct DedupeApplierTests {
 
     /// The planner defers a loser with a reference to a tombstone (`lossy`), and a row state does not show it: the tag
     /// or the correspondent of both rows becomes a tombstone before the re-check. The group is held as changed
-    /// (second review of #380, B1). *Counter-proof:* comparing the row states only, without the snapshot, deletes L.
+    /// (second review of pklnx/dokumentum-legacy#380, B1). *Counter-proof:* comparing the row states only, without the snapshot, deletes L.
     @Test(arguments: ["tag", "correspondent"])
     func aReferenceThatBecomesATombstoneHoldsTheGroup(reference: String) throws {
         let store = try DedupeStoreFixture()
@@ -326,7 +326,7 @@ struct DedupeApplierTests {
     }
 
     /// A throw from the repair's hook after a saved batch: the pass stops, the run reports `.dedupe` as failed, and the
-    /// report keeps the first batch's 50 deletes and its save (first review of #380, N6). *Counter-proof:* dropping the
+    /// report keeps the first batch's 50 deletes and its save (first review of pklnx/dokumentum-legacy#380, N6). *Counter-proof:* dropping the
     /// partial report on the throw loses them.
     @Test func aThrowAfterASavedBatchKeepsThePartialReport() throws {
         struct Planted: Error {}

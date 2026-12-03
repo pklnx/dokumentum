@@ -1,9 +1,9 @@
 import Foundation
 import Synchronization
 
-/// The folder in which one pick's photos wait between their uses (#73, item 2): `<root>/<UUID>/`, a file per photo
+/// The folder in which one pick's photos wait between their uses (pklnx/dokumentum-legacy#73, item 2): `<root>/<UUID>/`, a file per photo
 /// named by its place in the selection. The app's root is `<tmp>/PhotoImport`. The same folder holds the PDF an image
-/// import builds (#451, `DocumentImporter`): `<root>/<UUID>/document.pdf` under `<tmp>/PDFBuild`, removed when the
+/// import builds (pklnx/dokumentum-legacy#451, `DocumentImporter`): `<root>/<UUID>/document.pdf` under `<tmp>/PDFBuild`, removed when the
 /// import ends.
 ///
 /// **Removal.** The app removes the folder itself when the pick ends (Save once its import returned, Cancel, a failed

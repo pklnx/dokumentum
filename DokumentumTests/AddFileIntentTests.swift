@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 
 @testable import Dokumentum
 
-/// "Add File" (#13, part 3; plan §6; maintainer decision Q3): `perform()` against an in-memory container, through the
+/// "Add File" (pklnx/dokumentum-legacy#13, part 3; plan §6; maintainer decision Q3): `perform()` against an in-memory container, through the
 /// app's importer; checked by its value and the store (the dialog's words: `IntentDialogTextTests`).
 @MainActor
 struct AddFileIntentTests {
@@ -111,7 +111,7 @@ struct AddFileIntentTests {
         #expect(documents.first?.title == "Alt")
     }
 
-    /// The same bytes as a document that has left the Trash (#16, part 1a, Q8): the file imports as a new document, the
+    /// The same bytes as a document that has left the Trash (pklnx/dokumentum-legacy#16, part 1a, Q8): the file imports as a new document, the
     /// result is that document (only an import returns a new one, with the "Added" dialog; a trashed duplicate returns
     /// none) and the expired document stays as it was. The moment is 30 days after the move, fixed.
     @Test func theFileOfAnExpiredDocumentIsAddedAsANewDocument() async throws {

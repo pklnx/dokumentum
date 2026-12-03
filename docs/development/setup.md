@@ -8,11 +8,11 @@ The other topics: [index.md](./index.md).
 | Where | Used for |
 |---|---|
 | The build machine, local Claude Code sessions (`gh` available) | Implementation: Xcode, simulators, `xcodebuild`, `swift test` for the packages. The primary evidence for app code, except for signing and entitlements: agents have no signing identity and build unsigned, see "Build and test". |
-| The maintainer's Mac, signed by the maintainer with their Apple Account | Signed builds and runs on the iPhone and the Mac: the only place that exercises the macOS entitlements and the sandbox. Release archives and the TestFlight uploads (manual, [release.md](./release.md), M6; #9, P2). The first signed Mac build passed on 2026-11-11 (#1 step 9, #4 M1); the iPhone follows with #4's M2/M3 ([plan.md](./plan.md), section 4). |
+| The maintainer's Mac, signed by the maintainer with their Apple Account | Signed builds and runs on the iPhone and the Mac: the only place that exercises the macOS entitlements and the sandbox. Release archives and the TestFlight uploads (manual, [release.md](./release.md), M6; #2, P2). The first signed Mac build passed on 2026-11-11 (pklnx/dokumentum-legacy#1 step 9, pklnx/dokumentum-legacy#4 M1); the iPhone follows with pklnx/dokumentum-legacy#4's M2/M3 ([plan.md](./plan.md), section 4). |
 | Cloud session (Linux, no Xcode) | Planning, plan reviews, and everything that runs on Linux: the scripts in [checks.md](./checks.md), workflows, docs, and (once the packages exist) `swift test` and `swift format lint` for `DokumentumKit`. |
-| The build machine, the pre-merge gate | The PR check for build and app tests since #394: the coordinator's `scripts/pr-gate.sh` posts the required status `app-tests` ([checks.md](./checks.md), "The pre-merge gate"). |
-| Xcode Cloud | The `Default` plan nightly on `main` (workflow `Nightly`) and on `release/<version>` before a release (workflow `Release`) ([checks.md](./checks.md), "Xcode Cloud"); the PR check from 2026-11-20 (#324) to #394. TestFlight uploads are manual from the maintainer's Mac (#9, P2). |
-| GitHub Actions, hosted runner `ubuntu-latest` (Ubuntu 26.04 x64 at #449; the label follows GitHub's images) | The Linux checks in [checks.md](./checks.md). No minutes billed on the public repository. |
+| The build machine, the pre-merge gate | The PR check for build and app tests since pklnx/dokumentum-legacy#394: the coordinator's `scripts/pr-gate.sh` posts the required status `app-tests` ([checks.md](./checks.md), "The pre-merge gate"). |
+| Xcode Cloud | The `Default` plan nightly on `main` (workflow `Nightly`) and on `release/<version>` before a release (workflow `Release`) ([checks.md](./checks.md), "Xcode Cloud"); the PR check from 2026-11-20 (pklnx/dokumentum-legacy#324) to pklnx/dokumentum-legacy#394. TestFlight uploads are manual from the maintainer's Mac (#2, P2). |
+| GitHub Actions, hosted runner `ubuntu-latest` (Ubuntu 26.04 x64 at pklnx/dokumentum-legacy#449; the label follows GitHub's images) | The Linux checks in [checks.md](./checks.md). No minutes billed on the public repository. |
 
 ## Setup on the development Mac
 
@@ -64,7 +64,7 @@ live in `Packages/`.
   whatever it writes into the `.pbxproj`. The settings of Xcode's "App Sandbox & Hardened Runtime"
   category inject entitlements past these files, so the script rejects them all, except hardened runtime
   in exactly one form (below).
-- **Hardened runtime is on for the app target only** (step 8, maintainer decision P1 on #9), with no
+- **Hardened runtime is on for the app target only** (step 8, maintainer decision P1 on #2), with no
   exception entitlements: `ENABLE_HARDENED_RUNTIME = $(DOKUMENTUM_HARDENED_RUNTIME_$(TARGET_NAME))`, `YES`
   for `Dokumentum` and `NO` for `DokumentumShare` (iOS only, where it does nothing), `DokumentumTests` and
   `DokumentumUITests`. A hardened UI test runner refuses to load the ad hoc test bundle ("mapping process
@@ -76,19 +76,19 @@ live in `Packages/`.
   accepts only that line, each `DOKUMENTUM_HARDENED_RUNTIME_*` as an unconditioned `YES` or `NO`, and pins
   what each target resolves to.
 - **Info.plist keys only the app has** never come from a plain build setting: an `INFOPLIST_KEY_*` setting writes
-  its key into every target's generated Info.plist, also where it resolves empty (measured on #182: the
+  its key into every target's generated Info.plist, also where it resolves empty (measured on pklnx/dokumentum-legacy#182: the
   extension then got an empty `LSApplicationCategoryType`, `ITSAppUsesNonExemptEncryption = false` and an
   empty orientation list). They are in the app's files: `Config/Info-iOS.plist` holds the iPhone orientations
   and, as `Config/Info-macOS.plist` does for the Mac app, the App Store keys `ITSAppUsesNonExemptEncryption =
-  NO` (P6 on #9: no encryption of its own) and `LSApplicationCategoryType = public.app-category.productivity`
+  NO` (P6 on #2: no encryption of its own) and `LSApplicationCategoryType = public.app-category.productivity`
   (P7; a Mac upload needs it), and both list `NSUserActivityTypes = [com.apple.corespotlightitem]` for a tapped Spotlight
-  result (#13, part 2, see [spotlight.md](./spotlight.md), "Spotlight"). The scene manifest and the launch screen stay generated, through a variable only
+  result (pklnx/dokumentum-legacy#13, part 2, see [spotlight.md](./spotlight.md), "Spotlight"). The scene manifest and the launch screen stay generated, through a variable only
   the app sets (a `_Generation` setting that resolves empty adds no key). `CFBundleDisplayName` is the one
   project-wide key that every target carries on purpose: the share sheet shows the extension under that name.
   `check-project.py` allows no other `INFOPLIST_KEY_*` setting in `Project.xcconfig`, and none in the `.pbxproj`. The share extension and the test
   bundles carry none of these keys; `check-project.py` pins the files and the per-target values.
 - **Privacy manifests** (`Dokumentum/PrivacyInfo.xcprivacy`, `DokumentumShare/PrivacyInfo.xcprivacy`, P5 on
-  #9): no tracking, no tracking domains, no collected data. The app declares UserDefaults (`CA92.1`: its own
+  #2): no tracking, no tracking domains, no collected data. The app declares UserDefaults (`CA92.1`: its own
   per-device settings) and file timestamps (`C617.1`: the share queue in the app group container); the
   extension declares file timestamps (`C617.1`) only. `scripts/check-privacy-manifest.py` searches the Swift
   sources each target ships (its folder and the library sources of the packages it links) for Apple's
@@ -100,10 +100,10 @@ live in `Packages/`.
   new package target or product fails `lint` until the privacy check covers it.
 - **The Mac app reads and writes files the user picks** through
   `com.apple.security.files.user-selected.read-write` (an App Sandbox key, not an App ID capability; read-only until
-  #17, part 2, when the maintainer approved read-write on 2026-11-16): the open panel and ⌘O need it to read, and the
+  pklnx/dokumentum-legacy#17, part 2, when the maintainer approved read-write on 2026-11-16): the open panel and ⌘O need it to read, and the
   backup export (File › Export Archive…) needs it to write a new folder into the folder the user picks. A drop needs
   no key when the app receives it as a file (`FileRepresentation`, a copy); a dropped file URL taken as a plain `URL`
-  could not be read in the sandbox, with or without the key (probe on #58). The unsigned path below drops all keys, so
+  could not be read in the sandbox, with or without the key (probe on pklnx/dokumentum-legacy#58). The unsigned path below drops all keys, so
   only a sandboxed build shows what this key does.
 - **Each package is a folder reference in the project**, not an
   `XCLocalSwiftPackageReference`. With the latter `xcodebuild` builds the package but silently drops

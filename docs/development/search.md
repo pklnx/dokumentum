@@ -5,9 +5,9 @@ The other topics: [index.md](./index.md).
 
 ## Search
 
-Step 6 (#7). Part 1 (#121) adds the index and its rules in `DokumentumKit/Search`, Foundation only, so
-`kit-linux` runs every test of it. Part 2 (#122) adds the indexer that builds and updates it and the
-benchmark (`DokumentumCore/Search`); part 3 (#123) adds the search field in the library (see "The search field"
+Step 6 (pklnx/dokumentum-legacy#7). Part 1 (pklnx/dokumentum-legacy#121) adds the index and its rules in `DokumentumKit/Search`, Foundation only, so
+`kit-linux` runs every test of it. Part 2 (pklnx/dokumentum-legacy#122) adds the indexer that builds and updates it and the
+benchmark (`DokumentumCore/Search`); part 3 (pklnx/dokumentum-legacy#123) adds the search field in the library (see "The search field"
 below).
 
 - **Normalisation** (`SearchNormalizer.normalizedWord`): NFKC, then Foundation's case, diacritic and width
@@ -27,13 +27,13 @@ below).
   the characters of the word as typed (not bytes: `θην` does not find "Αθήνα"), and it holds for every
   alternative form (`SearchTerm.allowsInfix`), so "Mül" does not infix-match "Schmueller" through `muel`. An
   alternative also needs 4 characters of its own, so "muel" does not infix-match "Formular" through `mul`
-  (#132). The trade-off: "muel" also no longer finds "Schmüller" (indexed `schmuller`) by infix; it still finds
+  (pklnx/dokumentum-legacy#132). The trade-off: "muel" also no longer finds "Schmüller" (indexed `schmuller`) by infix; it still finds
   "Schmueller", "Mueller", "Müller" and "Müll", and "Müll"/"muell" infix-match "Schmüller". Transcriptions: the
   index also stores the *a/o/u* form of every word with *ae/oe/ue* (`mueller` → also `muller`; a side effect is
   `steuer` → also `steur`); a query term also tries its *a/o/u* form and, typed with ä/ö/ü, its *ae/oe/ue*
   form. So "Müller", "Mueller" and "muller" find each other in every direction.
 - **`SearchIndex`** (a value type): `setMetadata(_:for:)` (title, correspondent, type, tag display paths and the notes
-  (#14, part 2) as `SearchFields`, so a note's words are found as a title's are; equal fields are skipped and it returns `false`), `setText(_:for:)` (replaces the previous
+  (pklnx/dokumentum-legacy#14, part 2) as `SearchFields`, so a note's words are found as a title's are; equal fields are skipped and it returns `false`), `setText(_:for:)` (replaces the previous
   text), `remove(_:)`, `mergeOverflow()`, `search(_:)`/`matches(_:)` (a set of `instanceID`s, trashed
   documents included), `statistics`. Inside: postings per token, a forward index per document and field, a
   sorted vocabulary for prefixes, a `\0`-separated vocabulary buffer scanned with `memchr`/`memcmp` for
@@ -72,9 +72,9 @@ below).
   `.building(indexed:total:)`.
 - **Updates** start after `.ready`; events that come during the build leave one pending event. Each update reads
   the history, the changed text rows and the metadata **off the actor**, in fresh contexts, and then applies them
-  in one actor call (#132, N-d), so a query typed while the processing queue writes texts waits only for that
+  in one actor call (pklnx/dokumentum-legacy#132, N-d), so a query typed while the processing queue writes texts waits only for that
   call: about 2 ms for the metadata compare of 5,000 documents in a Debug build on the Mac (`setMetadata` with equal
-  fields, measured for #123), plus tokenising the changed texts. Events:
+  fields, measured for pklnx/dokumentum-legacy#123), plus tokenising the changed texts. Events:
   `ModelContext.didSave` of any context of the container at once, and the shared observer's debounced
   stream (remote changes the mirroring saves, the end of each CloudKit import of its own store). On each event:
   - **texts** through SwiftData's persistent history since the indexer's token (`StoreSearchHistory`):
@@ -88,7 +88,7 @@ below).
 - **History errors:** an expired token (`SwiftDataError.historyTokenExpired`) rebuilds. Any other error
   is logged once per code; the first one of a launch rebuilds, later ones keep the index and the token,
   and the next event reads the history again.
-- **Failed text reads** (#132, N-c): a text row whose read fails keeps what is indexed for it and goes into a
+- **Failed text reads** (pklnx/dokumentum-legacy#132, N-c): a text row whose read fails keeps what is indexed for it and goes into a
   retry set (held with the index, so a rebuild starts without it); the token still advances, since re-reading
   the history would repeat every other change. The next history read reads the set's rows again by key, before
   the new changes. A group of 25 whose read fails is read again row by row, so only the rows that really fail
@@ -101,7 +101,7 @@ below).
   for 5,000 documents (the plan review's measurement R-b on the Mac).
 - **`updates()`** returns a new stream per call (one per subscriber, newest state only), like
   `StoreChangeObserver.changes()`. It yields after each batch, each applied event and each rebuild.
-- **Copies sharing an `instanceID`** (#344, part 1b-R of #281, review B2): the metadata is the **pick's**
+- **Copies sharing an `instanceID`** (pklnx/dokumentum-legacy#344, part 1b-R of #32, review B2): the metadata is the **pick's**
   (`StoreLibrarySource.read` collapses the list, `SearchStoreReader.metadata` reads it), and the text indexed is that of the
   **owner**, the pick (`CopyOrder.pick`: the later `modifiedAt` in whole milliseconds, then a row with a token, then the
   smaller token) **among the copies that link a text row**. This is the index's own blob fallback, and a **narrow** one: the
@@ -118,7 +118,7 @@ below).
   - a `Document` update that lists `modifiedAt` or `tiebreaker` (`TextChange.documentCopies`; the editor, the move, the
     restore and the repair `touch` each save one, `CopyWriterHistoryTests`; a processing write lists only
     `processingStateRaw` and names nothing);
-  - a **deleted owning text row** (the gap N6 of #339 closed: before, the other copy's text was indexed only at the next
+  - a **deleted owning text row** (the gap N6 of pklnx/dokumentum-legacy#339 closed: before, the other copy's text was indexed only at the next
     launch; the purge of a trashed pick makes it visible, [data-model.md](./data-model.md)); the purge deletes the owning
     `Document` and its text goes by the cascade (`thePurgeOfTheOwningDocumentIndexesTheOtherCopysTextAtOnce`).
 
@@ -131,11 +131,11 @@ below).
   edit without copies, the merge of 300 documents). A failed light read goes into the retry set and is read
   again with the next history read. **The rows of an `instanceID` that has a decision follow it** instead of comparing with
   the stored key, which can be stale. **Not verified:** which attributes the real CloudKit mirroring lists for a remote
-  update (the Sync lab's search probe checks it, #347). If it lists `modifiedAt` on other remote updates, the light read
+  update (the Sync lab's search probe checks it, #41). If it lists `modifiedAt` on other remote updates, the light read
   runs more often and still reads no text. **If it lists `modifiedAt` less often**, a remote edit that moves the pick leaves
   the index on the old copy's text until the next launch, because no event reaches the light read (delta N10). **Not decided
   again:** an owning text that is unlinked, not deleted (a remote delete can arrive as a nullify first), clears the owner
-  without a new decision, and the other copy's text is indexed at the next launch. Copies exist only until the dedupe (#281).
+  without a new decision, and the other copy's text is indexed at the next launch. Copies exist only until the dedupe (#32).
 - **Memory:** the index of 5,000 synthetic documents (37 MB of text) costs about 66 MB of
   `phys_footprint` on the Mac (R-b); the benchmark reports the figure of the device it runs on.
 - **Tests:** `SearchIndexerTests` (build, a later text write, metadata edits, an early text linked later,
@@ -174,21 +174,21 @@ below).
   # when the report shows:
   cat "$(xcrun simctl get_app_container <device> space.pklnx.Dokumentum data)/tmp/SearchBenchmark.json"
   ```
-- **On the iPhone (M1 of #7):** a Debug build from Xcode with `-SearchBenchmark 5000` under Edit Scheme ›
+- **On the iPhone (M1 of pklnx/dokumentum-legacy#7):** a Debug build from Xcode with `-SearchBenchmark 5000` under Edit Scheme ›
   Run › Arguments; wait for the report (writing the corpus plus 20–40 s of indexing are normal in Debug),
-  tap Copy and paste it into a comment on #7. Pass: the overall max under 200 ms.
+  tap Copy and paste it into a comment on pklnx/dokumentum-legacy#7. Pass: the overall max under 200 ms.
 - **Release measurement (T12)**, only if a Debug run misses: locally and uncommitted, (1) add
   `SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Release] = $(inherited) SEARCH_BENCHMARK` to
   `Config/Project.xcconfig`; (2) Edit Scheme › Run › Info: Build Configuration **Release**, Arguments
   `-SearchBenchmark 5000`; (3) run on the iPhone and copy the report; (4) revert both
   (`git checkout Config/Project.xcconfig`, the scheme back to Debug). If Release misses too, the plan's
   contingency is an FTS5 index behind `DocumentSearching` (T13).
-- **M2 of #7** checks on two devices that the mirroring's imports reach the history: a word imported on
+- **M2 of pklnx/dokumentum-legacy#7** checks on two devices that the mirroring's imports reach the history: a word imported on
   the Mac is found on the iPhone, without relaunching it, once its text was processed.
 
 ### The search field
 
-Part 3 (#123), in `DocumentListView` and `LibraryModel`:
+Part 3 (pklnx/dokumentum-legacy#123), in `DocumentListView` and `LibraryModel`:
 
 - **Field:** `.searchable` on the list column, prompt "Search". On the iPhone it sits in the list's navigation
   bar (`navigationBarDrawer`, always shown); on the Mac in the window's toolbar. The Mac's **Edit › Find… (⌘F)**
@@ -204,10 +204,10 @@ Part 3 (#123), in `DocumentListView` and `LibraryModel`:
   selected list. On the Mac the segments carry `search.scope.selection`/`search.scope.all`; the iPhone's scope bar
   is a system segmented control (`scopeBar`) whose segments keep only their titles.
 - **Chips** (`SearchToken`, `SearchTokenLabel`): suggested while typing through `.searchSuggestions` with
-  `.searchCompletion(token)` ("Tag: Auto › Golf", "Correspondent: …", "Type: …", "Inbox", "Favorites" (#14, part
+  `.searchCompletion(token)` ("Tag: Auto › Golf", "Correspondent: …", "Type: …", "Inbox", "Favorites" (pklnx/dokumentum-legacy#14, part
   3); not `suggestedTokens`, which the Mac does not show). Picking one drops the words typed for it. Chips combine
   with each other and the text; they work in the Trash, which offers no Inbox or Favorites chip.
-- **Archive serial numbers** (#14, part 3): "42", "0042", "ASN 42" and "asn42" find the document with ASN 42; a text
+- **Archive serial numbers** (pklnx/dokumentum-legacy#14, part 3): "42", "0042", "ASN 42" and "asn42" find the document with ASN 42; a text
   with the "ASN" prefix matches by the number only (`LibrarySearch.textMatches`; "Favorites and archive serial
   numbers" in [library-ui.md](./library-ui.md)). A chip whose record is gone is dropped at the next
   read.

@@ -7,18 +7,18 @@ import Testing
 
 @testable import DokumentumCoreTestSupport
 
-/// What an `SQLLog.Recording` keeps (#221). It reads the log by an activity of its own, so the read stays cheap
+/// What an `SQLLog.Recording` keeps (pklnx/dokumentum-legacy#221). It reads the log by an activity of its own, so the read stays cheap
 /// however long the log has grown; these tests are what notice if that loses or adds statements. A statement of the
 /// recording's thread between its start and `statements()` is in it; one of that thread before the start, one of
 /// another thread meanwhile, and one of work the recording thread dispatched to a queue (which carries the
 /// activity) are not. Two recordings never overlap on one thread. `swift test` only (`SQLLog.isReadable`).
 ///
-/// The log is on or off for a whole process (#275), so "off" cannot be shown next to these tests: the canary that
+/// The log is on or off for a whole process (pklnx/dokumentum-legacy#275), so "off" cannot be shown next to these tests: the canary that
 /// the first recording runs is tested for what it records here, and its verdict on an empty recording apart.
 ///
 /// Each session runs its recordings on a thread of its own (`onRecordingThread` below): the session blocks that
-/// thread while other threads fetch around it, which must not be a thread of the cooperative pool (#164), and it
-/// stays on it across its one suspension — the read, which runs on a thread of its own again (#420), after which
+/// thread while other threads fetch around it, which must not be a thread of the cooperative pool (pklnx/dokumentum-legacy#164), and it
+/// stays on it across its one suspension — the read, which runs on a thread of its own again (pklnx/dokumentum-legacy#420), after which
 /// the session returns to its executor's thread. The canary's two tests stay on `TestSupport.onOwnThread`: the
 /// canary and `Recording.init()` are synchronous. The expectations come after the session, outside that thread.
 ///
@@ -37,9 +37,9 @@ struct SQLLogTests {
 
     /// Runs a recording session on a thread of its own: a task executor's one thread, for the whole session
     /// (`OwnThreadExecutor`). The session blocks that thread (`waitOnOwnThread`), so the thread must not be one
-    /// of the cooperative pool (#164), and the session keeps it across its one suspension: `statements()` awaits
-    /// a read that runs on a thread of its own (#420), and a task with an executor preference returns to its
-    /// executor when it resumes (#288). One executor per call — its thread lives as long as the process ("make
+    /// of the cooperative pool (pklnx/dokumentum-legacy#164), and the session keeps it across its one suspension: `statements()` awaits
+    /// a read that runs on a thread of its own (pklnx/dokumentum-legacy#420), and a task with an executor preference returns to its
+    /// executor when it resumes (pklnx/dokumentum-legacy#288). One executor per call — its thread lives as long as the process ("make
     /// one per test", `OwnThreadExecutor`) — and the caller suspends until the session ends.
     private static func onRecordingThread<T: Sendable>(
         _ session: @escaping @Sendable () async throws -> T
@@ -53,7 +53,10 @@ struct SQLLogTests {
         statements.contains { SQLLog.statement($0, names: table) }
     }
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aRecordingKeepsOnlyItsThreadsStatementsFromItsStart() async throws {
         let container = try TestSupport.makeContainer()
         let statements = try await Self.onRecordingThread { () throws -> [String] in
@@ -76,8 +79,11 @@ struct SQLLogTests {
     }
 
     /// Work dispatched from the recording thread carries the recording's activity (through the dispatch voucher),
-    /// so only the thread check keeps its statements out (review B1 of #228).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    /// so only the thread check keeps its statements out (review B1 of pklnx/dokumentum-legacy#228).
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func workDispatchedFromTheRecordingThreadIsNotRecorded() async throws {
         let container = try TestSupport.makeContainer()
         let queue = DispatchQueue(label: "SQLLogTests.dispatched")
@@ -99,9 +105,12 @@ struct SQLLogTests {
     }
 
     /// A second recording while one runs on the same thread throws, and so does the first one's `statements()`:
-    /// the first would miss the second's statements without notice (review N1 of #228). The next recording records
+    /// the first would miss the second's statements without notice (review N1 of pklnx/dokumentum-legacy#228). The next recording records
     /// as usual.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func twoRecordingsNeverOverlapOnOneThread() async throws {
         let container = try TestSupport.makeContainer()
         let (inner, outer, next) = try await Self.onRecordingThread {
@@ -125,7 +134,10 @@ struct SQLLogTests {
 
     /// A recording that is never ended (its test threw before `statements()`) costs the next recording on its
     /// thread, which throws, and no more: the one after records as usual.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aRecordingNeverEndedFailsOnlyTheNextOneOnItsThread() async throws {
         let container = try TestSupport.makeContainer()
         let (afterTheLeak, later) = try await Self.onRecordingThread {
@@ -142,9 +154,12 @@ struct SQLLogTests {
         #expect(Self.names(later, "ZCORRESPONDENT"), "\(later)")
     }
 
-    /// The canary of the first recording (#275) records its fetch where the log is on: an empty canary would
+    /// The canary of the first recording (pklnx/dokumentum-legacy#275) records its fetch where the log is on: an empty canary would
     /// fail every recording of the process with `logOff`.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theCanaryRecordsItsFetch() async throws {
         let statements = try await TestSupport.onOwnThread { try SQLLog.canaryStatements() }
 
@@ -187,7 +202,10 @@ struct SQLLogTests {
     }
 
     /// `Recording.init()` consults the check: with `logOff` as its verdict it throws and starts no recording.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func recordingInitConsultsTheCheck() async throws {
         let error = try await TestSupport.onOwnThread { () -> (any Error)? in
             let check = SQLLog.LogCheck(canary: { [] })
@@ -226,8 +244,8 @@ struct SQLLogTests {
     /// level head first, so a missing marker means the head is gone and a surviving statement cannot
     /// show what ran before the cut — a test that asserts a statement does not run could pass without
     /// it. The marker is written at the statements' own `info` level, so it goes exactly when the head
-    /// goes (#409, B1 of #411's review). Synthetic entries, because the real channel cannot be made to
-    /// evict one on purpose; the full-run proof is in #409 and #411.
+    /// goes (pklnx/dokumentum-legacy#409, B1 of pklnx/dokumentum-legacy#411's review). Synthetic entries, because the real channel cannot be made to
+    /// evict one on purpose; the full-run proof is in pklnx/dokumentum-legacy#409 and pklnx/dokumentum-legacy#411.
     @Test func aWindowWithoutItsMarkerIsIncompleteEvenWithStatements() {
         #expect(throws: SQLLog.RecordingError.markerNotFound) {
             try SQLLog.statements(
@@ -241,7 +259,7 @@ struct SQLLogTests {
     }
 
     /// A window that ran no SQL is healthy with its marker alone: a test that asserts nothing happens
-    /// has its evidence (#409).
+    /// has its evidence (pklnx/dokumentum-legacy#409).
     @Test func aMarkerAloneIsAHealthyQuietWindow() throws {
         let statements = try SQLLog.statements(
             from: [
@@ -256,7 +274,7 @@ struct SQLLogTests {
 
     /// The thread filter keeps another thread's statements out of this window: the read keeps every
     /// entry of the activity (work dispatched from the recording's thread carries the activity too),
-    /// and this filter is the one that runs (N3 of #411's review).
+    /// and this filter is the one that runs (N3 of pklnx/dokumentum-legacy#411's review).
     @Test func anotherThreadsStatementsAreNotThisWindows() throws {
         let statements = try SQLLog.statements(
             from: [
@@ -273,7 +291,7 @@ struct SQLLogTests {
     }
 
     /// The detection of the strict pool accepts what libdispatch itself accepts, measured value by value
-    /// on this OS (the probe of #423, N4 — a value turned the pool narrow or it did not; ~50 values). The
+    /// on this OS (the probe of pklnx/dokumentum-legacy#423, N4 — a value turned the pool narrow or it did not; ~50 values). The
     /// exact words in any case mix, then the numbers a C `strtoll` would read; everything else, however
     /// plausible, leaves the pool wide.
     @Test func strictPoolValuesMatchWhatLibdispatchAccepts() {
@@ -300,9 +318,9 @@ struct SQLLogTests {
         }
     }
 
-    /// The counter-proof of the off-pool read (#420): while a window's read runs under the strict pool, the
+    /// The counter-proof of the off-pool read (pklnx/dokumentum-legacy#420): while a window's read runs under the strict pool, the
     /// one cooperative thread is free — another task of the same pool gets its turn before the read ends. A
-    /// read that ran on the caller's pool thread instead (the state before #420: 48 reads turned the strict
+    /// read that ran on the caller's pool thread instead (the state before pklnx/dokumentum-legacy#420: 48 reads turned the strict
     /// pool's one thread into a serial tail, 426 s and 546 s of test phase) holds that thread, so nothing
     /// else runs until the read ends: the probe's turn comes after the read's, and this test fails there. The
     /// evidence is the order of two turns, pinned by a list, not a clock.
@@ -311,7 +329,7 @@ struct SQLLogTests {
     /// signal between the fetch and the read, so the probe wakes while the read is in flight. The probe is a
     /// task of the same pool waiting for that signal; its turn after it is the pool's freedom made visible.
     ///
-    /// The test runs only under the strict pool (`enabled(if:)` below, #423 review N3). There the read runs
+    /// The test runs only under the strict pool (`enabled(if:)` below, pklnx/dokumentum-legacy#423 review N3). There the read runs
     /// off the pool (`SQLLog.isCooperativePoolStrict`), and the check discriminates: *with the conditional
     /// dropped — `statements()` reading in place (`readEntries(of:)`) instead of starting the off-pool
     /// `WindowRead` — this test fails, the probe after the read.* On a pool as wide as the CPUs the read
@@ -320,17 +338,17 @@ struct SQLLogTests {
     /// its turn comes after the window's read, and the order check fails on a healthy tree. That is a race,
     /// not evidence, so the test does not run there.
     ///
-    /// The read's cost is the enumerator's setup, about 1 s even at a few hundred entries (#412), so the probe —
+    /// The read's cost is the enumerator's setup, about 1 s even at a few hundred entries (pklnx/dokumentum-legacy#412), so the probe —
     /// one resumed continuation — has its turn well inside the read. `waitForEnd` bounds the window task: a read
     /// that never ends fails the test instead of hanging it, with a bound above the worst read measured in a full
-    /// run (37 s, #411's review).
+    /// run (37 s, pklnx/dokumentum-legacy#411's review).
     @Test(
         .enabled(
             if: SQLLog.isReadable && SQLLog.isCooperativePoolStrict,
             """
-            Core Data logs no SQL in the xctest runner (measured on #29); the probe needs the one-thread \
+            Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29); the probe needs the one-thread \
             pool: on a wide pool the read runs in place anyway, and the probe can wait behind every other \
-            pool thread's in-place read — a race, not evidence (#423 N3)
+            pool thread's in-place read — a race, not evidence (pklnx/dokumentum-legacy#423 N3)
             """))
     func aWindowReadLeavesTheCooperativePoolFree() async throws {
         let container = try TestSupport.makeContainer()

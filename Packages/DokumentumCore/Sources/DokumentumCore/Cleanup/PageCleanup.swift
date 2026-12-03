@@ -3,12 +3,12 @@ import CoreImage
 import Foundation
 import ImageIO
 
-/// Applies a `PageEdit` to a decoded photo (#5, step 4): the perspective crop to the edit's corners
+/// Applies a `PageEdit` to a decoded photo (pklnx/dokumentum-legacy#5, step 4): the perspective crop to the edit's corners
 /// (`CIPerspectiveCorrection`), the filter, then the clockwise quarter turns. The image is in its displayed
 /// orientation (`ImageCoding` applies the EXIF orientation when it decodes), and so are the corners.
 public enum PageCleanup {
     /// One context for every page. `cacheIntermediates` off, so a long batch keeps no intermediate buffers
-    /// (finding 6 of the plan review on #5).
+    /// (finding 6 of the plan review on pklnx/dokumentum-legacy#5).
     static let context = CIContext(options: [.cacheIntermediates: false])
 
     /// The edited page, or `image` itself for `PageEdit.identity`. `nil` when CoreImage cannot render it.

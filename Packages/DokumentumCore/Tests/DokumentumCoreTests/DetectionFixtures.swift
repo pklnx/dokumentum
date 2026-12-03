@@ -7,7 +7,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-// The detection tests' tools (#11, part 2): stages that return a synthetic letter's text and layout, a queue that
+// The detection tests' tools (pklnx/dokumentum-legacy#11, part 2): stages that return a synthetic letter's text and layout, a queue that
 // stores dates in the tests' calendar, and the values the letters give.
 
 /// DIN 5008 form A with a return-address line: `Stadtwerke Musterstadt GmbH`, 13.11.2026, to `Max Mustermann`.

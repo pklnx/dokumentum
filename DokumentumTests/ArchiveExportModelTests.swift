@@ -9,7 +9,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The backup export in the app (#17, part 2; plan §4): the progress, Cancel, the result with its two lists, the
+/// The backup export in the app (pklnx/dokumentum-legacy#17, part 2; plan §4): the progress, Cancel, the result with its two lists, the
 /// failure, the live export into a folder that the reader reads back, and the iPhone's own continued processing (with
 /// the fake scheduler of `BackgroundProcessingTests`; platform-independent, so it runs on the Mac too). In-memory
 /// stores and temporary folders only.
@@ -104,7 +104,7 @@ struct ArchiveExportModelTests {
     }
 
     /// The real export into a folder that does not exist fails, and the failure names the chosen folder, not the
-    /// exporter's own `….partial` (#280). The text is the system's own, so it is compared with the system's text for
+    /// exporter's own `….partial` (pklnx/dokumentum-legacy#280). The text is the system's own, so it is compared with the system's text for
     /// the chosen folder, and the internal name is asserted absent. Counter-proof: show `error.localizedDescription`
     /// in `finish` → the text names "….partial" and the comparison fails.
     @Test func aMissingFolderIsNamedInTheFailure() async throws {
@@ -161,7 +161,7 @@ struct ArchiveExportModelTests {
         #expect(description(CancellationError()) == CancellationError().localizedDescription)
     }
 
-    /// One export for the whole app (#280): a second start while one runs is refused and says so, the first export keeps
+    /// One export for the whole app (pklnx/dokumentum-legacy#280): a second start while one runs is refused and says so, the first export keeps
     /// its folder, and after its end a start is accepted again. Counter-proof: remove `!isRunning` from the guard in
     /// `start` → the second call returns `true` and the run is called twice.
     @Test func aSecondStartIsRefusedAndTheFirstExportKeepsItsFolder() async throws {
@@ -207,7 +207,7 @@ struct ArchiveExportModelTests {
     }
 
     #if os(macOS)
-        /// A folder panel that stayed open through another window's whole export answers after its end (#280): the
+        /// A folder panel that stayed open through another window's whole export answers after its end (pklnx/dokumentum-legacy#280): the
         /// folder starts no second export while the result is shown, and a failure of the panel does not replace the
         /// result; both leave it to its "Done". While one runs the answer changes nothing either, and with nothing to
         /// show the panel starts an export or records its failure. Counter-proof: remove `guard isIdle` from
@@ -350,7 +350,7 @@ struct ArchiveExportModelTests {
     }
 
     /// The chosen folder is recognised with or without a trailing slash, in the folder and in the error's URL (the
-    /// fold-in of #343's delta review). A `.partial` in a sibling with the same prefix, in the parent, deeper, or in
+    /// fold-in of pklnx/dokumentum-legacy#343's delta review). A `.partial` in a sibling with the same prefix, in the parent, deeper, or in
     /// a folder of the same name elsewhere is not the exporter's own. Counter-proofs: compare the
     /// `.path(percentEncoded:)` strings again → the folder without a slash fails; compare joined components with
     /// `hasPrefix` → the `Export2` and the deeper case fail; compare only the last component of the two folders → the
@@ -664,7 +664,7 @@ struct ArchiveExportModelTests {
         #expect(late.completions == [false])
     }
 
-    /// Each export registers a new identifier: a second registration of one would kill the app (#194). Counter-proof:
+    /// Each export registers a new identifier: a second registration of one would kill the app (pklnx/dokumentum-legacy#194). Counter-proof:
     /// a fixed identifier → the fake scheduler records "registered twice".
     @Test func eachExportRegistersANewIdentifier() async throws {
         let setup = makeBackground { _, _ in Self.report() }
@@ -678,7 +678,7 @@ struct ArchiveExportModelTests {
         #expect(Set(registrations).count == 2)
     }
 
-    // MARK: - Late launches (#280, L1–L7)
+    // MARK: - Late launches (pklnx/dokumentum-legacy#280, L1–L7)
 
     /// One trace proves report-before-completion; separate report and completion arrays cannot prove their order.
     private final class RecordingTask: BackgroundTaskHandle {

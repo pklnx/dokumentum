@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import Synchronization
 
-/// The app's one search index (plan of #7, part 2, Approaches 1, 6 and 7): it builds a `SearchIndex` at launch and
+/// The app's one search index (plan of pklnx/dokumentum-legacy#7, part 2, Approaches 1, 6 and 7): it builds a `SearchIndex` at launch and
 /// keeps it up to date, off the main actor. A plain actor that makes its own `ModelContext`s on the app's
 /// container, as `ProcessingQueue` does; it only reads.
 ///
@@ -22,14 +22,14 @@ import Synchronization
 /// at once, and the elements of `storeChanges` (the app's `StoreChangeObserver`: remote changes and the end of each
 /// CloudKit import). A burst leaves one pending event. On each event the indexer reads the history since its
 /// token (text inserts, `extractedText` and `document` updates, deletes; each changed row is read again by key)
-/// and the metadata **off the actor** (#132, N-d: queries typed while the processing queue writes texts do not
+/// and the metadata **off the actor** (pklnx/dokumentum-legacy#132, N-d: queries typed while the processing queue writes texts do not
 /// wait for these reads), then applies both in one actor call: the changed texts, and the metadata, which the index
 /// compares per document (`SearchIndex.setMetadata`).
 /// - An expired token (`SwiftDataError.historyTokenExpired`, P-c): a rebuild.
 /// - Any other history error (N5): logged once per code; the first one in a launch rebuilds, later ones keep the
 ///   index and the token, and the next event tries the history again.
 ///
-/// **A failed read of text rows** (#132, N-c) does not hold the token back (re-reading the whole history would
+/// **A failed read of text rows** (pklnx/dokumentum-legacy#132, N-c) does not hold the token back (re-reading the whole history would
 /// repeat every other change): the rows whose read failed go into a retry set (`Contents.retry`) and are read
 /// again with the next history read, by key, before the new changes. A group of 25 whose read fails is read again
 /// id by id, so only the rows that really fail stay in the set; a row leaves it when it is read, when it is gone
@@ -42,7 +42,7 @@ import Synchronization
 /// `.building` meanwhile), then replaces it in one assignment. Both are in memory until then (about 2 × 66 MB for
 /// 5,000 documents, R-b).
 ///
-/// **Copies sharing an `instanceID`** (#344, part 1b-R of #281, review B2): the text of the **owner** is indexed, the
+/// **Copies sharing an `instanceID`** (pklnx/dokumentum-legacy#344, part 1b-R of #32, review B2): the text of the **owner** is indexed, the
 /// pick among the copies that link a text row (`CopyOrder.pick`: the later `modifiedAt` in whole milliseconds, then a
 /// row with a token, then the smaller token; the owner already holding the text wins a tie). The metadata is the
 /// pick's (`SearchStoreReader.metadata`), so the two agree whenever every copy links a text. The owner is decided again
@@ -62,11 +62,11 @@ public actor SearchIndexer: DocumentSearching {
         /// Runs after an update read the history, the changed texts and the metadata, off the actor, before it
         /// applies them.
         public var afterUpdateRead: (@Sendable () async -> Void)?
-        /// Reads the text rows of one group in place of `SearchStoreReader.texts` (#132, N-c: a test fails reads).
+        /// Reads the text rows of one group in place of `SearchStoreReader.texts` (pklnx/dokumentum-legacy#132, N-c: a test fails reads).
         var readTexts: (@Sendable ([PersistentIdentifier], ModelContext) throws -> [SearchStoreReader.TextRow])?
         /// Reads the text rows that documents link now in place of `SearchStoreReader.linkedTexts`.
         var readLinkedTexts: (@Sendable ([PersistentIdentifier], ModelContext) throws -> [PersistentIdentifier])?
-        /// The light read of the owner decision in place of `SearchStoreReader.ownerChoices` (#344): the documents, the
+        /// The light read of the owner decision in place of `SearchStoreReader.ownerChoices` (pklnx/dokumentum-legacy#344): the documents, the
         /// `instanceID`s and the text rows the index holds per `instanceID`.
         var readOwners:
             (
@@ -75,7 +75,7 @@ public actor SearchIndexer: DocumentSearching {
             )?
         /// Where the work off the actor runs (the build's and the updates' reads) in place of the cooperative pool:
         /// a test that stops a read in a synchronous hook then holds a thread of its own, not one of the pool's
-        /// (#164).
+        /// (pklnx/dokumentum-legacy#164).
         var executor: (any TaskExecutor)?
 
         public init(
@@ -117,7 +117,7 @@ public actor SearchIndexer: DocumentSearching {
     private var rebuiltForHistoryError = false
     private var loggedHistoryErrors: Set<String> = []
     /// The code ("domain code", `Log.code(of:)`) of the last history error of this launch, an expiry included, or
-    /// `nil` (T11 of #31: the Sync lab shows why a search missed). Read only; it changes nothing.
+    /// `nil` (T11 of pklnx/dokumentum-legacy#31: the Sync lab shows why a search missed). Read only; it changes nothing.
     public private(set) var lastHistoryErrorCode: String?
 
     /// Builds started, the first one included (for tests).
@@ -158,7 +158,7 @@ public actor SearchIndexer: DocumentSearching {
     /// The index's statistics (tokens, postings, documents).
     public var statistics: SearchIndex.Statistics { live.index.statistics }
 
-    /// The key the index stores for the owner of `instanceID`'s text: the owner's `modifiedAt` and token (#344). For
+    /// The key the index stores for the owner of `instanceID`'s text: the owner's `modifiedAt` and token (pklnx/dokumentum-legacy#344). For
     /// tests.
     func ownerKey(of instanceID: UUID) -> (modifiedAt: Date, tiebreaker: UUID?)? {
         live.owners[instanceID].map { ($0.modifiedAt, $0.tiebreaker) }
@@ -308,7 +308,7 @@ public actor SearchIndexer: DocumentSearching {
     }
 
     /// Indexes the rows read for one group; a row that is gone clears its text. A row whose read failed keeps what
-    /// is indexed and goes into the retry set (#132, N-c); the others leave it. Returns the bytes indexed.
+    /// is indexed and goes into the retry set (pklnx/dokumentum-legacy#132, N-c); the others leave it. Returns the bytes indexed.
     @discardableResult
     private func apply(
         _ group: TextGroup, to contents: inout Contents, decided: [UUID: SearchStoreReader.OwnerChoice] = [:]
@@ -328,7 +328,7 @@ public actor SearchIndexer: DocumentSearching {
 
     // MARK: Updates (T2, T3)
 
-    /// One event: the reads off the actor (#132, N-d), then one actor call that applies them. A rebuild is decided
+    /// One event: the reads off the actor (pklnx/dokumentum-legacy#132, N-d), then one actor call that applies them. A rebuild is decided
     /// there and run here.
     @concurrent
     private nonisolated func update() async {
@@ -407,7 +407,7 @@ public actor SearchIndexer: DocumentSearching {
     // MARK: Reads (nonisolated: each in fresh contexts of its own)
 
     /// The text changes since `token` and the text rows they name, read in fresh contexts, with the rows and
-    /// documents of `retry` first (#132, N-c); rows deleted since `token` are not read. History errors are returned
+    /// documents of `retry` first (pklnx/dokumentum-legacy#132, N-c); rows deleted since `token` are not read. History errors are returned
     /// with nothing read; the caller logs them.
     private nonisolated static func readTextChanges(
         since token: DefaultHistoryToken?, retry: Retry, owned: [PersistentIdentifier: UUID],
@@ -453,7 +453,7 @@ public actor SearchIndexer: DocumentSearching {
         for choice in decision.choices where owned[choice.text] != choice.instanceID {
             if seen.insert(choice.text).inserted { upserts.append(choice.text) }
         }
-        // A deleted row is not read: the delete clears it and takes it out of the retry set (#132, N-c).
+        // A deleted row is not read: the delete clears it and takes it out of the retry set (pklnx/dokumentum-legacy#132, N-c).
         let deleted = Set(deletes)
         upserts.removeAll { deleted.contains($0) }
         let groups = stride(from: 0, to: upserts.count, by: SearchStoreReader.groupSize).map { start in
@@ -505,7 +505,7 @@ extension SearchIndexer {
     /// An index with what it needs to apply text changes.
     struct Contents {
         /// The text row whose text is indexed for a document, with the key of its copy as `CopyOrder.pick` reads it
-        /// (#344): the key is stored, so it can be stale until the owner is decided again.
+        /// (pklnx/dokumentum-legacy#344): the key is stored, so it can be stale until the owner is decided again.
         struct Owner {
             var text: PersistentIdentifier
             var modifiedAt: Date
@@ -524,7 +524,7 @@ extension SearchIndexer {
         /// it is the pick among the copies that link a text; the existing owner wins a tie (the index has no fetch
         /// order, so for legacy rows without tokens it may differ from the readers).
         var owners: [UUID: Owner] = [:]
-        /// What a failed read left to read again (#132, N-c); a rebuild starts without it, as it reads everything.
+        /// What a failed read left to read again (pklnx/dokumentum-legacy#132, N-c); a rebuild starts without it, as it reads everything.
         var retry = Retry()
 
         /// Indexes one text row. `decided` is the owner decision of the row's `instanceID` when one was read with it
@@ -607,7 +607,7 @@ extension SearchIndexer {
         }
     }
 
-    /// What one update read off the actor (#132, N-d).
+    /// What one update read off the actor (pklnx/dokumentum-legacy#132, N-d).
     struct UpdateRead: Sendable {
         var history: HistoryRead
         /// `nil` when the read failed (logged).
@@ -631,7 +631,7 @@ extension SearchIndexer {
         var relinkTried: [PersistentIdentifier]
         /// Those of them whose read failed.
         var relinkFailed: Set<PersistentIdentifier>
-        /// The owner decisions of the copies that changed (#344); `copiesTried` is what was asked for, retried requests
+        /// The owner decisions of the copies that changed (pklnx/dokumentum-legacy#344); `copiesTried` is what was asked for, retried requests
         /// included, and `copiesFailed` the part of it whose light read failed.
         var choices: [SearchStoreReader.OwnerChoice]
         var copiesTried: CopyRequests
@@ -646,11 +646,11 @@ extension SearchIndexer {
         var failed: Set<PersistentIdentifier> = []
     }
 
-    /// Text rows and documents whose read failed, read again with the next history read (#132, N-c).
+    /// Text rows and documents whose read failed, read again with the next history read (pklnx/dokumentum-legacy#132, N-c).
     struct Retry: Sendable {
         var texts: Set<PersistentIdentifier> = []
         var documents: Set<PersistentIdentifier> = []
-        /// The owner decisions whose light read failed, or whose text row was not read (#344).
+        /// The owner decisions whose light read failed, or whose text row was not read (pklnx/dokumentum-legacy#344).
         var copies = CopyRequests()
     }
 
@@ -663,7 +663,7 @@ extension SearchIndexer {
         var isEmpty: Bool { documents.isEmpty && instances.isEmpty }
     }
 
-    /// The reads of text rows and of the texts documents link, each in a fresh context (#132, N-c): a group whose
+    /// The reads of text rows and of the texts documents link, each in a fresh context (pklnx/dokumentum-legacy#132, N-c): a group whose
     /// read fails is read again id by id, so one failing row does not keep its neighbours out; each error code is
     /// logged once.
     final class StoreReads: Sendable {
@@ -750,7 +750,7 @@ extension SearchIndexer {
             return (texts, failed)
         }
 
-        /// The owner decision of `requests` (#344), the light read: in groups of `DocumentCopies.groupSize`, one fresh
+        /// The owner decision of `requests` (pklnx/dokumentum-legacy#344), the light read: in groups of `DocumentCopies.groupSize`, one fresh
         /// context per group. A group whose read fails goes into `failed` whole (the rows are light, so there is no
         /// single row to blame) and is read again with the next history read.
         func ownerChoices(for requests: CopyRequests, owners: [UUID: PersistentIdentifier]) -> (

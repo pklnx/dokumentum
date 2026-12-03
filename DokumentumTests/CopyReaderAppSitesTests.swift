@@ -6,7 +6,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// **Every reader site meets the same copy**, the app target's rows (#344, part 1b-R of #281; test 1): `IntentLibrary`
+/// **Every reader site meets the same copy**, the app target's rows (pklnx/dokumentum-legacy#344, part 1b-R of #32; test 1): `IntentLibrary`
 /// and the Sync lab (`labDocument`, `details`). The sites of Core are in `CopyReaderSitesTests` and `SerialNumberCollisions`
 /// has its own row in Kit. Two fixtures (N9):
 ///

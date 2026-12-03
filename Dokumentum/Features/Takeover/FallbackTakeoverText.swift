@@ -1,7 +1,7 @@
 import DokumentumCore
 import Foundation
 
-/// The texts of the take-over bar (#54 item 11, part 2; plan §3, "Strings"), in English and German with plural forms.
+/// The texts of the take-over bar (pklnx/dokumentum-legacy#54 item 11, part 2; plan §3, "Strings"), in English and German with plural forms.
 /// The maintainer checks them with the `takeover-*` screenshots before the merge.
 enum FallbackTakeoverText {
     // MARK: - The offer
@@ -37,7 +37,7 @@ enum FallbackTakeoverText {
     static let unavailable: LocalizedStringResource =
         "iCloud is not available. You can take them over once it is available."
 
-    /// While a backup import or export is busy (maintainer decision of 2026-11-24 on #433: this line for both).
+    /// While a backup import or export is busy (maintainer decision of 2026-11-24 on pklnx/dokumentum-legacy#433: this line for both).
     static let importBusy: LocalizedStringResource = "Close the archive import first. Then you can take them over."
 
     static let takeOver: LocalizedStringResource = "Take Over"

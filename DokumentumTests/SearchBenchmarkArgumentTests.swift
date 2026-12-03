@@ -4,7 +4,7 @@
 
     @testable import Dokumentum
 
-    /// The Debug-only `-SearchBenchmark <count>` (plan of #7, part 2): which launches run the benchmark, how many
+    /// The Debug-only `-SearchBenchmark <count>` (plan of pklnx/dokumentum-legacy#7, part 2): which launches run the benchmark, how many
     /// documents, and that such a launch takes an empty in-memory store whatever the launch would open.
     struct SearchBenchmarkArgumentTests {
         @Test func aCountInRangeIsTaken() {

@@ -7,9 +7,9 @@ import UniformTypeIdentifiers
 /// What an import source needs from the importer; the app's tests stub it.
 public protocol DocumentImporting: Sendable {
     /// Imports one file whose bytes were already read: a PDF as it is, an image as a one-page PDF (part 3), a
-    /// multi-page TIFF as a PDF with a page per frame (#90; GIF, APNG and HEIC with several images give their
+    /// multi-page TIFF as a PDF with a page per frame (pklnx/dokumentum-legacy#90; GIF, APNG and HEIC with several images give their
     /// first).
-    /// **PDF bytes are a PDF whatever the label** (#86): a sender can declare a PDF as an image, and the image
+    /// **PDF bytes are a PDF whatever the label** (pklnx/dokumentum-legacy#86): a sender can declare a PDF as an image, and the image
     /// path would keep only its first page. Never throws: every way it can end is an outcome.
     /// - Parameters:
     ///   - fileName: the file's name with its extension; it becomes the title (`importTitle`).
@@ -20,18 +20,18 @@ public protocol DocumentImporting: Sendable {
         -> ImportOutcome
 
     /// Imports images as one document, one page per image in their order (part 3): photos picked together. A
-    /// multi-page TIFF gives a page per frame at its place (#90); other formats with several images their first.
+    /// multi-page TIFF gives a page per frame at its place (pklnx/dokumentum-legacy#90); other formats with several images their first.
     /// - Parameters:
     ///   - fileName: the `originalFileName` (empty for photos); the title when `title` is `nil`.
     ///   - title: the document's title, such as "Photo <date, time>" (PQ2); `nil` takes it from `fileName`.
     func importImages(_ items: [Data], fileName: String, title: String?, source: DocumentSource) async
         -> ImageImportResult
 
-    /// Imports edited photos as one document (#5, step 4): a page per `EditedPage`, in order, each cleaned with
+    /// Imports edited photos as one document (pklnx/dokumentum-legacy#5, step 4): a page per `EditedPage`, in order, each cleaned with
     /// its edit (`PageCleanup`). The duplicate hash is today's rule for photos: the original bytes of each
     /// image that keeps at least one page, once per image, in order; the edits do not enter it. So identity
     /// edits, and any other edits, of the same photos are a duplicate of `importImages` of them.
-    /// **One photo at a time** (#73, item 2): each image's bytes are read when needed (`EditedImage.bytes`) and let
+    /// **One photo at a time** (pklnx/dokumentum-legacy#73, item 2): each image's bytes are read when needed (`EditedImage.bytes`) and let
     /// go before the next is read, once for the hash and once for the build. An image that cannot be read for the
     /// hash fails the import (`.couldNotRead`); one that cannot be read for the build is left out and counted.
     /// - Parameters:
@@ -40,20 +40,20 @@ public protocol DocumentImporting: Sendable {
         -> ImageImportResult
 }
 
-/// The one import pipeline (plan of #4, parts 2 and 3). **One instance for the whole app**, created next to
+/// The one import pipeline (plan of pklnx/dokumentum-legacy#4, parts 2 and 3). **One instance for the whole app**, created next to
 /// the container in `DokumentumApp`, so every window and every later source (Photos, the share queue) goes
 /// through the same actor.
 ///
 /// **It only inserts.** A new `Document` with its `DocumentFile`, `DocumentText` and `DocumentThumbnail`, in one
-/// save, in a fresh context. The thumbnail (`Thumbnail`, #6 T5) is rendered from page 1 during PDFKit's check; when
+/// save, in a fresh context. The thumbnail (`Thumbnail`, pklnx/dokumentum-legacy#6 T5) is rendered from page 1 during PDFKit's check; when
 /// it cannot be rendered the document is imported without one, and processing never makes one later (N3). It never writes to an existing row: a duplicate is reported, not touched (SwiftData writes whole
 /// rows and has no merge policy).
 ///
 /// **Order of one import:** the type (PDF or image: PDF bytes, `%PDF-` within the first KB, are a PDF whatever
-/// the label, #86; anything else by its label), not empty, the hash (off the actor), the first duplicate
+/// the label, pklnx/dokumentum-legacy#86; anything else by its label), not empty, the hash (off the actor), the first duplicate
 /// check (a short-lived context), for images building the PDF into a file (`PDFBuilder`, off the actor), PDFKit's
 /// check (off the actor: it opens, is not locked, has a page; for images from the built file; bytes that only look
-/// like a PDF and do not open go on as an image when their label says image, as before #86), for images the built
+/// like a PDF and do not open go on as an image when their label says image, as before pklnx/dokumentum-legacy#86), for images the built
 /// file mapped into memory, then `commit`: one synchronous call that opens a fresh context, checks for a duplicate
 /// again, inserts and saves. **No `await` while a context is in use** (plan review N3): the contexts live inside
 /// synchronous calls only.
@@ -68,9 +68,9 @@ public protocol DocumentImporting: Sendable {
 /// `PendingImport.make`). So the same image or the same selection is a duplicate the next time, and the same
 /// photos in another order are not. An image that cannot be decoded is left out of the document and counted
 /// (`ImageImportResult.leftOut`); the hash still covers its bytes. Edited photos (`importEditedImages`) are read one
-/// at a time, for the hash and again for the build, so one photo's bytes are in memory at a time (#73, item 2).
+/// at a time, for the hash and again for the build, so one photo's bytes are in memory at a time (pklnx/dokumentum-legacy#73, item 2).
 ///
-/// **The PDF of images is built into a file** (#451): `<build root>/<UUID>/document.pdf`, one folder per import
+/// **The PDF of images is built into a file** (pklnx/dokumentum-legacy#451): `<build root>/<UUID>/document.pdf`, one folder per import
 /// (`StagingFolder`), written page by page (`PDFWriter`), checked by PDFKit from the file, and handed to the store as
 /// a `Data` mapped from the file (`.alwaysMapped`), so the pages are never in memory together at Save. Core Data
 /// writes its own copy of the bytes for the external storage. The folder is removed when the import ends, whatever
@@ -96,7 +96,7 @@ public actor DocumentImporter: DocumentImporting {
         FileManager.default.temporaryDirectory.appending(path: "PDFBuild", directoryHint: .isDirectory)
     }
 
-    /// What tests replace (#451); the app uses the defaults.
+    /// What tests replace (pklnx/dokumentum-legacy#451); the app uses the defaults.
     struct Seams: Sendable {
         /// Called with the `Data` handed to `DocumentFile`, before the insert.
         var commitWillStore: (@Sendable (Data) -> Void)?
@@ -207,14 +207,14 @@ public actor DocumentImporter: DocumentImporting {
         }
         guard !data.isEmpty else { return .failed(.empty) }
         let hash = await Self.hash(data)
-        // One moment for both duplicate checks of this import (#16, part 1a).
+        // One moment for both duplicate checks of this import (pklnx/dokumentum-legacy#16, part 1a).
         let moment = self.moment()
         if let duplicate = firstDuplicateCheck(hash, at: moment) { return duplicate }
         let checked: Checked
         switch await Self.validate(data, thumbnail: makeThumbnail) {
         case .failure(.unreadablePDF) where Self.kind(fileName: fileName, contentType: contentType) == .image:
             // Bytes that look like a PDF but do not open as one, under an image label: an image with `%PDF-` in
-            // its metadata. It goes on as an image, as before #86; a real PDF is never rasterized (`ImageCoding`).
+            // its metadata. It goes on as an image, as before pklnx/dokumentum-legacy#86; a real PDF is never rasterized (`ImageCoding`).
             return await runImages([data], fileName: fileName, title: nil, source: .image).outcome
         case .failure(let failure): return .failed(failure)
         case .success(let result): checked = result
@@ -261,7 +261,7 @@ public actor DocumentImporter: DocumentImporting {
     }
 
     /// Edited photos to one PDF, in the order of `runImages`: the hash over the kept images' original bytes
-    /// (each image once, finding 2 of the plan review on #5), read one image at a time (#73, item 2), the first
+    /// (each image once, finding 2 of the plan review on pklnx/dokumentum-legacy#5), read one image at a time (pklnx/dokumentum-legacy#73, item 2), the first
     /// duplicate check, the PDF built with the edits into the import's build folder (each image read again, one at a
     /// time), PDFKit's check of the built file, the file mapped, then `commit`. `items` are the images that keep a
     /// page. The folder goes when this returns.
@@ -376,7 +376,7 @@ public actor DocumentImporter: DocumentImporting {
         case pdf, image
     }
 
-    /// PDF bytes are a PDF whatever the label (#86, T1): `ImportContent.isPDF`. Anything else by its label.
+    /// PDF bytes are a PDF whatever the label (pklnx/dokumentum-legacy#86, T1): `ImportContent.isPDF`. Anything else by its label.
     static func kind(of data: Data, fileName: String, contentType: UTType?) -> Kind? {
         if ImportContent.isPDF(data) { return .pdf }
         return kind(fileName: fileName, contentType: contentType)
@@ -403,7 +403,7 @@ public actor DocumentImporter: DocumentImporting {
         ContentHash.sha256(concatenating: items)
     }
 
-    /// The hash over sources read one at a time, off the actor (#73, item 2).
+    /// The hash over sources read one at a time, off the actor (pklnx/dokumentum-legacy#73, item 2).
     @concurrent
     static func hash(concatenating sources: [any ImageBytesSource]) async throws -> (hash: String, bytes: Int) {
         try ContentHash.sha256(concatenating: sources)
@@ -492,7 +492,7 @@ public actor DocumentImporter: DocumentImporting {
         check(PDFDocument(data: data), thumbnail: thumbnail)
     }
 
-    /// PDFKit's check of a built PDF, from its file (#451).
+    /// PDFKit's check of a built PDF, from its file (pklnx/dokumentum-legacy#451).
     @concurrent
     static func validate(url: URL, thumbnail: ThumbnailMaker) async -> Result<Checked, ImportFailure> {
         check(PDFDocument(url: url), thumbnail: thumbnail)
@@ -508,14 +508,14 @@ public actor DocumentImporter: DocumentImporting {
     }
 
     /// The document that already holds these bytes, trashed ones included (PQ3): the oldest with this
-    /// `contentHash` **that has not left the Trash** (#16, part 1a, Q8). A trashed document past its expiry
+    /// `contentHash` **that has not left the Trash** (pklnx/dokumentum-legacy#16, part 1a, Q8). A trashed document past its expiry
     /// (`TrashRetention`) cannot be seen, opened or restored, so it is no duplicate: its file imports as a new
     /// document, which shares the hash with it until the purge (part 1b) deletes it. So every document with the hash
     /// is read (few rows) and the oldest one that has not expired is taken. It reads only `Document` rows, never a
     /// file, thumbnail or text (`ImportSQLTests`): every document gets its hash at import, so the predecessor's
     /// fallback that hashed stored PDFs is gone.
     ///
-    /// **Copies** (#339): the choice **between different documents** stays `createdAt`. Within the `instanceID` it finds,
+    /// **Copies** (pklnx/dokumentum-legacy#339): the choice **between different documents** stays `createdAt`. Within the `instanceID` it finds,
     /// it reports the title and the trash state of the **pick** among the rows it fetched (`DocumentCopies`), the copy
     /// the list shows. **The edge:** the pick has expired in the Trash and another copy is live. The importer then
     /// reports a duplicate that no list shows, which contradicts the rule above (a document nobody can see is no

@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// A record's matching rule as the editor shows and saves it (plan of #10, §8).
+/// A record's matching rule as the editor shows and saves it (plan of pklnx/dokumentum-legacy#10, §8).
 public struct MatchingRuleValue: Sendable, Equatable {
     public var mode: MatchMode
     public var pattern: String
@@ -13,13 +13,13 @@ public struct MatchingRuleValue: Sendable, Equatable {
     }
 }
 
-/// The one place that saves a tag's, correspondent's or document type's matching rule (plan of #10, §8): the model
-/// side of the rule sheet (#10, part 2), in the main context, like `DocumentEditor`.
+/// The one place that saves a tag's, correspondent's or document type's matching rule (plan of pklnx/dokumentum-legacy#10, §8): the model
+/// side of the rule sheet (pklnx/dokumentum-legacy#10, part 2), in the main context, like `DocumentEditor`.
 ///
 /// - **Only the fields the user changed** are written (`nil` leaves a field alone): a draft can be older than the
-///   store (review A of #57), and CloudKit's last writer wins per field.
+///   store (review A of pklnx/dokumentum-legacy#57), and CloudKit's last writer wins per field.
 /// - **Only on a live record:** a record merged away or gone meanwhile is left alone (`noMetadata`).
-/// - **Copies sharing the `instanceID`** (#331): the sheet shows and edits the **pick** (`MetadataCopies`), the copy
+/// - **Copies sharing the `instanceID`** (pklnx/dokumentum-legacy#331): the sheet shows and edits the **pick** (`MetadataCopies`), the copy
 ///   matching applies, and a save writes the pick's resulting mode and pattern to **every row** of the `instanceID`, so
 ///   the copies on this device agree. A tombstone pick is `gone`, even next to a live hidden copy (pick, then filter);
 ///   only **tied** copies, with no unique pick, are `copies` and are refused.
@@ -56,13 +56,13 @@ public struct MatchingRuleEditor {
         try StoreLibrarySource.matchingRule(of: kind, instanceID, in: context)
     }
 
-    /// What the rule sheet (#200) shows for a record.
+    /// What the rule sheet (pklnx/dokumentum-legacy#200) shows for a record.
     public enum RecordState: Sendable, Equatable {
         /// The live pick's rule: the sheet edits it.
         case rule(MatchingRuleValue)
-        /// Tied copies with a live row (no unique pick: CloudKit Development data only, #331): matching never
+        /// Tied copies with a live row (no unique pick: CloudKit Development data only, pklnx/dokumentum-legacy#331): matching never
         /// applies their rule (`MatchingStore.picks`), and `save` refuses them (`noMetadata`), so the sheet says so
-        /// instead of offering an edit that would change nothing (review A of #205, N6).
+        /// instead of offering an edit that would change nothing (review A of pklnx/dokumentum-legacy#205, N6).
         case copies
         /// No row with that `instanceID`, a tombstone pick (merged away, even next to a live hidden copy), or tied
         /// copies without a live row.
@@ -81,7 +81,7 @@ public struct MatchingRuleEditor {
     }
 
     /// Saves the changed fields of the rule of the live pick of `kind` with `instanceID`, and the pick's resulting
-    /// mode and pattern to every other copy of that `instanceID` that holds other values (#331).
+    /// mode and pattern to every other copy of that `instanceID` that holds other values (pklnx/dokumentum-legacy#331).
     /// - Parameters:
     ///   - mode: the mode the user picked, `nil` when untouched; `.unknown` writes nothing.
     ///   - pattern: the pattern as typed, `nil` when untouched.
@@ -107,7 +107,7 @@ public struct MatchingRuleEditor {
             changed = true
         }
         // The other copies take the pick's values, so a rule edited on one device before the other copy arrived ends
-        // with this save (the conflict of #331).
+        // with this save (the conflict of pklnx/dokumentum-legacy#331).
         for row in rows where row !== record {
             if row.matchModeRaw != record.matchModeRaw {
                 row.matchModeRaw = record.matchModeRaw
@@ -128,7 +128,7 @@ public struct MatchingRuleEditor {
         return .saved
     }
 
-    /// The pick of `instanceID` when it is unique and live (review B of #205, N5; #331): the same record matching
+    /// The pick of `instanceID` when it is unique and live (review B of pklnx/dokumentum-legacy#205, N5; pklnx/dokumentum-legacy#331): the same record matching
     /// uses. A tied group has none (`MatchingStore.picks`): matching ignores it, and which copy a fetch returns first is
     /// not stable.
     nonisolated static func live(_ kind: MetadataKind, _ instanceID: UUID, in context: ModelContext) throws

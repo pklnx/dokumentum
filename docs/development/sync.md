@@ -1,7 +1,7 @@
 # Sync across devices
 
 How Dokumentum's data behaves between the iPhone and the Mac, how the Debug **Sync lab** works, and the two-device
-protocol that measures it (#2, part 4; #31, part 2). The model, the store, the repair and the processing queue are in
+protocol that measures it (pklnx/dokumentum-legacy#2, part 4; pklnx/dokumentum-legacy#31, part 2). The model, the store, the repair and the processing queue are in
 [data-model.md](./data-model.md), "Data model and sync"; the product rules in [plan.md](./plan.md), section 3.2.
 
 The results table at the end is filled from the maintainer's runs, with the build SHA and the date. Until a case has
@@ -9,8 +9,8 @@ run, everything this page says about CloudKit's behaviour across devices is the 
 
 ## Accounts and environments
 
-Maintainer decisions of 2026-11-02 (#2), with the maintainer's Mac in place of an earlier Mac (#1, PR #107) and the
-account-change check moved to the simulator (#31, P4).
+Maintainer decisions of 2026-11-02 (pklnx/dokumentum-legacy#2), with the maintainer's Mac in place of an earlier Mac (pklnx/dokumentum-legacy#1, PR pklnx/dokumentum-legacy#107) and the
+account-change check moved to the simulator (pklnx/dokumentum-legacy#31, P4).
 
 | Use | Devices | iCloud account | CloudKit environment |
 |---|---|---|---|
@@ -20,14 +20,14 @@ account-change check moved to the simulator (#31, P4).
 
 - Development builds talk to CloudKit **Development** (`aps-environment` development), TestFlight builds to
   **Production**. After the first TestFlight install, no development build goes onto the maintainer's devices again:
-  it would replace the TestFlight app and open its Production-backed store (#2, P3). The soak (#9, M2) still runs on
+  it would replace the TestFlight app and open its Production-backed store (pklnx/dokumentum-legacy#2, P3). The soak (#2, M2) still runs on
   development builds, before that install.
-- The protocol writes **synthetic documents only** (#2, P2). The documents already in Development from #1 step 9 and
-  #4 M1 (2026-11-11) stay and take part (R0); the Sync lab never writes to them directly.
+- The protocol writes **synthetic documents only** (pklnx/dokumentum-legacy#2, P2). The documents already in Development from pklnx/dokumentum-legacy#1 step 9 and
+  pklnx/dokumentum-legacy#4 M1 (2026-11-11) stay and take part (R0); the Sync lab never writes to them directly.
 - No TestFlight build of Dokumentum is installed on either device during the protocol.
 - **Classification is switched back on before any sitting ends** (step Z). The Sync lab's **Classify on this device**
-  writes #8's per-device setting `classification.enabled` into the app's defaults, the same setting as the app's own
-  switch "Suggest metadata with Apple Intelligence" (Settings › Suggestions, #8 part 3, #139). Debug and Release
+  writes #1's per-device setting `classification.enabled` into the app's defaults, the same setting as the app's own
+  switch "Suggest metadata with Apple Intelligence" (Settings › Suggestions, #1 part 3, pklnx/dokumentum-legacy#139). Debug and Release
   builds share the bundle ID (`space.pklnx.Dokumentum`), so a TestFlight build installed on the same device later
   reads the value the development build left. The TestFlight app has the switch in its settings, so a switch left
   off can be turned on there, but nothing in that app says that the protocol turned it off: classification would
@@ -36,7 +36,7 @@ account-change check moved to the simulator (#31, P4).
 ## What the status shows
 
 The sidebar footer's line and the "iCloud Sync" detail are described in [sync-repair.md](./sync-repair.md), "The sync status"
-(#31, part 1). For the protocol:
+(pklnx/dokumentum-legacy#31, part 1). For the protocol:
 - **"Checking iCloud…"** until CloudKit answers the account question or the first sync event ends.
 - **"iCloud account changed"** means a CloudKit user (`userRecordID`) that differs from the last one seen **while the
   app ran**. A switch while the app was not running is not shown as a change: the previous user is kept in memory
@@ -50,15 +50,15 @@ The sidebar footer's line and the "iCloud Sync" detail are described in [sync-re
 What the code does across devices by design, and what the protocol measures. Each item names the case that checks
 it.
 
-- **What is deleted automatically** (#16, part 1b; #281): expired trash, and copies of a document. The purge deletes
+- **What is deleted automatically** (pklnx/dokumentum-legacy#16, part 1b; #32): expired trash, and copies of a document. The purge deletes
   a document 37 days after its move at the earliest, on a CloudKit store only after a later import ("The trash and
   its retention" below; T-D checks it across devices). The dedupe (pass 6) deletes copies sharing an `id` (from two
   devices) down to the minimal row where nothing would be lost: on a local store at once, on a CloudKit store only
-  after the settle and only with the CloudKit switch on (`-DedupeOnCloudKit` in a Debug build until #365); groups it
+  after the settle and only with the CloudKit switch on (`-DedupeOnCloudKit` in a Debug build until #42); groups it
   defers keep their rows and are counted in the Sync lab ([sync-repair.md](./sync-repair.md), "The dedupe (apply)").
   Nothing else is: tombstones (merged tags, correspondents and types) and orphans (a file, thumbnail or text without
-  its document) stay, hidden and counted by the repair, until #32 decides what happens to orphans. The library list
-  shows one row per `instanceID`, the pick ([sync-repair.md](./sync-repair.md), #344). The Sync lab shows the counts.
+  its document) stay, hidden and counted by the repair, until #4 decides what happens to orphans. The library list
+  shows one row per `instanceID`, the pick ([sync-repair.md](./sync-repair.md), pklnx/dokumentum-legacy#344). The Sync lab shows the counts.
 - **A document can arrive before its file, thumbnail or text.** Records arrive in any order: the library shows
   "Still downloading" while the file is missing, and processing waits for the file data and the text record (S1
   records the order).
@@ -75,7 +75,7 @@ it.
   on each device, and the last export wins. Recorded: whose text and file remain, and whether the two OCR texts
   differed.
 - **The re-queue flag is per device** (`processingRequeue.textV1`, never synced; R). A device whose pass ran before
-  CloudKit delivered step 3's documents never re-queues them; only the other device's pass can (N-e of #6). R0 records
+  CloudKit delivered step 3's documents never re-queues them; only the other device's pass can (N-e of pklnx/dokumentum-legacy#6). R0 records
   both flags before run 1.
 - **Search after a remote import** (Q): the index follows the store's history; a text that arrives through CloudKit
   is found once its record arrived (no relaunch). A miss shows its cause in the Sync lab's "Search index" line (the
@@ -86,33 +86,33 @@ it.
 - **The trash across devices**: "The trash and its retention" below. T-A–T-C check moving, restoring and Empty Trash
   across devices, T-D the purge.
 - **Per device, never synced, and outside every dump hash:** the processing failure counters and claim sightings, the
-  re-queue flag, the classification switch, the purge's trash sightings (#16), the dedupe's sightings (#363), the
-  deadline reminders' notifications (#12) and the Spotlight index (#13). Each device keeps its own; Export state's last
+  re-queue flag, the classification switch, the purge's trash sightings (pklnx/dokumentum-legacy#16), the dedupe's sightings (pklnx/dokumentum-legacy#363), the
+  deadline reminders' notifications (pklnx/dokumentum-legacy#12) and the Spotlight index (pklnx/dokumentum-legacy#13). Each device keeps its own; Export state's last
   section lists the failure counters, the claim sightings, the re-queue flag, the trash sightings and the dedupe's
   sightings.
 - **Writers that run with classification off.** With **Classify on this device** off, the text write of a processed
-  document still runs the matching rules (#10) and then detection (#11): it can set a correspondent, type or tags by a
+  document still runs the matching rules (pklnx/dokumentum-legacy#10) and then detection (pklnx/dokumentum-legacy#11): it can set a correspondent, type or tags by a
   rule, and fill an empty date and correspondent (creating a correspondent) from the text. The lab's pages without
   **Letter page** give neither anything (`SyncLabGeneratorTests`), and R0 turns off every rule that could match lab
   text, so these writers leave the protocol's documents alone.
 
 ### The trash and its retention
 
-Moved here from the development docs (#3 T7; #16's plan). `DocumentTrash` (DokumentumCore) and the automatic purge
-(`TrashPurger`, #16 part 1b; data-model.md, "The automatic purge") are the only code outside DEBUG tools that deletes a
-`Document` (#3, part 4); the Sync lab's **Delete directly** is the Debug exception. Moving to the trash and restoring
+Moved here from the development docs (pklnx/dokumentum-legacy#3 T7; pklnx/dokumentum-legacy#16's plan). `DocumentTrash` (DokumentumCore) and the automatic purge
+(`TrashPurger`, pklnx/dokumentum-legacy#16 part 1b; data-model.md, "The automatic purge") are the only code outside DEBUG tools that deletes a
+`Document` (pklnx/dokumentum-legacy#3, part 4); the Sync lab's **Delete directly** is the Debug exception. Moving to the trash and restoring
 set or clear `deletedAt` and `touch()` the document; nothing else changes, so a restored document keeps its inbox
 state and metadata. Moving an already trashed document keeps its `deletedAt`; a restore clears it, and the next move
 starts a new 30 days. Empty Trash deletes only the documents its confirmation counted, after reading them again in a
 context of its own: one restored or trashed meanwhile stays. The delete runs in a second fresh context, as the
-purge's does (#247): it fetches each document the read found by its `persistentModelID` with its file, thumbnail and
+purge's does (pklnx/dokumentum-legacy#247): it fetches each document the read found by its `persistentModelID` with its file, thumbnail and
 text rows loaded, checks once more that it is still trashed, deletes and saves once, with nothing awaited. So a
 document restored before that fetch stays, and another save that deletes the same document and its blobs (the other
 device's purge or Empty Trash, imported) is no crash (`DocumentTrashRaceTests`). Up to the window between that delete
-and its save, a save of another context is lost in that row (the row-wins behaviour of I6; plan of #16, B4, probes P1
+and its save, a save of another context is lost in that row (the row-wins behaviour of I6; plan of pklnx/dokumentum-legacy#16, B4, probes P1
 and P6). The purge has the same window, and the same reasoning covers it (data-model.md, the purge's residuals).
 
-- **Expiry** (#16, part 1a; maintainer decisions Q1, Q2 and Q8): a trashed document is **removed from the Trash** on
+- **Expiry** (pklnx/dokumentum-legacy#16, part 1a; maintainer decisions Q1, Q2 and Q8): a trashed document is **removed from the Trash** on
   the local calendar day `day(deletedAt) + 30`, read in the device's current time zone (Kit `TrashRetention`; a
   time-zone change can move it by a day, a daylight-saving change cannot). From that day on it is not listed or
   counted, not found by the Trash's search, not in Empty Trash's confirmation, and opens as gone from Spotlight or a
@@ -140,8 +140,8 @@ and P6). The purge has the same window, and the same reasoning covers it (data-m
   and leaves expired documents to the purge.
 - **What goes with a document:** its linked PDF, thumbnail and text, by the model's cascade; tags, correspondents and
   types stay. **A PDF or its text that is not linked to its document at that moment is not deleted** (it can still be
-  arriving by sync, or arrive after the delete): it stays as a hidden orphan that the repair counts, until #32 decides
-  what happens to orphans (plan of #3, T7).
+  arriving by sync, or arrive after the delete): it stays as a hidden orphan that the repair counts, until #4 decides
+  what happens to orphans (plan of pklnx/dokumentum-legacy#3, T7).
 
 ## The Sync lab
 
@@ -166,7 +166,7 @@ as in the app; the trash and the restore use the launch's Trash rule (30 days, o
 the lab refuses to restore an expired document as the app does.
 
 Two **device settings** (never synced) change only with a store on disk, after the same question: the re-queue flag
-(write 4) and **Classify on this device**, #8's per-device switch `classification.enabled` (on unless set). It is
+(write 4) and **Classify on this device**, #1's per-device switch `classification.enabled` (on unless set). It is
 the same setting as the app's switch "Suggest metadata with Apple Intelligence" (Settings › Suggestions; on the Mac
 ⌘, , on the iPhone the gear in the sidebar): the lab writes the suite the app's settings and the processing queue
 use, the app's settings show the lab's change when they open, and the lab's line "Classification" follows a change
@@ -177,15 +177,15 @@ Sections:
   `-ProcessingTakeoverSeconds 120`, else 21600 s), the re-queue flag, the processing scheduler (held, paused,
   running or idle, and the last run's counts), the repair's last counts (orphans, two files/thumbnails/texts, `id`
   duplicates, tombstones; the copies of tags, correspondents and types sharing an `instanceID`, tied ones and those that
-  differ, #331, never resolved; the blobs pass 4 holds back) with **Run repair now**, the **Trash rule** (30 days, or
+  differ, pklnx/dokumentum-legacy#331, never resolved; the blobs pass 4 holds back) with **Run repair now**, the **Trash rule** (30 days, or
   the minutes of `-TrashRetentionMinutes`), the **Trash purge** (its mode, its store's identifier, the start of the last successful
   import of that store, the last run's counts: purged of due, trashed, waiting, skipped as changed, gone and failed
-  batches, and the next wake; for T-D), the **Dedupe** (pass 6, #363: the mode, *held by the mode* under `never` and
+  batches, and the next wake; for T-D), the **Dedupe** (pass 6, pklnx/dokumentum-legacy#363: the mode, *held by the mode* under `never` and
   under `importGate` with the CloudKit switch off, where the count never runs down, or the switch on with
   `-DedupeOnCloudKit`; the settle, seven days or the minutes of `-DedupeSettleMinutes`; the start of the last successful
   import of its store; and the last run's counts: rows deleted, saves, groups *held by the mode* or *settling*, groups
   held as changed or incomplete, failed batches and the deferred groups by reason; for the dedupe's device check), the
-  **Fallback** line (#54 item 11, part 3; for the take-over's device checks on #347): the inspection's verdict of the
+  **Fallback** line (pklnx/dokumentum-legacy#54 item 11, part 3; for the take-over's device checks on #41): the inspection's verdict of the
   second fallback (`none`, `unavailable(<reason>)` for a file the guard refuses or that cannot be read, Q1, or
   `readable`), the pending and changed documents, the taken-over ones `waiting for export` (none observed in this launch
   yet) and `waiting for a later launch` (the first export was observed in this launch), those `released` in this
@@ -202,7 +202,7 @@ Sections:
   the CloudKit user (short) and the **event log** (kind, start, end, ok or the error codes, and the event's store:
   *this store* or *other store*, so the second container's events after **Initialize CloudKit schema** are told
   apart; newest first).
-  **Classify on this device** turns #8's classification on or off on this device (the line "Classification" shows
+  **Classify on this device** turns #1's classification on or off on this device (the line "Classification" shows
   it); with it off, processing ends in `done` without suggestions.
   **Hold processing on this device** stops processing on this device until it is turned off or the app quits: an
   import still writes its claim, file and text record, but nothing is processed. It writes no data; scene changes
@@ -234,7 +234,7 @@ Sections:
   sightings, the dedupe's sightings: `dedupeSightings store=…`, then per group `dedupeSighting <id> fingerprint=<first
   12 characters> firstSeen=<ms>`) is not in any hash. A dump holds notes and saved views' filters in full: it is posted only from Development
   with synthetic data, **never once real data exists** (release.md, "Real data on GitHub").
-- **The `tiebreaker` line (V5, #335)** is the copy-order token ([data-model.md](./data-model.md), "Data model and
+- **The `tiebreaker` line (V5, pklnx/dokumentum-legacy#335)** is the copy-order token ([data-model.md](./data-model.md), "Data model and
   sync"). Equal hashes then prove that both devices hold the same tokens, and records that are equal in everything
   else (copies of one imported folder) sort by their token, so the dump is the same on both. **Both devices must run
   the V5 build before either one creates a record**: a row a V4 build wrote or received holds `nil` for good, so a
@@ -249,7 +249,7 @@ Sections:
 ## Running the protocol
 
 ### Before run 1 (P7)
-1. The iPhone is registered for development and has the app group in its profile (#1 steps 3 and 9, #4 M2/M3 for the
+1. The iPhone is registered for development and has the app group in its profile (pklnx/dokumentum-legacy#1 steps 3 and 9, pklnx/dokumentum-legacy#4 M2/M3 for the
    iPhone). The Mac passed on 2026-11-11.
 2. Both devices signed in to the maintainer's own iCloud account; iCloud Drive need not be on.
 3. **Once only, before the new build is installed (V4 open).** Run 1's build is the first one with schema V4 on these
@@ -303,36 +303,36 @@ the fields the left-out cases write.
 7. **C7** (size) with its recovery: it decides whether `extractedText` must change before the schema is frozen,
    and the soak needs that settled before its day 1 (release.md, M1 and the soak's setup). About 15 minutes.
    Decided after run 1: no change, `extractedText` stays `String` ([data-model.md](./data-model.md), "The text's
-   type"; #54, item 2).
+   type"; pklnx/dokumentum-legacy#54, item 2).
 8. **Z** (classification on, both devices; rules restored). About 2 minutes.
 
-Results: the rows of these cases in the results table, posted on #31 (T-D also on #16, V4 open also in release.md's
+Results: the rows of these cases in the results table, posted on pklnx/dokumentum-legacy#31 (T-D also on pklnx/dokumentum-legacy#16, V4 open also in release.md's
 M1 results); every other row is marked "optional, not run" or filled later.
 **M1/M2 (run 2)** stay required before the first TestFlight build, not for this merge; they can run on a soak day.
 
 ## Run 1, full form (optional except as noted; about 3½ hours, in two or three sittings)
 
-Order of the full form: **R0, 0, S1–S3, U1, Q** (DW1), then **C1–C6, T-A–T-C, K, L, T-D, R, C7** (DW2; T-D, #16's case, after L3,
+Order of the full form: **R0, 0, S1–S3, U1, Q** (DW1), then **C1–C6, T-A–T-C, K, L, T-D, R, C7** (DW2; T-D, pklnx/dokumentum-legacy#16's case, after L3,
 so L3's trashed document is not purged before L3 is recorded; C7 last because a stalled upload could hold up the cases
 after it), then **M1, M2**, then **U2, U3**, and last **Z** (classification on, both devices).
-The classifier (#8 parts 1 and 2, #146 and #150) is in
-this build, so the cases of run 2 join run 1 (P5 of #31); they are described under "Run 2" below and belong to #8's
+The classifier (#1 parts 1 and 2, pklnx/dokumentum-legacy#146 and pklnx/dokumentum-legacy#150) is in
+this build, so the cases of run 2 join run 1 (P5 of pklnx/dokumentum-legacy#31); they are described under "Run 2" below and belong to #1's
 Done-when, not to DW2.
 
-**Classification stays off until M1.** #8's classifier fills the title, date, correspondent, type and tags of a
+**Classification stays off until M1.** #1's classifier fills the title, date, correspondent, type and tags of a
 document nobody has edited yet. In the other cases it would write fields the case does not expect (L1–L3 measure the
 text layer against an edit, not a classification). So in R0 both devices turn **Classify on this device** off, and
 only M1/M2 turn it on, on A alone. Only M1/M2 use **Letter page**. Step Z turns it on again on both, at the end and
 at every stop (see "Accounts and environments" for why). Two other writers run during processing with the switch
-off ("Known behaviour", writers that run with classification off): the **matching rules** (#10) and **detection**
-(#11). Detection finds nothing on the lab's pages without **Letter page**; the rules are made inactive in R0.
+off ("Known behaviour", writers that run with classification off): the **matching rules** (pklnx/dokumentum-legacy#10) and **detection**
+(pklnx/dokumentum-legacy#11). Detection finds nothing on the lab's pages without **Letter page**; the rules are made inactive in R0.
 
 **R0 first, before anything else on a fresh launch:** open the Sync lab on both devices and, before creating
 anything, write down for each:
 - **V4 open** (once only, the first launch of run 1's build): the numbers of documents in the library and in the Trash
   equal those written down in "Before run 1", step 3, and the sidebar footer does not say "Sync off". Record both in
   the results row "V4 open" (a failed open falls back to a local store, "Sync off", with no data lost).
-- **Matching rules** (#10): whether Development holds any tag, correspondent or type with a rule (the rule sheet, or
+- **Matching rules** (pklnx/dokumentum-legacy#10): whether Development holds any tag, correspondent or type with a rule (the rule sheet, or
   `matchModeRaw` lines in Export state's dump other than `""`). Any rule whose words include a word of the lab pages
   (`SyncLab`, `Seite`, `Suchwort`, `auf`, `Zufall`, `syncw…`, numbers, or the letters and digits of the random line),
   and any rule with a regular expression, gets the match mode **None** for the run (in the app's rule sheet, on one
@@ -379,7 +379,7 @@ anything, write down for each:
 **U1, status:** after S1 both footers show "iCloud sync on · last synced …"; the "iCloud Sync" detail's download and
 upload times move with each step.
 
-**Q, search after a remote import (#7 M2, #123 N-b).** Use the library's search field (the Sync lab's probe gives the
+**Q, search after a remote import (pklnx/dokumentum-legacy#7 M2, pklnx/dokumentum-legacy#123 N-b).** Use the library's search field (the Sync lab's probe gives the
 same answer and the index state).
 - **Q1:** A creates a text document; copy its word W1. Once B's Sync lab shows it `done` with text, B (not relaunched)
   finds W1 within a minute.
@@ -408,7 +408,7 @@ same answer and the index state).
   Y6, B moves Y6 under X6. Both online, **Run repair now** on both. Expected: no cycle, the same tag at the top on both;
   equal dumps.
 
-**T-A–T-C, the trash across devices (#3)**
+**T-A–T-C, the trash across devices (pklnx/dokumentum-legacy#3)**
 - **T-A:** A moves a document to the trash; B shows it in the trash. B restores it; A shows it back.
 - **T-B:** A empties the trash with the Sync lab's **Empty lab trash** (Documents section; it deletes only lab
   documents, so nothing else in the trash is lost); B no longer has the document or its file.
@@ -417,7 +417,7 @@ same answer and the index state).
 - The app's own Empty Trash (Trash list) would also delete every other document in the trash; it is not used in the
   protocol.
 
-**K1–K3, claims across devices (#4 M4).** The Mac (A) runs with `-ProcessingTakeoverSeconds 120`; check it first.
+**K1–K3, claims across devices (pklnx/dokumentum-legacy#4 M4).** The Mac (A) runs with `-ProcessingTakeoverSeconds 120`; check it first.
 - **K1:** B turns on **Hold processing on this device** and creates a *scan-like document* with 5 pages. Once A's
   Sync lab lists it with B's claim, close B from the app switcher (the hold ends with it). After 2 minutes A shows
   A's claim, processes it (it ends `done` with `vision` and a layered file) and B, when reopened, shows the same.
@@ -433,7 +433,7 @@ same answer and the index state).
   two texts differed (text hash on each device before B went online).
 
 **L1–L3, text layer against a metadata edit** (scan-like documents without the letter page; classification off on
-both, and with R0's rules inactive and no letter page the rules (#10) and detection (#11) find nothing, so A's
+both, and with R0's rules inactive and no letter page the rules (pklnx/dokumentum-legacy#10) and detection (pklnx/dokumentum-legacy#11) find nothing, so A's
 processing writes only the text, the layered file, `pageCount`, `fileSize`, `textSource` and the state, never the
 title, date or metadata; if A's row gains a correspondent, type, tag or date anyway, record it with the Metadata
 section's list: a record with a rule points to the rules, a correspondent new on A to detection)
@@ -446,7 +446,7 @@ section's list: a record with a rule points to the rules, a correspondent new on
 - **L3:** as L1, but B moves the document to the trash while offline. Expected: in the trash on both, with A's file
   and text kept.
 
-**T-D, the trash purge across devices (#16; after L3, about 25 minutes).** Checks what the purge's tests cannot: that
+**T-D, the trash purge across devices (pklnx/dokumentum-legacy#16; after L3, about 25 minutes).** Checks what the purge's tests cannot: that
 the import event arrives with its own store's identifier and start time, that a restore on the other device wins
 over a purge, and that a purge propagates with its file. A is the Mac (it purges), B the iPhone.
 - **Setup:**
@@ -494,7 +494,7 @@ over a purge, and that a purge propagates with its file. A is the Mac (it purges
   reads "30 days" again. Then move the documents restored in step 1 of the setup back to the Trash with the app (they
   start a new 30 days) and note that in the row.
 
-**R1–R2, re-queue across devices (#6)**
+**R1–R2, re-queue across devices (pklnx/dokumentum-legacy#6)**
 - **R1:** A creates 3 *legacy documents*. Once B shows them, press **Reset re-queue flag** on both and relaunch both
   within a few seconds. Expected: all three `done` with text on both; equal dumps; `two texts 0`. Record which device
   processed each (the claim) and whether any was processed twice.
@@ -515,7 +515,7 @@ over a purge, and that a purge propagates with its file. A is the Mac (it purges
 
 **U2, U3, the status under failure (last)**
 - **U2:** A offline; change a title on A. Record what A's footer shows (the mirroring may just wait without an error).
-- **U3** (P4 of #31: in the **iOS simulator on the maintainer's Mac, signed in to the Dev account**, never the maintainer's
+- **U3** (P4 of pklnx/dokumentum-legacy#31: in the **iOS simulator on the maintainer's Mac, signed in to the Dev account**, never the maintainer's
   own; the iOS simulator runtime must be installed there first; the app running the whole time):
   1. Sign out of the Apple Account in the simulator's Settings: the footer shows "No iCloud account: documents stay on
      this device".
@@ -541,10 +541,10 @@ over a purge, and that a purge propagates with its file. A is the Mac (it purges
 
 ## Run 2 (M1, M2; about 30 minutes, run within run 1 on this build)
 
-Classification against an edit on the other device (#8 M3, its review N1, Done-when item 3). It needs a build in
-which the processing queue classifies, which is #8 part 2 (#150); with #8 part 1 alone no document is ever
+Classification against an edit on the other device (#1 M3, its review N1, Done-when item 3). It needs a build in
+which the processing queue classifies, which is #1 part 2 (pklnx/dokumentum-legacy#150); with #1 part 1 alone no document is ever
 classified. Both are on `main` and in the part-2 PR head, so M1 and M2 run within run 1, after R and before U2/U3 (P5
-of #31); if they are skipped there, run step Z anyway, and M1/M2 run before the first TestFlight build. No takeover,
+of pklnx/dokumentum-legacy#31); if they are skipped there, run step Z anyway, and M1/M2 run before the first TestFlight build. No takeover,
 so no launch argument.
 That A classified shows in A's Sync lab: "Last run" reads `classified 1` right after that run, and the document's row
 gains the suggested correspondent or type. If the row stays without suggestions (the on-device model unavailable on
@@ -561,33 +561,33 @@ classifies. After M2, turn it on again on B too, so both devices are back at the
 - **M2, the reverse export order** (the loss case of N1): A creates with the hold on (again with **Letter page**).
   Once B shows it, A goes offline. B changes the title (exported). A turns the hold off and classifies offline, not
   having seen the edit, and fills the title. A online. Expected: B's title on both. If A's suggested title wins on
-  both, "never overwrites an edit" does not hold across devices: the coordinator's follow-up for #8 applies (a synced
-  per-field marker in a new schema version); record it here and on #8.
-- **#10's bulk run (N5 a):** "Apply Matching Rules to All Documents…" fills empty fields across the whole archive in
+  both, "never overwrites an edit" does not hold across devices: the coordinator's follow-up for #1 applies (a synced
+  per-field marker in a new schema version); record it here and on #1.
+- **pklnx/dokumentum-legacy#10's bulk run (N5 a):** "Apply Matching Rules to All Documents…" fills empty fields across the whole archive in
   the same way, so an edit on the other device that has not arrived yet can be overwritten by it too (matching.md,
-  "Matching rules", Two devices). M2's result answers for it: if A's title wins there, record it on #10 as well.
+  "Matching rules", Two devices). M2's result answers for it: if A's title wins there, record it on pklnx/dokumentum-legacy#10 as well.
 
 ## Results
 
-Filled from the runs (run 1, short form, on the #155 head, 2026-11-18: maintainer's report on #31; rows left empty were optional and not run; only the R0 and 0 hashes were read from both devices' dumps, for S1, S2, C2 and C4 the maintainer stated both were equal, and for T-A, T-D, C7 and Z one value was given for both). One row per case; the dump columns hold the first 12 characters of each device's `dump sha256`.
+Filled from the runs (run 1, short form, on the pklnx/dokumentum-legacy#155 head, 2026-11-18: maintainer's report on pklnx/dokumentum-legacy#31; rows left empty were optional and not run; only the R0 and 0 hashes were read from both devices' dumps, for S1, S2, C2 and C4 the maintainer stated both were equal, and for T-A, T-D, C7 and Z one value was given for both). One row per case; the dump columns hold the first 12 characters of each device's `dump sha256`.
 
 | Case | Build | Date | Expected | A (Mac) | B (iPhone) | Dump A | Dump B | Notes |
 |---|---|---|---|---|---|---|---|---|
-| R0 | #155 head | 2026-11-18 | flag and last run read, classification off, rules inactive | re-queue flag set, last run `requeued 0`, classification off | same | `5b4b6c7469d2` | `5b4b6c7469d2` | no matching rules in Development; the three documents of 2026-11-11 `done` with text |
-| V4 open | #155 head | 2026-11-18 | counts as before, footer not "Sync off" | 28 documents, Trash empty, "iCloud sync on · last synced now" | same | `5b4b6c7469d2` | `5b4b6c7469d2` | all eight entity hashes equal |
-| 0 | #155 head | 2026-11-18 | footer leaves "Checking iCloud…", events, equal dumps | import and export events `ok`; lab text document `done` on both | one lab document created here too | `3c97e8318d54` | `3c97e8318d54` | passed, *round to nearest ms* |
-| S1 | #155 head | 2026-11-18 | document with metadata arrives, equal dumps | created (3 pages, 2 tags, correspondent, type) | arrived with file, thumbnail, text | `a2f9985fee65` | `a2f9985fee65` | passed; timing not recorded |
-| S2 | #155 head | 2026-11-18 | B's title and tag change show on A | shows both | changed title, removed a tag | `6bf0a9766d0c` | `6bf0a9766d0c` | passed |
+| R0 | pklnx/dokumentum-legacy#155 head | 2026-11-18 | flag and last run read, classification off, rules inactive | re-queue flag set, last run `requeued 0`, classification off | same | `5b4b6c7469d2` | `5b4b6c7469d2` | no matching rules in Development; the three documents of 2026-11-11 `done` with text |
+| V4 open | pklnx/dokumentum-legacy#155 head | 2026-11-18 | counts as before, footer not "Sync off" | 28 documents, Trash empty, "iCloud sync on · last synced now" | same | `5b4b6c7469d2` | `5b4b6c7469d2` | all eight entity hashes equal |
+| 0 | pklnx/dokumentum-legacy#155 head | 2026-11-18 | footer leaves "Checking iCloud…", events, equal dumps | import and export events `ok`; lab text document `done` on both | one lab document created here too | `3c97e8318d54` | `3c97e8318d54` | passed, *round to nearest ms* |
+| S1 | pklnx/dokumentum-legacy#155 head | 2026-11-18 | document with metadata arrives, equal dumps | created (3 pages, 2 tags, correspondent, type) | arrived with file, thumbnail, text | `a2f9985fee65` | `a2f9985fee65` | passed; timing not recorded |
+| S2 | pklnx/dokumentum-legacy#155 head | 2026-11-18 | B's title and tag change show on A | shows both | changed title, removed a tag | `6bf0a9766d0c` | `6bf0a9766d0c` | passed |
 | S3 | | | | | | | | |
 | U1 | | | | | | | | |
 | Q1–Q4 | | | | | | | | |
 | C1 | | | | | | | | |
-| C2 | #155 head | 2026-11-18 | record which title wins | round 1 "B", round 2 "A2" | same | equal, not recorded | equal, not recorded | **the device that exports last wins, not the later edit** |
+| C2 | pklnx/dokumentum-legacy#155 head | 2026-11-18 | record which title wins | round 1 "B", round 2 "A2" | same | equal, not recorded | equal, not recorded | **the device that exports last wins, not the later edit** |
 | C3 | | | | | | | | |
-| C4 | #155 head | 2026-11-18 | record the result | document gone | document gone | `6d00fa84a8b5` | `6d00fa84a8b5` | the delete wins over the edit |
+| C4 | pklnx/dokumentum-legacy#155 head | 2026-11-18 | record the result | document gone | document gone | `6d00fa84a8b5` | `6d00fa84a8b5` | the delete wins over the edit |
 | C5 | | | | | | | | |
 | C6 | | | | | | | | |
-| T-A | #155 head | 2026-11-18 | trash and restore arrive | trashed; restored by B arrives | restored | `4f274290f894` | `4f274290f894` | passed |
+| T-A | pklnx/dokumentum-legacy#155 head | 2026-11-18 | trash and restore arrive | trashed; restored by B arrives | restored | `4f274290f894` | `4f274290f894` | passed |
 | T-B | | | | | | | | |
 | T-C | | | | | | | | |
 | K1 | | | | | | | | |
@@ -596,15 +596,15 @@ Filled from the runs (run 1, short form, on the #155 head, 2026-11-18: maintaine
 | L1 | | | | | | | | |
 | L2 | | | | | | | | |
 | L3 | | | | | | | | |
-| T-D | #155 head | 2026-11-18 | (b) purged on both with its file, no new orphans | row gone; Repair all 0 | row gone, also from the Trash | `a5fcdd5822a9` | `a5fcdd5822a9` | (b) passed; details on #16; purge line read after a later run |
+| T-D | pklnx/dokumentum-legacy#155 head | 2026-11-18 | (b) purged on both with its file, no new orphans | row gone; Repair all 0 | row gone, also from the Trash | `a5fcdd5822a9` | `a5fcdd5822a9` | (b) passed; details on pklnx/dokumentum-legacy#16; purge line read after a later run |
 | R1 | | | | | | | | |
 | R2 | | | | | | | | |
-| C7 | #155 head | 2026-11-18 | record whether the 2 MB text and the large file arrive, how long, failed codes | written 10:53 | both arrived after about 2 minutes, no failed events | `434e44304202` | `434e44304202` | hash read once, after Z; text length and file hash on B not read (equal dump hashes cover both by length and SHA-256); whether A stored the full 2 MB or a capped text not recorded |
+| C7 | pklnx/dokumentum-legacy#155 head | 2026-11-18 | record whether the 2 MB text and the large file arrive, how long, failed codes | written 10:53 | both arrived after about 2 minutes, no failed events | `434e44304202` | `434e44304202` | hash read once, after Z; text length and file hash on B not read (equal dump hashes cover both by length and SHA-256); whether A stored the full 2 MB or a capped text not recorded |
 | M1 | | | | | | | | |
 | M2 | | | | | | | | |
 | U2 | | | | | | | | |
 | U3 | | | | | | | | |
-| Z (classification on, both) | #155 head | 2026-11-18 | classification on, both | on | on | `434e44304202` | `434e44304202` | no rules to restore |
+| Z (classification on, both) | pklnx/dokumentum-legacy#155 head | 2026-11-18 | classification on, both | on | on | `434e44304202` | `434e44304202` | no rules to restore |
 
-Where each result goes besides this table: K onto #4 (M4), R onto #6, Q onto #7, M onto #8, T-A–T-C onto #3, T-D
-onto #16, "V4 open" into release.md's M1 results; DW1 and DW2 onto #2 through #31's part-2 PR.
+Where each result goes besides this table: K onto pklnx/dokumentum-legacy#4 (M4), R onto pklnx/dokumentum-legacy#6, Q onto pklnx/dokumentum-legacy#7, M onto #1, T-A–T-C onto pklnx/dokumentum-legacy#3, T-D
+onto pklnx/dokumentum-legacy#16, "V4 open" into release.md's M1 results; DW1 and DW2 onto pklnx/dokumentum-legacy#2 through pklnx/dokumentum-legacy#31's part-2 PR.

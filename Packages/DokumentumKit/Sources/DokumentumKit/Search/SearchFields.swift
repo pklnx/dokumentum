@@ -1,8 +1,8 @@
 import Foundation
 
-/// The metadata of one document the search finds it by (plan of #7, Approach 2): title, correspondent and type
-/// names, each tag's display path, so a document tagged "Steuer › 2024" is found by "steuer", and the notes (#14,
-/// part 2), so a word of a note finds its document as a word of the title does, and the archive serial number (#14,
+/// The metadata of one document the search finds it by (plan of pklnx/dokumentum-legacy#7, Approach 2): title, correspondent and type
+/// names, each tag's display path, so a document tagged "Steuer › 2024" is found by "steuer", and the notes (pklnx/dokumentum-legacy#14,
+/// part 2), so a word of a note finds its document as a word of the title does, and the archive serial number (pklnx/dokumentum-legacy#14,
 /// part 3) in its forms "ASN 42" and "ASN42", so "42", "ASN 42" and "asn42" find it. Equal fields
 /// need no new tokenising: `SearchIndex.setMetadata` compares them.
 public struct SearchFields: Sendable, Hashable {

@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 
 @testable import DokumentumCore
 
-/// The app's own PDF writer (#451): pages go to the file as they come, the file looks like the one Quartz wrote for the
+/// The app's own PDF writer (pklnx/dokumentum-legacy#451): pages go to the file as they come, the file looks like the one Quartz wrote for the
 /// same JPEGs, and its structure holds without PDFKit's repairs. Every image is generated in the test.
 struct PDFWriterTests {
     /// A new file's URL in a temporary folder of the test.
@@ -90,7 +90,7 @@ struct PDFWriterTests {
         }
     }
 
-    /// Plan test 2: built by `PDFBuilder` and drawn by Quartz from the same JPEGs (the builder's code before #451),
+    /// Plan test 2: built by `PDFBuilder` and drawn by Quartz from the same JPEGs (the builder's code before pklnx/dokumentum-legacy#451),
     /// PDFKit opens the built file with the same page count, the media boxes are the same, every page renders at
     /// 300 px with a channel difference of at most 1, the catalog has only `/Type /Pages` and the pages only keys of
     /// `TextLayer.pageKeys`. Counter-proofs: `/DeviceRGB` instead of the JPEG's profile (fails `displayP3`), the
@@ -143,7 +143,7 @@ struct PDFWriterTests {
         #expect(PDFStructureCheck.problems(in: data, pages: images.count) == [])
     }
 
-    /// The reference: each JPEG drawn into a Quartz PDF context, as `PDFBuilder` did before #451 (a page `pageWidth`
+    /// The reference: each JPEG drawn into a Quartz PDF context, as `PDFBuilder` did before pklnx/dokumentum-legacy#451 (a page `pageWidth`
     /// wide with the image's aspect, `interpolationQuality = .high`).
     static func quartzPDF(jpegs: [Data]) -> Data? {
         let output = NSMutableData()
@@ -275,7 +275,7 @@ struct PDFWriterTests {
         #expect(text.contains("/CreationDate (D:20261226174640Z00'00') /ModDate (D:20261226174640Z00'00')"))
     }
 
-    /// The checker itself rejects what PDFKit repairs (review P4 on #451): a file with a broken offset, a broken
+    /// The checker itself rejects what PDFKit repairs (review P4 on pklnx/dokumentum-legacy#451): a file with a broken offset, a broken
     /// length, no table, and Quartz's own layout (multi-line dictionaries, so a Quartz builder fails it).
     @Test func theCheckerRejectsBrokenFiles() throws {
         let url = try Self.newFile()
@@ -307,7 +307,7 @@ struct PDFWriterTests {
         #expect(!PDFStructureCheck.problems(in: good, pages: 2).isEmpty, "another page count")
     }
 
-    /// Finding 1 of the review on #461: a cross-reference entry holds the whole 64-bit offset, 10 digits zero-padded
+    /// Finding 1 of the review on pklnx/dokumentum-legacy#461: a cross-reference entry holds the whole 64-bit offset, 10 digits zero-padded
     /// and 20 bytes, at and past 2 GiB and 4 GiB too; past 10 digits it throws. Counter-proof: `%010d` (32 bits).
     @Test func anXrefEntryHoldsOffsetsOf2GiBAndMore() throws {
         #expect(try PDFWriter.xrefEntry(offset: 15) == "0000000015 00000 n \n")
@@ -321,7 +321,7 @@ struct PDFWriterTests {
         #expect(throws: PDFWriter.WriteError.self) { try PDFWriter.xrefEntry(offset: -1) }
     }
 
-    /// Finding 1 of the review on #461, through the real `close()`: 140 pages of 16 MiB each (zero bytes as the
+    /// Finding 1 of the review on pklnx/dokumentum-legacy#461, through the real `close()`: 140 pages of 16 MiB each (zero bytes as the
     /// "JPEG": the writer does not read them) into a pipe (no disk), about 2.2 GiB. A reader thread keeps the count
     /// and the last MiB; the test waits for its end of file. The table's entries are 20 bytes of 10 digits each,
     /// increasing in writing order, the last page's objects and objects 1–3 lie past 2 GiB, and each entry and

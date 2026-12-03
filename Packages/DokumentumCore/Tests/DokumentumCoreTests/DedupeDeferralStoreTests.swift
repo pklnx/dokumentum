@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Each deferral reason, with a store (#281, part 3b, #362; plan rev 4 on #337, 4.2): a pair that differs in one way,
+/// Each deferral reason, with a store (#32, part 3b, pklnx/dokumentum-legacy#362; plan rev 4 on #38, 4.2): a pair that differs in one way,
 /// read through the store read, planned and gated with `.noGate`. Both rows stay, the reason's count is 1, and nothing is
 /// written. *Counter-proof per case:* the store read filling that snapshot field with a constant lets the planner delete
 /// (the field and the constant are named on each case).
@@ -23,9 +23,9 @@ struct DedupeDeferralStoreTests {
         case processing
         /// Another `contentHash` on L. Counter-proof: `contentHash` filled with `"hash"`.
         case otherHash
-        /// Another `originalFileName` on L (#362). Counter-proof: `originalFileName` filled with `""`.
+        /// Another `originalFileName` on L (pklnx/dokumentum-legacy#362). Counter-proof: `originalFileName` filled with `""`.
         case otherFileName
-        /// Another `sourceRaw` on L (#362). Counter-proof: `sourceRaw` filled with `"file"`.
+        /// Another `sourceRaw` on L (pklnx/dokumentum-legacy#362). Counter-proof: `sourceRaw` filled with `"file"`.
         case otherSource
         /// L has a text source and no text yet (still downloading). Counter-proof: `linkedBlobs` filled with all three.
         case incomplete

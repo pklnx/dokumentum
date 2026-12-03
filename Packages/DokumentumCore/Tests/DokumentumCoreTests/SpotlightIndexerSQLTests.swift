@@ -6,13 +6,16 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The SQL the Spotlight indexer's reads run (#13, part 1; plan §3): the metadata read of every pass never touches the
+/// The SQL the Spotlight indexer's reads run (pklnx/dokumentum-legacy#13, part 1; plan §3): the metadata read of every pass never touches the
 /// tables of texts, PDFs or thumbnails, and a push reads the text and thumbnail rows of its documents by key only.
 /// Synchronous on purpose (`SQLLog` records one thread); `swift test` only, where the SQL can be read.
 struct SpotlightIndexerSQLTests {
     static let largeTables = ["ZDOCUMENTTEXT", "ZDOCUMENTFILE", "ZDOCUMENTTHUMBNAIL"]
 
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theMetadataReadReadsNoLargeTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         try SpotlightStore.insert(
@@ -37,7 +40,10 @@ struct SpotlightIndexerSQLTests {
 
     /// The push of two of five documents reads their text and thumbnail rows by key, never the whole tables and never
     /// the PDFs.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func aPushReadsTextsAndThumbnailsByKeyOnly() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         let ids = try SpotlightStore.insert(

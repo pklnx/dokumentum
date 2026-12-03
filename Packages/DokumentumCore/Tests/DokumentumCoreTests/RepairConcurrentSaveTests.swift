@@ -6,7 +6,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-/// I6 against a save that lands while a pass holds its rows (reviews A and B of #56): after the pass read and
+/// I6 against a save that lands while a pass holds its rows (reviews A and B of pklnx/dokumentum-legacy#56): after the pass read and
 /// changed its records, and before its save. A context writes back the whole row when it saves over a newer row,
 /// so the pass checks its rows right before the save. If another save changed one, the pass writes nothing, the
 /// edit stays, and the next run plans again. The edit is saved in `RepairRun`'s `beforeCheck` hook.
@@ -180,7 +180,7 @@ struct RepairConcurrentSaveTests {
 
     /// The user's edit saved from the main context, on the main thread (review B's B11), as the app's UI saves. The
     /// repair runs on a thread of its own: the edit waits for the main thread with `DispatchQueue.main.sync`, which
-    /// must not hold a thread of the cooperative pool (#164). Its outcome is checked here, in the test's task.
+    /// must not hold a thread of the cooperative pool (pklnx/dokumentum-legacy#164). Its outcome is checked here, in the test's task.
     @Test func aSaveFromTheMainContextStays() async throws {
         let store = try TemporaryStore()
         defer { store.remove() }

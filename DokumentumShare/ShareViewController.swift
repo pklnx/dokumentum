@@ -2,7 +2,7 @@ import DokumentumKit
 import SwiftUI
 import UIKit
 
-/// The share extension (plan of #4, part 4). It copies each shared PDF or image into the app group's share
+/// The share extension (plan of pklnx/dokumentum-legacy#4, part 4). It copies each shared PDF or image into the app group's share
 /// queue (`ShareQueue`, from `DokumentumKit`, the only package it links) and closes on its own; the app imports
 /// the items when it is opened next. It never opens the archive and never decodes an image (the extension's
 /// memory limit). It asks nothing (PQ6): "Saving to Dokumentum…" while it copies, and only an error stays on

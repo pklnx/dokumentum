@@ -1,7 +1,7 @@
 #if DEBUG
     import SwiftUI
 
-    // Where the Sync lab opens (plan of #31, Approach 3): on the Mac from Debug › Sync Lab… in a window of its own
+    // Where the Sync lab opens (plan of pklnx/dokumentum-legacy#31, Approach 3): on the Mac from Debug › Sync Lab… in a window of its own
     // (`DokumentumApp`), on the iPhone from the sidebar's debug toolbar menu as a sheet. Debug builds only.
 
     /// The Mac's Sync lab window.

@@ -1,9 +1,9 @@
 import XCTest
 
-/// The Mac's menu commands on the sample documents (`-UITestSeed`, in memory; plan of #3, part 5, PQ15): Go
-/// (⌘1-⌘3, ⌘4 for Deadlines, #12 part 2a, and ⌘5 for Favorites, #14 part 3), Document › Show Info (⌘I), Edit › Move to Trash (⌘⌫) and File › Empty Trash… (⌘⇧⌫), through the real
-/// menu bar's key equivalents. It includes reviewer B's ⌘⌫ probe of #67 (#70): ⌘⌫ in the title field edits only
-/// the text. The File menu's three items that open a panel are off while the window shows a sheet or an alert (#368).
+/// The Mac's menu commands on the sample documents (`-UITestSeed`, in memory; plan of pklnx/dokumentum-legacy#3, part 5, PQ15): Go
+/// (⌘1-⌘3, ⌘4 for Deadlines, pklnx/dokumentum-legacy#12 part 2a, and ⌘5 for Favorites, pklnx/dokumentum-legacy#14 part 3), Document › Show Info (⌘I), Edit › Move to Trash (⌘⌫) and File › Empty Trash… (⌘⇧⌫), through the real
+/// menu bar's key equivalents. It includes reviewer B's ⌘⌫ probe of pklnx/dokumentum-legacy#67 (#15): ⌘⌫ in the title field edits only
+/// the text. The File menu's three items that open a panel are off while the window shows a sheet or an alert (pklnx/dokumentum-legacy#368).
 final class MenuCommandsSmokeTests: XCTestCase {
     // The identifiers and fixed IDs of the app (`AccessibilityID`, `FixtureCatalog`); a UI test cannot see the
     // app's code. Sample data, the same in every language.
@@ -15,7 +15,7 @@ final class MenuCommandsSmokeTests: XCTestCase {
     private static let accountStatement = 4
     /// Medical invoice: an overdue deadline, so Deadlines lists it; the electricity bill (1) has none.
     private static let medicalInvoice = 2
-    /// The two favorites (#14, part 3).
+    /// The two favorites (pklnx/dokumentum-legacy#14, part 3).
     private static let electricityBill = 1
     private static let carInsurance = 7
 
@@ -112,12 +112,12 @@ final class MenuCommandsSmokeTests: XCTestCase {
         }
 
         /// File › Import Documents… (⌘O), Import Archive… and Export Archive… are off while the window shows a sheet or
-        /// an alert, or a panel (#368, #383): the photo cleanup ("+" › Photos…, `-UITestCleanupSynthetic`), the archive
+        /// an alert, or a panel (pklnx/dokumentum-legacy#368, pklnx/dokumentum-legacy#383): the photo cleanup ("+" › Photos…, `-UITestCleanupSynthetic`), the archive
         /// import's result (`-UITestArchiveImport lists`, which also moves the scanned receipt to the Trash), the Empty
         /// Trash… confirmation (an alert) and the files panel ⌘O opens (the last row; the export's folder panel is the
         /// same sheet, which this test does not open, and the import's is not reachable with `lists`). Each of the
         /// first three rows presses ⌘O under the sheet first: a files panel asked for there was lost and left the
-        /// window's files panel stuck (measured in the plan of #368). After the sheet closes the three items are on
+        /// window's files panel stuck (measured in the plan of pklnx/dokumentum-legacy#368). After the sheet closes the three items are on
         /// again, and ⌘O opens the files panel; Esc closes it. The import's result is the second row because under its
         /// summary Export Archive… is off anyway (`isImportBusy`). Rows 2 and 3 also fail on their own, with
         /// `continueAfterFailure = true`, and so does the files panel's. Counter-proofs: `ImportCommands`,

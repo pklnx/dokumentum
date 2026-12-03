@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The backup import's decisions (#268, part 1; plan, Revision 3, "Approach"): pure, so they are pinned on Linux too.
+/// The backup import's decisions (pklnx/dokumentum-legacy#268, part 1; plan, Revision 3, "Approach"): pure, so they are pinned on Linux too.
 /// Records are the repair tests' snapshots (`tag(3, "Haus", parent: 1)`); an archive's chains are resolved by the
 /// repair's own rule over the archive's records, as `ArchiveFolder.chainEnd(of:)` does.
 struct ArchiveImportPlanTests {
@@ -251,7 +251,7 @@ struct ArchiveImportPlanTests {
             plan.decisions == [uuid(1): .used(uuid(50)), uuid(2): .used(uuid(50)), uuid(3): .used(uuid(51))])
     }
 
-    /// A tag in a parent cycle with a tombstone that is mapped (#289): the tag keeps the parent the tombstone's chain
+    /// A tag in a parent cycle with a tombstone that is mapped (pklnx/dokumentum-legacy#289): the tag keeps the parent the tombstone's chain
     /// ends at, and never names a record that is neither inserted nor stored. The decision is the same whichever of the
     /// two is decided first (`created` sets keeper order), and so is the same-name matching (the tests below).
     @Test(arguments: [true, false])
@@ -343,7 +343,7 @@ struct ArchiveImportPlanTests {
 
     /// Every archive of up to three tags (each with any parent, any `mergedInto`, one of two names), against three
     /// stores: no inserted tag names a parent that the plan maps (it would have none in the store). Bounded, not a
-    /// proof; with four tags (a sample of the 31 million) and with the redirect of #289 removed, no case was found
+    /// proof; with four tags (a sample of the 31 million) and with the redirect of pklnx/dokumentum-legacy#289 removed, no case was found
     /// either.
     @Test func noTagIsInsertedUnderAMappedParent() {
         let names = ["Haus", "haus"]
@@ -426,7 +426,7 @@ struct ArchiveImportPlanTests {
         #expect(Plan.unit(for: Self.record(3, file: 30, text: 20), store: store) == .insert)
     }
 
-    /// #381: an archive document whose `id` the store holds under another `instanceID` is another copy, skipped also
+    /// pklnx/dokumentum-legacy#381: an archive document whose `id` the store holds under another `instanceID` is another copy, skipped also
     /// when it differs; listed apart only when every entry of the `id` is in the Trash here and the archive's is not.
     @Test func aDocumentWhoseIDTheStoreHoldsIsAnotherCopy() {
         // `id` 1001 has a live entry; 1002 only trashed entries; 1003 a live and a trashed one (the store layer gives
@@ -460,7 +460,7 @@ struct ArchiveImportPlanTests {
         #expect(ordered.map(\.isFirst) == [true, true, false, true])
     }
 
-    /// #381: the documents of one `id` are one group at the place of its oldest member, whole, before a document of
+    /// pklnx/dokumentum-legacy#381: the documents of one `id` are one group at the place of its oldest member, whole, before a document of
     /// another `id` that is older than the group's other members.
     @Test func aGroupOfOneIDTakesThePlaceOfItsOldestMember() {
         func document(_ name: String, _ record: ArchiveDocumentRecord) -> ArchiveFolder.Document {
@@ -476,7 +476,7 @@ struct ArchiveImportPlanTests {
         #expect(Plan.order(documents).map(\.isFirst) == [true, true, true])
     }
 
-    /// #381: `isFirst` is set on the plain order, not on the grouped one. B (`id` X, instance 2, t=1), C (`id` Y,
+    /// pklnx/dokumentum-legacy#381: `isFirst` is set on the plain order, not on the grouped one. B (`id` X, instance 2, t=1), C (`id` Y,
     /// instance 1, t=5) and A (`id` X, instance 1, t=10): grouping hands A its turn before C, but C is the older folder
     /// of instance 1, so C counts and A is the duplicate, as without groups.
     @Test func theOlderFolderOfAnInstanceCountsAlsoWhenGroupingMovesTheOther() {

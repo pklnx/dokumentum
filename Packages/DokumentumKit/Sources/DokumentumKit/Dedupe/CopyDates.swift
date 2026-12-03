@@ -1,13 +1,13 @@
 import Foundation
 
-/// The dates a write stores on a document that can have copies (#281, part 1b-W, #339): whole milliseconds, and the
+/// The dates a write stores on a document that can have copies (#32, part 1b-W, pklnx/dokumentum-legacy#339): whole milliseconds, and the
 /// clock rule. Two functions, both pure.
 ///
 /// **Whole milliseconds (`wholeMilliseconds`).** `CopyOrder.pick` compares `modifiedAt` in whole milliseconds, and the
 /// archive writes them. A date that already is a whole millisecond survives the CloudKit mirroring under every rounding
 /// (to nearest, keeping the value, truncating), so two devices read the same date back and pick the same copy. The
 /// plain value `Date(timeIntervalSince1970: Double(ms) / 1000)` does not: `Date` stores the **reference-date** value,
-/// and truncating that one loses a millisecond for about a quarter of all dates (measured on #339's delta review,
+/// and truncating that one loses a millisecond for about a quarter of all dates (measured on pklnx/dokumentum-legacy#339's delta review,
 /// 200,000 random dates). So the result is the value at or just above the millisecond, **in exact arithmetic**: the
 /// plain value when its stored reference-date value is not below the millisecond, otherwise the nearest values above
 /// it (under a microsecond up). A check in `Double` arithmetic would miss a value that lies below the millisecond
@@ -36,7 +36,7 @@ public enum CopyDates {
         var seconds = plain.timeIntervalSinceReferenceDate
         // Exact arithmetic, not the rounded product: `fma` has the exact sign of `seconds * 1000 - target`, so a value
         // that the rounded product shows as the millisecond but that lies below it (by under 60 ns, for a quarter of
-        // today's dates) steps up too (the review of #346, N1). The conversion from the 1970 value errs by up to half a
+        // today's dates) steps up too (the review of pklnx/dokumentum-legacy#346, N1). The conversion from the 1970 value errs by up to half a
         // step of that value, which is several steps of the reference-date value for dates before 2018 and 2005: the
         // deficit is added at once, and one or two single steps finish it.
         let deficit = fma(seconds, 1_000, -Double(target))

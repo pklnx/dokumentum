@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-/// The notes as the editor holds them while the user types (#14, part 2): the document, the note it started from, and
+/// The notes as the editor holds them while the user types (pklnx/dokumentum-legacy#14, part 2): the document, the note it started from, and
 /// the text. Every rule the editor shows is here, so `NotesEditingTests` checks them without a window.
 struct NotesDraft: Equatable {
     let document: UUID
@@ -60,7 +60,7 @@ extension NotesDraft {
     }
 }
 
-/// The notes editor (#14, part 2): plain text with Cancel and Save. On the iPhone a page pushed in the Info sheet's own
+/// The notes editor (pklnx/dokumentum-legacy#14, part 2): plain text with Cancel and Save. On the iPhone a page pushed in the Info sheet's own
 /// stack, on the Mac a sheet over the window. Cancel after a change asks "Discard Changes?". A line names the supported
 /// Markdown; from 90 % of the character cap on a counter shows, and Save is disabled above either cap.
 struct NotesEditor: View {
@@ -88,7 +88,7 @@ struct NotesEditor: View {
                         .accessibilityIdentifier(AccessibilityID.notesSave)
                         #if os(macOS)
                             // The Mac sheet's confirmation button is the system accent otherwise (white on blue: 4.02:1); the
-                            // iPhone's is system glass and stays (#458).
+                            // iPhone's is system glass and stays (pklnx/dokumentum-legacy#458).
                             .tint(Color(.accentFill))
                         #endif
                 }

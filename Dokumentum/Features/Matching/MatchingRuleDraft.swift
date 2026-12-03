@@ -11,7 +11,7 @@ struct MatchingRuleTarget: Hashable, Sendable {
     let name: String
 }
 
-/// The rule sheet's draft (plan of #10, §8; #200): the mode and pattern as the user edits them, the validation, and
+/// The rule sheet's draft (plan of pklnx/dokumentum-legacy#10, §8; pklnx/dokumentum-legacy#200): the mode and pattern as the user edits them, the validation, and
 /// the save through `MatchingRuleEditor`.
 ///
 /// - **Validation:** `MatchingRuleValidation.check` (length, compilation, back-references) runs synchronously on each
@@ -19,11 +19,11 @@ struct MatchingRuleTarget: Hashable, Sendable {
 ///   actor** (`MatchingRuleValidation.probeConcurrently`, plan review N3 b); a newer change cancels the probe that is
 ///   waiting or running, and only the newest one's answer is shown.
 /// - **Save is disabled** while a problem shows and while the probe has not answered (`canSave`).
-/// - **Only the changed fields are written** (review A of #57): the mode when it differs from the one the sheet
+/// - **Only the changed fields are written** (review A of pklnx/dokumentum-legacy#57): the mode when it differs from the one the sheet
 ///   opened with, the pattern likewise. A newer build's mode (`unknown`) is kept unless the user picks a mode.
 /// - **A record with copies** sharing its `instanceID` is edited through its pick, and the save writes every copy
-///   (#331). Only **tied** copies (no unique pick) show that state (`copies`), not an editor: matching never applies
-///   their rule, and the editor refuses them (review A of #205, N6).
+///   (pklnx/dokumentum-legacy#331). Only **tied** copies (no unique pick) show that state (`copies`), not an editor: matching never applies
+///   their rule, and the editor refuses them (review A of pklnx/dokumentum-legacy#205, N6).
 @MainActor @Observable
 final class MatchingRuleDraft: Identifiable {
     typealias Probe = @Sendable (String) async -> MatchingRuleValidation.Problem?
@@ -40,7 +40,7 @@ final class MatchingRuleDraft: Identifiable {
     enum State: Equatable {
         /// The live pick's rule, editable.
         case editing
-        /// The record has tied copies sharing its `instanceID` (no unique pick, #331): its rule is never applied.
+        /// The record has tied copies sharing its `instanceID` (no unique pick, pklnx/dokumentum-legacy#331): its rule is never applied.
         case copies
         /// The record is gone, or its pick was merged away.
         case gone

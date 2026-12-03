@@ -3,10 +3,10 @@ import Foundation
 import FoundationModels
 import Observation
 
-/// The classification step's model in the app (#8, part 2): Apple's on-device model through the FoundationModels
+/// The classification step's model in the app (#1, part 2): Apple's on-device model through the FoundationModels
 /// framework, `SystemLanguageModel.default` with its default guardrails, and nothing else. The text never leaves
 /// the device. This is the only file of the app and the packages that imports the framework, and no file names the
-/// framework's server model (`scripts/check-project.py` fails otherwise; plan of #8, T13).
+/// framework's server model (`scripts/check-project.py` fails otherwise; plan of #1, T13).
 ///
 /// One request (`classify`):
 /// 1. the generation schema from `ClassificationPrompt.fields(tags:)`: title, correspondent and type as text, tags
@@ -113,7 +113,7 @@ public struct FoundationModelsClassifier: DocumentClassifying {
 
     // MARK: Availability and errors
 
-    /// The model's availability as the step reads it (plan of #8, Approach 2).
+    /// The model's availability as the step reads it (plan of #1, Approach 2).
     static func availability(_ availability: SystemLanguageModel.Availability) -> ClassifierAvailability {
         switch availability {
         case .available: .available
@@ -124,14 +124,14 @@ public struct FoundationModelsClassifier: DocumentClassifying {
         }
     }
 
-    /// An error of a request as the step distinguishes it (plan of #8, Approach 2; review N5):
+    /// An error of a request as the step distinguishes it (plan of #1, Approach 2; review N5):
     ///
     /// | Error | Step |
     /// |---|---|
     /// | `refusal`, `guardrailViolation`, `unsupportedLanguageOrLocale` | `ClassificationFailure.declined` |
     /// | `rateLimited` | `ClassificationFailure.rateLimited(until:)` with its reset date (none in the old error) |
     /// | `SystemLanguageModel.Error.assetsUnavailable` | `ClassificationFailure.notReady` |
-    /// | `FoundationModels.LanguageModelError` wrapping a missing-asset `ModelManagerError` (#172) | `ClassificationFailure.notReady` |
+    /// | `FoundationModels.LanguageModelError` wrapping a missing-asset `ModelManagerError` (pklnx/dokumentum-legacy#172) | `ClassificationFailure.notReady` |
     /// | the same cases of the deprecated `LanguageModelSession.GenerationError` | the same |
     /// | `CancellationError`, every other error (`contextSizeExceeded`, `timeout`, a decoding failure, …) | unchanged: a failed attempt (a cancelled request's answer is dropped anyway) |
     static func mapped(_ error: any Error) -> any Error {
@@ -161,12 +161,12 @@ public struct FoundationModelsClassifier: DocumentClassifying {
 
     static let missingAssetsDomain = "ModelManagerServices.ModelManagerError"
 
-    /// The missing-asset codes confirmed by the framework's own descriptions in #179:
+    /// The missing-asset codes confirmed by the framework's own descriptions in pklnx/dokumentum-legacy#179:
     /// 1018: asset bundle not found; 1019: asset not found; 1026: model catalog error (the runner reports no
     /// underlying assets); 1028: asset not available in the model catalog. Every other code stays a failure.
     static let missingAssetsCodes: Set<Int> = [1018, 1019, 1026, 1028]
 
-    /// Reused from the real-model tests (#171, #179). The private error has no public Swift type; match its
+    /// Reused from the real-model tests (pklnx/dokumentum-legacy#171, pklnx/dokumentum-legacy#179). The private error has no public Swift type; match its
     /// domain and code, including nested errors from both underlying-error keys. `mapped` also requires the
     /// framework's wrapper, so a bare model-manager error or an unrelated wrapper keeps its original mapping.
     static func missingAssets(_ error: any Error) -> Bool {
@@ -184,7 +184,7 @@ public struct FoundationModelsClassifier: DocumentClassifying {
 }
 
 /// The mapping of `LanguageModelSession.GenerationError`, deprecated in 27 but still thrown by some paths (review N5
-/// of #8). Kept in a deprecated declaration, so it compiles without warnings.
+/// of #1). Kept in a deprecated declaration, so it compiles without warnings.
 protocol LegacyErrorMapping {
     static func mapped(_ error: any Error) -> ClassificationFailure?
 }

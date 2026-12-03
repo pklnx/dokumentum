@@ -3,12 +3,12 @@ import Foundation
 import ImageIO
 
 /// Builds a compact PDF from images (image files, photos), one page per image and one per frame of a
-/// multi-page TIFF (plan of #4, part 3; #90). The images are scaled down and embedded as JPEG, so the files
+/// multi-page TIFF (plan of pklnx/dokumentum-legacy#4, part 3; pklnx/dokumentum-legacy#90). The images are scaled down and embedded as JPEG, so the files
 /// stay small and sync quickly through iCloud.
 /// Ported from the predecessor's `PDFBuilder`; the photo cleanup path,
-/// `makePDF(fromEditedImages:into:)`, is step 4's (#5).
+/// `makePDF(fromEditedImages:into:)`, is step 4's (pklnx/dokumentum-legacy#5).
 ///
-/// **Into a file, page by page** (#451): the PDF is written into the file at `url` by the app's own writer
+/// **Into a file, page by page** (pklnx/dokumentum-legacy#451): the PDF is written into the file at `url` by the app's own writer
 /// (`PDFWriter`), each page as it is built, so the pages of a large pick are never in memory together. Quartz's PDF
 /// context kept every drawn image until it closed the PDF (`capture.md`, "Picked photos wait on disk").
 public enum PDFBuilder {
@@ -33,7 +33,7 @@ public enum PDFBuilder {
     }
 
     /// One page per item of `items`, in their order, and for a multi-page TIFF one page per frame, in frame
-    /// order at the item's place (#90); other formats with several images (GIF, APNG, HEIC) give their first
+    /// order at the item's place (pklnx/dokumentum-legacy#90); other formats with several images (GIF, APNG, HEIC) give their first
     /// image. Each page is decoded with its EXIF orientation only when it is drawn, so one full-size image is
     /// in memory at a time. An item or frame ImageIO cannot decode is left out and counted. `nil` when nothing
     /// could be decoded (or there is no item). The PDF is written into a new file at `url`; a write error throws.
@@ -74,9 +74,9 @@ public enum PDFBuilder {
         }
     }
 
-    /// The edited photos (#5, step 4): one page per `EditedPage`, in order, each decoded only when it is drawn
+    /// The edited photos (pklnx/dokumentum-legacy#5, step 4): one page per `EditedPage`, in order, each decoded only when it is drawn
     /// and cleaned with its edit (`PageCleanup`), so one full-size page is in memory at a time. An image's bytes are
-    /// read when its first page is reached, kept for its frames, and let go before the next image is read (#73,
+    /// read when its first page is reached, kept for its frames, and let go before the next image is read (pklnx/dokumentum-legacy#73,
     /// item 2), so one photo's bytes are in memory at a time. A page whose image cannot be read, or whose image or
     /// frame cannot be decoded, or whose edit cannot be rendered, is left out and counted. `nil` when no page was
     /// drawn. The PDF is written into a new file at `url`; a write error throws.
@@ -121,7 +121,7 @@ public enum PDFBuilder {
     }
 
     /// The ImageIO source of an edited image's bytes, read now; `nil` when they cannot be read or decoded. A read
-    /// that fails leaves the image's pages out: its bytes are already in the hash (the rule since #71).
+    /// that fails leaves the image's pages out: its bytes are already in the hash (the rule since pklnx/dokumentum-legacy#71).
     private static func imageSource(of item: EditedImage) -> CGImageSource? {
         do {
             return ImageCoding.imageSource(for: try item.bytes.read())
@@ -132,7 +132,7 @@ public enum PDFBuilder {
     }
 
     /// One edited page: frame `page.frame` of `source`, decoded large enough that the cropped page keeps up to
-    /// `maxPixelSize` on its longer side (finding 4 of the plan review on #5), cleaned, and scaled down to at
+    /// `maxPixelSize` on its longer side (finding 4 of the plan review on pklnx/dokumentum-legacy#5), cleaned, and scaled down to at
     /// most `maxPixelSize`. `nil` when the frame does not exist or cannot be decoded or rendered.
     static func editedPage(_ source: CGImageSource, _ page: EditedPage) -> CGImage? {
         guard page.frame >= 0, page.frame < ImageCoding.pageCount(of: source) else { return nil }
@@ -144,10 +144,10 @@ public enum PDFBuilder {
         return ImageCoding.scaled(edited, maxPixelSize: maxPixelSize)
     }
 
-    /// The most pixels a photo is decoded at in full for its crop (finding N1 of a review of #118): about a 24 MP photo
+    /// The most pixels a photo is decoded at in full for its crop (finding N1 of a review of pklnx/dokumentum-legacy#118): about a 24 MP photo
     /// (5712 × 4284 px, 24.5 MP). ImageIO decodes a JPEG or HEIC at its full size, a half, a quarter or an eighth and
     /// scales from there, so a decode just above half the photo costs a full decode. Measured on the build machine
-    /// (macOS 27, #112), peak footprint for a small crop of a 48 MP (8000 × 6000) JPEG: 551 MiB at full size, 460 MiB
+    /// (macOS 27, pklnx/dokumentum-legacy#112), peak footprint for a small crop of a 48 MP (8000 × 6000) JPEG: 551 MiB at full size, 460 MiB
     /// at 5656 px (24 MP), 139 MiB at 4000 px (half); HEIC 200, 189 and 56 MiB. A 24.5 MP JPEG at full size: 282 MiB,
     /// HEIC 106 MiB. So a larger photo is decoded at most at the largest of these fractions with at most this many
     /// pixels, and its small crops have fewer than 2400 px.
@@ -157,7 +157,7 @@ public enum PDFBuilder {
     /// `maxPixelSize` on its longer side once it is straightened: `min(original, maxPixelSize / extent)`, capped at
     /// `decodeCap`. The extent is the straightened page's, the longer of the quad's opposite edges
     /// (`CIPerspectiveCorrection` gives about that size), not its bounding box: a tilted page's box is larger than
-    /// the page (finding N2 of a review of #118). The full page gives `maxPixelSize`, as `makePDF(fromImageData:)`;
+    /// the page (finding N2 of a review of pklnx/dokumentum-legacy#118). The full page gives `maxPixelSize`, as `makePDF(fromImageData:)`;
     /// an unknown size too.
     static func decodeSize(for quad: PageQuad, of size: CGSize?) -> Int {
         guard let size, size.width >= 1, size.height >= 1 else { return maxPixelSize }
@@ -195,7 +195,7 @@ public enum PDFBuilder {
     /// 2. `encode` makes its JPEG (`encode(_:)`: at most `maxPixelSize`, `jpegQuality`);
     /// 3. when that fails, the image is drawn into 8-bit sRGB and encoded once more;
     /// 4. when that fails too, the page is left out and counted (`leftOut`). Quartz drew such a page uncompressed;
-    ///    the writer has no raw-image path (#451).
+    ///    the writer has no raw-image path (pklnx/dokumentum-legacy#451).
     ///
     /// Pages for which `page` returns `nil` are left out and counted by the caller. The page box is `pageWidth`
     /// wide, with the encoded image's aspect. `drawn(i)` follows each page written. `nil` when no page was written

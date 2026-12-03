@@ -1,7 +1,7 @@
 import Foundation
 
 /// The written month names, folded (`SuggestionRules.fold`), in German and English: one table for the
-/// classification's date check (`DateForms`) and the issue-date parser (`IssueDateDetector`, #11).
+/// classification's date check (`DateForms`) and the issue-date parser (`IssueDateDetector`, pklnx/dokumentum-legacy#11).
 ///
 /// Each month lists its full name, its other spellings (`Jänner`, `Feber`) and its abbreviations (`Sept`, `Sep`);
 /// a written abbreviation may carry a dot, which the users of this table allow themselves.

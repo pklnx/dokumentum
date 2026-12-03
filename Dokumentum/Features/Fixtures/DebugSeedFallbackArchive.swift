@@ -4,8 +4,8 @@
     import Foundation
     import SwiftData
 
-    /// `-DebugSeedFallbackArchive <n>` and `-DebugSeedFallbackPDFMegabytes <m>` (Debug builds only; #54 item 11, part
-    /// 3): the aid of the take-over's device checks 1–3 (#347). Before the store opens, `DokumentumApp.openStore` writes
+    /// `-DebugSeedFallbackArchive <n>` and `-DebugSeedFallbackPDFMegabytes <m>` (Debug builds only; pklnx/dokumentum-legacy#54 item 11, part
+    /// 3): the aid of the take-over's device checks 1–3 (#41). Before the store opens, `DokumentumApp.openStore` writes
     /// `n` synthetic documents into the launch's second fallback, `Dokumentum-local.store`, **only when that file is
     /// absent or holds no document**; then the archive opens as usual, so the take-over bar offers them. Each PDF is
     /// small, or about `m` MB of noise that does not compress (device check 3: 30 documents of 4 MB).

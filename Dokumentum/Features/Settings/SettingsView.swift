@@ -1,18 +1,18 @@
 import DokumentumKit
 import SwiftUI
 
-/// The app's settings (#8, part 3): the Mac's Settings window (⌘,) and, on the iPhone, a sheet from the sidebar's
-/// toolbar (`SettingsButton`). Four sections: "Suggestions", "Matching" (#10, part 2, `MatchingSettingsSection`),
-/// "Reminders" (#12, part 3, `ReminderSettingsSection`) and "Spotlight" (#13, part 2, `SpotlightSettingsSection`).
-/// On the Mac each is a pane of its own behind a toolbar tab, in that order (maintainer decision on PR #231: the four
+/// The app's settings (#1, part 3): the Mac's Settings window (⌘,) and, on the iPhone, a sheet from the sidebar's
+/// toolbar (`SettingsButton`). Four sections: "Suggestions", "Matching" (pklnx/dokumentum-legacy#10, part 2, `MatchingSettingsSection`),
+/// "Reminders" (pklnx/dokumentum-legacy#12, part 3, `ReminderSettingsSection`) and "Spotlight" (pklnx/dokumentum-legacy#13, part 2, `SpotlightSettingsSection`).
+/// On the Mac each is a pane of its own behind a toolbar tab, in that order (maintainer decision on PR pklnx/dokumentum-legacy#231: the four
 /// sections in one form ran under the Dock of a small display); on the iPhone they are one list, which ends with the
-/// "Backup" section with the backup export and import (#17, part 2, and #268, part 2; `ArchiveExportSettingsSection`;
+/// "Backup" section with the backup export and import (pklnx/dokumentum-legacy#17, part 2, and pklnx/dokumentum-legacy#268, part 2; `ArchiveExportSettingsSection`;
 /// the Mac has both in its File menu).
 ///
 /// Below the switch and its availability note come what suggestions do, the privacy statement and the per-device
 /// consequence (`about`): on the Mac in the section's footer, on the iPhone in a row without a background below the
 /// section. The note and these texts are primary text in callout medium: secondary text in a grouped form's footer is
-/// below 4.5:1 in light mode on the Mac (the same measurement as the sidebar footer, #74), and the Mac audit fails
+/// below 4.5:1 in light mode on the Mac (the same measurement as the sidebar footer, pklnx/dokumentum-legacy#74), and the Mac audit fails
 /// smaller text whatever its contrast.
 struct SettingsView: View {
     let model: SuggestionSettings
@@ -22,10 +22,10 @@ struct SettingsView: View {
     var reminders: Reminders?
     /// The app's Spotlight index; `nil` shows no "Spotlight" section (unit tests that build the settings alone).
     var spotlight: Spotlight?
-    /// The app's backup export (#17, part 2), the iPhone's last section; `nil` shows none (the Mac exports from its
+    /// The app's backup export (pklnx/dokumentum-legacy#17, part 2), the iPhone's last section; `nil` shows none (the Mac exports from its
     /// File menu, and unit tests that build the settings alone).
     var archiveExport: ArchiveExportModel?
-    /// The backup import (#268, part 2): its rows in the "Backup" section, on the iPhone.
+    /// The backup import (pklnx/dokumentum-legacy#268, part 2): its rows in the "Backup" section, on the iPhone.
     var archiveImport: ArchiveImportModel?
 
     var body: some View {
@@ -130,7 +130,7 @@ struct SettingsView: View {
         }
         #if os(iOS)
             // On the iPhone the same texts are a row without a background, below the section: in the section's
-            // footer the audit reported "Dynamic Type font sizes are partially unsupported" on them (#139), while
+            // footer the audit reported "Dynamic Type font sizes are partially unsupported" on them (pklnx/dokumentum-legacy#139), while
             // the availability note, a row in the same font, passes.
             Section {
                 about

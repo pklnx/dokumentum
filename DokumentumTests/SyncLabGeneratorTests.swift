@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The Sync lab's documents and its direct writes (plan of #31, Approach 3, T8, Revision 1 note 2): lab documents come
+/// The Sync lab's documents and its direct writes (plan of pklnx/dokumentum-legacy#31, Approach 3, T8, Revision 1 note 2): lab documents come
 /// through the real importer in one save; the direct writes act on lab documents and lab tags only. In-memory stores.
 @MainActor
 struct SyncLabGeneratorTests {
@@ -105,11 +105,11 @@ struct SyncLabGeneratorTests {
 
     /// Only with `letter` does page 1 read like a letter (M1/M2); by default no page names a sender, a date or an
     /// amount the classifier could fill in, so the other cases measure sync, not classification (review A, B3 of
-    /// PR #155).
+    /// PR pklnx/dokumentum-legacy#155).
     @Test func onlyTheLetterOptionGivesALetterPage() throws {
         let word = SyncLabGenerator.uniqueWord()
         // Markers of the letter page only. Not bare digits: every page has a random UUID line, whose hex digits can
-        // contain "2026" (review B, N2 of PR #155).
+        // contain "2026" (review B, N2 of PR pklnx/dokumentum-legacy#155).
         let letterWords = ["Stadtwerke Musterstadt", "Rechnung vom", "14.01.2026", "EUR"]
         for page in 0..<3 {
             let plain = SyncLabGenerator.lines(word: word, page: page).joined(separator: "\n")
@@ -156,9 +156,9 @@ struct SyncLabGeneratorTests {
     // MARK: Processing with classification off
 
     /// Processes the lab document `instanceID` as A does in L1–L3: the app's queue with the real stage, a classifier
-    /// that must not be asked, the switch off (R0), detection (#11) and the matching rules (#10) on, and one
+    /// that must not be asked, the switch off (R0), detection (pklnx/dokumentum-legacy#11) and the matching rules (pklnx/dokumentum-legacy#10) on, and one
     /// correspondent whose rule matches letter words only. Expects the document to end `done` with no correspondent,
-    /// type or tag, its date unchanged and no correspondent created (resume plan of PR #155, B3: the lab's plain pages
+    /// type or tag, its date unchanged and no correspondent created (resume plan of PR pklnx/dokumentum-legacy#155, B3: the lab's plain pages
     /// give none of these writers anything; if one ever finds something there, the pages change, not this test).
     private func expectNothingFilled(
         _ instanceID: UUID, in container: ModelContainer, suite: String,
@@ -199,7 +199,7 @@ struct SyncLabGeneratorTests {
         #expect(report.detectedDates == 0, sourceLocation: sourceLocation)
     }
 
-    /// A store with one correspondent whose matching rule (#10) names letter words: the queue's rule step runs and
+    /// A store with one correspondent whose matching rule (pklnx/dokumentum-legacy#10) names letter words: the queue's rule step runs and
     /// finds nothing on the lab's plain pages.
     private func containerWithARule() throws -> ModelContainer {
         let container = try makeInMemoryContainer()
@@ -227,7 +227,7 @@ struct SyncLabGeneratorTests {
     }
 
     /// The scan-like document goes through real Vision: skipped with the reason where Vision cannot run, as
-    /// `DetectionLetterTests/aScannedLetter…` are (testing.md, the strict-pool step; #220).
+    /// `DetectionLetterTests/aScannedLetter…` are (testing.md, the strict-pool step; pklnx/dokumentum-legacy#220).
     @Test func aScanLikeDocumentProcessedWithClassificationOffGetsNoMetadataAndKeepsItsDate() async throws {
         guard try await Self.visionRuns() else { return }
         let container = try containerWithARule()

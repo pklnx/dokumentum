@@ -6,7 +6,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// `ReminderStoreReader` (#12, part 3; plan §9): every document with a deadline day, open or done, in the trash or not,
+/// `ReminderStoreReader` (pklnx/dokumentum-legacy#12, part 3; plan §9): every document with a deadline day, open or done, in the trash or not,
 /// with its title; a day that does not read is none; and in SQL, the document rows are read and never a text, PDF or
 /// thumbnail table (SwiftData also reads the tag links of the fetched rows, a join of keys only, as for the list).
 struct ReminderSQLTests {
@@ -59,7 +59,7 @@ struct ReminderSQLTests {
         #expect(trashed.isTrashed && !trashed.isOpen)
     }
 
-    /// Copies sharing an `instanceID` (review A N3 of #222): the pick stands for them (`DocumentCopies`, #339: the copy
+    /// Copies sharing an `instanceID` (review A N3 of pklnx/dokumentum-legacy#222): the pick stands for them (`DocumentCopies`, pklnx/dokumentum-legacy#339: the copy
     /// modified last, here also the one with the later `createdAt` and the larger token), whatever order the store gives.
     /// An old done copy beside a newer open one: the pick is the open one, one open deadline. Two open copies with other
     /// titles: one deadline with the pick's title.
@@ -95,7 +95,7 @@ struct ReminderSQLTests {
         #expect(both.title == "Neu")
     }
 
-    /// The pick is chosen among all copies before any filter (review A N5 / B N7 of #222): a pick without a deadline means
+    /// The pick is chosen among all copies before any filter (review A N5 / B N7 of pklnx/dokumentum-legacy#222): a pick without a deadline means
     /// no reminder, although an older copy has an open one, in either store order.
     @Test(arguments: [false, true])
     func aPickWithoutADeadlineRemindsNot(newestFirst: Bool) async throws {
@@ -116,7 +116,10 @@ struct ReminderSQLTests {
     }
 
     /// Synchronous on purpose: `SQLLog` records the statements of one thread.
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func theReaderReadsNoLargeTable() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         _ = try Self.seed(container)

@@ -3,7 +3,7 @@ import DokumentumKit
 import Foundation
 import UserNotifications
 
-/// The system's notification center behind `NotificationScheduling` (#12, part 3; plan §4): a thin wrapper of
+/// The system's notification center behind `NotificationScheduling` (pklnx/dokumentum-legacy#12, part 3; plan §4): a thin wrapper of
 /// `UNUserNotificationCenter`, and **the app's only `UserNotifications` code**. Only a launch whose
 /// `NotificationCenterChoice` is `.system` creates it: never a test run, never a `-UITest*` launch, never an in-memory
 /// store. So no test reaches it; it is compiled, and exercised only on the maintainer's signed builds (M1).

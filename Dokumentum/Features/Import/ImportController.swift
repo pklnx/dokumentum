@@ -4,9 +4,9 @@ import Foundation
 import Observation
 import UniformTypeIdentifiers
 
-/// The imports of one window (plan of #4, parts 2 and 3), like `LibraryModel` one per window: it reads each
+/// The imports of one window (plan of pklnx/dokumentum-legacy#4, parts 2 and 3), like `LibraryModel` one per window: it reads each
 /// picked or dropped file (PDF or image) off the main actor, or loads the photos picked in Photos and opens their
-/// cleanup (#5, part 3), hands the bytes to the app's one `DocumentImporter`, collects the batch's outcomes in
+/// cleanup (pklnx/dokumentum-legacy#5, part 3), hands the bytes to the app's one `DocumentImporter`, collects the batch's outcomes in
 /// input order, then selects the result (PQ1) and queues the notice (PQ4).
 @MainActor @Observable
 final class ImportController {
@@ -20,25 +20,25 @@ final class ImportController {
     var isPickingFiles = false
     /// Whether the Photos picker is open (the "+" menu opens it, part 3).
     var isPickingPhotos = false
-    /// Whether the document camera is open (the "+" menu's "Scan…" on the iPhone, #5, part 2).
+    /// Whether the document camera is open (the "+" menu's "Scan…" on the iPhone, pklnx/dokumentum-legacy#5, part 2).
     var isScanning = false
     /// Whether a scan is being encoded and imported: a long scan takes a moment after the camera closes, and the
-    /// window shows that it is being saved (plan review of #5, finding 6).
+    /// window shows that it is being saved (plan review of pklnx/dokumentum-legacy#5, finding 6).
     private(set) var isSavingScan = false
-    /// The photo cleanup of the photos just picked (#5, part 3); `nil` when none is open.
+    /// The photo cleanup of the photos just picked (pklnx/dokumentum-legacy#5, part 3); `nil` when none is open.
     var cleanup: PhotoCleanupModel?
     /// The cleanup Save closed, until its pages are imported.
     private(set) var savedCleanup: PhotoCleanupModel?
     /// Whether the cleaned photos are being imported, after Save closed the cleanup.
     private(set) var isSavingPhotos = false
-    /// Whether picked photos are being loaded, from the pick until the cleanup opens or the pick fails (#73, item 2).
+    /// Whether picked photos are being loaded, from the pick until the cleanup opens or the pick fails (pklnx/dokumentum-legacy#73, item 2).
     /// A second pick meanwhile is refused, and "Photos…" is disabled.
     private(set) var isLoadingPhotos = false
     /// Finds the page in each photo of a cleanup.
     let detector: any PageCornerDetecting
     /// The time a photo document's title names.
     private let now: () -> Date
-    /// Makes the folder a pick's photos wait in (#73, item 2); tests pass a temporary root.
+    /// Makes the folder a pick's photos wait in (pklnx/dokumentum-legacy#73, item 2); tests pass a temporary root.
     private let makeStaging: PhotoStaging.Factory
 
     /// What the files picker, ⌘O and a drop accept: PDFs and images (part 3).
@@ -80,13 +80,13 @@ final class ImportController {
         return report
     }
 
-    /// Opens the cleanup for photos picked together (#5, part 3, P2): a page per photo in selection order (PQ5),
+    /// Opens the cleanup for photos picked together (pklnx/dokumentum-legacy#5, part 3, P2): a page per photo in selection order (PQ5),
     /// a page per frame of a multi-page TIFF (T8). Nothing is imported until its Save (`saveCleanup`). A photo
     /// Photos cannot hand over (not downloaded, an error), one whose file cannot be written, or one that is no image,
     /// is left out and counted in the notice after Save; when none arrives (or none can be written) the pick is one
     /// failure, and when none can be read one failure too, and no cleanup opens.
     ///
-    /// **One photo at a time** (#73, item 2): each photo is loaded, staged to the pick's folder off the main actor
+    /// **One photo at a time** (pklnx/dokumentum-legacy#73, item 2): each photo is loaded, staged to the pick's folder off the main actor
     /// (`PhotoStaging.stage`) and let go before the next is loaded. A pick while one loads is refused
     /// (`isLoadingPhotos`), as one is while a cleanup is open. A cancelled pick stops before the next photo, removes
     /// its folder, and opens and shows nothing.
@@ -99,7 +99,7 @@ final class ImportController {
         isLoadingPhotos = true
         defer { isLoadingPhotos = false }
         // A Save whose sheet never reported its dismissal is imported now, never by this pick's sheet (a review
-        // of #133, finding 3).
+        // of pklnx/dokumentum-legacy#133, finding 3).
         await importSavedCleanup()
         let folder: StagingFolder
         do {
@@ -176,7 +176,7 @@ final class ImportController {
 
     /// Save's first half: the cleanup closes and its detection stops; its pages wait in `savedCleanup`. The sheet
     /// imports them once it is gone (`importSavedCleanup` from its `onDismiss`): a document opened while the sheet
-    /// still animates out is not shown on the iPhone (measured in the UI test, #112).
+    /// still animates out is not shown on the iPhone (measured in the UI test, pklnx/dokumentum-legacy#112).
     func closeCleanupForSave() {
         guard let model = cleanup else { return }
         model.stop()
@@ -215,7 +215,7 @@ final class ImportController {
         return Task { if let staging { await PhotoStaging.remove(staging) } }
     }
 
-    /// Imports a scan as one document (#5, part 2), a page per scanned page in order, titled "Scan <date, time>",
+    /// Imports a scan as one document (pklnx/dokumentum-legacy#5, part 2), a page per scanned page in order, titled "Scan <date, time>",
     /// with the source `.scan`. It becomes an Inbox document pending processing like any photo import, and opens
     /// (PQ1). A page that cannot be read is left out and counted in the notice; when none can be read, the scan
     /// is one failure. A scan without pages imports nothing and shows nothing.
@@ -260,7 +260,7 @@ final class ImportController {
     }
 
     /// The list's date style (abbreviated month, as in `DocumentRow`) and the shortened time, separated by a
-    /// comma in every language: "7. Nov. 2026, 21:11", "Nov 7, 2026, 9:11 PM" (#73, item 5).
+    /// comma in every language: "7. Nov. 2026, 21:11", "Nov 7, 2026, 9:11 PM" (pklnx/dokumentum-legacy#73, item 5).
     static func photoDateTime(
         at date: Date, locale: Locale = .autoupdatingCurrent, timeZone: TimeZone = .autoupdatingCurrent
     ) -> String {
@@ -356,7 +356,7 @@ extension ImportNoticeStrings {
 }
 
 extension ImportNoticeStrings {
-    /// A scan's notice: the app's words, with pages instead of photos left out (#5, part 2).
+    /// A scan's notice: the app's words, with pages instead of photos left out (pklnx/dokumentum-legacy#5, part 2).
     static let scan: ImportNoticeStrings = {
         var strings = ImportNoticeStrings.app
         strings.leftOutLine = { count in

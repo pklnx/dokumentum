@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The search index's owner of a text (#344, part 1b-R of #281; test 7, review B2): of copies sharing an `instanceID`
+/// The search index's owner of a text (pklnx/dokumentum-legacy#344, part 1b-R of #32; test 7, review B2): of copies sharing an `instanceID`
 /// the index holds the text of the pick among the copies that link a text, and it decides again, by a light read that
 /// reads no text row, when a `Document` update lists `modifiedAt` or `tiebreaker` and when the owning text row is
 /// deleted (the text alone, or with its `Document` in a purge).

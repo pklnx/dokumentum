@@ -6,7 +6,7 @@ import Foundation
 import Synchronization
 import Testing
 
-// The determinism of the real ML tests (#428). Three pre-merge gate runs of PR #423 (2026-11-23, each with the
+// The determinism of the real ML tests (pklnx/dokumentum-legacy#428). Three pre-merge gate runs of PR pklnx/dokumentum-legacy#423 (2026-11-23, each with the
 // full Default plan under the gate's own parallel load, load average 50–80) failed in the ML-heavy Core tests,
 // in a different test each time, with the code under test unchanged:
 //
@@ -48,10 +48,10 @@ import Testing
 /// One real ML test at a time across suites in this test process. `.serialized` alone only orders a suite's own
 /// cases; the trait takes a shared lane around each case that runs the real Vision or model stack, so those cases
 /// never compete with each other for the ML stack's internal deadlines. A queued case suspends on a signal and
-/// holds no thread of the cooperative pool (#164). The lane's wait is the last-resort net against a predecessor
+/// holds no thread of the cooperative pool (pklnx/dokumentum-legacy#164). The lane's wait is the last-resort net against a predecessor
 /// that never ends: every case ends sooner through its own waits and limits, and the sum of a legitimate queue
 /// must stay below it — measured, one case's total of queue wait plus run reached 94 s under the full iOS plan of
-/// a gate-faithful cycle, both model tests at 91–94 s (#428's runs), hence `MLTestLane.queueNet` (240 s); when
+/// a gate-faithful cycle, both model tests at 91–94 s (pklnx/dokumentum-legacy#428's runs), hence `MLTestLane.queueNet` (240 s); when
 /// the net does fire it fails the queued case like every safety net of `DokumentumTestSupport` does.
 struct RealML: SuiteTrait, TestTrait, TestScoping {
     private static let lane = MLTestLane()
@@ -93,7 +93,7 @@ final class MLTestLane: Sendable {
     /// The lane's queue net: the number `docs/development/testing.md`, "The real ML tests" names, and
     /// `RealMLTests.theLanesNetIsTheDocumented240Seconds` pins. The last resort below which a legitimate queue
     /// stays — a case's total of queue wait plus run measured up to 94 s, 104–108 s under one cycle whose load
-    /// spiked to about 600 (#428's runs) — so the net must stay above that sum with room for a slower gate.
+    /// spiked to about 600 (pklnx/dokumentum-legacy#428's runs) — so the net must stay above that sum with room for a slower gate.
     static let queueNet: Duration = .seconds(240)
 
     /// How many cases are queued behind the active one (`RealMLTests` waits for one).
@@ -142,7 +142,7 @@ final class MLTestLane: Sendable {
 
 // MARK: The transient errors
 
-/// The two error families the gate's red runs showed to be transient under load (#428): the ML runtime's own
+/// The two error families the gate's red runs showed to be transient under load (pklnx/dokumentum-legacy#428): the ML runtime's own
 /// operation timeout, thrown by Vision's stack. Everything else — a wrong result, a refusal, a decoding failure,
 /// a Vision that cannot run on this host at all — keeps its meaning and is never retried.
 enum TransientMLFailure {
@@ -167,7 +167,7 @@ enum TransientMLFailure {
 // MARK: The bounded retries
 
 /// `base`'s recognition with the ML runtime's operation timeout retried, at most `maximumAttempts` attempts in
-/// all (#428; `TransientMLFailure`): the runtime's deadline is internal, and the load of the parallel Default
+/// all (pklnx/dokumentum-legacy#428; `TransientMLFailure`): the runtime's deadline is internal, and the load of the parallel Default
 /// plan can starve one operation while the next attempt answers at once (the gate's 20:31Z run failed a case
 /// whose successor passed in 1.3 s). A timeout that persists through the last attempt is thrown unchanged, and
 /// every other error is thrown at the first attempt.
@@ -193,7 +193,7 @@ struct RetryingVisionRecognizer: TextRecognizing {
 }
 
 /// `base`'s classification with `TextBudget.Failure.noRoom` retried, at most `maximumAttempts` attempts in all
-/// (#428): a `noRoom` from these tests means the model's context-size answer came too late under load (the
+/// (pklnx/dokumentum-legacy#428): a `noRoom` from these tests means the model's context-size answer came too late under load (the
 /// framework's internal wait ended first, so the budget computed 0 — the iOS run of 20:13Z), not that the
 /// instructions and the schema really leave no room; on the next attempt the answer is there. A `noRoom` that
 /// persists — a schema that really grew past the context — is thrown unchanged after the last attempt, and every

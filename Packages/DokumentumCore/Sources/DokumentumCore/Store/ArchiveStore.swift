@@ -10,7 +10,7 @@ import SwiftData
 /// the archive on disk, never run a migration and never contact iCloud.
 public enum StoreChoice: Hashable, Sendable {
     /// Unit tests and UI tests: nothing is read from or written to disk, never synced. `seed` fills it with
-    /// sample documents (the seed comes from the app, #3).
+    /// sample documents (the seed comes from the app, pklnx/dokumentum-legacy#3).
     case inMemory(seed: Bool)
     /// The archive on disk, synced through the private CloudKit database.
     case cloudKit
@@ -102,7 +102,7 @@ public enum ArchiveStore {
         }
     }
 
-    /// What `makeContainer` made: a container, or the refusal of a store that must not be opened (#54), with the
+    /// What `makeContainer` made: a container, or the refusal of a store that must not be opened (pklnx/dokumentum-legacy#54), with the
     /// file that was refused.
     public enum MakeResult {
         case opened(Opened)
@@ -133,7 +133,7 @@ public enum ArchiveStore {
 
     /// What a refused launch runs on: an empty store in memory, with no sample documents. It is the launch's
     /// effective choice, so everything that keys on `isOnDisk` (the repair, the trash purge, the processing queue,
-    /// reminders, Spotlight, the settings suite) stays off, and nothing reads or writes the archive (#54, PR B).
+    /// reminders, Spotlight, the settings suite) stays off, and nothing reads or writes the archive (pklnx/dokumentum-legacy#54, PR B).
     public nonisolated static let refusedLaunchChoice = StoreChoice.inMemory(seed: false)
 
     /// The launch's result for `result`, without touching global state: a store that opened keeps the requested
@@ -164,7 +164,7 @@ public enum ArchiveStore {
     }
 
     /// Opens the store of the app's launch: the only place that records it in `opened` and `current`. Only the app's
-    /// launch calls it. A refused store (`StoreRefused`) opens no store and no fallback store (#54): the result runs on
+    /// launch calls it. A refused store (`StoreRefused`) opens no store and no fallback store (pklnx/dokumentum-legacy#54): the result runs on
     /// a throwaway in-memory store (`refusedLaunchChoice`) and carries the refusal, which the app shows as its refused
     /// screen.
     /// - Parameters:
@@ -182,7 +182,7 @@ public enum ArchiveStore {
         opened = result.opened
         current = result.container
         if let refusal = result.refusal {
-            // The reason and whether iOS prewarmed this launch (#54: a prewarm before the first unlock may refuse a
+            // The reason and whether iOS prewarmed this launch (pklnx/dokumentum-legacy#54: a prewarm before the first unlock may refuse a
             // readable archive), public: no path.
             let prewarm = ProcessInfo.processInfo.environment["ActivePrewarm"] == "1"
             Log.store.fault(
@@ -198,7 +198,7 @@ public enum ArchiveStore {
     /// first (for `.cloudKit`), then a local store at the same file, then a local store at `fallbackURL`.
     /// Before the first step at a file, `StoreCompatibility.check` decides whether the file may be opened: a
     /// store that is too new, matches no known model or cannot be read is refused at once (`.refused`), with no
-    /// local step, no fallback and no empty store (#54). A `StoreRefused` thrown by `opener` is a refusal too.
+    /// local step, no fallback and no empty store (pklnx/dokumentum-legacy#54). A `StoreRefused` thrown by `opener` is a refusal too.
     /// - Parameters:
     ///   - url: the store file; tests pass a temporary one.
     ///   - fallbackURL: the second fallback's file; tests pass a temporary one.
@@ -324,7 +324,7 @@ public enum ArchiveStore {
     /// The identifier Core Data gives the store file of `container` (`NSStoreUUIDKey` in the file's metadata), the
     /// `storeIdentifier` that the CloudKit mirroring's events carry (`NSPersistentCloudKitContainer.Event`) and that
     /// `NSPersistentStoreRemoteChange` and the persistent history name. The trash purge counts only the imports of
-    /// this identifier (#16, part 1b, N2; delta plan review item 3). `nil` for an in-memory store or a file that cannot
+    /// this identifier (pklnx/dokumentum-legacy#16, part 1b, N2; delta plan review item 3). `nil` for an in-memory store or a file that cannot
     /// be read: the purge's gate then stays shut, which is safe. `StoreIdentifierTests` checks the value against the
     /// remote-change notification and the history of a save.
     public nonisolated static func storeIdentifier(of container: ModelContainer) -> String? {
@@ -384,7 +384,7 @@ public enum ArchiveStore {
 
     /// Whether this build can open a CloudKit store. On macOS that needs the CloudKit entitlement: an
     /// unsigned or ad hoc build (agents' local builds, Xcode Cloud's tests) has none and opens a local
-    /// store. iOS has no public API to read an entitlement, and every iOS build carries it (#22).
+    /// store. iOS has no public API to read an entitlement, and every iOS build carries it (pklnx/dokumentum-legacy#22).
     public nonisolated static func cloudKitAvailable() -> Bool {
         #if os(macOS)
             cloudKitAvailable(iCloudServices: entitlement("com.apple.developer.icloud-services"))

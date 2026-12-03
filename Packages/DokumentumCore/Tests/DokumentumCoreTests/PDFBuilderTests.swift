@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 
 @testable import DokumentumCore
 
-/// Images become PDF pages (plan of #4, part 3): one page per image, 595 pt wide with the image's aspect, the
+/// Images become PDF pages (plan of pklnx/dokumentum-legacy#4, part 3): one page per image, 595 pt wide with the image's aspect, the
 /// EXIF orientation applied, at most 2400 px, unreadable images left out and counted. Every image is
 /// generated in the test (`TestImage`), never a real photo.
 struct PDFBuilderTests {
@@ -27,7 +27,7 @@ struct PDFBuilderTests {
     }
 
     /// ImageIO waits on threads at the default class or none, so a decode on a user-initiated thread is reported as
-    /// a priority inversion (#73, #108). The work runs on a default thread, whatever the caller's priority, and
+    /// a priority inversion (pklnx/dokumentum-legacy#73, #16). The work runs on a default thread, whatever the caller's priority, and
     /// hands back what it made.
     @Test func decodingWorkRunsAtTheDefaultQualityOfServiceWhateverTheCaller() async {
         let (callerPriority, workClass, result) = await Task(priority: .userInitiated) {
@@ -77,7 +77,7 @@ struct PDFBuilderTests {
         #expect(try PDFBuilder.built(fromImageData: [Data("kein Bild".utf8)]) == nil)
     }
 
-    /// ImageIO decodes a PDF's first page as an image; the image path never does (#86, T3).
+    /// ImageIO decodes a PDF's first page as an image; the image path never does (pklnx/dokumentum-legacy#86, T3).
     @Test func aPDFIsNeverAPage() throws {
         let pdf = TestPDF.make(pages: ["Vertrag", "Seite 2"])
 
@@ -97,7 +97,7 @@ struct PDFBuilderTests {
         #expect(small.width == 640 && small.height == 480)
     }
 
-    /// A fax or scanner TIFF's frames, as #90 uses them: landscape, portrait stored with orientation 6, square.
+    /// A fax or scanner TIFF's frames, as pklnx/dokumentum-legacy#90 uses them: landscape, portrait stored with orientation 6, square.
     static let faxFrames = [
         TestImage.Frame(width: 1200, height: 900), TestImage.Frame(width: 900, height: 1200, exifOrientation: 6),
         TestImage.Frame(width: 500, height: 500),
@@ -106,7 +106,7 @@ struct PDFBuilderTests {
         CGSize(width: 595, height: 446), CGSize(width: 595, height: 793), CGSize(width: 595, height: 595),
     ]
 
-    /// Every frame of a multi-page TIFF becomes a page, in frame order, each with its own orientation (#90).
+    /// Every frame of a multi-page TIFF becomes a page, in frame order, each with its own orientation (pklnx/dokumentum-legacy#90).
     @Test func aMultiPageTIFFGivesAPagePerFrameInTheirOrder() throws {
         let tiff = TestImage.makeTIFF(frames: Self.faxFrames)
 
@@ -137,7 +137,7 @@ struct PDFBuilderTests {
                 == [CGSize(width: 595, height: 446)] + Self.faxPageSizes + [CGSize(width: 595, height: 833)])
     }
 
-    /// Only a TIFF is split (#90, T1): a GIF, an APNG and a HEIC with three images each stay one page. Pins the
+    /// Only a TIFF is split (pklnx/dokumentum-legacy#90, T1): a GIF, an APNG and a HEIC with three images each stay one page. Pins the
     /// decision; the fixture must really hold three images, or the pin would hold for nothing. HEIC only where
     /// ImageIO can encode it.
     @Test(arguments: [UTType.gif, .png] + (TestImage.canEncodeHEIC ? [.heic] : []))
@@ -154,7 +154,7 @@ struct PDFBuilderTests {
         #expect(TestPDFReader.pageSizes(result.fileData) == [CGSize(width: 595, height: 397)])
     }
 
-    /// No cap on the frames (#90, T2).
+    /// No cap on the frames (pklnx/dokumentum-legacy#90, T2).
     @Test func aTIFFWithManyFramesKeepsEveryFrame() throws {
         let tiff = TestImage.makeTIFF(frames: Array(repeating: TestImage.Frame(width: 16, height: 16), count: 200))
 
@@ -165,7 +165,7 @@ struct PDFBuilderTests {
         #expect(TestPDFReader.pageSizes(result.fileData).count == 200)
     }
 
-    // MARK: Edited photos (#5, step 4)
+    // MARK: Edited photos (pklnx/dokumentum-legacy#5, step 4)
 
     /// Plan test 9: one page at a time. Each page is decoded just before it is drawn, in order, never all
     /// first.
@@ -210,7 +210,7 @@ struct PDFBuilderTests {
         #expect(try PDFBuilder.built(fromEditedImages: [EditedImage(data: Data("kein Bild".utf8))]) == nil)
     }
 
-    /// Finding 4 of the plan review on #5: the photo is decoded large enough that the cropped page keeps
+    /// Finding 4 of the plan review on pklnx/dokumentum-legacy#5: the photo is decoded large enough that the cropped page keeps
     /// 2400 px on its longer side when the photo has them, and its own size when it has fewer.
     @Test func aCroppedPageKeeps2400PixelsWhenThePhotoHasThem() throws {
         let canvas = CGSize(width: 3000, height: 4000)
@@ -248,7 +248,7 @@ struct PDFBuilderTests {
         #expect(PDFBuilder.decodeSize(for: tiny, of: photo) == 4032, "never more than the original")
     }
 
-    /// N1 of a review of #118: a small crop of a photo above 25 MP is decoded at most at half its size (a
+    /// N1 of a review of pklnx/dokumentum-legacy#118: a small crop of a photo above 25 MP is decoded at most at half its size (a
     /// 48 MP photo at 4000 × 3000 px), a 108 MP photo at a quarter, where ImageIO decodes without the full photo; a
     /// 24.5 MP photo (the iPhone's 24 MP) in full. Never below 2400 px, never above the original.
     @Test func theDecodeSizeIsCappedForASmallCropOfALargePhoto() {
@@ -262,7 +262,7 @@ struct PDFBuilderTests {
         #expect(PDFBuilder.decodeCap(for: CGSize(width: 40000, height: 30000)) == 5000, "an eighth at least")
     }
 
-    /// N2 of a review of #118: a page turned by 45° is decoded for its straightened size, not for its
+    /// N2 of a review of pklnx/dokumentum-legacy#118: a page turned by 45° is decoded for its straightened size, not for its
     /// bounding box. On a 4800 × 4800 photo the diamond's box is 3840 px, its edges 2715 px; 2400 / 2715 of 4800 is
     /// 4243 (the box would give 3000, and the page only about 1700 px).
     @Test func theDecodeSizeOfATiltedPageFollowsItsEdgesNotItsBoundingBox() {
@@ -284,7 +284,7 @@ struct PDFBuilderTests {
     static func isWhite(_ color: (Int, Int, Int)) -> Bool { color.0 > 200 && color.1 > 200 && color.2 > 200 }
 }
 
-/// The builder into a file (#451): an encode that fails, and pages that go to the file as they are built.
+/// The builder into a file (pklnx/dokumentum-legacy#451): an encode that fails, and pages that go to the file as they are built.
 extension PDFBuilderTests {
     /// Which tries of page 2's encode fail in plan test 7.
     enum EncodeFailure: String, CaseIterable, CustomTestStringConvertible {
@@ -334,7 +334,7 @@ extension PDFBuilderTests {
         #expect(PDFStructureCheck.problems(in: data, pages: pages) == [])
     }
 
-    /// Plan test 7 through the wrappers (finding 2 of the review on #461): a page whose encode fails both tries is
+    /// Plan test 7 through the wrappers (finding 2 of the review on pklnx/dokumentum-legacy#461): a page whose encode fails both tries is
     /// counted in `makePDF(fromImageData:)`'s and `makePDF(fromEditedImages:)`'s `leftOut`, added to the item that
     /// cannot be decoded. Counter-proof: dropping `+ $0.leftOut` in either wrapper fails its case.
     @Test func anEncodeLeftOutReachesTheWrappersResult() throws {

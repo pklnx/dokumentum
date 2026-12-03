@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where the bytes of one picked image come from (#73, item 2). The photo cleanup and the edited import read a photo
+/// Where the bytes of one picked image come from (pklnx/dokumentum-legacy#73, item 2). The photo cleanup and the edited import read a photo
 /// only when they need it and let it go before they read the next, so the picked photos' bytes in memory do not grow
 /// with the selection: between uses, a picked photo waits in a file (`StagedImageFile`).
 ///

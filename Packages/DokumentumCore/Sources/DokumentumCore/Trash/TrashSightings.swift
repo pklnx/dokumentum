@@ -1,8 +1,8 @@
 import DokumentumKit
 import Foundation
 
-/// When this device first saw each trashed document with its `deletedAt` (#16, part 1b; plan §1, "Why `firstSeen`"):
-/// in the per-device `UserDefaults`, never synced, as the processing queue's `ClaimSightings` (#97). The purge keeps a
+/// When this device first saw each trashed document with its `deletedAt` (pklnx/dokumentum-legacy#16, part 1b; plan §1, "Why `firstSeen`"):
+/// in the per-device `UserDefaults`, never synced, as the processing queue's `ClaimSightings` (pklnx/dokumentum-legacy#97). The purge keeps a
 /// document 37 days of this device's time from the later of `deletedAt` and this sighting
 /// (`TrashRetention.purgeTime`), so a `deletedAt` that a slow clock wrote never purges early.
 ///
@@ -35,7 +35,7 @@ public struct TrashSightings: Sendable {
         return sightings
     }
 
-    /// Replaces every sighting with `sightings`, in one write; none leaves an empty list, never a removed key (#251,
+    /// Replaces every sighting with `sightings`, in one write; none leaves an empty list, never a removed key (pklnx/dokumentum-legacy#251,
     /// see `ProcessingFailures`).
     public func replace(with sightings: [TrashSighting.Key: Date]) {
         guard sightings != all else { return }

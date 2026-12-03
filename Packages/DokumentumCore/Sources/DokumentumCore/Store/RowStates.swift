@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-// The check before a background writer's save (#56, moved here for #4, part 5): the repair (`RepairRun`) and the
+// The check before a background writer's save (pklnx/dokumentum-legacy#56, moved here for pklnx/dokumentum-legacy#4, part 5): the repair (`RepairRun`) and the
 // processing queue (`ProcessingQueue`) both follow one principle, **a background writer never writes over a row
 // state it has not read**. Right before it saves, it reads its rows again in another context (`RowState.read`) and
 // compares every field with what it read; if one differs, it writes nothing.
@@ -22,7 +22,7 @@ struct RowKey: Hashable, Sendable {
 /// cannot be forgotten.
 ///
 /// Why whole rows: a `ModelContext` whose row became stale writes back the **whole row** when it saves, not the
-/// fields it changed (measured on #56: on the optimistic-locking conflict Core Data re-selects the row, and the
+/// fields it changed (measured on pklnx/dokumentum-legacy#56: on the optimistic-locking conflict Core Data re-selects the row, and the
 /// `UPDATE` then sets every field the stale object holds). So a writer checks every field of every row it writes.
 enum RowState: Equatable, Sendable {
     struct DocumentRow: Equatable, Sendable {
@@ -43,21 +43,21 @@ enum RowState: Equatable, Sendable {
         var originalFileName: String
         var sourceRaw: String
         var deletedAt: Date?
-        /// The deadline (#12): a deadline set, moved, labelled, done or dismissed in a writer's window makes it back
+        /// The deadline (pklnx/dokumentum-legacy#12): a deadline set, moved, labelled, done or dismissed in a writer's window makes it back
         /// off, so the writer's whole-row save never writes the old deadline back.
         var deadlineDay: String
         var deadlineLabel: String
         var deadlineSetAt: Date?
         var deadlineDoneAt: Date?
         var deadlineDismissedDay: String
-        /// The notes, the favorite flag and the archive serial number (#14, part 1): an edit of one of them in a
-        /// writer's window makes it back off. **No default values** (review B1 of #14's plan): a row built field by
+        /// The notes, the favorite flag and the archive serial number (pklnx/dokumentum-legacy#14, part 1): an edit of one of them in a
+        /// writer's window makes it back off. **No default values** (review B1 of pklnx/dokumentum-legacy#14's plan): a row built field by
         /// field before V4 then fails to compile, instead of holding `""`, `false` and `0` and reading as changed on
-        /// every check (the trash purge's re-check, #237, would never purge such a document).
+        /// every check (the trash purge's re-check, pklnx/dokumentum-legacy#237, would never purge such a document).
         var notes: String
         var isFavorite: Bool
         var archiveSerialNumber: Int
-        /// The copy-order token (#335, V5): written once at insert, so no write changes it, but a whole-row save
+        /// The copy-order token (pklnx/dokumentum-legacy#335, V5): written once at insert, so no write changes it, but a whole-row save
         /// writes this column too, so it is captured. **No default value**, as the three fields above: a row built
         /// field by field fails to compile instead of reading `nil` and differing from the stored row on every check.
         var tiebreaker: UUID?
@@ -65,7 +65,7 @@ enum RowState: Equatable, Sendable {
         var documentType: UUID?
         var tags: Set<UUID>
         /// The linked blobs, by identifier: read from the document row without loading the blob, so a link, an
-        /// unlink or a swap saved by another context shows here (review A of #56, D2).
+        /// unlink or a swap saved by another context shows here (review A of pklnx/dokumentum-legacy#56, D2).
         var file: PersistentIdentifier?
         var thumbnail: PersistentIdentifier?
         var text: PersistentIdentifier?
@@ -79,7 +79,7 @@ enum RowState: Equatable, Sendable {
         var createdAt: Date
         var mergedIntoID: UUID?
         var mergedAt: Date?
-        /// The matching rule (#10): a rule edited in a writer's window makes it back off.
+        /// The matching rule (pklnx/dokumentum-legacy#10): a rule edited in a writer's window makes it back off.
         var matchModeRaw: String
         var matchPattern: String
         /// The copy-order token, as on `DocumentRow` (no default value).
@@ -95,7 +95,7 @@ enum RowState: Equatable, Sendable {
         var createdAt: Date
         var mergedIntoID: UUID?
         var mergedAt: Date?
-        /// The matching rule (#10), as on `TagRow`.
+        /// The matching rule (pklnx/dokumentum-legacy#10), as on `TagRow`.
         var matchModeRaw: String
         var matchPattern: String
         /// The copy-order token, as on `DocumentRow` (no default value).
@@ -120,10 +120,10 @@ enum RowState: Equatable, Sendable {
     /// What a row state leaves out, per entity, and why: to-many relationships are inverses whose other side is
     /// captured (`Document.correspondent`, `Document.tags`, `Tag.parent`), and the external-storage data is not
     /// compared (the repair only links an unlinked blob, whose data nothing writes; the processing queue's result
-    /// write is the only writer of a linked file's data, under an exact claim, T16 of #6; a stale write of it remains
+    /// write is the only writer of a linked file's data, under an exact claim, T16 of pklnx/dokumentum-legacy#6; a stale write of it remains
     /// a residual). A blob link is captured on both sides: another save that links a blob the pass never read
-    /// changes only the document's row as far as the pass can see. `SavedView` (#15) is left out whole: no background
-    /// writer reads or writes it, so no check before a save needs its rows; that includes its `tiebreaker` (#335). The
+    /// changes only the document's row as far as the pass can see. `SavedView` (pklnx/dokumentum-legacy#15) is left out whole: no background
+    /// writer reads or writes it, so no check before a save needs its rows; that includes its `tiebreaker` (pklnx/dokumentum-legacy#335). The
     /// other entities capture theirs (V5).
     static let excluded: [String: Set<String>] = [
         "Document": [],
@@ -228,7 +228,7 @@ enum RowState: Equatable, Sendable {
     }
 
     /// The current state of one text record, linked or not, read by its key through a new context: the check of
-    /// the processing queue's result write, the only background writer of a linked text (#6, part 2). `nil` when
+    /// the processing queue's result write, the only background writer of a linked text (pklnx/dokumentum-legacy#6, part 2). `nil` when
     /// the record is gone.
     static func readText(_ id: PersistentIdentifier, in container: ModelContainer) throws -> RowState? {
         var descriptor = FetchDescriptor<DocumentText>(predicate: #Predicate { $0.persistentModelID == id })
@@ -237,7 +237,7 @@ enum RowState: Equatable, Sendable {
     }
 
     /// The current state of one file record, linked or not, read by its key through a new context: the check of
-    /// the processing queue's result write when it stores a text layer (#6, part 3), the only background writer of
+    /// the processing queue's result write when it stores a text layer (pklnx/dokumentum-legacy#6, part 3), the only background writer of
     /// a linked file's data. `pdfData` is not compared (`excluded`). `nil` when the record is gone.
     static func readFile(_ id: PersistentIdentifier, in container: ModelContainer) throws -> RowState? {
         var descriptor = FetchDescriptor<DocumentFile>(predicate: #Predicate { $0.persistentModelID == id })
@@ -249,7 +249,7 @@ enum RowState: Equatable, Sendable {
 /// Records by `instanceID`: the handles the repair's operations name, and what `RowState.read` captures. Records
 /// sharing an `instanceID` (a copied record) keep the first one read, as `RepairPlan.apply` indexes them, so a
 /// check and the write it allows meet the same record. For documents the first read is the pick
-/// (`DocumentCopies`, #339), and for tags, correspondents and types too (`MetadataCopies`, #331), because every
+/// (`DocumentCopies`, pklnx/dokumentum-legacy#339), and for tags, correspondents and types too (`MetadataCopies`, pklnx/dokumentum-legacy#331), because every
 /// reader hands them over in that order. Records of other `instanceID`s keep their own order.
 struct RowRecords {
     var documents: [UUID: Document] = [:]
@@ -281,7 +281,7 @@ struct RowRecords {
     }
     mutating func add(_ text: DocumentText) -> Bool { Self.add(text, text.instanceID, to: &texts) }
 
-    /// Writes `document.touch(now)` by the clock rule of #339: with copies (more than one row of this `instanceID`
+    /// Writes `document.touch(now)` by the clock rule of pklnx/dokumentum-legacy#339: with copies (more than one row of this `instanceID`
     /// seen by `add`), the later of `now` and the latest copy's `modifiedAt` plus 1 ms; without, `now`.
     func touch(_ document: Document, now: Date) {
         let copies = documentCopies[document.instanceID]
@@ -295,7 +295,7 @@ struct RowRecords {
     }
 
     /// Every tag (with its parent), correspondent and document type, in this order: chains need them all, and they
-    /// are few. Each kind in `MetadataCopies.ordered` order (#331): the rows of an `instanceID` together, its pick
+    /// are few. Each kind in `MetadataCopies.ordered` order (pklnx/dokumentum-legacy#331): the rows of an `instanceID` together, its pick
     /// first, so `add` keeps the pick and the repair's read, its check (`RowState.read`), `MetadataFill.records()` and
     /// the classification input meet the same copy on every device. The SQL is unchanged; the order is applied in
     /// memory.

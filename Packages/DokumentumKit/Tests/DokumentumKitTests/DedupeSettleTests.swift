@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The settle's rule (#281, part 3a, #337; plan rev 4, 1.3 and 4.1): the first sighting holds, an import that started the
+/// The settle's rule (#32, part 3a, #38; plan rev 4, 1.3 and 4.1): the first sighting holds, an import that started the
 /// settle length later releases, a new fingerprint restarts, a sighting in the future keeps its date, and the three
 /// modes.
 struct DedupeSettleTests {
@@ -79,8 +79,8 @@ struct DedupeSettleTests {
     }
 
     /// A sighting dated in the future (the clock is set back now, or was ahead when it was taken) holds the group in
-    /// this run and is stored with its own date, the later of the stored and the clamped one (#363, N3 of the second
-    /// review of #384): a set-back only delays. The next run releases only after the settle length from the stored
+    /// this run and is stored with its own date, the later of the stored and the clamped one (pklnx/dokumentum-legacy#363, N3 of the second
+    /// review of pklnx/dokumentum-legacy#384): a set-back only delays. The next run releases only after the settle length from the stored
     /// date. *Counter-proof:* storing the clamped date (`now`) fails the stored sighting and releases at the first
     /// later import.
     @Test func aSightingInTheFutureKeepsItsDate() {

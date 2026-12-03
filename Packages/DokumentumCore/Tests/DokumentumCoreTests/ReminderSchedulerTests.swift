@@ -7,7 +7,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// `ReminderScheduler` on a store (#12, part 3; plan §9): the launch reconcile, an editor save, another device's
+/// `ReminderScheduler` on a store (pklnx/dokumentum-legacy#12, part 3; plan §9): the launch reconcile, an editor save, another device's
 /// changes through the store observer, the end of an import, the day, zone and clock notifications, a settings change,
 /// the authorization becoming allowed, an empty fallback store, and never a request for permission. The center is
 /// `InMemoryNotificationCenter`, the clock fixed, the debounce `ManualDebounce`, the notifications posted on a center of
@@ -104,7 +104,7 @@ struct ReminderSchedulerTests {
         #expect(await harness.center.authorizationRequests == 0)
     }
 
-    /// A document that has left the Trash (#16, part 1a: trashed 40 days before the clock) gets no reminder, and a
+    /// A document that has left the Trash (pklnx/dokumentum-legacy#16, part 1a: trashed 40 days before the clock) gets no reminder, and a
     /// restore through the trash is refused, so none comes back.
     @Test func anExpiredDocumentGetsNoReminderAndCannotBeRestored() async throws {
         let container = try TestSupport.makeContainer()
@@ -226,7 +226,7 @@ struct ReminderSchedulerTests {
     }
 
     /// The calendar day, the system time zone and the system clock: each reconciles. The names are listed here, not
-    /// taken from `ReminderScheduler.timeNotifications`, so one dropped there fails its case (review B N2 of #222).
+    /// taken from `ReminderScheduler.timeNotifications`, so one dropped there fails its case (review B N2 of pklnx/dokumentum-legacy#222).
     @Test(arguments: [Notification.Name.NSCalendarDayChanged, .NSSystemTimeZoneDidChange, .NSSystemClockDidChange])
     func aDayZoneOrClockChangeReconciles(name: Notification.Name) async throws {
         let container = try TestSupport.makeContainer()

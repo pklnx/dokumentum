@@ -156,7 +156,7 @@ struct FallbackTakeoverTests {
         #expect(try F.documents(f.primary).count == 3)
     }
 
-    /// Review B1 of #433: a second run after a partial one counts only the documents it takes over. Three documents, a
+    /// Review B1 of pklnx/dokumentum-legacy#433: a second run after a partial one counts only the documents it takes over. Three documents, a
     /// first run that fails after its second document; the next inspection offers 1, and the second run's progress has
     /// the total 1 throughout and ends at 1 of 1, as its result says. The first run's total is its offer, 3.
     /// Counter-proof: hand the importer's progress through unchanged (the folder's 3 documents) → total 3.

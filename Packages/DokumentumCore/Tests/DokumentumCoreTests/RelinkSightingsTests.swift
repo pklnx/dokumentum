@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Pass 4's sightings on a store (#408; review N2 of the plan): kept across a relaunch, bound to the store identifier, none
+/// Pass 4's sightings on a store (pklnx/dokumentum-legacy#408; review N2 of the plan): kept across a relaunch, bound to the store identifier, none
 /// without one (so `.importGate` never relinks there), written only when they change, and apart from the dedupe's.
 struct RelinkSightingsTests {
     static let settle = DedupeGate.standardSettle
@@ -63,7 +63,7 @@ struct RelinkSightingsTests {
         #expect(try fixture.linked())
     }
 
-    /// The wait survives a second container on the same file (review N3 of #414): the row identities and the link
+    /// The wait survives a second container on the same file (review N3 of pklnx/dokumentum-legacy#414): the row identities and the link
     /// identities read through another `ModelContainer` are the same encodings, so the sighting of the first releases
     /// the blob in the second. Both the wait and fix A rest on that. *Counter-proof:* a `DedupeKey` encoding that differs
     /// per read (nothing is ever released).

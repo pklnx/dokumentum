@@ -5,10 +5,10 @@ The other topics: [index.md](./index.md).
 
 ## Spotlight
 
-Step 12 (#13). Part 1 (#223) is the index engine in `DokumentumKit/Spotlight` and `DokumentumCore/Spotlight`, with
-an in-memory index only. Part 2 (#224) adds the system adapter (`Dokumentum/Platform/SystemSpotlightIndex.swift`, the
+Step 12 (pklnx/dokumentum-legacy#13). Part 1 (pklnx/dokumentum-legacy#223) is the index engine in `DokumentumKit/Spotlight` and `DokumentumCore/Spotlight`, with
+an in-memory index only. Part 2 (pklnx/dokumentum-legacy#224) adds the system adapter (`Dokumentum/Platform/SystemSpotlightIndex.swift`, the
 only file that imports CoreSpotlight, with its mapping test), the app's wiring, the setting in the settings and opening
-a result (below, "The app"); part 3 (#225) the App Intents ("Shortcuts", after this section). Nothing here changes the schema: the setting and the state are per
+a result (below, "The app"); part 3 (pklnx/dokumentum-legacy#225) the App Intents ("Shortcuts", after this section). Nothing here changes the schema: the setting and the state are per
 device and never synced (T1).
 
 - **What an item holds** (`SpotlightItem`, Kit; Q1): one item per document that is not in the trash, with the
@@ -18,16 +18,16 @@ device and never synced (T1).
   (medium, the configured locale; **never text of the document**), the correspondent, the type and every tag's display
   path as keywords (as `SearchFields`), the notes, a blank line and the recognised text as `textContent` (together at
   most 200,000 UTF-8 bytes, `SpotlightLimits.textBytes`, cut by `TextBudget.head`, so a long text is cut after the
-  note; searchable, never shown; notes since format 2, #14 part 2 and maintainer answer Q7), the archive serial number
-  as one more keyword, "ASN 42" (format 3, #14 part 3, Q7), the document date, `createdAt`, `modifiedAt` and the stored
+  note; searchable, never shown; notes since format 2, pklnx/dokumentum-legacy#14 part 2 and maintainer answer Q7), the archive serial number
+  as one more keyword, "ASN 42" (format 3, pklnx/dokumentum-legacy#14 part 3, Q7), the document date, `createdAt`, `modifiedAt` and the stored
   thumbnail. Deadlines, favorites, the PDF and the original file name are not indexed. The fingerprint's canonical bytes
   include the notes and the number, so a note or number edit pushes its item. Formats 2, 3 and 4 each re-index every
-  item once (format 4, #344: the item follows the pick of the copies and its empty slots fall back on another copy).
-  The settings' footnote names the notes and the archive serial number (#14, part 3; from the review of #254, N3), so
+  item once (format 4, pklnx/dokumentum-legacy#344: the item follows the pick of the copies and its empty slots fall back on another copy).
+  The settings' footnote names the notes and the archive serial number (pklnx/dokumentum-legacy#14, part 3; from the review of pklnx/dokumentum-legacy#254, N3), so
   whoever keeps private details in notes learns before turning Spotlight on that they make a document
   findable.
   `SpotlightItem.formatVersion` is bumped by **every** change of this mapping, a new field read or a new cap included.
-- **Copies sharing an `instanceID`** give one item, from the **pick** (`CopyOrder.pick`, #344: the copy modified last, then
+- **Copies sharing an `instanceID`** give one item, from the **pick** (`CopyOrder.pick`, pklnx/dokumentum-legacy#344: the copy modified last, then
   the smaller token): the list collapse (`DocumentCopies.collapse`, among `.all` and `.trash` together, before the mapping)
   gives its title, dates and `modifiedAt`, and `SpotlightStoreReader.contents` reads its text and thumbnail through its own
   relationships at each push, never cached per text row, so when the pick goes, the next event pushes the other copy's content.
@@ -54,7 +54,7 @@ device and never synced (T1).
 - **The state** (`SpotlightState`, Kit; `SpotlightStateFile`, Core):
   `<Application Support>/Dokumentum/Spotlight/State.json`, excluded from backup (the file and its folder), with a
   generation, the store identity (`ArchiveStore.opened` and the store file's path relative to Application Support, or
-  its name outside it; never the absolute path, which on iOS can change across app updates, #226 review N3), the format
+  its name outside it; never the absolute path, which on iOS can change across app updates, pklnx/dokumentum-legacy#226 review N3), the format
   version, the locale, the last client state written, the batch count, the history position, the pending full pass's
   position `T`, and `fingerprints` (`instanceID` → SHA-256 over the canonical bytes of title, correspondent, type, tag
   paths, the three dates, the inbox flag and the format version, `SpotlightFingerprint`). The in-memory index uses
@@ -64,7 +64,7 @@ device and never synced (T1).
   `StoreChangeObserver`'s stream (remote changes, its own store's CloudKit import ends), `setEnabled(_:)`,
   `reindexAll()`, `refresh(identifiers:)` (the system's re-index of some items, a stale result opened) and
   `requestPass()` (iOS scene activation, part 2). `setEnabled` with the stored value changes nothing, so "on" while
-  on runs no full pass with `deleteAll` (#226 review, N3). `reindexAllAndWait()` and `refreshAndWait(identifiers:)`
+  on runs no full pass with `deleteAll` (pklnx/dokumentum-legacy#226 review, N3). `reindexAllAndWait()` and `refreshAndWait(identifiers:)`
   return once a pass that started after the request has ended (or at once when the indexer is not running): the
   delegate acknowledges then. A pass:
   1. **Check.** Nothing when the index is unavailable. With the setting off: `deleteAll`, then the state removed, only
@@ -86,7 +86,7 @@ device and never synced (T1).
      file. **The state is written only after a batch ended successfully**, with its fingerprints and client state; a
      failed batch leaves it as it was, and the next event pushes it again. Before a batch begins, its identifiers are
      noted in the state's `inFlight` (no committed write); the note goes once the batch ended successfully, and every
-     pass asks for the noted identifiers again (#231 review A, N1). A batch that was begun and is then left (a failed
+     pass asks for the noted identifiers again (pklnx/dokumentum-legacy#231 review A, N1). A batch that was begun and is then left (a failed
      `index` or `delete`, a stop) is abandoned, never left open. A mismatch makes the next pass full. The
      history position moves on only once every change it named is in a written batch.
   4. **Full pass (B1).** The newest history position `T` (before the metadata read), `deleteAll`, then **before batch
@@ -113,7 +113,7 @@ device and never synced (T1).
 
 ### The app
 
-#13, part 2 (#224; plan §2, §4, §5; B2, N8, T13; maintainer decisions Q1, Q2, Q5, Q6).
+pklnx/dokumentum-legacy#13, part 2 (pklnx/dokumentum-legacy#224; plan §2, §4, §5; B2, N8, T13; maintainer decisions Q1, Q2, Q5, Q6).
 
 - **Which index (D5).** `SpotlightEnvironment` (app) builds the index, the settings suite and the state together from
   `SpotlightIndexChoice`: in memory for every test run, every `-UITest*` launch and every in-memory store
@@ -130,7 +130,7 @@ device and never synced (T1).
   `mismatchedClientState`), `fetchLastClientState`, `deleteAllSearchableItems`. **`abandonBatch()`** ends the open
   batch with an expected client state that cannot match (`abandoned/<random UUID>`): the end fails with a mismatch and
   the batch is ended. Whether the system drops what `index` and `delete` already journaled is not in the header and
-  cannot be checked by hand (#231 review A, N1), so the engine does not rely on it: before each batch begins, its
+  cannot be checked by hand (pklnx/dokumentum-legacy#231 review A, N1), so the engine does not rely on it: before each batch begins, its
   identifiers go into the state's `inFlight` list (cleared once the batch ended successfully), and every pass asks for
   them again, so each is pushed when live and deleted otherwise; a trashed document never stays in Spotlight (Q5), also
   after a quit between `index` and the end. Each `SpotlightItem` becomes a
@@ -154,7 +154,7 @@ device and never synced (T1).
 - **Opening a result (plan §4, B2).** A tapped result is an `NSUserActivity` of type `CSSearchableItemActionType`
   (`com.apple.corespotlightitem`) with the `instanceID` under `CSSearchableItemActivityIdentifier`;
   `SpotlightContinuation` reads it (the two values written out, so it needs no CoreSpotlight; the mapping test compares
-  them with the framework's). `.onContinueUserActivity` on every library window hands it to **`DocumentRouter`**, #12's
+  them with the framework's). `.onContinueUserActivity` on every library window hands it to **`DocumentRouter`**, pklnx/dokumentum-legacy#12's
   `ReminderRouter` generalised: a request carries its reason (`.reminder`, `.spotlight`, `.shortcut`), the library
   window that was active last takes it, on the Mac with none open a window opens, and on a cold start it waits for the
   first window. `LibraryModel.open(_:for:)` (formerly `openFromReminder`) ends a search and selects the document: a
@@ -174,7 +174,7 @@ device and never synced (T1).
 - **Tests.** App: `SystemSpotlightIndexMappingTests` (the item's attributes as objects, never indexed; the constants;
   the abandon state; the delegate acknowledges only after the pass), `SpotlightEnvironmentTests` (every `-UITest*`
   argument in memory, the suite emptied at launch; the system choice computed only), `AppHostTests` (+1: the host
-  launched in memory and created no `SystemSpotlightIndex`), `SpotlightContinuationTests`, `DocumentRouterTests` (#12's
+  launched in memory and created no `SystemSpotlightIndex`), `SpotlightContinuationTests`, `DocumentRouterTests` (pklnx/dokumentum-legacy#12's
   router test moved, plus the reason, a cold start and the active window), `LibraryModelOpenTests` (All Documents, the
   Trash, gone, the search ended; the reminder's rule stays in `ReminderAppTests`), `SpotlightSettingsTests` (the suite,
   off removes every item, "on" while on reaches nothing, unavailable, the texts in German). Core:
@@ -197,7 +197,7 @@ device and never synced (T1).
 
 ## Shortcuts
 
-Step 12 (#13), part 3 (#225; plan §6; B3, N6, T6, T10; maintainer decisions Q3, Q4). Three App Intents and two App
+Step 12 (pklnx/dokumentum-legacy#13), part 3 (pklnx/dokumentum-legacy#225; plan §6; B3, N6, T6, T10; maintainer decisions Q3, Q4). Three App Intents and two App
 Shortcuts, in `Dokumentum/Features/Intents/`. No schema change, no entitlement (App Shortcuts are not SiriKit), no
 extension.
 
@@ -219,7 +219,7 @@ extension.
   (`LocalizedStringResource.verbatim`: looked up in a table that does not exist, so a title such as "Inbox" is never
   translated and a `%` is never a format).
 - **`DocumentQuery`** (`EntityStringQuery`) reads the light list query in a fresh context (`IntentLibrary`), with
-  copies sharing an `instanceID` collapsed to the pick (the copy modified last, #344), as Spotlight does. `entities(for:)`: the live
+  copies sharing an `instanceID` collapsed to the pick (the copy modified last, pklnx/dokumentum-legacy#344), as Spotlight does. `entities(for:)`: the live
   documents asked for; a trashed or gone one is "not found". `entities(matching:)` and Find Documents: the library's
   search with the scope All Documents (`SearchIndexer.search`, then `LibrarySearch.apply`), in list order, the first 50
   and the count of all matches; it **waits until the index is `.ready`** (subscribed to `updates()` before it reads the
@@ -229,8 +229,8 @@ extension.
 
   | Intent | Parameters | Result | Runs |
   |---|---|---|---|
-  | Add File | a file (PDF or image), an optional title | the new document and "Added “X” to the Inbox."; a duplicate of a document not in the trash: that document and "“X” is already in the archive."; of a trashed one: no document and "“X” is already in the archive, in the Trash."; of one that has left the Trash (day 30, #16 part 1a, Q8): the file imports as a new document, with "Added “X” to the Inbox." A given title is set (after the import's commit) only on a new document. A failure throws the import's own message (`ImportNoticeStrings.app`). | in the background |
-  | Find Documents | a search text, also an archive serial number ("ASN 42", "0042"; #14 part 3, which also names notes and the number in its description) | the first 50 documents; "Found N documents." with N all matches, over 50 followed by "Showing the first 50."; none: "No documents found." | in the background |
+  | Add File | a file (PDF or image), an optional title | the new document and "Added “X” to the Inbox."; a duplicate of a document not in the trash: that document and "“X” is already in the archive."; of a trashed one: no document and "“X” is already in the archive, in the Trash."; of one that has left the Trash (day 30, pklnx/dokumentum-legacy#16 part 1a, Q8): the file imports as a new document, with "Added “X” to the Inbox." A given title is set (after the import's commit) only on a new document. A failure throws the import's own message (`ImportNoticeStrings.app`). | in the background |
+  | Find Documents | a search text, also an archive serial number ("ASN 42", "0042"; pklnx/dokumentum-legacy#14 part 3, which also names notes and the number in its description) | the first 50 documents; "Found N documents." with N all matches, over 50 followed by "Showing the first 50."; none: "No documents found." | in the background |
   | Open Document | a document | `DocumentRouter.open(_:for: .shortcut)`: All Documents, or the Trash for a document trashed meanwhile; a gone one opens nothing (Q5) | in the foreground |
 
   Add File takes no tags, correspondent or type (Q3): the matching rules and the suggestions fill them, as for every
@@ -240,7 +240,7 @@ extension.
   documents in …", "Search …"), each with the app's name. **No phrase takes a parameter**, so the system never asks
   `suggestedEntities()` for a phrase and the app never calls `updateAppShortcutParameters()`; `check-project.py` fails
   `lint` for that call, `IntentDonationManager`, the word `donate` (`donate()`, `donate ()`, `.donate(…)`) or
-  `callAsFunction(donate` outside comments (`//` and `/* */` are not searched). Known limit (review N1 of #235): running
+  `callAsFunction(donate` outside comments (`//` and `/* */` are not searched). Known limit (review N1 of pklnx/dokumentum-legacy#235): running
   an intent as `try await intent()` donates through `callAsFunction`'s default argument, and no word search finds that
   form; the review has to.
   The German phrases are in `Dokumentum/AppShortcuts.xcstrings`: the metadata processor writes the phrases into the
@@ -252,7 +252,7 @@ extension.
   `IntentTestSupport.trash` moves documents 10 days before it, so no test depends on the day it runs.
   Building a Debug app registers its App Shortcuts metadata with the system (see "Spotlight", "This Mac").
 - **Tests** (app): `AddFileIntentTests` (a PDF, a title, an image, a duplicate with a title, a trashed duplicate, the file of
-  an expired document as a new document (#16, part 1a), three failures, at the same time as a picker import of the same bytes, no services), `FindDocumentsIntentTests` (a word in
+  an expired document as a new document (pklnx/dokumentum-legacy#16, part 1a), three failures, at the same time as a picker import of the same bytes, no services), `FindDocumentsIntentTests` (a word in
   a text, a correspondent in list order, the trash, 60 matches, a text without a term, the wait while the index build is
   held, a cancelled wait), `DocumentQueryTests` (by identifier, the entity's values, the suggestions, copies, the
   override), `OpenDocumentIntentTests` (the router's request, no window open, All Documents), `IntentDialogTextTests`

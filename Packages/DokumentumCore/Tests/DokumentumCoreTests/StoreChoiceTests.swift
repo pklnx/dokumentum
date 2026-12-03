@@ -21,7 +21,7 @@ struct StoreChoiceTests {
     }
 
     /// The tests run in a DEBUG build, where the launch arguments are honoured. UI tests pass them as pairs
-    /// (`-UITestSeed YES`, #43), so the value must not matter.
+    /// (`-UITestSeed YES`, pklnx/dokumentum-legacy#43), so the value must not matter.
     @Test func uiTestSeedUsesMemoryEvenWithCloudKit() {
         for arguments in [
             ["app", "-UITestSeed"], ["app", "-UITestSeed", "YES", "-ApplePersistenceIgnoreState", "YES"],
@@ -116,7 +116,7 @@ struct StoreChoiceTests {
 
     /// When the store file cannot be opened at all, the second fallback file is used, not a crash. The store's folder
     /// cannot be made because its parent has mode 555: the check finds the file missing in a folder that exists
-    /// (`absent`), and the open fails (a parent that is a file is refused by the check now, #352).
+    /// (`absent`), and the open fails (a parent that is a file is refused by the check now, pklnx/dokumentum-legacy#352).
     @Test(.enabled(if: getuid() != 0))
     func anUnopenableStoreFallsBackToTheSecondFile() throws {
         SQLLog.enable()

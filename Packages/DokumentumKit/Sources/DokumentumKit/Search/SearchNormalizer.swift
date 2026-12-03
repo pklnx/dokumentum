@@ -1,6 +1,6 @@
 import Foundation
 
-/// How the search compares words (plan of #7, Approach 5, T4): the same for the index and for a query, and the
+/// How the search compares words (plan of pklnx/dokumentum-legacy#7, Approach 5, T4): the same for the index and for a query, and the
 /// same on every device, whatever its language.
 ///
 /// A word goes through NFKC (ligatures, full-width and other compatibility forms), then Foundation's folding of
@@ -56,7 +56,7 @@ public enum SearchNormalizer {
         return String(decoding: bytes[..<write], as: UTF8.self)
     }
 
-    /// `word` with ä, ö and ü written as *ae*, *oe* and *ue*, the transcription a query also tries (plan of #7,
+    /// `word` with ä, ö and ü written as *ae*, *oe* and *ue*, the transcription a query also tries (plan of pklnx/dokumentum-legacy#7,
     /// Approach 4). `nil` when the word has none of them.
     public static func transcribed(_ word: String) -> String? {
         let composed = word.precomposedStringWithCanonicalMapping

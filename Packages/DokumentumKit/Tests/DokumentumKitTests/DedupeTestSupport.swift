@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Rows for the dedupe tests (#281, part 2): `Row` keys are plain integers, the way a test names a record.
+/// Rows for the dedupe tests (#32, part 2): `Row` keys are plain integers, the way a test names a record.
 typealias DedupeRow = DedupeSnapshot<Int>
 
 enum DedupeFixture {

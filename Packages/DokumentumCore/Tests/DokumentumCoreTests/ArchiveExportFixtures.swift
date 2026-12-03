@@ -9,7 +9,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Shared by the exporter's tests (#17, part 1).
+/// Shared by the exporter's tests (pklnx/dokumentum-legacy#17, part 1).
 enum ArchiveExportFixtures {
     static let utc = TimeZone(identifier: "UTC")!
     /// 2026-11-16 13:32:00 UTC: the folder is `Dokumentum Archive 2026-11-16 1332`.

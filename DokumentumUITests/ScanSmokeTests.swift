@@ -1,6 +1,6 @@
 import XCTest
 
-/// The scanner and the photo cleanup on an empty in-memory store (#5, parts 2 and 3, plan tests 14 and 18).
+/// The scanner and the photo cleanup on an empty in-memory store (pklnx/dokumentum-legacy#5, parts 2 and 3, plan tests 14 and 18).
 /// `-UITestScanSynthetic YES` puts "Scan…" into the "+" menu without a camera and hands the import two rendered
 /// pages instead: "+" → "Scan…" gives one "Scan …" document in the Inbox, which opens (iPhone only; the Mac has no
 /// "Scan…"). `-UITestCleanupSynthetic YES` makes "Photos…" open the cleanup with two rendered photos instead of the
@@ -22,7 +22,7 @@ final class ScanSmokeTests: XCTestCase {
         #if os(macOS)
             // The empty Inbox shows its placeholder, the detail "No document selected", and the cleanup sheet covers
             // both in a moment: the audit then measures the sheet's pixels over the hidden titles, and the verdict and
-            // the appearance depend on the saved window frame (accepted issues, #256 and #383). This measures each
+            // the appearance depend on the saved window frame (accepted issues, pklnx/dokumentum-legacy#256 and pklnx/dokumentum-legacy#383). This measures each
             // title's own pixels while it is visible, so a real contrast loss still fails.
             ui.assertTextContrast("documentList.empty", in: self)
             ui.assertTextContrast("documentDetail.noSelection", in: self)
@@ -63,30 +63,30 @@ final class ScanSmokeTests: XCTestCase {
         }
         XCTAssertGreaterThan(page.frame.height, page.frame.width, "page 1 is not portrait before the turn")
         ui.attachWindowScreenshot("cleanup-1-sheet", to: self)
-        // The Filter menu's VoiceOver name, "Filter" in English and German (#136): the iPhone's menu button has it as
+        // The Filter menu's VoiceOver name, "Filter" in English and German (pklnx/dokumentum-legacy#136): the iPhone's menu button has it as
         // its label, the Mac's AppKit menu button as its title (its label stays empty there, so the audit lists it so).
         let filter = ui.element("cleanup.filter")
         #if os(macOS)
             XCTAssertEqual(filter.title, "Filter", "the Filter menu has no VoiceOver name")
         #else
             XCTAssertEqual(filter.label, "Filter", "the Filter menu has no VoiceOver name")
-            // The toolbar's system buttons, whose "Contrast failed" the audit's accepted issues let pass (#136):
+            // The toolbar's system buttons, whose "Contrast failed" the audit's accepted issues let pass (pklnx/dokumentum-legacy#136):
             // their measured text contrast is the check instead.
             ui.assertTextContrast("cleanup.cancel", in: self)
             ui.assertTextContrast("cleanup.save", in: self)
-            // The bottom bar's own labels (#153): the audit judges them through their identifiers, and their measured
+            // The bottom bar's own labels (pklnx/dokumentum-legacy#153): the audit judges them through their identifiers, and their measured
             // contrast is the check where the audit's own result is unstable: its "Contrast nearly passed" on a title's symbol
             // came and went between runs.
             for label in ["rotate", "filter", "edges", "remove"] {
                 ui.assertTextContrast("cleanup.\(label).label", in: self)
             }
         #endif
-        // The sheet's audit on both devices (a review of #133, #136).
+        // The sheet's audit on both devices (a review of pklnx/dokumentum-legacy#133, pklnx/dokumentum-legacy#136).
         ui.auditAccessibility("cleanup", in: self)
 
         // Page 1 turned a quarter: the page shows landscape. The page's frame comes from the app's accessibility
         // tree, which can lag behind the screen on a busy simulator (the turned page was on screen in a failed run
-        // with a fixed 10 s, a review of #133), so the wait is the suite's 30 s, scaled (#136).
+        // with a fixed 10 s, a review of pklnx/dokumentum-legacy#133), so the wait is the suite's 30 s, scaled (pklnx/dokumentum-legacy#136).
         click(ui.element("cleanup.rotate"))
         let landscape = XCTNSPredicateExpectation(
             predicate: NSPredicate { element, _ in
@@ -104,7 +104,7 @@ final class ScanSmokeTests: XCTestCase {
         XCTAssertTrue(ui.element("cleanup.thumbnail.0").exists, "page 1 went too")
         ui.attachWindowScreenshot("cleanup-3-one-page", to: self)
         #if os(macOS)
-            // The Mac sheet's confirmation button is the accent's fill under a white label (#458); the iPhone's is the
+            // The Mac sheet's confirmation button is the accent's fill under a white label (pklnx/dokumentum-legacy#458); the iPhone's is the
             // system's glass, measured above.
             ui.assertFilledButton("cleanup.save", in: self)
         #endif
@@ -131,7 +131,7 @@ final class ScanSmokeTests: XCTestCase {
     }
 
     #if os(iOS)
-        /// The bar's disabled look (#153): with both pages removed no page is selected and the whole bar is disabled.
+        /// The bar's disabled look (pklnx/dokumentum-legacy#153): with both pages removed no page is selected and the whole bar is disabled.
         /// `BarLabelStyle` sets its own colour, which hides SwiftUI's dimming unless the style reads `isEnabled`;
         /// a disabled title in the enabled colour fails. The disabled look is exempt from 4.5:1 on purpose, and its
         /// contrast can sit close to the enabled one (dark: the red 6.03:1, the secondary 5.94:1), so the measured text

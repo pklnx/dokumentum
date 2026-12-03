@@ -9,7 +9,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The text stage (#6, part 2) with a stub recogniser: which pages are recognised (T2), how they are rendered (T3),
+/// The text stage (pklnx/dokumentum-legacy#6, part 2) with a stub recogniser: which pages are recognised (T2), how they are rendered (T3),
 /// the join with form feeds, `textSource`, progress, cancellation between pages, and the UTF-8 cap (T7, N6). The
 /// real recogniser's configuration (T1) is checked here too; its recognition in `VisionRecognitionTests`.
 struct TextExtractionTests {
@@ -76,7 +76,7 @@ struct TextExtractionTests {
     @Test(arguments: [
         ("ABCDEFGHIJKLMNO", false), ("ABCDEFGHIJKLMNOP", true), ("ABCDE FGHIJ KLMNO", false),
         ("ABCD EFGH IJKL MNOP", true),
-        // Counted as characters (N-c of a review of #128): 15 decomposed umlauts are 30 scalars but 15 characters.
+        // Counted as characters (N-c of a review of pklnx/dokumentum-legacy#128): 15 decomposed umlauts are 30 scalars but 15 characters.
         (String(repeating: "a\u{0308}", count: 15), false), (String(repeating: "a\u{0308}", count: 16), true),
     ])
     func sixteenNonWhitespaceCharactersMakeATextPage(line: String, isTextPage: Bool) async throws {
@@ -199,7 +199,7 @@ struct TextExtractionTests {
         }
     }
 
-    /// N-b of a review of #128: blank pages before a first page with text that is alone over the cap keep their
+    /// N-b of a review of pklnx/dokumentum-legacy#128: blank pages before a first page with text that is alone over the cap keep their
     /// separators, and that page is cut at a character boundary, instead of storing "".
     @Test func blankPagesBeforeAPageOverTheCapKeepTheirSeparatorsAndThePageIsCut() {
         let text = ExtractedText(pages: ["", "ääää", "b"], source: .vision)
@@ -213,8 +213,8 @@ struct TextExtractionTests {
         #expect(ExtractedText(pages: ["", ""], source: .vision).capped(toBytes: 0) == ("", false))
     }
 
-    /// N-a of a review of #128: a form feed inside one page's text becomes a newline, so the stored text's form
-    /// feeds are exactly the page boundaries (#122 splits on them).
+    /// N-a of a review of pklnx/dokumentum-legacy#128: a form feed inside one page's text becomes a newline, so the stored text's form
+    /// feeds are exactly the page boundaries (pklnx/dokumentum-legacy#122 splits on them).
     @Test func aFormFeedInsideAPageBecomesANewline() async throws {
         let text = ExtractedText(pages: ["one\u{0C}two", "three"], source: .pdfText)
         #expect(text.pages == ["one\ntwo", "three"])

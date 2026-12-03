@@ -1,6 +1,6 @@
 import Foundation
 
-/// When this device first saw a group as it is now (#281, part 3a, #337; plan rev 4, 1.3). Per device, never synced:
+/// When this device first saw a group as it is now (#32, part 3a, #38; plan rev 4, 1.3). Per device, never synced:
 /// the settle counts the time on this device's own clock.
 public struct DedupeSighting: Hashable, Sendable {
     /// `DedupeFingerprint.canonicalText` of the group, hashed by Core. Any change of a row of the group, a row that
@@ -40,7 +40,7 @@ public struct DedupeSettlePlan: Hashable, Sendable {
     public var sightings: [UUID: DedupeSighting]
 }
 
-/// The settle of the dedupe (#281, part 3a, #337; plan rev 4, 1.3 and 2.1): which of the groups the planner would delete
+/// The settle of the dedupe (#32, part 3a, #38; plan rev 4, 1.3 and 2.1): which of the groups the planner would delete
 /// from may go now. Pure, like `TrashPurgeRules`: the clock, the sightings, the mode and the gate's import start are
 /// inputs; Core keeps the store of the sightings and reads the clock (part 3c).
 ///
@@ -53,8 +53,8 @@ public struct DedupeSettlePlan: Hashable, Sendable {
 /// fingerprint replaces it with `now`: the settle starts again. A sighting dated in the future (the clock is behind now,
 /// or it was ahead when the sighting was taken) counts as `now` in this run's decision, but the stored sighting keeps its
 /// date (the later of the stored and the clamped one): a run while the clock is set back only delays the group and never
-/// moves its sighting back, and a sighting taken while the clock was ahead delays it by that amount (#363, N3 of the
-/// second review of #384). A group that is no longer planned is dropped, in one write, as `TrashPurgeRules` drops the
+/// moves its sighting back, and a sighting taken while the clock was ahead delays it by that amount (pklnx/dokumentum-legacy#363, N3 of the
+/// second review of pklnx/dokumentum-legacy#384). A group that is no longer planned is dropped, in one write, as `TrashPurgeRules` drops the
 /// sightings of rows it no longer reads.
 ///
 /// **The import start.** One that lies after `now` (it was recorded while the clock ran fast, and the clock was

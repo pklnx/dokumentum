@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The sample documents on the store (plan of #3, part 2): the `-UITestSeed` store and the debug command
+/// The sample documents on the store (plan of pklnx/dokumentum-legacy#3, part 2): the `-UITestSeed` store and the debug command
 /// "Add Sample Documents". In-memory stores only.
 /// A fresh in-memory store, kept alive until the end of the run: a context whose container is gone traps.
 @MainActor
@@ -58,7 +58,7 @@ struct FixtureSeederTests {
         #expect(again == counts)
     }
 
-    /// #2's rule: an `instanceID` is never copied. The fixed `5EED…` values are only the `id`.
+    /// pklnx/dokumentum-legacy#2's rule: an `instanceID` is never copied. The fixed `5EED…` values are only the `id`.
     @Test func everyRecordOfTheCommandHasAFreshInstanceID() throws {
         let context = try makeContainer().mainContext
         let now = Date(timeIntervalSinceReferenceDate: 815_000_000)

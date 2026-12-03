@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which links in a document's notes open (#14, Q3): only web and mail links, through the user's browser or mail
+/// Which links in a document's notes open (pklnx/dokumentum-legacy#14, Q3): only web and mail links, through the user's browser or mail
 /// app. Any other scheme (`file:`, `javascript:`, `data:`, a custom one, `dokumentum:`) renders as plain text, not as
 /// a link. Schemes compare case-insensitively (RFC 3986, 3.1), so `JAVASCRIPT:` is refused as `javascript:` is.
 public enum NoteLinks {

@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-/// This device's scheduled set `S` on disk (#12, part 3; plan §7, re-review N2): a JSON list of identifiers in
+/// This device's scheduled set `S` on disk (pklnx/dokumentum-legacy#12, part 3; plan §7, re-review N2): a JSON list of identifiers in
 /// Application Support, **excluded from backup**, the file and its folder. A backup or a new device therefore brings
 /// no stale `S`: a new device is a new device, and reminds once by its own settings.
 ///

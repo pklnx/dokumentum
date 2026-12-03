@@ -1,9 +1,9 @@
 import DokumentumKit
 import Foundation
 
-/// The one source of "today" in the app (#12, plan review B2): the local day, as a calendar day. The Deadlines list's
+/// The one source of "today" in the app (pklnx/dokumentum-legacy#12, plan review B2): the local day, as a calendar day. The Deadlines list's
 /// status and count, the detail's deadline bar, the sample documents' deadlines (`FixtureSeeder`,
-/// `FixtureLibrarySource`), "Add Deadline"'s default day and the Trash's retention (`retentionMoment`, #16) read it;
+/// `FixtureLibrarySource`), "Add Deadline"'s default day and the Trash's retention (`retentionMoment`, pklnx/dokumentum-legacy#16) read it;
 /// unit tests pass their own day. In Debug builds, `-UITestToday yyyy-MM-dd` (`UITestToday`) fixes it, so UI tests do
 /// not depend on the day they run.
 ///
@@ -20,7 +20,7 @@ enum AppDay {
         return DeadlineDay.today(in: timeZone, now: now) ?? outOfRange(now)
     }
 
-    /// The moment the Trash's retention is read at (#16, part 1a): now, `today()` and the device's time zone. The
+    /// The moment the Trash's retention is read at (pklnx/dokumentum-legacy#16, part 1a): now, `today()` and the device's time zone. The
     /// library's read, the restore cutoff and the importer's duplicate check all take it, so with `-UITestToday` they
     /// agree on what has expired. Nonisolated: the importer calls it off the main actor.
     static func retentionMoment(

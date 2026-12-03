@@ -6,7 +6,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Notes in the info panel (#14, part 2; plan §3): the rendering and its link rule (`NoteText`), the editor's rules
+/// Notes in the info panel (pklnx/dokumentum-legacy#14, part 2; plan §3): the rendering and its link rule (`NoteText`), the editor's rules
 /// (`NotesDraft`: the counter, the caps, Cancel's question) and its save through the library. In-memory stores only.
 @MainActor
 struct NotesEditingTests {

@@ -1,7 +1,7 @@
 import DokumentumTestSupport
 import Foundation
 
-/// Helpers for the PDF build into a file (#451).
+/// Helpers for the PDF build into a file (pklnx/dokumentum-legacy#451).
 extension TestSupport {
     /// A build root for a `DocumentImporter` in a test: a new temporary folder (`makeTemporaryDirectory()`), never
     /// `<tmp>/PDFBuild`. Each import removes its own folder in it; the root goes when the test process exits.

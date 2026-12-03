@@ -4,7 +4,7 @@ import Synchronization
 
 @testable import Dokumentum
 
-/// Sees how many photos' bytes are alive at once (#73, item 2): each read hands out a copy whose deallocator runs
+/// Sees how many photos' bytes are alive at once (pklnx/dokumentum-legacy#73, item 2): each read hands out a copy whose deallocator runs
 /// when the last reference to those bytes goes, also one ImageIO keeps through its CFData bridge. The log records
 /// `read(i)` when the bytes are handed out, `released(i)` when the deallocator runs, and `loaded(i)` when a stub
 /// photo's `loadData()` is called. A copy of Core's test helper (the app's test target does not see Core's test
@@ -87,7 +87,7 @@ struct TrackedPhoto: ImportPhotoItem {
     }
 }
 
-/// A temporary staging root for a test that reaches `importPhotos` (#73, item 2): `<tmp>/DokumentumTests-<UUID>`,
+/// A temporary staging root for a test that reaches `importPhotos` (pklnx/dokumentum-legacy#73, item 2): `<tmp>/DokumentumTests-<UUID>`,
 /// never `<tmp>/PhotoImport`. The test removes it (`defer { root.remove() }`): the app's test target has no
 /// `makeTemporaryDirectory()` (`testing.md`, "Temporary folders").
 final class TestStagingRoot: Sendable {
@@ -129,7 +129,7 @@ final class TestStagingRoot: Sendable {
 
     func remove() { try? FileManager.default.removeItem(at: url) }
 
-    /// The PDF build root of every `DocumentImporter` the app's tests make (#451), never `<tmp>/PDFBuild`. Each import
+    /// The PDF build root of every `DocumentImporter` the app's tests make (pklnx/dokumentum-legacy#451), never `<tmp>/PDFBuild`. Each import
     /// removes its own build folder in it; the root itself goes when the test process exits, like the folders of
     /// Core's `makeTemporaryDirectory()`.
     static let build: TestStagingRoot = {

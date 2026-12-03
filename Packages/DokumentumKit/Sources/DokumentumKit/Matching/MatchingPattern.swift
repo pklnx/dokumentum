@@ -1,6 +1,6 @@
 import Foundation
 
-/// How the word modes (`any`, `all`, `exact`) read a pattern and a text (plan of #10, Approach 2, N2, P4).
+/// How the word modes (`any`, `all`, `exact`) read a pattern and a text (plan of pklnx/dokumentum-legacy#10, Approach 2, N2, P4).
 ///
 /// **Words** are the search's: `SearchTokenizer`'s scanning (a hyphen at a line end joins, "Stadt-\nwerke" is one
 /// word) and `SearchNormalizer`'s folding (NFKC; case, diacritics and width; ß → ss, æ, ø, ł and the like). Two

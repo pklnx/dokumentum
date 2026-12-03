@@ -2,7 +2,7 @@
     import DokumentumKit
     import Foundation
 
-    /// `-UITestSyncStatus <case>` (Debug builds only; plan of #31, T7): the sidebar footer shows the status of `<case>`
+    /// `-UITestSyncStatus <case>` (Debug builds only; plan of pklnx/dokumentum-legacy#31, T7): the sidebar footer shows the status of `<case>`
     /// in place of the store's own line, so a UI test and the screenshots of P2 can show states that real CloudKit
     /// cannot produce in a test. Nothing else reads it: no monitor and no data change. An unknown case is ignored.
     enum UITestSyncStatus {

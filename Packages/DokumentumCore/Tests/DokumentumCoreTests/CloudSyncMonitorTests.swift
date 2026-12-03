@@ -48,7 +48,7 @@ final class StubAccount: AccountStatusProviding {
     }
 }
 
-/// The monitor of a CloudKit store (plan of #31, Approach 1, T3–T6), without CloudKit: the account comes from a stub,
+/// The monitor of a CloudKit store (plan of pklnx/dokumentum-legacy#31, Approach 1, T3–T6), without CloudKit: the account comes from a stub,
 /// the events and account changes from streams the test feeds.
 @MainActor
 struct CloudSyncMonitorTests {
@@ -194,7 +194,7 @@ struct CloudSyncMonitorTests {
     }
 
     /// A stale answer leaves the remembered user alone: an old account's ID arriving after a newer answer must not
-    /// make the next answer look like a switch (review of #149, N2).
+    /// make the next answer look like a switch (review of pklnx/dokumentum-legacy#149, N2).
     @Test func aStaleAnswerDoesNotStoreItsUserRecordID() async {
         let gate = Checkpoint()
         defer { gate.release() }
@@ -320,7 +320,7 @@ struct CloudSyncMonitorTests {
     }
 }
 
-/// The error chain as `CloudErrorCategory.classify` expects it (plan of #31, Approach 1).
+/// The error chain as `CloudErrorCategory.classify` expects it (plan of pklnx/dokumentum-legacy#31, Approach 1).
 struct CloudSyncEventsTests {
     private func ck(_ code: Int, _ userInfo: [String: Any] = [:]) -> NSError {
         NSError(domain: CKDomain.name, code: code, userInfo: userInfo)

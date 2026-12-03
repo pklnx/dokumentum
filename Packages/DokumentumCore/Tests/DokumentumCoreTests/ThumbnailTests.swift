@@ -11,7 +11,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The thumbnail (#6, part 4, T5, N3): made at import from page 1 (JPEG, 480 px on the long side) in the import's one
+/// The thumbnail (pklnx/dokumentum-legacy#6, part 4, T5, N3): made at import from page 1 (JPEG, 480 px on the long side) in the import's one
 /// save; a render failure imports without one; processing inserts one only for a document the re-queue pass recorded
 /// and only when none is linked, and prunes the record; nothing leaves an orphan thumbnail the repair would count.
 struct ThumbnailTests {

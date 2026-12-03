@@ -1,6 +1,6 @@
 import Foundation
 
-/// What one pass gives Spotlight (#13, plan §3, step 2): pure, so `kit-linux` tests it.
+/// What one pass gives Spotlight (pklnx/dokumentum-legacy#13, plan §3, step 2): pure, so `kit-linux` tests it.
 public struct SpotlightPlan: Sendable, Equatable {
     /// Documents to push, by `instanceID`, in a stable order (by the identifier's string).
     public var upserts: [UUID]

@@ -296,7 +296,7 @@ def self_test() -> None:
         ("a later version may change while V1 alone is in Production",
          {"schema-v1.txt": v1, "schema-v2.txt": v2}, "1\n", {"schema-v1.txt": v1, "schema-v2.txt": v1}, "BASE",
          None),
-        # The freeze holds the union of the base's and the head's list (reviews of #52).
+        # The freeze holds the union of the base's and the head's list (reviews of pklnx/dokumentum-legacy#52).
         ("production entry removed and its version changed in one change", {"schema-v1.txt": v2}, "",
          {"schema-v1.txt": v1, PRODUCTION_FILE: "1\n"}, "BASE", "is in Production"),
         ("production entry removed", {"schema-v1.txt": v1}, "",

@@ -5,7 +5,7 @@
     import ImageIO
     import UniformTypeIdentifiers
 
-    /// A generated photo for UI tests (plan of #4, part 3): a portrait receipt stored the way a phone stores a
+    /// A generated photo for UI tests (plan of pklnx/dokumentum-legacy#4, part 3): a portrait receipt stored the way a phone stores a
     /// portrait photo, as landscape pixels with EXIF orientation 6. Imported, it must become an upright
     /// portrait page. Nothing is read from disk, and it is no real photo.
     enum SyntheticImage {

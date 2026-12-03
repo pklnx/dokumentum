@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-/// The texts of the "Suggestions" settings (#8, part 3; maintainer decisions P5, P6; plan review N8). The device's
+/// The texts of the "Suggestions" settings (#1, part 3; maintainer decisions P5, P6; plan review N8). The device's
 /// name differs per platform: "this iPhone" on iOS, "this Mac" and "System Settings" on macOS.
 enum SuggestionSettingsText {
     static let section: LocalizedStringResource = "Suggestions"

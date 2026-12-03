@@ -2,12 +2,12 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-/// The open document's info panel (plan of #3, part 3; PQ6): an inspector, a trailing column on the Mac and a
+/// The open document's info panel (plan of pklnx/dokumentum-legacy#3, part 3; PQ6): an inspector, a trailing column on the Mac and a
 /// sheet on the iPhone. Every edit saves at once through `LibraryModel.edit`, the title and the deadline's label on
 /// Return or when the field loses focus. Choosing and creating metadata by name only (PQ7). The "Deadline" section
-/// (#12, part 2a) adds, changes, completes and removes the document's one deadline. The "Notes" section (#14, part 2)
+/// (pklnx/dokumentum-legacy#12, part 2a) adds, changes, completes and removes the document's one deadline. The "Notes" section (pklnx/dokumentum-legacy#14, part 2)
 /// shows the rendered note with its links and opens the notes editor. The first section has the "Favorite" switch and
-/// the archive serial number's row (#14, part 3), whose visible label is "ASN" (maintainer decision on #259:
+/// the archive serial number's row (pklnx/dokumentum-legacy#14, part 3), whose visible label is "ASN" (maintainer decision on pklnx/dokumentum-legacy#259:
 /// "Archive Serial Number" wrapped onto two lines on the Mac and the iPhone) while VoiceOver keeps the full name. A
 /// trashed document is shown, not edited.
 struct DocumentInfoView: View {
@@ -40,7 +40,7 @@ struct DocumentInfoView: View {
             } else {
                 // Shown only while the panel closes: it closes with the selection (`LibraryModel.selectedDocumentID`,
                 // `LibraryEditingTests.theInfoPanelClosesWhenTheSelectionClears`), and Show Info is disabled without
-                // a document. So no UI test visits it (plan of #89, T3).
+                // a document. So no UI test visits it (plan of pklnx/dokumentum-legacy#89, T3).
                 #if os(macOS)
                     PlaceholderView(title: "No document selected", systemImage: "doc.text.magnifyingglass")
                 #else
@@ -69,11 +69,11 @@ private struct DocumentInfoForm: View {
     /// panel closes, and only if the user changed it (`TitleDraft`).
     @State private var titleDraft = TitleDraft()
     @FocusState private var titleFocused: Bool
-    /// The deadline's label as typed (#12, part 2a), with the same rules as the title: saved on Return, when the field
+    /// The deadline's label as typed (pklnx/dokumentum-legacy#12, part 2a), with the same rules as the title: saved on Return, when the field
     /// loses focus, when the selection moves on or when the panel closes, and only if the user changed it.
     @State private var labelDraft = TitleDraft()
     @FocusState private var labelFocused: Bool
-    /// The archive serial number as typed (#14, part 3), with the same rules as the title: saved on Return, when the
+    /// The archive serial number as typed (pklnx/dokumentum-legacy#14, part 3), with the same rules as the title: saved on Return, when the
     /// field loses focus, when the selection moves on or when the panel closes, and only if the user changed it.
     @State private var numberDraft = TitleDraft()
     @FocusState private var numberFocused: Bool
@@ -81,7 +81,7 @@ private struct DocumentInfoForm: View {
     @State private var newKind: MetadataKind?
     @State private var newName = ""
     #if os(macOS)
-        /// The notes editor's sheet (#14, part 2); on the iPhone it is a page of the Info sheet's stack.
+        /// The notes editor's sheet (pklnx/dokumentum-legacy#14, part 2); on the iPhone it is a page of the Info sheet's stack.
         @State private var editsNotes = false
     #endif
 
@@ -94,7 +94,7 @@ private struct DocumentInfoForm: View {
                     .focused($titleFocused)
                     .onSubmit(commitTitle)
                     .accessibilityIdentifier(AccessibilityID.infoTitle)
-                // The save failed and was rolled back (maintainer decision on #74): one line, no alert. The text
+                // The save failed and was rolled back (maintainer decision on pklnx/dokumentum-legacy#74): one line, no alert. The text
                 // keeps the primary colour, which has the contrast red footnote text lacks; only the icon is red.
                 if model.titleSaveFailure == document.instanceID {
                     Label {
@@ -198,7 +198,7 @@ private struct DocumentInfoForm: View {
 
     // MARK: Deadline
 
-    /// "Add Deadline" without a deadline: the suggestion the detail offers (its day and kind, #12 part 2b), else 7 days
+    /// "Add Deadline" without a deadline: the suggestion the detail offers (its day and kind, pklnx/dokumentum-legacy#12 part 2b), else 7 days
     /// after today; with one, its day (a date-only picker, four-digit years), its label, "Completed" and "Remove
     /// Deadline", which also dismisses the day when it is the text's suggestion (review N9). A done deadline stays here
     /// with "Completed" on, so it can be opened again.
@@ -271,7 +271,7 @@ private struct DocumentInfoForm: View {
         document.notes.isEmpty ? Text("Add Notes…") : Text("Edit Notes…")
     }
 
-    /// A day-only edit (review N1 of #219): it keeps the stored label; the label draft is saved on its own.
+    /// A day-only edit (review N1 of pklnx/dokumentum-legacy#219): it keeps the stored label; the label draft is saved on its own.
     private func deadlineDayBinding(_ deadline: DocumentDeadline) -> Binding<Date> {
         Binding(
             get: { DeadlineText.date(of: deadline.day) },
@@ -293,12 +293,12 @@ private struct DocumentInfoForm: View {
         model.commitDeadlineLabel(&labelDraft)
     }
 
-    // MARK: Archive serial number (#14, part 3)
+    // MARK: Archive serial number (pklnx/dokumentum-legacy#14, part 3)
 
     /// The number field ("ASN 42", or empty with the prompt "None"), then "Assign Next Number" without a number, or a
     /// menu with "Assign Next Number" and "Remove Number" with one. Under it, why the last number was refused, and a
     /// number another document has too (never rewritten: "Assign Next Number" on one of them is the fix). The row's
-    /// visible label is "ASN", the same in every language (maintainer decision on #259: the full name wrapped onto two
+    /// visible label is "ASN", the same in every language (maintainer decision on pklnx/dokumentum-legacy#259: the full name wrapped onto two
     /// lines on the Mac and the iPhone); VoiceOver keeps the full name: the field's name — on the Mac its hidden label,
     /// on the iPhone its accessibility label — and the menu's label text, the row's and the menu's accessibility name.
     @ViewBuilder
@@ -315,7 +315,7 @@ private struct DocumentInfoForm: View {
                     #endif
                     .autocorrectionDisabled()
                     // The row's name to VoiceOver: the Mac reads the field's hidden label as its name, the iPhone
-                    // leaves it out (measured in the fix round of #259), so the field says it there — saying it on
+                    // leaves it out (measured in the fix round of pklnx/dokumentum-legacy#259), so the field says it there — saying it on
                     // the Mac too would name the field twice, "Archiv-Seriennummer, Archiv-Seriennummer". The label
                     // above stays the row's visible text.
                     #if os(iOS)
@@ -515,7 +515,7 @@ private struct DocumentInfoForm: View {
 /// The info panel's title field: the text, the document it belongs to, and the title it started from.
 ///
 /// Only a draft the user changed is saved. An untouched draft can be older than the store (a rename from the
-/// other device that the library has not read yet), and saving it would revert that rename (review A of #57).
+/// other device that the library has not read yet), and saving it would revert that rename (review A of pklnx/dokumentum-legacy#57).
 /// An untouched draft follows the document's title when the library reads a new one; a changed draft is kept.
 struct TitleDraft: Equatable {
     /// The document the draft belongs to: a changed draft is saved to it even when the selection has moved on.

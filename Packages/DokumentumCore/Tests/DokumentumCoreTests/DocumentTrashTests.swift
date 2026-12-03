@@ -6,14 +6,14 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The trash (plan of #3, part 4): move and restore change only `deletedAt` and `modifiedAt`; Empty Trash deletes
+/// The trash (plan of pklnx/dokumentum-legacy#3, part 4): move and restore change only `deletedAt` and `modifiedAt`; Empty Trash deletes
 /// exactly the confirmed documents that are still in the trash, with their linked file, thumbnail and text, and
 /// nothing else.
 @MainActor
 struct DocumentTrashTests {
     nonisolated private static let created = Date(timeIntervalSinceReferenceDate: 800_000_000)
     private static let trashedAt = Date(timeIntervalSinceReferenceDate: 810_000_000)
-    /// Ten days after `trashedAt`: within the 30 days, so a restore is allowed (#16, part 1a).
+    /// Ten days after `trashedAt`: within the 30 days, so a restore is allowed (pklnx/dokumentum-legacy#16, part 1a).
     private static let restoredAt = Date(timeIntervalSinceReferenceDate: 810_864_000)
 
     /// Every field of a document except `deletedAt` and `modifiedAt`, the two the trash writes.
@@ -207,7 +207,7 @@ struct DocumentTrashTests {
         #expect(try Self.instanceIDs(.trash, in: context).isEmpty)
     }
 
-    // MARK: Retention (#16, part 1a)
+    // MARK: Retention (pklnx/dokumentum-legacy#16, part 1a)
 
     /// The moment `days` after the local day of `trashedAt`, in UTC.
     private static func moment(daysAfterTrashing days: Int) throws -> TrashRetention.Moment {
@@ -259,9 +259,9 @@ struct DocumentTrashTests {
         #expect(recent.deletedAt == nil)
     }
 
-    /// Copies sharing an `instanceID` (#205), both trashed, the older one expired: a restore of the `instanceID` takes
+    /// Copies sharing an `instanceID` (pklnx/dokumentum-legacy#205), both trashed, the older one expired: a restore of the `instanceID` takes
     /// out only the younger copy, and the expired one keeps its `deletedAt` (review A, N2). The younger copy is the pick
-    /// (modified last, the larger token; #339), so the restore touches it and only it.
+    /// (modified last, the larger token; pklnx/dokumentum-legacy#339), so the restore touches it and only it.
     @Test func restoreOfCopiesTakesOutOnlyTheCopyThatHasNotExpired() throws {
         let container = try TestSupport.makeContainer()
         let context = container.mainContext
@@ -416,7 +416,7 @@ struct DocumentTrashTests {
         let context = container.mainContext
         let document = Self.insertDocument("Strom", trashed: true, into: context)
         try context.save()
-        // Within the 30 days of `trashedAt`, whatever day the test runs (#16, part 1a).
+        // Within the 30 days of `trashedAt`, whatever day the test runs (pklnx/dokumentum-legacy#16, part 1a).
         let trash = DocumentTrash(context: context, now: { Self.restoredAt })
         let confirmed: Set = [document.instanceID]
 
@@ -511,7 +511,7 @@ struct DocumentTrashTests {
 
     // MARK: SQL
 
-    /// Core Data's persistent-history bookkeeping, written with every save (measured on #70: two inserts into each
+    /// Core Data's persistent-history bookkeeping, written with every save (measured on #15: two inserts into each
     /// per move and restore). The only tables, besides `ZDOCUMENT`, that a move or a restore may write.
     private static let historyTables: Set<String> = ["ATRANSACTION", "ACHANGE"]
 
@@ -524,9 +524,12 @@ struct DocumentTrashTests {
     }
 
     /// Moving and restoring read the document rows only, never the text, the PDF or the thumbnail, and write only
-    /// `deletedAt` and `modifiedAt` (CloudKit's last writer wins per field, #2 I6). Runs under `swift test` on
+    /// `deletedAt` and `modifiedAt` (CloudKit's last writer wins per field, pklnx/dokumentum-legacy#2 I6). Runs under `swift test` on
     /// macOS, where the SQL can be read (`SQLLog.isReadable`).
-    @Test(.enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"))
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
     func moveAndRestoreReadNoLargeTableAndWriteOnlyTheirFields() async throws {
         let container = try TestSupport.makeContainerOnDisk()
         do {

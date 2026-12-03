@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// No write changes a token (#335, schema V5): the copy-order token is written once, at insert. Every writer of the
+/// No write changes a token (pklnx/dokumentum-legacy#335, schema V5): the copy-order token is written once, at insert. Every writer of the
 /// app leaves the token of every row it touches as it was, the `nil` of a row a V4 build wrote included, because a
 /// token that moved would reorder copies on one device and not on another. Each test seeds rows with tokens and rows
 /// without, runs one writer, and compares every token of the five entities.

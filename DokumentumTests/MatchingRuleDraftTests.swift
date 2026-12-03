@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The rule sheet's draft (#10, part 2; plan §8): only the changed fields are saved, each validation result has its
+/// The rule sheet's draft (pklnx/dokumentum-legacy#10, part 2; plan §8): only the changed fields are saved, each validation result has its
 /// line, Save is disabled while a problem shows or the probe runs, the probe is debounced, and a record with copies or
 /// one that is gone shows its state. In-memory stores with the sample library.
 @MainActor
@@ -41,7 +41,7 @@ struct MatchingRuleDraftTests {
     }
 
     /// The draft is older than the store: the mode changed after the sheet opened (another device's edit arrived),
-    /// and the user changed only the pattern. Only the pattern is written; the newer mode stays (review A of #57).
+    /// and the user changed only the pattern. Only the pattern is written; the newer mode stays (review A of pklnx/dokumentum-legacy#57).
     /// Counter-proof: pass the draft's mode whether it changed or not → the stored mode is `any` again.
     @Test func onlyTheChangedFieldsAreSaved() throws {
         let container = try makeContainer()
@@ -72,7 +72,7 @@ struct MatchingRuleDraftTests {
         #expect(record.matchMode == .exact && record.matchPattern == "Autohaus")
     }
 
-    /// Each problem of `MatchingRuleValidation` has its own line in the user's words (T8; review B of #205, N1), and the
+    /// Each problem of `MatchingRuleValidation` has its own line in the user's words (T8; review B of pklnx/dokumentum-legacy#205, N1), and the
     /// synchronous check runs on each change. Counter-proof: no check on a change → `("--` shows no problem.
     @Test func eachValidationResultHasItsLine() throws {
         let container = try makeContainer()
@@ -152,7 +152,7 @@ struct MatchingRuleDraftTests {
     }
 
     /// A probe answer that arrives after a newer change is dropped: it neither ends the newer probe nor enables Save
-    /// (plan §8, "only for the newest pattern"; review of #210, B2, the reviewer's test). Counter-proof S1: no
+    /// (plan §8, "only for the newest pattern"; review of pklnx/dokumentum-legacy#210, B2, the reviewer's test). Counter-proof S1: no
     /// generation guard in the probe task → `isProbing` is false after the stale answer.
     @Test func aStaleProbeAnswerNeverEnablesSave() async throws {
         let container = try makeContainer()
@@ -183,7 +183,7 @@ struct MatchingRuleDraftTests {
     }
 
     /// The five mode names (P4) in English and German. The mode "None" has a key of its own: German "Keine" for "die
-    /// Zuordnung", while the info panel's "None" is "Keiner" (maintainer's wording, fix round 1 of #210).
+    /// Zuordnung", while the info panel's "None" is "Keiner" (maintainer's wording, fix round 1 of pklnx/dokumentum-legacy#210).
     /// Counter-proof: the mode "None" on the shared key "None" → German "Keiner".
     @Test func theModeNamesResolveInEnglishAndGerman() {
         func resolved(_ mode: MatchMode, _ language: String) -> String {
@@ -203,9 +203,9 @@ struct MatchingRuleDraftTests {
         #expect(String(localized: match) == "Zuordnung")
     }
 
-    /// The sheet's states for a record with copies sharing its `instanceID` (#331): with a unique pick it edits the
+    /// The sheet's states for a record with copies sharing its `instanceID` (pklnx/dokumentum-legacy#331): with a unique pick it edits the
     /// pick's rule, whichever copy was inserted first, and the save writes every copy; tied copies (no unique pick)
-    /// show `copies`, never an editor (review A of #205, N6); a tombstone pick next to a live hidden copy, and a record
+    /// show `copies`, never an editor (review A of pklnx/dokumentum-legacy#205, N6); a tombstone pick next to a live hidden copy, and a record
     /// with no row, show `gone`. Counter-proofs: `MatchingRuleEditor.state` gives `copies` for every group of several
     /// rows → the pick cases fail; it takes the pick among the live rows only (filter, then pick) → the tombstone case
     /// shows the hidden copy's rule; it uses `CopyOrder.pick` instead of `uniquePick` → the tied case shows an editor;

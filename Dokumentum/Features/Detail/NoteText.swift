@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import SwiftUI
 
-/// How a document's notes render in the info panel (#14, part 2; maintainer answers Q3): inline Markdown only, parsed by
+/// How a document's notes render in the info panel (pklnx/dokumentum-legacy#14, part 2; maintainer answers Q3): inline Markdown only, parsed by
 /// Foundation (`.inlineOnlyPreservingWhitespace`), so bold, italic, `code`, strikethrough and `[text](url)` links
 /// format, line breaks stay as typed, and headings, lists and tables show as typed. Bare URLs and mail addresses become
 /// links: the parser links them itself (measured on macOS 27), and `NSDataDetector` (links only) does so for any it

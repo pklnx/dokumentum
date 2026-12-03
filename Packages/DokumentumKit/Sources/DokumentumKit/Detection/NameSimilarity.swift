@@ -1,6 +1,6 @@
 import Foundation
 
-/// Whether two names differ only by an OCR misread (review B4 and B5 of #209): a small 6–8 pt line such as a
+/// Whether two names differ only by an OCR misread (review B4 and B5 of pklnx/dokumentum-legacy#209): a small 6–8 pt line such as a
 /// return-address line is often read a letter or two off (`Finanzamt Musterstact`, `Stadtbibliothek Musterstad!`).
 ///
 /// **Near-equal:** both names folded (`SuggestionRules.fold`) and split into words (runs of letters and digits);
@@ -29,7 +29,7 @@ public enum NameSimilarity {
         guard !left.isEmpty, left.count == right.count else { return false }
         return zip(left, right).allSatisfy { a, b in
             if a == b { return true }
-            // A number is equal or another number (`Fitness 2000` is not `Fitness 3000`; review B N7 of #209).
+            // A number is equal or another number (`Fitness 2000` is not `Fitness 3000`; review B N7 of pklnx/dokumentum-legacy#209).
             if a.allSatisfy(\.isNumber) || b.allSatisfy(\.isNumber) { return false }
             return distance(a, b, limit: allowedEdits(forLength: max(a.count, b.count))) != nil
         }

@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `DeadlineDay` (#12, part 1): the stored form `yyyy-MM-dd`, the read rule (the first ten characters only), leap
+/// `DeadlineDay` (pklnx/dokumentum-legacy#12, part 1): the stored form `yyyy-MM-dd`, the read rule (the first ten characters only), leap
 /// days, "today" in a time zone, and the conversion from and to `SuggestedDate`.
 struct DeadlineDayTests {
     private static func day(_ year: Int, _ month: Int, _ day: Int) throws -> DeadlineDay {
@@ -101,7 +101,7 @@ struct DeadlineDayTests {
         #expect(max(try Self.day(2026, 11, 27), try Self.day(2026, 12, 15)) == (try Self.day(2026, 12, 15)))
     }
 
-    // MARK: Day arithmetic (#12, part 2a)
+    // MARK: Day arithmetic (pklnx/dokumentum-legacy#12, part 2a)
 
     /// `dayNumber` counts days since 1970-01-01, across month and year ends and leap days, and `init(dayNumber:)` is
     /// its inverse for every day of the years 1000–9999 that this test visits.

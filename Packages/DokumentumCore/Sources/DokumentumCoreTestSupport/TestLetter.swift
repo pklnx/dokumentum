@@ -3,7 +3,7 @@ import CoreText
 import DokumentumKit
 import Foundation
 
-/// A `SyntheticLetters` entry rendered in the test (#11, part 2): as a text PDF (real PDF text, drawn with CoreText)
+/// A `SyntheticLetters` entry rendered in the test (pklnx/dokumentum-legacy#11, part 2): as a text PDF (real PDF text, drawn with CoreText)
 /// or as an image-only page (a scan), at the letter's millimetres on its page size. Every line is drawn in Helvetica
 /// at its font size, its top at the letter's `top`. Nothing is read from disk, and every value is invented.
 public enum TestLetter {

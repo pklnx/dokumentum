@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The release (#54 item 11, part 3; plan §5, R2–R6, R8): the rows of taken-over documents leave the fallback file, and
+/// The release (pklnx/dokumentum-legacy#54 item 11, part 3; plan §5, R2–R6, R8): the rows of taken-over documents leave the fallback file, and
 /// only there, when every condition holds. Every store is a guarded temporary one (`TestSupport.makeContainerOnDisk`);
 /// the release refuses a live fallback path in a test run before it reads anything.
 @Suite(.offThePool)
@@ -98,7 +98,7 @@ struct FallbackReleaseTests {
         let f = try F()
         try F.seed(1, in: f.fallback)
         try F.seed(2, in: f.fallback, trash: true)
-        // The fallback's thumbnails go with their document by the cascade (N5 of the review of #438).
+        // The fallback's thumbnails go with their document by the cascade (N5 of the review of pklnx/dokumentum-legacy#438).
         for instance in [uuid(1), uuid(2)] {
             try F.edit(instance, in: f.fallback) { document in
                 let thumbnail = DocumentThumbnail(documentID: document.id, imageData: Data([1, 2, 3]))
@@ -182,11 +182,11 @@ struct FallbackReleaseTests {
         #expect(try F.documents(f.primary).count == 1)
     }
 
-    // MARK: - B1 of the review of #438: a row inserted again
+    // MARK: - B1 of the review of pklnx/dokumentum-legacy#438: a row inserted again
 
     /// The take-over's afterSave writes new evidence for a row it really inserted, also when the entry equals the
     /// stored one: the old export mark goes, and the gate needs exports after the new insert (B1 of the review of
-    /// #438, the reviewer's probe). Launch 1 takes over and marks; launch 2 finds the archive's row gone, observes an
+    /// pklnx/dokumentum-legacy#438, the reviewer's probe). Launch 1 takes over and marks; launch 2 finds the archive's row gone, observes an
     /// export, and takes over again with no pass between; the next pass releases nothing, and only the two new exports,
     /// in this launch and a later one, release. Counter-proof: the afterSave write skips an equal entry (the old mark
     /// survives and the pass releases at once).
@@ -257,7 +257,7 @@ struct FallbackReleaseTests {
         #expect(try F.documents(f.fallback).count == 1)
     }
 
-    // MARK: - N2 of the review of #438: one iCloud account
+    // MARK: - N2 of the review of pklnx/dokumentum-legacy#438: one iCloud account
 
     /// Marked under account A, released under account B: nothing is released; the marks are cleared and the gate starts
     /// over, and two new exports under B, in this launch and a later one, release. Counter-proof: ignore the mark's
@@ -308,7 +308,7 @@ struct FallbackReleaseTests {
         #expect(try F.documents(f.fallback).count == 1)
     }
 
-    // MARK: - B1 of the second review of #438: the entry is bound to the archive's rows
+    // MARK: - B1 of the second review of pklnx/dokumentum-legacy#438: the entry is bound to the archive's rows
 
     /// A backup of the archive.
     static func backup(_ f: F) async throws -> URL {
@@ -328,7 +328,7 @@ struct FallbackReleaseTests {
     /// P1 of the second review: marked in launch 1; the target deleted and imported again from a backup with no pass
     /// in between; launch 2 observes one export. The pass binds the entry to the new row and starts the gate over, so
     /// nothing is released until two exports after it, in launch 2 and launch 3. Counter-proof: the entry is taken as
-    /// bound to whatever rows the target has (the earlier rule of #438): the old mark releases after one export.
+    /// bound to whatever rows the target has (the earlier rule of pklnx/dokumentum-legacy#438): the old mark releases after one export.
     @Test func aBackupImportOfTheTargetStartsTheGateOver() async throws {
         let f = try F()
         let archive = try await Self.markedInLaunchOne(f, account: Self.accountA)
@@ -348,7 +348,7 @@ struct FallbackReleaseTests {
 
     /// P1b of the second review: in launch 2 the export's start is observed, the target is deleted and imported again
     /// while it runs, and the export ends. No export started after the new row existed, so nothing is released.
-    /// Counter-proof: the earlier rule of #438 (released 1, the fallback empty).
+    /// Counter-proof: the earlier rule of pklnx/dokumentum-legacy#438 (released 1, the fallback empty).
     @Test func aTargetInsertedAgainDuringARunningExportStartsTheGateOver() async throws {
         let f = try F()
         let archive = try await Self.markedInLaunchOne(f, account: Self.accountA)
@@ -376,7 +376,7 @@ struct FallbackReleaseTests {
     /// P2 of the second review: launch 2 runs a pass, the target leaves the archive, and a take-over inserts it again
     /// but dies between its save and its entry (or its entry write fails): the old entry and mark stay in the file.
     /// Launch 3 observes one export; the pass binds the entry to the new row and releases nothing. Counter-proof:
-    /// the earlier rule of #438 (released 1).
+    /// the earlier rule of pklnx/dokumentum-legacy#438 (released 1).
     @Test(arguments: ["killed", "write fails"])
     func aReTakeOverThatDiesBeforeItsEntryStartsTheGateOver(how: String) async throws {
         let f = try F()
@@ -413,7 +413,7 @@ struct FallbackReleaseTests {
 
     /// An entry written before the binding (no `targetRows`), with a mark of an earlier launch under the current
     /// account, is never released on that mark: the pass binds it and starts its gate over. Counter-proof: the earlier
-    /// rule of #438 (released 1).
+    /// rule of pklnx/dokumentum-legacy#438 (released 1).
     @Test func anEntryWithoutRowsStartsOver() async throws {
         let f = try F()
         try F.seed(1, in: f.fallback)
@@ -476,7 +476,7 @@ struct FallbackReleaseTests {
         #expect(try F.documents(f.fallback).count == 1)
     }
 
-    // MARK: - D3 of the delta review of #438: an account change in one launch
+    // MARK: - D3 of the delta review of pklnx/dokumentum-legacy#438: an account change in one launch
 
     /// One launch sees account A, observes an export, then sees account B: the export observed before counts for
     /// nothing under B (`accountSeen` appends `accountChanged`). Counter-proof: drop that append (the export marks
@@ -496,7 +496,7 @@ struct FallbackReleaseTests {
         #expect(try await Self.entry(second, f)?.firstExportLaunch == nil)
     }
 
-    // MARK: - N1 of the review of #438: the step's own checks
+    // MARK: - N1 of the review of pklnx/dokumentum-legacy#438: the step's own checks
 
     /// The step checks both files' store identifiers against the record's: a valid record naming other stores (the
     /// holding's identifiers too) releases nothing. Counter-proof: drop the step's identifier check.
@@ -621,7 +621,7 @@ struct FallbackReleaseTests {
         #expect((try? Data(contentsOf: f.record.url)) == bytes, "the release wrote the record")
     }
 
-    /// The pass refuses a record owner of another fallback file (N5 of the review of #430), even with that file's
+    /// The pass refuses a record owner of another fallback file (N5 of the review of pklnx/dokumentum-legacy#430), even with that file's
     /// valid record naming the same documents. Counter-proof: drop the owner's check.
     @Test func anOwnerOfAnotherFallbackReleasesNothing() async throws {
         let f = try F()
@@ -701,7 +701,7 @@ struct FallbackReleaseTests {
 
     // MARK: - R8
 
-    /// R8 (residual N7, and N3 of the review of #430). A taken-over document deleted in the archive before its release
+    /// R8 (residual N7, and N3 of the review of pklnx/dokumentum-legacy#430). A taken-over document deleted in the archive before its release
     /// (the Trash emptied, the trash purge, an account change) is kept and offered again as pending; the other one is
     /// released. And the dedupe's loser of two copies that share an `id`: kept, and offered as **changed**, so a new
     /// take-over forks it under a new `id` (an extra copy, never a loss). Counter-proof: release on the record's

@@ -1,8 +1,8 @@
 import AppIntents
 import Foundation
 
-/// "Find Documents" (#13, part 3; plan §6; maintainer decision Q3): the library's search, in All Documents (no trash),
-/// in list order. It finds by the notes and the archive serial number too (#14, parts 2 and 3), so its description
+/// "Find Documents" (pklnx/dokumentum-legacy#13, part 3; plan §6; maintainer decision Q3): the library's search, in All Documents (no trash),
+/// in list order. It finds by the notes and the archive serial number too (pklnx/dokumentum-legacy#14, parts 2 and 3), so its description
 /// names them. It returns at most `IntentDialogText.findLimit` documents; the dialog counts every match and says
 /// when only the first ones are returned (N6).
 struct FindDocumentsIntent: AppIntent {

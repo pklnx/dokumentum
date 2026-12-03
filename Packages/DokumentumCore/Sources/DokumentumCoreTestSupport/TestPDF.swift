@@ -137,7 +137,7 @@ public enum TestPDF {
         }
     }
 
-    /// An A4 PDF written object by object, for the structures a `CGContext` never writes (#6, part 3's fixtures):
+    /// An A4 PDF written object by object, for the structures a `CGContext` never writes (pklnx/dokumentum-legacy#6, part 3's fixtures):
     /// object 1 is the catalog (with `catalogKeys` added), 2 the page tree, then `objects` in order (so the first is
     /// object 3, for `catalogKeys` or a page's keys to refer to), then the Info dictionary when given, then each
     /// page and its content stream. A stream object is given as its dictionary's keys and its data:

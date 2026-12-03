@@ -7,7 +7,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The due-date suggestion in the detail (#12, part 2b; plan §5, maintainer decision Q2): the electricity bill's text
+/// The due-date suggestion in the detail (pklnx/dokumentum-legacy#12, part 2b; plan §5, maintainer decision Q2): the electricity bill's text
 /// says "Zahlbar bis <today + 14>"; the model offers it while the document has no deadline; "Add Deadline" writes the
 /// day and the kind's name, "Dismiss" writes the dismissed day and offers nothing more, and "Remove Deadline" right after
 /// adding it dismisses it in the same save (review N9). In-memory stores and fixed days only; never the real clock.

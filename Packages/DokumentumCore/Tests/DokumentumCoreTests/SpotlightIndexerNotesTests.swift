@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Notes in Spotlight (#14, part 2; plan §7, Q7): searchable through `textContent`, before the text and inside its cap,
+/// Notes in Spotlight (pklnx/dokumentum-legacy#14, part 2; plan §7, Q7): searchable through `textContent`, before the text and inside its cap,
 /// never shown. A note edit reaches its item, and item format 2 re-indexes a format-1 index once.
 struct SpotlightIndexerNotesTests {
     static let note = "**Schadenfreiheitsklasse** SF 12, [Portal](https://example.com/vertrag)"

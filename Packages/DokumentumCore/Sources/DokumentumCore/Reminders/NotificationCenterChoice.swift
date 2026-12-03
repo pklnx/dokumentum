@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which notification center a launch uses (#12, part 3; plan §7, N10, N2). Decided at launch together with the
+/// Which notification center a launch uses (pklnx/dokumentum-legacy#12, part 3; plan §7, N10, N2). Decided at launch together with the
 /// settings suite and the scheduled set `S`, so a run either touches all of this device's real reminder state or none
 /// of it:
 /// - **in memory** whenever tests run (`TestEnvironment.isRunningTests`), whenever any launch argument starts with

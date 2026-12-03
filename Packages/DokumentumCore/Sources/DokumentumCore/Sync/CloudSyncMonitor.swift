@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Observation
 
-/// The sync status of a CloudKit store (plan of #31, Approach 1): it feeds Kit's `SyncStatusReducer` from the
+/// The sync status of a CloudKit store (plan of pklnx/dokumentum-legacy#31, Approach 1): it feeds Kit's `SyncStatusReducer` from the
 /// mirroring's events and from the account, and keeps the last events for the Sync lab. It changes no data.
 ///
 /// - **Events:** every `NSPersistentCloudKitContainer` event, mapped on the posting thread (`CloudSyncEvents`) and
@@ -37,7 +37,7 @@ public final class CloudSyncMonitor {
     public private(set) var lastKnownUserRecordID: String?
     /// The CloudKit user's record name of the latest applied answer, `nil` when that answer carried none. Unlike
     /// `lastKnownUserRecordID` it never stands for an earlier answer: the fallback release binds its export marks to it
-    /// (#54 item 11, part 3; D2 of the delta review of #438).
+    /// (pklnx/dokumentum-legacy#54 item 11, part 3; D2 of the delta review of pklnx/dokumentum-legacy#438).
     public private(set) var currentUserRecordID: String?
 
     @ObservationIgnored private let provider: any AccountStatusProviding

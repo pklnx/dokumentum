@@ -6,7 +6,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Favorites in the library (#14, part 3; plan §4, maintainer decision Q5), on an in-memory store with the sample
+/// Favorites in the library (pklnx/dokumentum-legacy#14, part 3; plan §4, maintainer decision Q5), on an in-memory store with the sample
 /// documents (the electricity bill and the car insurance are favorites): the toolbar star and the info panel's switch
 /// both go through `LibraryModel.setFavorite`, and the Favorites row's list and count follow at once; a trashed favorite
 /// keeps its flag and leaves the row; the Favorites chip is suggested and saves into a view.

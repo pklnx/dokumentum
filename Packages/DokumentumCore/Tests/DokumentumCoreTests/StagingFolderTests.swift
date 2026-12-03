@@ -5,7 +5,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The folder in which a pick's photos wait (#73, item 2), and in which an image import builds its PDF (#451): its
+/// The folder in which a pick's photos wait (pklnx/dokumentum-legacy#73, item 2), and in which an image import builds its PDF (pklnx/dokumentum-legacy#451): its
 /// lifetime and the launch's removal of leftovers. Every test uses a temporary root, never `<tmp>/PhotoImport` or
 /// `<tmp>/PDFBuild`.
 struct StagingFolderTests {
@@ -70,7 +70,7 @@ struct StagingFolderTests {
         #expect(Self.exists(outside), "nothing outside the root")
         StagingFolder.removeLeftovers(in: parent.appending(path: "missing"))
 
-        // The PDF build root (#451, plan test 6): a build folder with its file left by a crash goes the same way.
+        // The PDF build root (pklnx/dokumentum-legacy#451, plan test 6): a build folder with its file left by a crash goes the same way.
         let buildRoot = try TestSupport.makeBuildRoot()
         let build = try StagingFolder(root: buildRoot)
         try Data("%PDF-1.4".utf8).write(to: DocumentImporter.buildFile(in: build))

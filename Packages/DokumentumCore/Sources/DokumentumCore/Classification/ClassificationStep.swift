@@ -2,12 +2,12 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-// The classification step of the processing queue (#8, part 1): the outcomes table and the result write are
+// The classification step of the processing queue (#1, part 1): the outcomes table and the result write are
 // described on `ProcessingQueue`; docs/development/processing.md, "The processing queue", has the whole step.
 
 /// A model answer whose write has not saved yet (T3): the next run writes it without asking the model again, as
 /// long as the document still links the text record it was made from. A decline is kept the same way, so a `done`
-/// write that met another save does not ask the model a second time (reviews of #146, A N-b, B N-4).
+/// write that met another save does not ask the model a second time (reviews of pklnx/dokumentum-legacy#146, A N-b, B N-4).
 struct CachedSuggestion: Sendable {
     enum Answer: Sendable {
         case suggestion(CheckedSuggestion)
@@ -18,7 +18,7 @@ struct CachedSuggestion: Sendable {
     var answer: Answer
 }
 
-/// A request that threw `ClassificationFailure.notReady` (review B1 of #146): the step does not ask again before
+/// A request that threw `ClassificationFailure.notReady` (review B1 of pklnx/dokumentum-legacy#146): the step does not ask again before
 /// `retryAt`, and finishes the document at `claimEnd`, the end of this device's claim the wait was decided on.
 struct ModelWait: Sendable {
     var claimEnd: Date
@@ -118,7 +118,7 @@ extension ProcessingQueue {
             }
             suggestions[id] = CachedSuggestion(text: input.text, answer: .suggestion(checked))
         }
-        // Detection after the classifier (#11, Q3): the date recomputed from the text the step read, outside the
+        // Detection after the classifier (pklnx/dokumentum-legacy#11, Q3): the date recomputed from the text the step read, outside the
         // write's window; the sender from this device's stash.
         let detection = ClassificationDetection(
             date: .detected(
@@ -150,14 +150,14 @@ extension ProcessingQueue {
     var classificationMemory: Set<UUID> { Set(suggestions.keys).union(modelWaits.keys) }
 
     /// Drops what the queue keeps for a document: its cached answer, its wait for the model, and its detection stash
-    /// entry (#11).
+    /// entry (pklnx/dokumentum-legacy#11).
     func forget(_ id: UUID) {
         suggestions[id] = nil
         modelWaits[id] = nil
         detectionStash.forget([id])
     }
 
-    /// Keeps the memory only for documents still in `classify` (review B N-5 of #146): one that another device
+    /// Keeps the memory only for documents still in `classify` (review B N-5 of pklnx/dokumentum-legacy#146): one that another device
     /// finished, or that was deleted, leaves it.
     func forgetClassificationMemory(keeping candidates: [Candidate]) {
         let open = Set(candidates.filter { $0.input.state == .classify }.map(\.instanceID))
@@ -266,7 +266,7 @@ extension ProcessingQueue {
                 report.interrupted += 1
                 return .stop
             }
-            // A reset date in the past (or none) still pauses: never a wake in the past (B N-1 of #146).
+            // A reset date in the past (or none) still pauses: never a wake in the past (B N-1 of pklnx/dokumentum-legacy#146).
             let earliest = now().addingTimeInterval(ClassificationLimits.minimumRateLimitPause)
             let resume = max(until ?? now().addingTimeInterval(ClassificationLimits.rateLimitPause), earliest)
             classificationPausedUntil = resume
@@ -278,7 +278,7 @@ extension ProcessingQueue {
                 report.interrupted += 1
                 return .stop
             }
-            // Decided on the claim before this run renewed it (B1 of #146): a stale own claim ends the wait here.
+            // Decided on the claim before this run renewed it (B1 of pklnx/dokumentum-legacy#146): a stale own claim ends the wait here.
             if let claimEnd = waitForModel(id, decidedOn: decided, held: held, into: &report) {
                 let retryAt = min(now().addingTimeInterval(ClassificationLimits.notReadyRetry), claimEnd)
                 modelWaits[id] = ModelWait(claimEnd: claimEnd, retryAt: retryAt)
@@ -301,7 +301,7 @@ extension ProcessingQueue {
     }
 
     /// The model is not ready: wait, without an attempt, until this device's own claim is stale; then finish. The
-    /// staleness is decided on `decided`, the claim before any renewal of this run (N4; review B1 of #146), and the
+    /// staleness is decided on `decided`, the claim before any renewal of this run (N4; review B1 of pklnx/dokumentum-legacy#146), and the
     /// writes expect `held`, the claim now (the same unless this run already wrote a claim). Returns the end of the
     /// wait when the document waits, `nil` when it was finished or nothing was written.
     @discardableResult
@@ -348,7 +348,7 @@ extension ProcessingQueue {
         return claimed
     }
 
-    /// Writes `done` without suggestions: the classification write with an empty suggestion (#11, Approach 5), so
+    /// Writes `done` without suggestions: the classification write with an empty suggestion (pklnx/dokumentum-legacy#11, Approach 5), so
     /// detection still fills the empty date (recomputed from the text record, read by key only then) and the empty
     /// correspondent (from this device's stash). `reason` (a fixed code) counts it as skipped and logs it; `nil`
     /// leaves the counting to the caller. `true` when it saved.
@@ -380,7 +380,7 @@ struct ClassificationInput: Sendable {
     var text: PersistentIdentifier
     var extractedText: String
     var known: KnownMetadata
-    /// The document's `createdAt`: detection's date window and two-digit years (#11, Approach 5).
+    /// The document's `createdAt`: detection's date window and two-digit years (pklnx/dokumentum-legacy#11, Approach 5).
     var createdAt: Date
 }
 
@@ -388,7 +388,7 @@ extension ProcessingQueue {
     /// The document's text, by key, and the live records the model may reuse, most used first and capped, in one
     /// context that ends with the read. `nil` when the document or its text record is gone. Copies sharing an
     /// `instanceID` are one entry, the name of their pick, and only if the pick is live; its uses are those of every
-    /// row of the `instanceID` together (#331). A tied group gives no entry, as it is never linked.
+    /// row of the `instanceID` together (pklnx/dokumentum-legacy#331). A tied group gives no entry, as it is never linked.
     static func readClassificationInput(of instanceID: UUID, in container: ModelContainer) -> ClassificationInput? {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -436,18 +436,18 @@ extension ProcessingQueue {
     /// The classification's result write (T3), one synchronous call under the queue's discipline:
     /// 1. a fresh context fetches the document and re-checks state `classify`, the exact claim, not trashed and the
     ///    same text record (`held`);
-    /// 2. it decides each field's emptiness on this row (`ClassificationFields`). Tags (#10, T13, P1): the tags are
+    /// 2. it decides each field's emptiness on this row (`ClassificationFields`). Tags (pklnx/dokumentum-legacy#10, T13, P1): the tags are
     ///    empty unless the document has a user tag, a tag whose own rule does not match `text` (the text record
     ///    `held` names, as the step read it); only the rules of the document's own tags are evaluated (review N1),
     ///    and a tag whose rule is invalid, times out, sits on a tombstone (N2) or has **tied** copies sharing its
-    ///    `instanceID` (#207) is a user tag; for a tag with copies that have a pick, the pick's rule and liveness are
-    ///    read, whichever copy the document links (#331);
+    ///    `instanceID` (pklnx/dokumentum-legacy#207) is a user tag; for a tag with copies that have a pick, the pick's rule and liveness are
+    ///    read, whichever copy the document links (pklnx/dokumentum-legacy#331);
     /// 3. it resolves the names against the live picks it fetches (`MetadataFill.live()`: of each `instanceID` the
-    ///    pick among all its rows, only if the pick is live; tied copies left out, #207, #331), so names are
+    ///    pick among all its rows, only if the pick is live; tied copies left out, pklnx/dokumentum-legacy#207, pklnx/dokumentum-legacy#331), so names are
     ///    **resolved as if the hidden copies did not exist** (`MetadataMatcher`):
     ///    an existing correspondent or type is linked, else one is inserted (P1); a tag only when exactly one live
     ///    tag has the name, never a new one, and the tags are added to the document's rule tags;
-    /// 4. with `detection` (#11, Approach 5), detection then fills the date and the correspondent if they are still
+    /// 4. with `detection` (pklnx/dokumentum-legacy#11, Approach 5), detection then fills the date and the correspondent if they are still
     ///    empty: the classifier's values win (the maintainer's Q3), and a new correspondent is created only when the
     ///    classifier left the correspondent empty. The metadata is fetched once for the copies, the names and
     ///    detection (`MetadataFill`), and only when the document links a tag, correspondent or type or a name is
@@ -457,8 +457,8 @@ extension ProcessingQueue {
     ///    context (`RowState.read`) and saves only if all are unchanged (a linked record must still be live under
     ///    the same name, and the rule of each of the document's tags unchanged); otherwise it rolls back and writes
     ///    nothing. A linked record with copies is captured and checked through its **pick** (`MetadataFill.picks()`,
-    ///    #331), the row the check reads (`RowRecords` puts the pick first), whichever copy the document links. Only a
-    ///    linked record with **tied** copies is not captured and not checked (#207): the check keeps the first tied
+    ///    pklnx/dokumentum-legacy#331), the row the check reads (`RowRecords` puts the pick first), whichever copy the document links. Only a
+    ///    linked record with **tied** copies is not captured and not checked (pklnx/dokumentum-legacy#207): the check keeps the first tied
     ///    copy it reads, which is not stable; the write does not write its row and reads none of its fields. It never
     ///    links one either (step 3).
     ///
@@ -498,12 +498,12 @@ extension ProcessingQueue {
             let read = RowState.capture(document)
             var related: [RowKey: RowState] = [:]
             let tags = document.tags ?? []
-            // One fetch of the metadata for the copies, the classifier's names and detection (review A of #205 for
-            // #11; #207).
+            // One fetch of the metadata for the copies, the classifier's names and detection (review A of pklnx/dokumentum-legacy#205 for
+            // pklnx/dokumentum-legacy#11; pklnx/dokumentum-legacy#207).
             var fill = MetadataFill(context: context)
-            // A linked record is captured as the **pick** of its `instanceID` (#331): the row the check reads
+            // A linked record is captured as the **pick** of its `instanceID` (pklnx/dokumentum-legacy#331): the row the check reads
             // (`RowRecords` puts the pick first), whichever copy the document links; without copies the pick is the
-            // linked row. A linked record with **tied** copies is neither captured nor checked (#207): the check keeps
+            // linked row. A linked record with **tied** copies is neither captured nor checked (pklnx/dokumentum-legacy#207): the check keeps
             // the first tied copy it reads, which is not stable, and the write would back off for ever. The write
             // never writes a linked row (the link is unchanged).
             let links = document.correspondent != nil || document.documentType != nil || !tags.isEmpty
@@ -550,7 +550,7 @@ extension ProcessingQueue {
             {
                 document.documentDate = stored
             }
-            // The names resolve as if the copies did not exist (`live()`, #207), as the rules and detection do.
+            // The names resolve as if the copies did not exist (`live()`, pklnx/dokumentum-legacy#207), as the rules and detection do.
             if fields.correspondentIsEmpty, let name = suggestion.correspondent {
                 let live = keeperOrder(Array(try fill.live().correspondents.values), \.createdAt, \.instanceID)
                 if let id = MetadataMatcher.match(name, among: live.map { .init(id: $0.instanceID, name: $0.name) }),
@@ -593,7 +593,7 @@ extension ProcessingQueue {
                 // Added to the rule tags the document may have (P1), never replacing them.
                 if !linked.isEmpty { document.tags = tags + linked }
             }
-            // Detection last (#11, Q3), on the row as the classifier left it; its links join the related rows.
+            // Detection last (pklnx/dokumentum-legacy#11, Q3), on the row as the classifier left it; its links join the related rows.
             var detected = DetectionFill()
             if let detection {
                 detected = try fill.applyDetection(
@@ -618,11 +618,11 @@ extension ProcessingQueue {
         }
     }
 
-    /// T13: whether `tags` (a document's, not empty; the pick of each `instanceID` the document links, #331) hold a
+    /// T13: whether `tags` (a document's, not empty; the pick of each `instanceID` the document links, pklnx/dokumentum-legacy#331) hold a
     /// user tag, one that its own rule does not explain on `text`. Only these tags' rules are evaluated (review N1), so
     /// an edit of an unrelated rule never makes the write back off. A tag without a rule, on a tombstone (N2; a
     /// tombstone pick too, whatever a hidden copy holds), with an invalid rule or one that timed out (the outcome
-    /// leaves it out) is a user tag, and so is a tag whose `instanceID` is in `copied`, tied copies (#207): its rule is
+    /// leaves it out) is a user tag, and so is a tag whose `instanceID` is in `copied`, tied copies (pklnx/dokumentum-legacy#207): its rule is
     /// not read, as the write does not check its row.
     static func hasUserTag(
         _ tags: [Tag], copied: Set<UUID> = [], text: String, budget: MatchingBudget = .production

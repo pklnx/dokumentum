@@ -131,7 +131,7 @@ struct TombstoneTests {
         #expect(library.documents.first?.tagIDs == [uuid(20)])
     }
 
-    /// A live record sharing its `id` with a tombstone is left alone (no dedupe in #2); operations name the
+    /// A live record sharing its `id` with a tombstone is left alone (no dedupe in pklnx/dokumentum-legacy#2); operations name the
     /// tombstone and the live record by `instanceID`, never by `id`.
     @Test func aRecordSharingItsIDWithATombstoneIsUntouched() async throws {
         let store = try TemporaryStore()

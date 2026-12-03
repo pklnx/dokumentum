@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The queue's result write with the text (#6, part 2): `extractedText`, `textSource`, `pageCount` and `done` in one
+/// The queue's result write with the text (pklnx/dokumentum-legacy#6, part 2): `extractedText`, `textSource`, `pageCount` and `done` in one
 /// save, the check of the text row before it, and the UTF-8 cap. The stage uses a stub recogniser.
 struct ProcessingTextTests {
     static let textLine = "Rechnung Nummer 2026-0042"

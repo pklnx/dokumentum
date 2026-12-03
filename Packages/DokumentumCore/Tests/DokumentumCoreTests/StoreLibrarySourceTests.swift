@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The library on the store (plan of #3, part 2): what the sidebar and the list read, the open document's
+/// The library on the store (plan of pklnx/dokumentum-legacy#3, part 2): what the sidebar and the list read, the open document's
 /// file, and the change events.
 @MainActor
 struct StoreLibrarySourceTests {

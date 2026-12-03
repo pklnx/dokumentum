@@ -11,8 +11,8 @@ import Testing
     import Darwin
 #endif
 
-/// Not a test: the re-measure of gate G1 (c) with part 2's real code (#14; the coordinator's G1 decision after PR
-/// #249's review A, and review B's N3). The 250 MB limit applies to the **refresh peak**: on a save the library builds
+/// Not a test: the re-measure of gate G1 (c) with part 2's real code (pklnx/dokumentum-legacy#14; the coordinator's G1 decision after PR
+/// pklnx/dokumentum-legacy#249's review A, and review B's N3). The 250 MB limit applies to the **refresh peak**: on a save the library builds
 /// its new snapshot while the old one and the search index's metadata are still held. Off unless
 /// `DOKUMENTUM_MEASURE_NOTES_REFRESH` is set; it prints the figures and asserts nothing about them. Two processes, so
 /// nothing was allocated before the measurement's `before` (review B, N3):
@@ -59,7 +59,7 @@ struct NotesRefreshMeasurement {
 
         let before = Int64(SearchBenchmark.physFootprint())
         let peakBeforeOpen = Self.lifetimePeak()
-        SQLLog.enable()  // before any Core Data container (#275)
+        SQLLog.enable()  // before any Core Data container (pklnx/dokumentum-legacy#275)
         let container = try ArchiveStore.open(ArchiveStore.configuration(for: .local, at: url))
 
         // The launch.

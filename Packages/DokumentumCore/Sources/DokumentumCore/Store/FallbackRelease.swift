@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import Synchronization
 
-/// What one session observed for the release gate (#54 item 11, part 3; plan §2, B4): the record owner's entry writes
+/// What one session observed for the release gate (pklnx/dokumentum-legacy#54 item 11, part 3; plan §2, B4): the record owner's entry writes
 /// and the export events of the CloudKit mirroring, in the order this process observed them. One per record owner, so
 /// one per fallback file and session; `launch` names this session (the launch UUID of `firstExportLaunch`).
 ///
@@ -58,7 +58,7 @@ public final class FallbackExportObservations: Sendable {
     }
 
     /// The current iCloud account as a release pass reads it. When it is another than the one seen before, the log gets
-    /// `accountChanged`: no export observed until now counts any more (the amendment for N2 of the review of #438).
+    /// `accountChanged`: no export observed until now counts any more (the amendment for N2 of the review of pklnx/dokumentum-legacy#438).
     func accountSeen(_ account: String?) {
         guard let account, !account.isEmpty else { return }
         state.withLock { state in
@@ -102,7 +102,7 @@ extension FallbackArchive {
 
     public struct ReleaseHooks: Sendable {
         /// Inside the step, after the record's entry was read and before the gate is asked again and the fallback pick
-        /// and the archive's row are read (R5, R6, N1 of the review of #438): a test changes them here.
+        /// and the archive's row are read (R5, R6, N1 of the review of pklnx/dokumentum-legacy#438): a test changes them here.
         var beforeDecision: (@Sendable (UUID) throws -> Void)?
 
         public init() {}
@@ -117,7 +117,7 @@ extension FallbackArchive {
     ///    checked again inside the owner as it is read there. Before that, on a syncing archive, an entry whose mark
     ///    belongs to another iCloud account than `account`, or to none, starts its gate over (`restartGate`), and with
     ///    `account` unknown (`nil`: none yet, or not available) nothing is marked or released (the amendment for N2 of
-    ///    the review of #438).
+    ///    the review of pklnx/dokumentum-legacy#438).
     /// 3. For each entry whose gate says `release`: **one synchronous step** inside the owner
     ///    (`FallbackTakeoverRecordStore.release`): the record and its entry read again, the gate asked again, the two
     ///    files' identities checked, the fallback pick read in a fresh context and its fingerprint computed, the
@@ -132,7 +132,7 @@ extension FallbackArchive {
     /// bound to its target's rows as they are now (`rebind`): an entry whose rows differ (a target deleted and inserted
     /// again by any path, with no pass in between or inside a running export), or which has none (written before the
     /// binding), has its marks cleared and counts as written now, so only exports observed after that count (B1 of the
-    /// second review of #438).
+    /// second review of pklnx/dokumentum-legacy#438).
     ///
     /// The waiting counts are for the Sync lab only: they count the entries the inspection found taken over and
     /// recorded.
@@ -146,7 +146,7 @@ extension FallbackArchive {
         do {
             // A test run never deletes outside a temporary folder, and the fallback is never the archive's own file.
             try ArchiveStore.refuseLiveStorePath(holding.fallbackURL, isRunningTests: TestEnvironment.isRunningTests)
-            // The record owner is this fallback's (N5 of the review of #430), and the container is its file.
+            // The record owner is this fallback's (N5 of the review of pklnx/dokumentum-legacy#430), and the container is its file.
             guard sameFile(holding.record.url, FallbackTakeoverRecordStore.recordURL(for: holding.fallbackURL)),
                 let fallbackFile = holding.container.configurations.first?.url,
                 sameFile(fallbackFile, holding.fallbackURL),
@@ -161,7 +161,7 @@ extension FallbackArchive {
             // was written or last bound for (a row deleted and inserted again by any path: a backup import, a
             // take-over that died before its entry, sync), or an entry without rows (written before the binding),
             // clear the export marks and count as written now. A mark therefore only ever covers rows that existed
-            // when its export was observed (B1 of the second review of #438); the step checks the rows again.
+            // when its export was observed (B1 of the second review of pklnx/dokumentum-legacy#438); the step checks the rows again.
             let present = try instanceIDs(in: holding.container)
             let archived = try targetRows(Set(record.entries.values.map(\.target)), in: primary)
             var bindings: [UUID: [String]] = [:]
@@ -313,7 +313,7 @@ extension FallbackArchive {
         verdict: (UUID, FallbackTakeoverRecord.Entry) -> FallbackReleaseGate.Verdict, hooks: ReleaseHooks
     ) throws -> Bool {
         try hooks.beforeDecision?(instance)
-        // The gate again, as the step reads it: an entry written since the pass asked waits (N1 of the review of #438).
+        // The gate again, as the step reads it: an entry written since the pass asked waits (N1 of the review of pklnx/dokumentum-legacy#438).
         guard verdict(instance, entry) == .release else { return false }
         // Still the two files the record names.
         guard ArchiveStore.storeIdentifier(of: holding.container) == stores.fallback,
@@ -338,7 +338,7 @@ extension FallbackArchive {
                     id: $0.id, instanceID: $0.instanceID, fingerprint: "", isInTrash: $0.deletedAt != nil)
             }
             // The rows the entry is bound to, and no other: a row inserted after the entry's exports were observed
-            // has another identifier, and its document stays (B1 of the second review of #438).
+            // has another identifier, and its document stays (B1 of the second review of pklnx/dokumentum-legacy#438).
             guard boundTo(entry, try rowIdentities(targetRows)) else { return false }
             // Only the table's first row: unchanged recorded content, and the archive holds the entry's target.
             let state = FallbackTakeoverPlan.classify(current, entry: entry, primary: targets)

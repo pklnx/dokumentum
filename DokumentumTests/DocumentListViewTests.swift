@@ -20,13 +20,13 @@
         nonisolated func loadPDF(instanceID: UUID) async -> PDFLoadState { .noDocument }
     }
 
-    /// The Mac list's row layout (#72, #80, #81), hosted in a window as in the library window: the list in the content
+    /// The Mac list's row layout (pklnx/dokumentum-legacy#72, pklnx/dokumentum-legacy#80, pklnx/dokumentum-legacy#81), hosted in a window as in the library window: the list in the content
     /// column of a `NavigationSplitView`. The tests need a visible window, and they run one at a time: another test's
     /// window in front of theirs could occlude it.
     @MainActor @Suite(.serialized)
     struct DocumentListViewTests {
         /// Rows inserted above the shown ones, as an import does (newest first), are as tall as their title and date
-        /// line. Before #72 the table kept them at its estimated row height, so the date line was cut off.
+        /// line. Before pklnx/dokumentum-legacy#72 the table kept them at its estimated row height, so the date line was cut off.
         ///
         /// Only a window on a visible screen shows it: in an occluded window the table measures every row.
         @Test func rowsInsertedAboveShownOnesAreAsTallAsTheirContent() async throws {
@@ -85,18 +85,18 @@
             }
         }
 
-        /// A row inserted while the list is shown grows when a tag is added to it, so the tag line is not cut. Before #80
+        /// A row inserted while the list is shown grows when a tag is added to it, so the tag line is not cut. Before pklnx/dokumentum-legacy#80
         /// the table kept the height the row had when it was inserted (45 pt for 63 pt of content).
         @Test(arguments: Arrival.allCases)
         func rowsInsertedWhileShownGrowWithTheirContent(_ arrival: Arrival) async throws {
             try await checkTheMiddleRowFollowsItsContent(arrival: arrival, tagRemoved: false)
         }
 
-        /// A row inserted on top while the list is shown shrinks when its tag is removed, so no gap is left. Before #80
+        /// A row inserted on top while the list is shown shrinks when its tag is removed, so no gap is left. Before pklnx/dokumentum-legacy#80
         /// the table kept the height the row had when it was inserted (63 pt for 45 pt of content).
         ///
-        /// Only rows inserted on top: rows that a sidebar switch brings in shrank correctly before #80 too (measured in
-        /// the PR for #80), so that case would pass without the fix.
+        /// Only rows inserted on top: rows that a sidebar switch brings in shrank correctly before pklnx/dokumentum-legacy#80 too (measured in
+        /// the PR for pklnx/dokumentum-legacy#80), so that case would pass without the fix.
         @Test func rowsInsertedWhileShownShrinkWithTheirContent() async throws {
             try await checkTheMiddleRowFollowsItsContent(arrival: .insertedOnTop, tagRemoved: true)
         }
@@ -164,7 +164,7 @@
             }
         }
 
-        /// How the list column's width changes (#81).
+        /// How the list column's width changes (pklnx/dokumentum-legacy#81).
         enum WidthChange: String, CaseIterable, CustomTestStringConvertible {
             /// 320 → 700 pt: the long title goes from two lines to one.
             case wider
@@ -189,7 +189,7 @@
         private static let longTitle = "Annual statement of the company pension fund for 2026"
 
         /// A row inserted while the list is shown takes the height its content needs when the list column gets wider
-        /// or narrower. Before #81 the table kept the height the row had when it was inserted: wider left a gap
+        /// or narrower. Before pklnx/dokumentum-legacy#81 the table kept the height the row had when it was inserted: wider left a gap
         /// (61 pt for 45 pt of content), narrower cut the title's second line (45 pt for 61 pt).
         @Test(arguments: Arrival.allCases, WidthChange.allCases)
         func rowsInsertedWhileShownFollowTheListWidth(_ arrival: Arrival, _ change: WidthChange) async throws {
@@ -254,7 +254,7 @@
             }
         }
 
-        /// A width change keeps the scroll position, the selection and the info panel: the fix for #81 replaces only
+        /// A width change keeps the scroll position, the selection and the info panel: the fix for pklnx/dokumentum-legacy#81 replaces only
         /// the rows whose height changes, it does not rebuild the list.
         @Test func aWidthChangeKeepsTheScrollPositionAndTheSelection() async throws {
             let source = ListSource()
@@ -338,7 +338,7 @@
 
         /// Many rows inserted on top while the list is shown, all with the long title, take their new height when the
         /// list column gets wider step by step, as a divider drag does. All of them need a new height at the same
-        /// step; replaced all in one update, some of them kept their old height (61 pt for 45 pt, measured on #81).
+        /// step; replaced all in one update, some of them kept their old height (61 pt for 45 pt, measured on pklnx/dokumentum-legacy#81).
         /// That showed on a busy Mac: on an idle one the rows took their height also when replaced all at once.
         @Test func manyRowsInsertedWhileShownFollowTheListWidth() async throws {
             let source = ListSource()
@@ -388,7 +388,7 @@
             let settled = try await TestSupport.waitUntil("the new rows do not settle at their two-line height") {
                 let rows = Self.rows(in: window)
                 // As many rows as the host realizes, more than one update replaces (`RowHeights.rowsPerUpdate`, 5); all
-                // shown rows are new ones with the long title (review B1 of #135: the CI host realized 10 rows of a
+                // shown rows are new ones with the long title (review B1 of pklnx/dokumentum-legacy#135: the CI host realized 10 rows of a
                 // fixture, the build machine 23, and `> 10` failed there).
                 return rows.count > Self.rowsPerUpdate
                     && rows.allSatisfy { row, content in
@@ -447,12 +447,12 @@
 
         // MARK: Hosting
 
-        /// The rows' thumbnail in these tests (#6, part 4): smaller than a one-line row (45 pt), so a row's height is its
-        /// text's, as in #124's measurements, and every content and width change below changes it. At the app's
+        /// The rows' thumbnail in these tests (pklnx/dokumentum-legacy#6, part 4): smaller than a one-line row (45 pt), so a row's height is its
+        /// text's, as in pklnx/dokumentum-legacy#124's measurements, and every content and width change below changes it. At the app's
         /// 40 × 56 pt a short row is as tall as its thumbnail and a title that wraps changes nothing. Only lines with
         /// an icon (tags) could make it taller, and with them the table measured the rows a sidebar switch brings in
-        /// again by itself, so #124's counter-proof (no generation in the row's identity) no longer failed for them
-        /// (review B2 of #135). The thumbnail's size is fixed either way; the row-height logic does not depend on it.
+        /// again by itself, so pklnx/dokumentum-legacy#124's counter-proof (no generation in the row's identity) no longer failed for them
+        /// (review B2 of pklnx/dokumentum-legacy#135). The thumbnail's size is fixed either way; the row-height logic does not depend on it.
         static let thumbnailSize = CGSize(width: 12, height: 16)
 
         /// A window on the first screen (the one with the menu bar), in front, so its table lays out as a shown one.

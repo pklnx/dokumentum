@@ -2,10 +2,10 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-/// One list row (PQ4): the title, or "Untitled document", with a filled star after it for a favorite (#14, part 3;
+/// One list row (PQ4): the title, or "Untitled document", with a filled star after it for a favorite (pklnx/dokumentum-legacy#14, part 3;
 /// decorative); the document date, then the archive serial number ("ASN 42", Q4); correspondent and type;
-/// the tag names; in the trash, since when and the days left (#16, part 2); the first page's thumbnail at the leading edge (#6, P1), decorative.
-/// In the Deadlines list (#12, part 2a) also the deadline: its day, label and status, overdue with a warning symbol and
+/// the tag names; in the trash, since when and the days left (pklnx/dokumentum-legacy#16, part 2); the first page's thumbnail at the leading edge (pklnx/dokumentum-legacy#6, P1), decorative.
+/// In the Deadlines list (pklnx/dokumentum-legacy#12, part 2a) also the deadline: its day, label and status, overdue with a warning symbol and
 /// the word "Overdue", never by colour alone. VoiceOver reads it as one sentence, without the thumbnail.
 struct DocumentRow: View {
     let document: LibraryDocument
@@ -40,7 +40,7 @@ struct DocumentRow: View {
                     }
                 }
                 HStack(spacing: 6) {
-                    // Neither the date nor the number wraps; the names give way first (#14, part 3).
+                    // Neither the date nor the number wraps; the names give way first (pklnx/dokumentum-legacy#14, part 3).
                     Text(document.documentDate, format: .dateTime.day().month().year())
                         .fixedSize()
                     if let serialNumber = document.serialNumber {
@@ -115,12 +115,12 @@ struct DocumentRow: View {
         return Text(verbatim: "\(String(localized: since)) · \(Self.daysLeftText(daysLeft))")
     }
 
-    /// "12 days left", "1 day left" (a plural, #16, part 2).
+    /// "12 days left", "1 day left" (a plural, pklnx/dokumentum-legacy#16, part 2).
     static func daysLeftText(_ days: Int) -> String {
         String(localized: "\(days) days left")
     }
 
-    /// "In the Trash since 7 Nov 2026" for a trashed document (plan of #3, part 4).
+    /// "In the Trash since 7 Nov 2026" for a trashed document (plan of pklnx/dokumentum-legacy#3, part 4).
     private var trashedSince: LocalizedStringResource? {
         document.deletedAt.map { "In the Trash since \($0.formatted(date: .abbreviated, time: .omitted))" }
     }

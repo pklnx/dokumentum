@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The Trash's retention rule (#16, part 1a): expiry on the local day `day(deletedAt) + 30`, "days left" clamped to
+/// The Trash's retention rule (pklnx/dokumentum-legacy#16, part 1a): expiry on the local day `day(deletedAt) + 30`, "days left" clamped to
 /// 1–30, the daylight-saving changes and a time-zone change, and the interval form part 1b's Debug override drives.
 struct TrashRetentionTests {
     static let rule = TrashRetention.standard

@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import Synchronization
 
-/// "Apply Matching Rules" (plan of #10, §6, T6; maintainer's P3): the rules applied to every document outside the
+/// "Apply Matching Rules" (plan of pklnx/dokumentum-legacy#10, §6, T6; maintainer's P3): the rules applied to every document outside the
 /// trash that has a text record with non-empty text, in any processing state except `unknown` (review N7). The run
 /// never writes the processing state; the text write of a `pending` or `processing` document applies the rules again
 /// anyway.
@@ -11,10 +11,10 @@ import Synchronization
 /// - **Rules:** read once, then validated and compiled once per run. An invalid rule is reported and skipped. A
 ///   **tag** rule whose regular expression runs out of its budget is skipped for the rest of the run; a
 ///   **correspondent or type** rule is evaluated on every document, each time within its budget, and a time-out
-///   makes that kind ambiguous on that document only (review A of #205, B3: a run-wide skip would leave every later
+///   makes that kind ambiguous on that document only (review A of pklnx/dokumentum-legacy#205, B3: a run-wide skip would leave every later
 ///   document without a correspondent, and the import path, which never skips, would decide them differently). Every
 ///   rule that timed out is reported. A record with copies sharing its `instanceID` applies the rule of its pick
-///   (`MatchingStore.picks`, #331); a rule whose copies are tied (no unique pick) is counted (`copiedRules`): it never
+///   (`MatchingStore.picks`, pklnx/dokumentum-legacy#331); a rule whose copies are tied (no unique pick) is counted (`copiedRules`): it never
 ///   applies. A rule edited during a run applies from the next run (review N5 b).
 /// - **What it writes** is the text write's fill (`MetadataFill.applyRules`, T4): an empty correspondent and type
 ///   filled, matching tags added (also ones removed by hand, P3), nothing removed or replaced, no `touch()`, and
@@ -59,8 +59,8 @@ public final class MatchingRun: Sendable {
         /// them was skipped for the rest of the run; a correspondent or type rule left its kind empty on the
         /// documents where it timed out.
         public var slowRules: [String] = []
-        /// Rules that never apply because their record's copies are tied, with no unique pick (review A of #205, N6;
-        /// #331: CloudKit Development data only); the rule sheet (#200) shows that state.
+        /// Rules that never apply because their record's copies are tied, with no unique pick (review A of pklnx/dokumentum-legacy#205, N6;
+        /// pklnx/dokumentum-legacy#331: CloudKit Development data only); the rule sheet (pklnx/dokumentum-legacy#200) shows that state.
         public var copiedRules = 0
         /// Saves: one per batch that changed something, one per single write after a fallback.
         public var saves = 0
@@ -178,7 +178,7 @@ public final class MatchingRun: Sendable {
     /// than `unknown`, a text record linked (`!= nil` reads the link from the document row). Only `Document` rows are
     /// read; whether the text is empty is seen in the batch. Copies sharing an `instanceID` count once. The scan reads
     /// every copy and does not pick: its batch (`runBatch`) re-checks the pick through `RowRecords.fetchDocuments`
-    /// (#339), and a document whose pick does not qualify costs no stage.
+    /// (pklnx/dokumentum-legacy#339), and a document whose pick does not qualify costs no stage.
     static func scan(in container: ModelContainer) throws -> [UUID] {
         let context = ModelContext(container)
         context.autosaveEnabled = false

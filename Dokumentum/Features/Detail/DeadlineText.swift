@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-/// The words and symbols of a deadline (#12, part 2a), shared by the Deadlines list's rows, the detail's deadline bar
+/// The words and symbols of a deadline (pklnx/dokumentum-legacy#12, part 2a), shared by the Deadlines list's rows, the detail's deadline bar
 /// and VoiceOver: "Due 16 Nov 2026", the label, and the status. Overdue is never shown by colour alone: it has its own
 /// symbol and the word "Overdue".
 enum DeadlineText {
@@ -39,7 +39,7 @@ enum DeadlineText {
         parts(deadline, status: status, long: true).joined(separator: ", ")
     }
 
-    // MARK: The suggestion (#12, part 2b)
+    // MARK: The suggestion (pklnx/dokumentum-legacy#12, part 2b)
 
     /// The name of a due date's kind: the label "Add Deadline" gives a suggested deadline ("Payment").
     static func kindName(_ kind: DueDateKind) -> String {
@@ -113,7 +113,7 @@ enum DeadlineText {
     }
 
     /// The range of a deadline's date picker: four-digit years only, so the stored day is always ten characters (review
-    /// N8 of #12's plan).
+    /// N8 of pklnx/dokumentum-legacy#12's plan).
     static var pickerRange: ClosedRange<Date> {
         let first = DeadlineDay(year: DeadlineDay.years.lowerBound, month: 1, day: 1)!
         let last = DeadlineDay(year: DeadlineDay.years.upperBound, month: 12, day: 31)!

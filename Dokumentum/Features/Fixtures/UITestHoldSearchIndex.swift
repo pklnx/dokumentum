@@ -3,7 +3,7 @@
     import Foundation
     import SwiftData
 
-    /// `-UITestHoldSearchIndex YES` (Debug builds only, in-memory stores only; #7, part 3): the search index stops
+    /// `-UITestHoldSearchIndex YES` (Debug builds only, in-memory stores only; pklnx/dokumentum-legacy#7, part 3): the search index stops
     /// after its first text batch and stays `.building`, so a UI test sees the "Indexing texts…" line under the
     /// search field and audits it. The sample texts all fit in that first batch, so every search still finds them.
     enum UITestHoldSearchIndex {

@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// How the export writes its folder (#17, part 1; plan §2, N11): `….partial` first, `manifest.json` last, a rename that
+/// How the export writes its folder (pklnx/dokumentum-legacy#17, part 1; plan §2, N11): `….partial` first, `manifest.json` last, a rename that
 /// never replaces, and on a cancellation or an error only the folder it created removed. Cancellation comes from the
 /// progress callback (a signal, no delay) and errors through the writer seam.
 struct ArchiveExporterWritingTests {

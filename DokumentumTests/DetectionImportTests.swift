@@ -8,7 +8,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// Detection end to end in the app (#11, part 2): `ImportController` imports a `SyntheticLetters` entry as a text
+/// Detection end to end in the app (pklnx/dokumentum-legacy#11, part 2): `ImportController` imports a `SyntheticLetters` entry as a text
 /// PDF (`SyntheticPDF.makeLetter`) through the real importer, the queue runs with the real stage and no classifier
 /// (the `done` path), and the document has the letter's correspondent and date. In-memory store; the queue is run
 /// by the test, as no scheduler runs on such a store.

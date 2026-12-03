@@ -6,7 +6,7 @@ import SwiftData
     import Darwin
 #endif
 
-/// The search's performance measurement (plan of #7, Approach 9, T11): one runner for the tests, the simulator and
+/// The search's performance measurement (plan of pklnx/dokumentum-legacy#7, Approach 9, T11): one runner for the tests, the simulator and
 /// the device, so each measures exactly the same path.
 ///
 /// It opens **its own in-memory container** (never the app's store), writes a `SyntheticCorpus` into it through the

@@ -3,7 +3,7 @@ import DokumentumTestSupport
 import Foundation
 import Testing
 
-/// The in-memory index follows the header's rules (#13, plan §5): a batch is committed with its client state, a
+/// The in-memory index follows the header's rules (pklnx/dokumentum-legacy#13, plan §5): a batch is committed with its client state, a
 /// mismatch fails it and changes nothing, `deleteAll` resets the client state, and the hooks fail, hold and drop.
 struct InMemorySpotlightIndexTests {
     static func item(_ name: String) -> SpotlightItem {

@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// **Every writer site meets the same copy** (#339, part 1b-W of #281; test 1): one row per changed site of the plan's
+/// **Every writer site meets the same copy** (pklnx/dokumentum-legacy#339, part 1b-W of #32; test 1): one row per changed site of the plan's
 /// table, each run on two fixtures. A site that returns a row says which copy it met, by title; the sites that return
 /// no row (the scans, `forgetCounters`, `OpenDocuments`, `refusal`) are in `CopyScanTests` and
 /// `DocumentEditorSerialNumberTests`, where the copies differ in the field the site reads (delta N7).

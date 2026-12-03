@@ -11,7 +11,7 @@ import Testing
     import AppKit
 #endif
 
-/// The window's trash actions on the sample store (plan of #3, part 4): what the list, the counts and the
+/// The window's trash actions on the sample store (plan of pklnx/dokumentum-legacy#3, part 4): what the list, the counts and the
 /// selection do after a move, a restore and Empty Trash, and that Empty Trash deletes only what its
 /// confirmation counted. In-memory stores only.
 @MainActor
@@ -97,7 +97,7 @@ struct LibraryTrashTests {
             "8 samples have a file; 2 of them are gone")
     }
 
-    // MARK: Retention (#16, part 1a)
+    // MARK: Retention (pklnx/dokumentum-legacy#16, part 1a)
 
     /// A test's "today", which the model reads through its closure.
     private final class Clock {
@@ -222,7 +222,7 @@ struct LibraryTrashTests {
         try context.save()
     }
 
-    /// Copies sharing an `instanceID` (#205, #344): an expired, trashed copy of the electricity bill that is **not the
+    /// Copies sharing an `instanceID` (pklnx/dokumentum-legacy#205, pklnx/dokumentum-legacy#344): an expired, trashed copy of the electricity bill that is **not the
     /// pick** does not hide the live document, which is the pick (modified last). On day 30 the id is in All Documents,
     /// not in the Trash, and in the snapshot once (review A, N1). The list collapses by the pick, so with the trashed copy
     /// as the pick it is the other case, `aTrashedPickHidesTheLiveCopy…`.
@@ -249,7 +249,7 @@ struct LibraryTrashTests {
         #expect(model.snapshot.documents.filter { $0.instanceID == electricity }.count == 1)
     }
 
-    /// Mixed trash, the list side (#344; maintainer decision 2 of 2026-11-21): a trashed copy that is the pick hides the
+    /// Mixed trash, the list side (pklnx/dokumentum-legacy#344; maintainer decision 2 of 2026-11-21): a trashed copy that is the pick hides the
     /// live copy, which has the **smaller token and an earlier `modifiedAt`** (otherwise a pick that ignores `modifiedAt`
     /// passes). The list shows the document in the Trash only. After its expiry day it is shown nowhere: `reload` drops
     /// the expired row after the collapse. The purge deletes the pick, and the document is back, live, in All
@@ -358,7 +358,7 @@ struct LibraryTrashTests {
         #expect(model.counts.count(for: .inbox) == 5)
     }
 
-    /// A full swipe trashes only on the iPhone; on the Mac the swipe reveals the button, which a click trashes (#70).
+    /// A full swipe trashes only on the iPhone; on the Mac the swipe reveals the button, which a click trashes (#15).
     @Test func aFullSwipeTrashesOnlyOnTheIPhone() {
         #if os(macOS)
             #expect(!TrashRowActions.allowsFullSwipe)

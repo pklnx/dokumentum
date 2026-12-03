@@ -125,7 +125,7 @@ struct FallbackTakeoverRecordStoreTests {
         #expect(record.entries[uuid(2).uuidString] == F.entry)
     }
 
-    /// N6 of the review of #430 (part 3): the export mark and the removal of an entry change a valid record only. On a
+    /// N6 of the review of pklnx/dokumentum-legacy#430 (part 3): the export mark and the removal of an entry change a valid record only. On a
     /// missing, damaged or foreign record they refuse (`NotValid`) and write nothing: no file appears, and the bytes
     /// stay. Counter-proof: let them start from a fresh empty record, as `addEntries` does.
     @Test(arguments: ["missing", "damaged", "foreign"])

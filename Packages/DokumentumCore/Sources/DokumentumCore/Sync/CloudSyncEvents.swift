@@ -14,7 +14,7 @@ public struct CloudSyncEvent: Hashable, Sendable {
     /// The event's error, flattened as `CloudErrorCategory.classify` expects it (`CloudSyncEvents.errorChain`).
     public var errorChain: [ErrorLink]
     /// The identifier of the store the event belongs to (`NSPersistentStore.identifier`, the store file's
-    /// `NSStoreUUIDKey`); `""` when unknown. The trash purge's gate counts only its own store's imports (#16, part 1b,
+    /// `NSStoreUUIDKey`); `""` when unknown. The trash purge's gate counts only its own store's imports (pklnx/dokumentum-legacy#16, part 1b,
     /// N2; `ArchiveStore.storeIdentifier(of:)`).
     public var storeIdentifier: String
 
@@ -68,7 +68,7 @@ public enum CloudSyncEvents {
 
     /// Calls `handler` with every event of `center` **on the notification's posting thread**, synchronously in its
     /// delivery, in posting order, until the returned observation is released. For an order that must be the order of
-    /// the notifications themselves (the fallback release gate's export observations, #54 item 11, part 3), not the
+    /// the notifications themselves (the fallback release gate's export observations, pklnx/dokumentum-legacy#54 item 11, part 3), not the
     /// order in which a stream's consumer gets a turn.
     public static func observe(
         center: NotificationCenter = .default, _ handler: @escaping @Sendable (CloudSyncEvent) -> Void

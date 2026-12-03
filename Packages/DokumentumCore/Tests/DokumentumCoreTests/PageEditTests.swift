@@ -4,7 +4,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The edit's value types (#5, step 4): corners clamped, convexity, area, turns modulo 4.
+/// The edit's value types (pklnx/dokumentum-legacy#5, step 4): corners clamped, convexity, area, turns modulo 4.
 struct PageEditTests {
     @Test func cornersAreClampedToTheImage() {
         let quad = PageQuad(

@@ -43,7 +43,7 @@ struct ArchiveImportProgressLine: View {
     }
 }
 
-/// One element to VoiceOver, primary callout medium text that wraps (as the export's lines, #139).
+/// One element to VoiceOver, primary callout medium text that wraps (as the export's lines, pklnx/dokumentum-legacy#139).
 private struct ArchiveImportLineStyle: ViewModifier {
     let identifier: String
 
@@ -303,7 +303,7 @@ extension ArchiveImportReport {
 }
 
 #if os(iOS)
-    /// The import's rows in the iPhone's settings section "Backup" (#268, part 2), below the export's: "Import
+    /// The import's rows in the iPhone's settings section "Backup" (pklnx/dokumentum-legacy#268, part 2), below the export's: "Import
     /// Archive" opens the folder picker (`ArchiveImportPicker`), then the check's progress, the summary with "Import"
     /// and "Cancel", the import's progress with Cancel, and how it ended. Off while the export runs.
     struct ArchiveImportSettingsRows: View {
@@ -379,7 +379,7 @@ extension ArchiveImportReport {
 
 #if os(macOS)
     /// Starts File › Import Archive… in the focused window. Two actions are equal when they belong to the same window,
-    /// as with `ArchiveExportAction` (#353): a window's action never changes, but each window's closure calls its own
+    /// as with `ArchiveExportAction` (pklnx/dokumentum-legacy#353): a window's action never changes, but each window's closure calls its own
     /// window, so the menu must not take one window's closure for another's. The action keeps the window's object
     /// itself, not its address: an address can be reused once the window closes.
     struct ArchiveImportAction: Equatable {
@@ -392,10 +392,10 @@ extension ArchiveImportReport {
 
     /// What the app's export and import are doing, for the File menu items. Export Archive… is off while the export
     /// runs or the import is busy. Import Archive… and Import Documents… (⌘O) are off while the export is shown, that
-    /// is while it runs or its end is shown (#350). This is the app's export, not "this window's sheet is on screen",
+    /// is while it runs or its end is shown (pklnx/dokumentum-legacy#350). This is the app's export, not "this window's sheet is on screen",
     /// which is the same thing: every window shows the sheet while the export is not idle. So ⌘O is also off while the
     /// window's export sheet waits behind its cleanup or import sheet. Apart from this, all three are off while the
-    /// focused window shows any sheet, alert or panel of its own (`windowShowsSheet`, #368).
+    /// focused window shows any sheet, alert or panel of its own (`windowShowsSheet`, pklnx/dokumentum-legacy#368).
     struct ArchiveTransferState: Equatable {
         var isExportRunning = false
         /// The app's export is not idle: it runs, or its result, cancellation or failure is shown.
@@ -410,10 +410,10 @@ extension ArchiveImportReport {
         @Entry var archiveTransfer: ArchiveTransferState?
     }
 
-    /// File › Import Archive… (#268, part 2), beside "Export Archive…" in its group of the File menu
+    /// File › Import Archive… (pklnx/dokumentum-legacy#268, part 2), beside "Export Archive…" in its group of the File menu
     /// (`ArchiveExportCommands`), for the focused window. Disabled without one, while the export runs or its end is
-    /// shown (#350): the import's sheet would be held behind the export's, and the import would start unseen; and while
-    /// the window shows any sheet, alert or panel of its own, the import's own sheet included (#368,
+    /// shown (pklnx/dokumentum-legacy#350): the import's sheet would be held behind the export's, and the import would start unseen; and while
+    /// the window shows any sheet, alert or panel of its own, the import's own sheet included (pklnx/dokumentum-legacy#368,
     /// `WindowSheetTracking`): its folder panel would be lost and leave the window's panel stuck.
     struct ArchiveImportMenuItem: View {
         @FocusedValue(\.archiveImport) private var action
@@ -437,7 +437,7 @@ extension ArchiveImportReport {
     ///
     /// Applied on the split view, inside the window's import modifier (`ImportSupport`), so each folder or files panel
     /// belongs to a view of its own. The export's modifier is not next to it: it is the window's last modifier, outside
-    /// this one (`LibraryRootView`, #280).
+    /// this one (`LibraryRootView`, pklnx/dokumentum-legacy#280).
     struct ArchiveImportWindow: ViewModifier {
         @Environment(ArchiveImportModel.self) private var model: ArchiveImportModel?
         @Environment(ArchiveExportModel.self) private var export: ArchiveExportModel?
@@ -560,14 +560,14 @@ extension ArchiveImportReport {
                     Text(ArchiveImportText.confirm)
                 }
                 .keyboardShortcut(.defaultAction)
-                // The Mac's default button is the system accent otherwise, white on it 4.02:1 (blue); the fill whatever the accent (#458).
+                // The Mac's default button is the system accent otherwise, white on it 4.02:1 (blue); the fill whatever the accent (pklnx/dokumentum-legacy#458).
                 .tint(Color(.accentFill))
                 .disabled(model.gate != .open)
                 .accessibilityIdentifier(AccessibilityID.archiveImportConfirm)
             default:
                 Button("Done", action: close)
                     .keyboardShortcut(.defaultAction)
-                    // The Mac's default button is the system accent otherwise, white on it 4.02:1 (blue); the fill whatever the accent (#458).
+                    // The Mac's default button is the system accent otherwise, white on it 4.02:1 (blue); the fill whatever the accent (pklnx/dokumentum-legacy#458).
                     .tint(Color(.accentFill))
                     .accessibilityIdentifier(AccessibilityID.archiveImportDone)
             }

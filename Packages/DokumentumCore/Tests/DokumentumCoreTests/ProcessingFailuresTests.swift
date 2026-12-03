@@ -6,7 +6,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// This device's attempt counter (#97 points 2 and 4, N2 in the plan of #6): its stored form, the attempt states,
+/// This device's attempt counter (pklnx/dokumentum-legacy#97 points 2 and 4, N2 in the plan of pklnx/dokumentum-legacy#6): its stored form, the attempt states,
 /// and the two callers (the queue and `interruptNow()` from another thread) behind one lock.
 struct ProcessingFailuresTests {
     static let start = Date(timeIntervalSinceReferenceDate: 830_000_000)
@@ -121,7 +121,7 @@ struct ProcessingFailuresTests {
                 let (first, second) = refundFirst ? (refund, queueWrite) : (queueWrite, refund)
                 // Each on a thread of its own: the first blocks its thread inside the lock, the second blocks on
                 // the lock. On the cooperative pool, the three cases of this test held all three threads of a
-                // 3-CPU runner there, and nothing was left to run the `release()` below (#164).
+                // 3-CPU runner there, and nothing was left to run the `release()` below (pklnx/dokumentum-legacy#164).
                 let firstDone = Task { await TestSupport.onOwnThread(first) }
                 await paused.reached()
                 let secondDone = Task { await TestSupport.onOwnThread(second) }

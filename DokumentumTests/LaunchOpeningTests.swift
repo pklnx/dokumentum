@@ -5,7 +5,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// How the app's launch hands over its store (#54, item 1, PR B): the requested choice stays in
+/// How the app's launch hands over its store (pklnx/dokumentum-legacy#54, item 1, PR B): the requested choice stays in
 /// `DokumentumApp.openStore`, and `init` gets the effective one. The `open` closure is a spy that opens in-memory containers only, never the real
 /// `ArchiveStore.openAtLaunch`: that would replace the process-wide launch record the other tests of this host read,
 /// and a mutation that reached the live store paths ends in a failed test instead of a trap.
@@ -51,7 +51,7 @@ struct LaunchOpeningTests {
             }
         }
 
-        /// T8b (#54, item 8). The fixture writer refuses a live path before it writes anything, whatever the run: a link to
+        /// T8b (pklnx/dokumentum-legacy#54, item 8). The fixture writer refuses a live path before it writes anything, whatever the run: a link to
         /// a group-named folder, in the test's own temp folder, gets no `Dokumentum.store` and no junk file for any reason.
         @Test func theRefusedStoreFixtureNeverWritesALivePath() throws {
             for reason in [StoreRefused.Reason.tooNew, .incompatible, .unreadable] {

@@ -6,8 +6,8 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The Debug override's interval form (`-TrashRetentionMinutes`, #16 part 1b; delta plan review D2) reaches every
-/// reader of the expiry in Core: the restore cutoff and the importer's duplicate check, so #155's T-D exercises B's
+/// The Debug override's interval form (`-TrashRetentionMinutes`, pklnx/dokumentum-legacy#16 part 1b; delta plan review D2) reaches every
+/// reader of the expiry in Core: the restore cutoff and the importer's duplicate check, so pklnx/dokumentum-legacy#155's T-D exercises B's
 /// cutoff. The purge's own use is in `TrashPurgerTests` and `TrashPurgeRulesTests`.
 @MainActor
 struct TrashRetentionOverrideTests {

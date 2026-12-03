@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import PDFKit
 
-/// A document's thumbnail (#6, T5): its first page, crop box and rotation applied, in colour on white, JPEG at
+/// A document's thumbnail (pklnx/dokumentum-legacy#6, T5): its first page, crop box and rotation applied, in colour on white, JPEG at
 /// quality 0.7, 480 px on the long side (about 8 KB, probe P-g of the plan). Made once, at import
 /// (`DocumentImporter`), and by processing only for documents the re-queue pass recorded (N3, `ProcessingQueue`).
 /// The text layer does not change how a page looks, so a thumbnail is never made again.

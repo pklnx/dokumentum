@@ -87,7 +87,7 @@ extension TestSupport {
     /// it ended; the caller suspends meanwhile. For work that blocks its thread: a synchronous hook at
     /// `Checkpoint.passBlocking()`, a wait for a lock or for the main thread.
     ///
-    /// Why (#164): the cooperative pool runs every task of the test process and is only as wide as
+    /// Why (pklnx/dokumentum-legacy#164): the cooperative pool runs every task of the test process and is only as wide as
     /// the CPU count, 3 threads on the CI runners. A thread blocked there until the test does
     /// something is gone for all tasks, including the test's own, every safety net and every time
     /// limit. Three such threads froze the whole `DokumentumCoreTests` process in parallel mode.
@@ -114,7 +114,7 @@ extension TestSupport {
     /// - as an actor's executor (`unownedExecutor`), for an actor a test blocks (`BusyActor`).
     ///
     /// Why a thread and not a dispatch queue: on the 3-CPU runners, tasks blocked on the pool kept
-    /// even a `DispatchQueue.global()` timer from running (#164).
+    /// even a `DispatchQueue.global()` timer from running (pklnx/dokumentum-legacy#164).
     public final class OwnThreadExecutor: SerialExecutor, TaskExecutor {
         private final class Jobs: @unchecked Sendable {
             // Guarded by `condition`.
@@ -153,7 +153,7 @@ extension TestSupport {
     /// The executor of every wait that must not need the cooperative pool (`ManualDebounce.sleepOnCallersActor`,
     /// `waitForEnd(of:)`), as a task executor preference: one thread for the whole test process.
     ///
-    /// Why (#288): a task that suspends at a continuation, at `task.value` or at `Task.yield()` is resumed on the
+    /// Why (pklnx/dokumentum-legacy#288): a task that suspends at a continuation, at `task.value` or at `Task.yield()` is resumed on the
     /// global executor first, that is on a thread of the cooperative pool, and only from there hops back to its
     /// actor; this holds for a task of the main actor too. While the pool is full, such a task stands still however
     /// free its actor is. With a task executor preference the resumed task goes to that executor instead, and from
@@ -215,13 +215,13 @@ extension TestSupport {
     private static let turnTaker = TurnTaker()
 
     /// Blocks every thread of the cooperative pool (at one priority) until `release()`: for a test that shows that
-    /// something needs no pool thread. The one exception to "tests never block a thread of the pool" (#164): while
+    /// something needs no pool thread. The one exception to "tests never block a thread of the pool" (pklnx/dokumentum-legacy#164): while
     /// it holds, every task of the test process that needs the pool stands still, the safety nets included. So keep
     /// it short, release in a `defer`, and wait only with `waitOffPool` meanwhile.
     ///
     /// `init` blocks the calling thread until the pool is full: it starts blocking tasks one by one, and the pool
     /// is full when one does not start within a second. A start is a signal, a missing start is not: on a loaded
-    /// machine a free pool thread can need longer (#288: on a runner busy with other tests the first task did not
+    /// machine a free pool thread can need longer (pklnx/dokumentum-legacy#288: on a runner busy with other tests the first task did not
     /// start within the second, and `blockers` was 0). So while fewer blockers arrived than the machine has CPUs
     /// (the pool is as wide as that, normally), `init` waits for the next start up to the generous net
     /// (`TestSupport.scaled`); only after that a second without a start counts as full. A pool narrower than the
@@ -446,7 +446,7 @@ public final class Checkpoint: Sendable {
     /// `false` after recording an issue (`comment`) when the release does not come within `timeout`
     /// (scaled), so a test that never releases fails instead of hanging.
     ///
-    /// Never on a thread of the cooperative pool (#164, `TestSupport.onOwnThread`,
+    /// Never on a thread of the cooperative pool (pklnx/dokumentum-legacy#164, `TestSupport.onOwnThread`,
     /// `TestSupport.OwnThreadExecutor`): there it records an issue and returns `false` at once, without
     /// blocking.
     @discardableResult
@@ -552,7 +552,7 @@ public final class ManualDebounce: Sendable {
     /// `sleep` for code under test whose timer task lives on an actor off the pool (the main actor): the sleep
     /// starts on the caller's actor, and after `fire()` or a cancel the task returns to it through
     /// `TestSupport.offPool`, not through the cooperative pool. A full pool then cannot hold the sleeping task back
-    /// while a test waits for its end (#288; wait with `TestSupport.waitForEnd(of:)`). The plain `sleep` needs a
+    /// while a test waits for its end (pklnx/dokumentum-legacy#288; wait with `TestSupport.waitForEnd(of:)`). The plain `sleep` needs a
     /// pool thread to start and one to return. Inject it in a closure of that actor:
     ///
     /// ```swift

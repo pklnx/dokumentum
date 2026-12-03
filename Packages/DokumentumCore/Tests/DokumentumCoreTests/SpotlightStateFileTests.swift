@@ -5,7 +5,7 @@ import DokumentumTestSupport
 import Foundation
 import Testing
 
-/// The Spotlight state on disk (#13, part 1; plan §3): a round trip, excluded from backup (the file and its folder), a
+/// The Spotlight state on disk (pklnx/dokumentum-legacy#13, part 1; plan §3): a round trip, excluded from backup (the file and its folder), a
 /// missing file is no state, a file that does not decode is no state, one that cannot be read throws, and a removal.
 struct SpotlightStateFileTests {
     static let state = SpotlightState(
@@ -92,7 +92,7 @@ struct SpotlightStateFileTests {
                 != archive)
     }
 
-    /// #226 review, N3: the iOS data container's path can change across app updates. The identity names the store by
+    /// pklnx/dokumentum-legacy#226 review, N3: the iOS data container's path can change across app updates. The identity names the store by
     /// its path relative to Application Support, so the same store in a moved container keeps its identity and costs no
     /// full pass; a store outside Application Support is named by its file name.
     @Test func theStoreIdentitySurvivesAMovedContainer() {

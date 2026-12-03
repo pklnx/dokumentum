@@ -2,10 +2,10 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// Reads the repair's snapshot from a store (plan of #2, part 3).
+/// Reads the repair's snapshot from a store (plan of pklnx/dokumentum-legacy#2, part 3).
 ///
 /// **The light form: no linked blob is loaded.** SwiftData selects every column of a fetched entity (measured
-/// on #29), and a fetch of `DocumentText` reads its text. So linked blobs are never fetched: each document's
+/// on pklnx/dokumentum-legacy#29), and a fetch of `DocumentText` reads its text. So linked blobs are never fetched: each document's
 /// `linkedBlobs` comes from its own row (`file != nil` and so on, which does not fire the relationship's
 /// fault), and only blobs without a document are fetched (`WHERE t0.ZDOCUMENT IS NULL`). They are rare: in
 /// flight, or orphans. `RepairSQLTests` records the SQL of a run and checks it. The planner treats both forms
@@ -13,14 +13,14 @@ import SwiftData
 ///
 /// **The re-check read covers only what a pass writes** (`touched(by:in:)`): every metadata record (few, and
 /// chains need them all), the documents its operations name or that reference a merge's loser (found through the
-/// `documents` of every row of the loser's `instanceID`, copies included, #331, then read by `instanceID`), and the
+/// `documents` of every row of the loser's `instanceID`, copies included, pklnx/dokumentum-legacy#331, then read by `instanceID`), and the
 /// unlinked blobs it relinks. So the time from that read to the pass's save
 /// grows with the pass, not with the archive. `RepairSQLTests` pins it.
 ///
 /// Records sharing an `instanceID` (a copied record) keep the first one read, as `RepairPlan.apply` indexes
 /// them, so a check and the write it allows meet the same record. Documents are read in `DocumentCopies.ordered`
-/// order everywhere (the pick of an `instanceID` first, #339), and tags, correspondents and types in
-/// `MetadataCopies.ordered` order (#331), so the plan, the apply and the check keep the same copy. A document or a
+/// order everywhere (the pick of an `instanceID` first, pklnx/dokumentum-legacy#339), and tags, correspondents and types in
+/// `MetadataCopies.ordered` order (pklnx/dokumentum-legacy#331), so the plan, the apply and the check keep the same copy. A document or a
 /// metadata record that is not the pick is never repaired (`sync-repair.md`); a merge still re-points the documents
 /// that link a hidden copy of its loser, through their own picks.
 public enum RepairStore {
@@ -31,9 +31,9 @@ public enum RepairStore {
 
     /// Every document and metadata record, and the unlinked blobs: what a run plans on. `dedupe` holds **every**
     /// document row (copies included, not only the first of an `instanceID`) with its `DedupeSnapshot` and its
-    /// `RowState`, from the same fetch: pass 6 plans on it (#362). The SQL is the same (`RepairSQLTests`,
+    /// `RowState`, from the same fetch: pass 6 plans on it (pklnx/dokumentum-legacy#362). The SQL is the same (`RepairSQLTests`,
     /// `DedupeSQLTests`). `metadataCopies` counts the copies of tags, correspondents and types on the same metadata
-    /// fetch (#331): never resolved, only reported.
+    /// fetch (pklnx/dokumentum-legacy#331): never resolved, only reported.
     static func read(in context: ModelContext) throws -> (
         snapshot: RepairSnapshot, records: RowRecords, dedupe: [DedupeRow], metadataCopies: MetadataCopies.Counts
     ) {
@@ -87,10 +87,10 @@ public enum RepairStore {
                 break
             }
         }
-        // A merge's loser names its documents through its relationship, of **every row** of its `instanceID` (#331,
+        // A merge's loser names its documents through its relationship, of **every row** of its `instanceID` (pklnx/dokumentum-legacy#331,
         // N1): a document that links a hidden copy of the loser is moved in the same pass, so the store ends where
         // `RepairPlan.apply` ends. They are read again by `instanceID`, so that of document copies sharing one the
-        // pick (`DocumentCopies`) is moved and checked, as everywhere else (review A of #96, D2-1; review B, B-D3).
+        // pick (`DocumentCopies`) is moved and checked, as everywhere else (review A of pklnx/dokumentum-legacy#96, D2-1; review B, B-D3).
         for (kind, loser) in losers {
             let documents: [Document] =
                 switch kind {
@@ -130,7 +130,7 @@ public enum RepairStore {
     /// Collects records and their snapshots, the first of an `instanceID` only, and keeps every metadata row read.
     private struct Reader {
         var records = RowRecords()
-        /// Every tag, correspondent and type row of `readMetadata`, copies included (#331).
+        /// Every tag, correspondent and type row of `readMetadata`, copies included (pklnx/dokumentum-legacy#331).
         var fetched: (tags: [Tag], correspondents: [Correspondent], documentTypes: [DocumentType]) = ([], [], [])
         var documents: [DocumentSnapshot] = []
         var metadata: [MetadataSnapshot] = []

@@ -30,7 +30,7 @@ public enum DokumentumSchemaV1: VersionedSchema {
 
     /// One archived document: its metadata only. The PDF, the thumbnail and the extracted text are records of
     /// their own (`file`, `thumbnail`, `text`), so a list never loads them: SwiftData on 27 reads every column
-    /// of a fetched entity and ignores `propertiesToFetch` (measured on #29), so a large field here would load
+    /// of a fetched entity and ignores `propertiesToFetch` (measured on pklnx/dokumentum-legacy#29), so a large field here would load
     /// with every list.
     @Model
     public final class Document {
@@ -162,7 +162,7 @@ public enum DokumentumSchemaV1: VersionedSchema {
         public var colorHex: String = "#3B82F6"
         public var createdAt: Date = Date()
         /// Set when the repair merged this tag into another (that tag's `id`): a hidden tombstone, never
-        /// deleted in #2. Only the repair's revive rule clears it.
+        /// deleted in pklnx/dokumentum-legacy#2. Only the repair's revive rule clears it.
         public var mergedIntoID: UUID?
         /// When it became a tombstone.
         public var mergedAt: Date?

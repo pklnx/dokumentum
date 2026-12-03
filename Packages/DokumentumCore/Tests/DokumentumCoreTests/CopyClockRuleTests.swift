@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The clock rule of a write on a document with copies (#339, N4; test 13): the date it stores is the later of `now` and
+/// The clock rule of a write on a document with copies (pklnx/dokumentum-legacy#339, N4; test 13): the date it stores is the later of `now` and
 /// the latest `modifiedAt` among **all** copies plus 1 ms, in whole milliseconds, so the written copy stays the pick on a
 /// device whose clock is behind. One test per writer (the editor, move, restore and the repair `touch`); the Kit
 /// function is in `CopyDatesTests`.

@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-// The undo notice after a move to the trash (#16, part 2; plan §3; maintainer decisions Q3–Q5; plan review N5): a bar at
+// The undo notice after a move to the trash (pklnx/dokumentum-legacy#16, part 2; plan §3; maintainer decisions Q3–Q5; plan review N5): a bar at
 // the bottom of the list column with "“<title>” moved to the Trash", Undo and a close button, on the iPhone and the Mac.
 // `LibraryTrash` holds the notice and its timer; this file has the value, the timing and the view.
 

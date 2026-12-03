@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// Saved views on two devices (#15, V4): each replica creates, renames, moves and deletes views on its own, as
+/// Saved views on two devices (pklnx/dokumentum-legacy#15, V4): each replica creates, renames, moves and deletes views on its own, as
 /// `SavedViewEditor` does (a rename writes `name`, a move `sortOrder` of the views `SavedViewOrder.move` names), and
 /// then both exchange their records, merged per field with the last writer winning, as the CloudKit mirroring does. A
 /// date that arrives on the other device is cut to the millisecond; a deletion wins over an edit. Seeded, 500 rounds,

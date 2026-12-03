@@ -3,16 +3,16 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Image decoding and encoding for `PDFBuilder` (plan of #4, part 3). Ported from the predecessor's
+/// Image decoding and encoding for `PDFBuilder` (plan of pklnx/dokumentum-legacy#4, part 3). Ported from the predecessor's
 /// `ImageCoding`. The photo
 /// cleanup (step 4) decodes through it too, at its own size (`PDFBuilder.decodeSize`). A multi-page TIFF is a
-/// page per frame (#90);
+/// page per frame (pklnx/dokumentum-legacy#90);
 /// other formats with several images (GIF, APNG, HEIC collections) are their first image.
 public enum ImageCoding {
     /// Runs `work`, which decodes or encodes images, on a thread at the default quality of service, and suspends
     /// the caller until it is done. ImageIO waits on threads of its own that run at the default class or none; a
     /// task started from a tap, or a test, runs at user-initiated, so a decode on its thread waits on a lower class,
-    /// which the Thread Performance Checker reports as a priority inversion (#73, #108). The caller is suspended,
+    /// which the Thread Performance Checker reports as a priority inversion (pklnx/dokumentum-legacy#73, #16). The caller is suspended,
     /// not blocked, so nothing waits across classes; the result is the same.
     public static func atDefaultQuality<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
         await withCheckedContinuation { continuation in
@@ -31,7 +31,7 @@ public enum ImageCoding {
     }
 
     /// An ImageIO source for `data`; `nil` when ImageIO cannot read it, and `nil` for a PDF: ImageIO decodes a
-    /// PDF's first page as an image, and the image path never rasterizes a PDF, whatever reached it (#86, T3).
+    /// PDF's first page as an image, and the image path never rasterizes a PDF, whatever reached it (pklnx/dokumentum-legacy#86, T3).
     /// A PDF stays a PDF only on the PDF path.
     public static func imageSource(for data: Data) -> CGImageSource? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
@@ -41,7 +41,7 @@ public enum ImageCoding {
         return source
     }
 
-    /// The pages `source` gives (#90): a TIFF, decided by ImageIO's type of the bytes and not by a label, gives
+    /// The pages `source` gives (pklnx/dokumentum-legacy#90): a TIFF, decided by ImageIO's type of the bytes and not by a label, gives
     /// one per frame ImageIO counts (it does not count a reduced-resolution preview or a frame it cannot
     /// read); every other image, including GIF, APNG and HEIC with several images, gives one.
     public static func pageCount(of source: CGImageSource) -> Int {
@@ -100,7 +100,7 @@ public enum ImageCoding {
         return drawnInSRGB(image, width: width, height: height)
     }
 
-    /// The image itself when it is 8-bit gray or RGB, the kinds a PDF page embeds as JPEG (#451); anything else
+    /// The image itself when it is 8-bit gray or RGB, the kinds a PDF page embeds as JPEG (pklnx/dokumentum-legacy#451); anything else
     /// (CMYK, 16-bit, float, indexed) drawn into 8-bit sRGB at its size. `nil` when that drawing fails.
     public static func normalized(_ image: CGImage) -> CGImage? {
         let model = image.colorSpace?.model

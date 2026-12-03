@@ -5,7 +5,7 @@ import SwiftData
 import Synchronization
 
 /// Every container helper turns on `SQLLog` first: Core Data reads that setting once per process, when the
-/// first persistent container or store is created (a container that loads no store counts, #275), so a test
+/// first persistent container or store is created (a container that loads no store counts, pklnx/dokumentum-legacy#275), so a test
 /// that creates any Core Data container another way calls `SQLLog.enable()` before it.
 extension TestSupport {
     /// A fresh in-memory archive with the app's schema and migration plan, never synced. It lives until the
@@ -48,7 +48,7 @@ extension TestSupport {
 
 /// The temporary folders a test process created. `removeAll()` runs once when the process exits (`atexit`,
 /// registered with the first folder of the shared registry), so stores that tests keep open until the end stay
-/// usable and a normal run leaves nothing behind (#54, item 9). A process killed or crashed leaves its folders,
+/// usable and a normal run leaves nothing behind (pklnx/dokumentum-legacy#54, item 9). A process killed or crashed leaves its folders,
 /// as before.
 ///
 /// What protects everything else in `$TMPDIR` is that only the paths this registry created and registered are
@@ -144,7 +144,7 @@ public final class TemporaryDirectories: Sendable {
 /// A kept store on disk keeps its files open, about three descriptors (the store, `-wal`, `-shm`), so the
 /// `DokumentumCoreTests` process holds some 2,400 of them by its end. The iOS simulator starts a test process with a
 /// soft limit of 2,560 open files (macOS runs had far more), and past it every open fails: a store opens as unreadable,
-/// text recognition aborts the process (#384, fix round 2). The keeper raises the soft limit to `openFileLimit` when it
+/// text recognition aborts the process (pklnx/dokumentum-legacy#384, fix round 2). The keeper raises the soft limit to `openFileLimit` when it
 /// is made, before it keeps the first container.
 public final class ContainerKeeper: Sendable {
     public static let shared = ContainerKeeper()

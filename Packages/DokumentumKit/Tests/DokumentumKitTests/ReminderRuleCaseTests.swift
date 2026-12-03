@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// The plan's §3 probe cases 1–12 (`final_rule_r2.py`) and probes A–F (`r2_tz_probe.py`) of #12, part 3, each through
+/// The plan's §3 probe cases 1–12 (`final_rule_r2.py`) and probes A–F (`r2_tz_probe.py`) of pklnx/dokumentum-legacy#12, part 3, each through
 /// the reconciler on an in-memory center that delivers by floating components in its current calendar. Unless a case
 /// says otherwise: the deadline is due 2026-11-27, set 2026-11-01 10:00, lead 3 days, 09:00, in Berlin. The expected
 /// moments are the probes' output, line for line.

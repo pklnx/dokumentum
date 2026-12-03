@@ -4,7 +4,7 @@ import XCTest
     import UIKit
 #endif
 
-/// The refused-store screen (#54, item 1, PR B), through the real gate: `-UITestLocalStore StoreRefused
+/// The refused-store screen (pklnx/dokumentum-legacy#54, item 1, PR B), through the real gate: `-UITestLocalStore StoreRefused
 /// -UITestRefusedStore <reason>` puts a store in the app's temporary directory that the downgrade guard refuses. Each
 /// reason shows its screen and none of the library; "Try Again" exists for an unreadable archive only and finds it
 /// still unreadable (the fixture stays junk); the app stays in the foreground. On the Mac the Settings window shows the
@@ -37,7 +37,7 @@ final class StoreRefusedSmokeTests: XCTestCase {
             if reason == "unreadable" {
                 XCTAssertTrue(ui.element(tryAgain).exists, "no “Try Again” for an unreadable archive")
                 XCTAssertFalse(ui.element(stillUnreadable).exists, "“still can't be read” before “Try Again”")
-                // White on the accent's fill, in every appearance (#458): the tint is #9791f1 in dark, 2.75:1 under white.
+                // White on the accent's fill, in every appearance (pklnx/dokumentum-legacy#458): the tint is #9791f1 in dark, 2.75:1 under white.
                 ui.assertFilledButton(tryAgain, in: self)
                 ui.activate(tryAgain)
                 XCTAssertTrue(
@@ -55,7 +55,7 @@ final class StoreRefusedSmokeTests: XCTestCase {
     }
 
     #if os(iOS)
-        /// At AccessibilityXXXL the iPhone screen shows all its text (#351, N2): the content scrolls, so the title and the
+        /// At AccessibilityXXXL the iPhone screen shows all its text (pklnx/dokumentum-legacy#351, N2): the content scrolls, so the title and the
         /// body keep the height their lines need (a text cut to the screen falls short of it, by the lower bound of
         /// `LibrarySmokeTests`' Reminders footnote: regular font at the launch size, no word wrap), and "Try Again" is
         /// reachable by scrolling. `TEST_RUNNER_DOKUMENTUM_UI_CONTENT_SIZE` overrides the size.

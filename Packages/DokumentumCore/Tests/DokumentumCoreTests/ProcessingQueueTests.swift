@@ -7,7 +7,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-/// The processing queue on a store on disk (plan of #4, part 5): claims, takeovers, two devices, failures,
+/// The processing queue on a store on disk (plan of pklnx/dokumentum-legacy#4, part 5): claims, takeovers, two devices, failures,
 /// resume, waiting, the trash, unknown states and dropped results. Each test has its own clock and per-device
 /// failure counters.
 struct ProcessingQueueTests {
@@ -66,7 +66,7 @@ struct ProcessingQueueTests {
         #expect(row.claimedAt == clock.now)
     }
 
-    /// T8 (#97 point 1): a claim written by a clock 7 h ahead is not taken over at once; it waits until this device
+    /// T8 (pklnx/dokumentum-legacy#97 point 1): a claim written by a clock 7 h ahead is not taken over at once; it waits until this device
     /// has seen it for 6 h by its own clock, also across a relaunch (the sighting is in the per-device defaults), and
     /// the sighting goes once the document is `done`.
     @Test func aClaimFromAFastClockIsTakenOverOnceThisDeviceSawItForSixHours() async throws {
@@ -236,7 +236,7 @@ struct ProcessingQueueTests {
     }
 
     /// The attempt is counted before the stage, so an attempt that never returns (a crash or a memory kill in the
-    /// stage) counts too (review B of #96, N3). Three runs whose stage never returns, each by a new queue as after a
+    /// stage) counts too (review B of pklnx/dokumentum-legacy#96, N3). Three runs whose stage never returns, each by a new queue as after a
     /// relaunch, leave the counter at 3; the fourth writes `failed` without running the stage again.
     @Test func attemptsThatNeverReturnedAreCountedAndTheFourthGivesUp() async throws {
         let store = try ProcessingStore()
@@ -288,8 +288,8 @@ struct ProcessingQueueTests {
     }
 
     /// Two rows sharing an `instanceID` (a copied record): the scan decides on the pick (the copy modified last), and
-    /// every fetch of the queue and the check before its save pick that same row, so it is processed (review A of #96,
-    /// N2; the pick since #339). The pick has the later `createdAt` and the larger token and is inserted second, so a
+    /// every fetch of the queue and the check before its save pick that same row, so it is processed (review A of pklnx/dokumentum-legacy#96,
+    /// N2; the pick since pklnx/dokumentum-legacy#339). The pick has the later `createdAt` and the larger token and is inserted second, so a
     /// fetch without a sort, by the oldest `createdAt` or by the smaller token finds the other copy.
     @Test func aCopySharingTheInstanceIDDoesNotMixIntoTheWrites() async throws {
         let store = try ProcessingStore()
@@ -378,7 +378,7 @@ struct ProcessingQueueTests {
         #expect(try store.row(id).stateRaw == "done")
     }
 
-    /// A state from a newer build is never written, also in fields the queue would otherwise set (#29's
+    /// A state from a newer build is never written, also in fields the queue would otherwise set (pklnx/dokumentum-legacy#29's
     /// `FrozenEnumModelTests`).
     @Test func anUnknownStateIsNeverWritten() async throws {
         let store = try ProcessingStore()

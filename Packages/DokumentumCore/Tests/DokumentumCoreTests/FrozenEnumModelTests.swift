@@ -84,7 +84,7 @@ struct FrozenEnumModelTests {
         #expect(read.textSourceRaw == "braille")
     }
 
-    /// `MatchMode` on the three records that hold a rule (#10): a newer build's mode reads as `.unknown`, a real
+    /// `MatchMode` on the three records that hold a rule (pklnx/dokumentum-legacy#10): a newer build's mode reads as `.unknown`, a real
     /// mode is written, and setting `.unknown` or the mode a record already reads as writes nothing.
     @Test func theMatchModeReadsWritesAndNeverWritesItsFallbackBack() {
         let tag = DokumentumCore.Tag(name: "Strom")
@@ -171,7 +171,7 @@ struct FrozenEnumModelTests {
             [repaired.sourceRaw, repaired.processingStateRaw, repaired.textSourceRaw] == ["fax", "queued", "braille"])
     }
 
-    /// The same on the store, rerun on the SwiftData passes (#30): every one of the five passes changes a
+    /// The same on the store, rerun on the SwiftData passes (pklnx/dokumentum-legacy#30): every one of the five passes changes a
     /// document holding unknown raw values, which are still in the store afterwards, read from a fresh context.
     @Test func noSwiftDataRepairPassWritesAFallbackBack() async throws {
         let store = try TemporaryStore()

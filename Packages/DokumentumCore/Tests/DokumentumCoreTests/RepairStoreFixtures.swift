@@ -133,7 +133,7 @@ struct TemporaryStore {
         ]
     }
 
-    /// Every hidden copy of a tag, correspondent or type (a row that is not the pick of its `instanceID`, #331) with
+    /// Every hidden copy of a tag, correspondent or type (a row that is not the pick of its `instanceID`, pklnx/dokumentum-legacy#331) with
     /// its row state, sorted.
     func hiddenMetadataCopies() throws -> [String] {
         let context = ModelContext(container)
@@ -172,7 +172,7 @@ struct TemporaryStore {
 /// the store ending exactly where the planner's simulation ends (`RepairPlan.apply`), `modifiedAt` and
 /// `mergedAt` included.
 ///
-/// **The dedupe (pass 6, #362)** is checked apart, because I1 compares `instanceID` sets and cannot see a copy's
+/// **The dedupe (pass 6, pklnx/dokumentum-legacy#362)** is checked apart, because I1 compares `instanceID` sets and cannot see a copy's
 /// delete: `DedupeInvariants` on every row before and after, the store ending where `DedupePlan.apply(to:)` ends, the
 /// run's deletes equal to `DedupePlanner`'s plan when the gate lets every group go (`.noGate`) and empty otherwise, and
 /// I1 and the repair's own checks on the store without the rows the dedupe deleted (and their blobs).
@@ -185,7 +185,7 @@ struct CheckedRepair {
 
     var plan: RepairPlan { report.plan }
 
-    /// The plan the run is compared with is planned with the run's `relinkable` (pass 4's wait, #408), so a run on
+    /// The plan the run is compared with is planned with the run's `relinkable` (pass 4's wait, pklnx/dokumentum-legacy#408), so a run on
     /// `.importGate` with a waiting blob compares like for like.
     static func run(
         _ store: TemporaryStore, hasCompletedImport: Bool = true, dedupe gate: DedupeGate = .never,
@@ -199,7 +199,7 @@ struct CheckedRepair {
             hasCompletedImport: hasCompletedImport, dedupe: gate, now: now, sightings: sightings)
         let after = try store.full()
         let dedupeAfter = try store.dedupeRows()
-        // #331, test 10: no code path deletes a tag, correspondent or type row, copies included.
+        // pklnx/dokumentum-legacy#331, test 10: no code path deletes a tag, correspondent or type row, copies included.
         let metadataRowsAfter = try store.metadataRowCounts()
         #expect(
             metadataRowsAfter == metadataRowsBefore,
@@ -367,7 +367,7 @@ enum RepairSnapshotReader {
                     textSourceRaw: document.textSourceRaw, processingStateRaw: document.processingStateRaw)
             )
         }
-        // Of copies of a tag, correspondent or type, the pick only, as the repair reads them (#331): the repair plans,
+        // Of copies of a tag, correspondent or type, the pick only, as the repair reads them (pklnx/dokumentum-legacy#331): the repair plans,
         // writes and checks the pick, never a hidden copy, and `RepairInvariants` compares each record with the one of
         // its `instanceID` after the run. `CheckedRepair` checks the hidden copies apart (`hiddenMetadataCopies`).
         var metadata = try MetadataCopies.picks(context.fetch(FetchDescriptor<Correspondent>())).map {

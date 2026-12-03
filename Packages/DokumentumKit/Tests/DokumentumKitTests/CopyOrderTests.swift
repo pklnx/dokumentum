@@ -2,8 +2,8 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `CopyOrder` (#335, part 1a of #281): `precedes` for deletes and `pick` for readers. `pick` is called by the writers
-/// and their checks through `DocumentCopies` (#339); `precedes` by nobody yet. These tests pin the functions themselves.
+/// `CopyOrder` (pklnx/dokumentum-legacy#335, part 1a of #32): `precedes` for deletes and `pick` for readers. `pick` is called by the writers
+/// and their checks through `DocumentCopies` (pklnx/dokumentum-legacy#339); `precedes` by nobody yet. These tests pin the functions themselves.
 struct CopyOrderTests {
     typealias Copy = CopyOrder.Copy
 
@@ -228,7 +228,7 @@ struct CopyOrderTests {
     }
 }
 
-/// `CopyOrder.uniquePick` (#331, test 1): the pick when no other copy ties with it, `nil` for a tied top, the same
+/// `CopyOrder.uniquePick` (pklnx/dokumentum-legacy#331, test 1): the pick when no other copy ties with it, `nil` for a tied top, the same
 /// row for every order of the input. Metadata copies pass one constant date, so the token alone decides.
 struct CopyOrderUniquePickTests {
     typealias Copy = CopyOrder.Copy

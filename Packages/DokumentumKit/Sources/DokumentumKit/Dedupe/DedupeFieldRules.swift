@@ -1,4 +1,4 @@
-/// What the dedupe does with one field of a document row (#281, part 2, B10). The five rules of the issue, the three
+/// What the dedupe does with one field of a document row (#32, part 2, B10). The five rules of the issue, the three
 /// that name the trash, the processing state and the processing result, which no other rule fits, and the one that
 /// reads a date only to defer.
 public enum DedupeFieldRule: Hashable, Sendable {

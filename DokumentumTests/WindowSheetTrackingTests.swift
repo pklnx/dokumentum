@@ -11,7 +11,7 @@
     /// answered: the button's action ends the alert's window-modal session from a main-actor job,
     /// outside the display cycle. A dismissal through the binding would end it inside the layout pass
     /// that saw the flip, the path whose close animation re-entered the update cycle and crashed the
-    /// test host under load (#410). The alert's buttons clear the presented flag themselves.
+    /// test host under load (pklnx/dokumentum-legacy#410). The alert's buttons clear the presented flag themselves.
     /// - Returns: whether `title`'s button was found on `sheet`.
     @MainActor private func pressAlertButton(_ title: String, of sheet: NSWindow?) -> Bool {
         func find(_ view: NSView) -> NSButton? {
@@ -36,7 +36,7 @@
     }
 
     /// A sheet and an alert on an inner view, another sheet on an outer one: the inner sheet takes the outer one's
-    /// place, as the photo cleanup takes the export sheet's (#350), and the alert is held under the outer sheet.
+    /// place, as the photo cleanup takes the export sheet's (pklnx/dokumentum-legacy#350), and the alert is held under the outer sheet.
     private struct TwoLevels: View {
         @Bindable var shown: Shown
         var body: some View {
@@ -73,16 +73,16 @@
         }
     }
 
-    /// `WindowSheetTracking` (#368): whether a window shows a sheet, an alert or a panel, counted from the window's
+    /// `WindowSheetTracking` (pklnx/dokumentum-legacy#368): whether a window shows a sheet, an alert or a panel, counted from the window's
     /// sheet notifications, for the File menu items that open a panel. Hosted in windows as `ArchiveSheetClosingTests`
     /// hosts its views; each test reads the window's `WindowSheetState` and waits for the window's own state
     /// (`attachedSheet`, `sheets`), the signals of a sheet that is up, queued or gone. The cases are the ones the count
-    /// relies on, measured in the plan review of #368: a sheet, an alert, a sheet on a sheet, a held inspector sheet
+    /// relies on, measured in the plan review of pklnx/dokumentum-legacy#368: a sheet, an alert, a sheet on a sheet, a held inspector sheet
     /// and a held alert that are withdrawn, an inner sheet that takes an outer sheet's place, a sheet that is up before
     /// the view joins the window, and a view that moves to another window. A shown alert is answered
     /// through its own OK button, never through its binding: the binding's flip ends the alert's session
     /// inside the display cycle, and that close animation re-entered the update cycle and crashed the
-    /// test host under load (#410); the app's alerts are answered by their buttons too.
+    /// test host under load (pklnx/dokumentum-legacy#410); the app's alerts are answered by their buttons too.
     ///
     /// Counter-proofs: (a) without the `didEndSheet` observer → "still shows a sheet after it closed"; (b) without the
     /// `willBeginSheet` observer → "no sheet seen while the sheet is up"; (c) `reset(to:)` always to 0 → "the sheet
@@ -130,10 +130,10 @@
             try await TestSupport.waitUntil("still shows a sheet after it closed") { !state.showsSheet }
         }
 
-        /// An alert is seen while it is up, like a sheet (#368), and its end brings the count back. The
+        /// An alert is seen while it is up, like a sheet (pklnx/dokumentum-legacy#368), and its end brings the count back. The
         /// alert is answered through its own OK button, as the app's alerts are: the button's action ends
         /// the window-modal session outside the display cycle, and the close animation runs none of the
-        /// path that re-entered the update cycle and crashed the test host under load (#410) — a
+        /// path that re-entered the update cycle and crashed the test host under load (pklnx/dokumentum-legacy#410) — a
         /// binding's flip would end it inside the layout pass that saw the flip.
         @Test func anAlertIsSeenWhileItIsUp() async throws {
             let shown = Shown()

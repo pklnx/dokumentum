@@ -11,7 +11,7 @@ import Testing
     import AppKit
 #endif
 
-/// The processing queue and the app's lifecycle (#97 point 4, plan of #6, part 1): the background pauses on iOS,
+/// The processing queue and the app's lifecycle (pklnx/dokumentum-legacy#97 point 4, plan of pklnx/dokumentum-legacy#6, part 1): the background pauses on iOS,
 /// becoming active resumes, and quitting the Mac app pauses. A stub runner counts runs and interruptions.
 @MainActor
 struct ProcessingLifecycleTests {

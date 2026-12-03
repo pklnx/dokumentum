@@ -43,7 +43,7 @@ struct SchemaTests {
             dump == committed, "Schema/schema-v\(number).txt differs from the model. The model gives:\n\(dump)")
     }
 
-    /// V2 (#10, part 1a) adds exactly the two rule fields to `Tag`, `Correspondent` and `DocumentType`, both
+    /// V2 (pklnx/dokumentum-legacy#10, part 1a) adds exactly the two rule fields to `Tag`, `Correspondent` and `DocumentType`, both
     /// `String` with the default `""`; everything of V1 is unchanged (the snapshot script checks that too).
     @Test func theV2ModelAddsTheMatchingRuleFields() throws {
         let v1 = try Self.model(of: DokumentumSchemaV1.self)
@@ -70,7 +70,7 @@ struct SchemaTests {
         }
     }
 
-    /// V3 (#12, part 1) adds exactly the five deadline fields to `Document`: the day, the label and the dismissed day
+    /// V3 (pklnx/dokumentum-legacy#12, part 1) adds exactly the five deadline fields to `Document`: the day, the label and the dismissed day
     /// as `String` with the default `""`, the two dates optional with no default; everything of V2 is unchanged (the
     /// snapshot script checks that too).
     @Test func theV3ModelAddsTheDeadlineFields() throws {
@@ -105,7 +105,7 @@ struct SchemaTests {
         }
     }
 
-    /// V4 (#14 and #15, part 1) adds exactly three fields to `Document`, `notes` (`String`, `""`), `isFavorite` (`Bool`,
+    /// V4 (pklnx/dokumentum-legacy#14 and pklnx/dokumentum-legacy#15, part 1) adds exactly three fields to `Document`, `notes` (`String`, `""`), `isFavorite` (`Bool`,
     /// `false`) and `archiveSerialNumber` (`Int`, `0`), none optional and none external, and the entity `SavedView` with
     /// exactly its six attributes and no relationship; everything of V3 is unchanged (the snapshot script checks that
     /// too).
@@ -156,7 +156,7 @@ struct SchemaTests {
         #expect(savedView.attributesByName.count == 6)
     }
 
-    /// V5 (#335, part 1a of #281) adds exactly one field, `tiebreaker`, to `Document`, `Tag`, `Correspondent`,
+    /// V5 (pklnx/dokumentum-legacy#335, part 1a of #32) adds exactly one field, `tiebreaker`, to `Document`, `Tag`, `Correspondent`,
     /// `DocumentType` and `SavedView`: a `UUID`, optional, with **no default** (a migrated row holds `nil`, and a
     /// default would give every row the same token). The blob entities get none. Everything of V4 is unchanged (the
     /// snapshot script checks that too).
@@ -225,7 +225,7 @@ struct SchemaTests {
     }
 
     /// (c) The entity names become the CloudKit record types (`CD_<name>`), so they are pinned. A nested
-    /// model class (`DokumentumSchemaV4.Document`) still gives its plain name. V4 adds `SavedView` (#15).
+    /// model class (`DokumentumSchemaV4.Document`) still gives its plain name. V4 adds `SavedView` (pklnx/dokumentum-legacy#15).
     @Test func theEntityNamesAreTheEightRecordTypes() throws {
         let names = try Self.model(of: DokumentumMigrationPlan.current).entities.compactMap { $0.name }
         #expect(
@@ -258,9 +258,9 @@ struct SchemaTests {
     }
 
     /// `Document` holds no large field: no text beyond the row scalars, no binary data (DW4). SwiftData on 27 reads every
-    /// column of a fetched `Document` with every list (#29). The one text field that is not a short scalar is `notes`
-    /// (V4, #14), capped by `NoteLimits` at 2,000 characters and 8,000 UTF-8 bytes since part 2 (#243); its cost in the
-    /// list reads is measured (gate G1 of #14's plan, `ListQueryNotesMeasurement` and `NotesRefreshMeasurement`, figures
+    /// column of a fetched `Document` with every list (pklnx/dokumentum-legacy#29). The one text field that is not a short scalar is `notes`
+    /// (V4, pklnx/dokumentum-legacy#14), capped by `NoteLimits` at 2,000 characters and 8,000 UTF-8 bytes since part 2 (pklnx/dokumentum-legacy#243); its cost in the
+    /// list reads is measured (gate G1 of pklnx/dokumentum-legacy#14's plan, `ListQueryNotesMeasurement` and `NotesRefreshMeasurement`, figures
     /// in docs/development/data-model.md).
     @Test func theDocumentHoldsNoLargeField() throws {
         let document = try #require(try Self.model(of: DokumentumMigrationPlan.current).entitiesByName["Document"])

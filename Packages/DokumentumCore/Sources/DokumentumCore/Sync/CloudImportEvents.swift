@@ -6,7 +6,7 @@ public struct CloudImportEvent: Sendable, Equatable {
     /// Whether the import completed without an error.
     public var succeeded: Bool
     /// When the import started (the event's `startDate`): the trash purge's gate compares it with a document's purge
-    /// time (#16, part 1b, N2). The repair does not read it.
+    /// time (pklnx/dokumentum-legacy#16, part 1b, N2). The repair does not read it.
     public var started: Date
     /// The store the import belongs to (`CloudSyncEvent.storeIdentifier`): the purge counts only its own store's
     /// imports, and the repair counts only its own store's too, so another container in the process (the Debug
@@ -23,7 +23,7 @@ public struct CloudImportEvent: Sendable, Equatable {
 /// The ended imports of the CloudKit mirroring, from `NSPersistentCloudKitContainer.eventChangedNotification`
 /// (as the predecessor's `TagCycleRepair` observed them). A thin mapping: an `NSPersistentCloudKitContainer.Event`
 /// cannot be constructed in a test, so `RepairScheduler` takes the mapped stream and its tests inject their own.
-/// Whether SwiftData on 27 posts the notification is unverified until #2's part 4 (#31, run 1, step 0).
+/// Whether SwiftData on 27 posts the notification is unverified until pklnx/dokumentum-legacy#2's part 4 (pklnx/dokumentum-legacy#31, run 1, step 0).
 public enum CloudImportEvents {
     public static func stream(center: NotificationCenter = .default) -> AsyncStream<CloudImportEvent> {
         NotificationStream.make(name: NSPersistentCloudKitContainer.eventChangedNotification, center: center) {

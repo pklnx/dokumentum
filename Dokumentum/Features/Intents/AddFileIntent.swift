@@ -4,13 +4,13 @@ import DokumentumKit
 import Foundation
 import UniformTypeIdentifiers
 
-/// "Add File" (#13, part 3; plan §6; maintainer decision Q3): a PDF or an image becomes an Inbox document, through the
+/// "Add File" (pklnx/dokumentum-legacy#13, part 3; plan §6; maintainer decision Q3): a PDF or an image becomes an Inbox document, through the
 /// app's one importer, as a picked file does (`source: .file`). Processing starts by itself (the scheduler runs on
 /// inserts). No tags, correspondent or type: the matching rules and the suggestions fill them, as for every import.
 /// - With a title, and only for a **new** document, the title is set in a second save, after the import's commit. A
 ///   duplicate keeps its title.
 /// - A duplicate of a document that is not in the trash returns that document; one of a trashed document returns none,
-///   and the dialog says it is in the Trash (N6). A document that has left the Trash (#16, part 1a, Q8) is no
+///   and the dialog says it is in the Trash (N6). A document that has left the Trash (pklnx/dokumentum-legacy#16, part 1a, Q8) is no
 ///   duplicate: the file imports as a new document, with the "Added" dialog.
 /// - A failure throws the import's own message (`ImportNoticeStrings.app`).
 struct AddFileIntent: AppIntent {

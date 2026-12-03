@@ -2,12 +2,12 @@ import Foundation
 
 /// Why a file was not imported.
 public enum ImportFailure: Error, Hashable, Sendable, CaseIterable {
-    /// The file is neither a PDF nor an image (parts 2 and 3 of #4).
+    /// The file is neither a PDF nor an image (parts 2 and 3 of pklnx/dokumentum-legacy#4).
     case unsupportedType
     /// The file has no bytes.
     case empty
     /// The bytes are not a PDF PDFKit can open, the PDF is damaged, or it has no page (PDFKit on 27 does not
-    /// open a PDF with an empty page tree at all, measured on #59).
+    /// open a PDF with an empty page tree at all, measured on pklnx/dokumentum-legacy#59).
     case unreadablePDF
     /// The PDF needs a password to open (PQ9).
     case passwordProtected
@@ -29,7 +29,7 @@ public enum ImportOutcome: Hashable, Sendable {
     case failed(ImportFailure)
 }
 
-/// What the importer did with images that become one document (part 3 of #4): the outcome, and how many of
+/// What the importer did with images that become one document (part 3 of pklnx/dokumentum-legacy#4): the outcome, and how many of
 /// the images could not be decoded and were left out of the document.
 public struct ImageImportResult: Hashable, Sendable {
     public var outcome: ImportOutcome
@@ -98,7 +98,7 @@ public struct ImportReport: Hashable, Sendable {
     public struct Entry: Hashable, Sendable {
         public var fileName: String
         public var outcome: ImportOutcome
-        /// Photos of this entry's document that could not be read and were left out (part 3 of #4).
+        /// Photos of this entry's document that could not be read and were left out (part 3 of pklnx/dokumentum-legacy#4).
         public var leftOut: Int
 
         public init(fileName: String, outcome: ImportOutcome, leftOut: Int = 0) {

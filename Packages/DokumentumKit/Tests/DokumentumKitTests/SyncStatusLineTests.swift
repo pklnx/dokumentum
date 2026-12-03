@@ -21,7 +21,7 @@ private func line(after inputs: SyncStatusInput...) -> SyncStatusLine {
     SyncStatusLine(inputs.reduce(SyncStatus(), SyncStatusReducer.reduce))
 }
 
-/// The footer's one line (plan of #31, T1): each priority pair, "checking", the two edges of Revision 1, note 1, and
+/// The footer's one line (plan of pklnx/dokumentum-legacy#31, T1): each priority pair, "checking", the two edges of Revision 1, note 1, and
 /// every reachable combination of the status' fields against the priority list.
 struct SyncStatusLineTests {
     // MARK: Checking (P3)

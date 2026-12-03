@@ -1,7 +1,7 @@
 #if DEBUG
     import Foundation
 
-    /// `-UITestUndoNoticeSeconds <n>` (Debug builds only; #16, part 2): the undo notice's time in seconds for this
+    /// `-UITestUndoNoticeSeconds <n>` (Debug builds only; pklnx/dokumentum-legacy#16, part 2): the undo notice's time in seconds for this
     /// launch. Without it, a `-UITest*` launch keeps the notice until it is closed (`TrashUndoNoticeTiming.launch`), so
     /// a UI test never races the 8 seconds. A value that is not a whole number from 1 to 600 is ignored.
     enum UITestUndoNoticeSeconds {

@@ -2,7 +2,7 @@
     import DokumentumKit
     import Foundation
 
-    /// `-UITestToday yyyy-MM-dd` (Debug builds only; #12, plan review B2): fixes the local day `AppDay` gives, so the
+    /// `-UITestToday yyyy-MM-dd` (Debug builds only; pklnx/dokumentum-legacy#12, plan review B2): fixes the local day `AppDay` gives, so the
     /// seeded deadlines, their status and the Deadlines count are the same in every UI test run whatever day it runs.
     /// `UITestApp` always passes the runner's own local day. A value that is not a day (the read rule of
     /// `DeadlineDay(storedValue:)`, ten characters exactly) is ignored, and the system's day applies.

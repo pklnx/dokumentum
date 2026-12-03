@@ -2,7 +2,7 @@ import DokumentumCore
 import Foundation
 import Synchronization
 
-/// Sees how many photos' bytes are alive at once (#73, item 2): each read hands out a copy whose deallocator runs
+/// Sees how many photos' bytes are alive at once (pklnx/dokumentum-legacy#73, item 2): each read hands out a copy whose deallocator runs
 /// when the last reference to those bytes goes, also one ImageIO keeps through its CFData bridge. The log records
 /// `read(i)` when the bytes are handed out and `released(i)` when the deallocator runs. A copy of this helper is in
 /// `DokumentumTests` (the app's test target does not see Core's test files).

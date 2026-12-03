@@ -1,7 +1,7 @@
-// A document's notes (#14): Markdown typed by hand, stored in `Document.notes` (schema V4). Every list read loads
+// A document's notes (pklnx/dokumentum-legacy#14): Markdown typed by hand, stored in `Document.notes` (schema V4). Every list read loads
 // them (DW4), so their size is capped.
 
-/// The caps of a document's notes (#14, Revision 1 R1.3, and the coordinator's decisions RN1 and G1). A note saves only
+/// The caps of a document's notes (pklnx/dokumentum-legacy#14, Revision 1 R1.3, and the coordinator's decisions RN1 and G1). A note saves only
 /// when both hold:
 /// - `characters`, counted as `String.count` (grapheme clusters): what the editor's counter shows and what the user
 ///   reads as the limit;
@@ -11,7 +11,7 @@
 /// German, English and CJK text (at most three bytes per character) reaches the character cap first; only text whose
 /// characters average more than four bytes (emoji sequences, stacked combining marks) reaches the byte cap first.
 ///
-/// **2,000 characters and 8,000 bytes since part 2 (#243):** gate G1 (c), measured again with part 2's real code in a
+/// **2,000 characters and 8,000 bytes since part 2 (pklnx/dokumentum-legacy#243):** gate G1 (c), measured again with part 2's real code in a
 /// fresh process, peaked at about 560 MB on a save at 10,000 characters and 20,000 bytes, above the 250 MB limit the
 /// coordinator fixed beforehand, so the caps dropped to the fallback decided with it (`NotesRefreshMeasurement`, figures
 /// in docs/development/data-model.md). No build wrote a note before part 2, so no stored note is over the new caps.
@@ -46,7 +46,7 @@ public enum NoteLimits {
         check(note) == .fits
     }
 
-    /// `note` as it is stored (#14, part 2): as typed, with only the trailing whitespace and newlines cut, so a blank
+    /// `note` as it is stored (pklnx/dokumentum-legacy#14, part 2): as typed, with only the trailing whitespace and newlines cut, so a blank
     /// note is `""`. The caps apply to this value.
     public static func stored(_ note: String) -> String {
         guard let last = note.lastIndex(where: { !$0.isWhitespace }) else { return "" }

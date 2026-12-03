@@ -1,7 +1,7 @@
 import DokumentumKit
 import Foundation
 
-/// What the processing queue's classification step calls (#8): the on-device model in the app
+/// What the processing queue's classification step calls (#1): the on-device model in the app
 /// (`FoundationModelsClassifier`, part 2), a stub in tests. Implementations never send anything off the device.
 ///
 /// - `availability` is read at each decision, synchronously.
@@ -24,10 +24,10 @@ extension DocumentClassifying {
 }
 
 /// This device's classification settings in the per-device defaults (`ProcessingEnvironment.defaultsSuite`), never
-/// synced (#8, T16, P3, P4, P9):
+/// synced (#1, T16, P3, P4, P9):
 /// - `classification.enabled`: the switch, **on** when it was never set. Read at each decision.
 /// - `classification.since`: when this device's queue was first set up with a classifier (`ProcessingQueue.init`,
-///   which the app creates at launch before anything is imported; review A N-c of #146). **The cut-off of P9:** a
+///   which the app creates at launch before anything is imported; review A N-c of pklnx/dokumentum-legacy#146). **The cut-off of P9:** a
 ///   document is classified only if it was created (`Document.createdAt`, the importing device's clock) at or
 ///   after that moment; documents imported before, also those still waiting for their text and step 3's documents
 ///   that the re-queue sends through the text step again, finish in `done` as before. Written once, never moved.

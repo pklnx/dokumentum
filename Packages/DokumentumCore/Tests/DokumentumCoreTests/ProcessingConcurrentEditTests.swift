@@ -8,9 +8,9 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The queue's writes against a save that lands while they hold the row (plan of #4, part 5, T6 and B1): after
+/// The queue's writes against a save that lands while they hold the row (plan of pklnx/dokumentum-legacy#4, part 5, T6 and B1): after
 /// the write fetched and changed its document, before it reads the row again (`ProcessingQueue.Hooks.beforeCheck`).
-/// A context writes back the whole row when it saves over a newer one (#56), so the write reads the row again and
+/// A context writes back the whole row when it saves over a newer one (pklnx/dokumentum-legacy#56), so the write reads the row again and
 /// backs off. The edit stays, the queue saved nothing in that run, and the next run completes the document.
 ///
 /// A save at the queue's own `willSave` is not used: it falls into the residual window between the re-read and the
@@ -123,7 +123,7 @@ struct ProcessingConcurrentEditTests {
     }
 
     /// What the re-check (step 2) catches on its own: a change saved before the write's fetch, so the write
-    /// context already reads it and the `RowState` re-read finds nothing new (review A of #96, B1; review B, N1).
+    /// context already reads it and the `RowState` re-read finds nothing new (review A of pklnx/dokumentum-legacy#96, B1; review B, N1).
     enum EarlyChange: String, CaseIterable, CustomTestStringConvertible {
         case trash, textUnlinked
 
@@ -171,7 +171,7 @@ struct ProcessingConcurrentEditTests {
     // MARK: Two background writers
 
     /// A live correspondent (10) and a tombstone merged into it (11), and a document pointing at the tombstone:
-    /// #56's repair re-points the document to 10 (pass 1).
+    /// pklnx/dokumentum-legacy#56's repair re-points the document to 10 (pass 1).
     private func seedRepoint(_ store: ProcessingStore, write: ProcessingQueue.Write) throws -> UUID {
         let id = try insert(for: write, in: store)
         try store.edit(id) { document, context in
@@ -187,7 +187,7 @@ struct ProcessingConcurrentEditTests {
         return id
     }
 
-    /// #56's repair saves the same document inside the queue's window: the queue backs off, the repair's write
+    /// pklnx/dokumentum-legacy#56's repair saves the same document inside the queue's window: the queue backs off, the repair's write
     /// stays, and the next queue run completes.
     @Test(arguments: [ProcessingQueue.Write.claim, .result])
     func theRepairInTheQueuesWindowStays(write: ProcessingQueue.Write) async throws {

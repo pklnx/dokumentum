@@ -9,7 +9,7 @@ import Testing
 
 @testable import DokumentumCore
 
-// The Foundation Models classifier (#8, part 2). The only test file that imports the framework
+// The Foundation Models classifier (#1, part 2). The only test file that imports the framework
 // (`scripts/check-project.py`, review N6): it constructs the framework's errors for the mapping. Only
 // `theModelClassifiesASyntheticBill` runs the model, and only where it is available.
 
@@ -239,13 +239,13 @@ struct FoundationModelsClassifierTests {
     }
 }
 
-/// The real model (#8, part 2, T12): the synthetic bill of the plan's P-b through the classification step. Runs
-/// where the model is available (the development Mac, also its iOS simulator on #138); skips wherever it is not
+/// The real model (#1, part 2, T12): the synthetic bill of the plan's P-b through the classification step. Runs
+/// where the model is available (the development Mac, also its iOS simulator on pklnx/dokumentum-legacy#138); skips wherever it is not
 /// (the plan's probe P-m found the simulator without it). Its two model tests share the real-ML lane with the
-/// Vision suites (`.realML`, #428), so the model daemon never serves two of this process's requests at once.
+/// Vision suites (`.realML`, pklnx/dokumentum-legacy#428), so the model daemon never serves two of this process's requests at once.
 ///
 /// The simulator of a hosted CI runner (GitHub Actions macOS, 2026-11-12 to 2026-11-20) reports the model as available but lacks model assets: a request
-/// can fail with `ModelManagerServices.ModelManagerError` 1026 (#170) or 1019 (#177). The framework throws that as an
+/// can fail with `ModelManagerServices.ModelManagerError` 1026 (pklnx/dokumentum-legacy#170) or 1019 (pklnx/dokumentum-legacy#177). The framework throws that as an
 /// `NSError` of the domain `FoundationModels.LanguageModelError`, code -1, with the `ModelManagerError` among its
 /// underlying errors; it is not a `LanguageModelError` value, so `catch let error as LanguageModelError` does not
 /// match it. The tests first ask the model one trivial question, and both that request and the classification are
@@ -262,7 +262,7 @@ struct FoundationModelsRealModelTests {
         FoundationModelsClassifier.missingAssets(error)
     }
 
-    /// The preflight throws raw errors; classification maps missing assets to `notReady` (#172).
+    /// The preflight throws raw errors; classification maps missing assets to `notReady` (pklnx/dokumentum-legacy#172).
     static func unavailableAssets(_ error: any Error) -> Bool {
         missingAssets(error) || error as? ClassificationFailure == .notReady
     }
@@ -289,11 +289,11 @@ struct FoundationModelsRealModelTests {
         }
     }
 
-    /// The preflight throws raw errors; classification maps missing assets to `notReady` (#172).
+    /// The preflight throws raw errors; classification maps missing assets to `notReady` (pklnx/dokumentum-legacy#172).
     ///
     /// The 4-minute net (was 2): the lane can queue one model test behind the other and behind the Vision
     /// cases' work, and a case's total — its queue wait plus its own run — measured 91–94 s under the full iOS
-    /// plan of a gate-faithful cycle (#428's runs), past half of the old net. The net is the hang bound, not a
+    /// plan of a gate-faithful cycle (pklnx/dokumentum-legacy#428's runs), past half of the old net. The net is the hang bound, not a
     /// check; the request itself still takes seconds (26–47 s under load, 8–11 s idle).
     @Test(.realML, .enabled(if: availability == .available, skipReason), .timeLimit(.minutes(4)))
     func theModelClassifiesASyntheticBill() async throws {
@@ -330,11 +330,11 @@ struct FoundationModelsRealModelTests {
         #expect(Set(row.tags).isSubset(of: ["Strom", "Versicherung"]))
     }
 
-    /// T8: a text of the #6 cap (500,000 bytes, about 190,000 tokens; the context holds 8,192, P-c, P-d) is cut to
+    /// T8: a text of the pklnx/dokumentum-legacy#6 cap (500,000 bytes, about 190,000 tokens; the context holds 8,192, P-c, P-d) is cut to
     /// the budget, so the request does not exceed the context. One real ML test at a time across suites
-    /// (`.realML`, #428), and the one transient error of a late context-size answer (`noRoom`) is retried by
+    /// (`.realML`, pklnx/dokumentum-legacy#428), and the one transient error of a late context-size answer (`noRoom`) is retried by
     /// `NoRoomRetryingClassifier` alone. The 4-minute net is the other model test's (measured 94 s of a case's
-    /// total under the full iOS plan, #428's runs).
+    /// total under the full iOS plan, pklnx/dokumentum-legacy#428's runs).
     @Test(.realML, .enabled(if: availability == .available, skipReason), .timeLimit(.minutes(4)))
     func aTextOfTheCapIsCutToTheBudget() async throws {
         try await Self.requireAnsweringModel()
@@ -347,7 +347,7 @@ struct FoundationModelsRealModelTests {
         #expect(SuggestionRules.check(suggestion, text: text, now: Date()).issueDate != nil, "\(suggestion)")
     }
 
-    /// #170, #177: the check matches the missing-asset codes in the shape the runner's simulator throws them, also
+    /// pklnx/dokumentum-legacy#170, pklnx/dokumentum-legacy#177: the check matches the missing-asset codes in the shape the runner's simulator throws them, also
     /// nested deeper, and nothing else: not another code or domain, not the framework's own errors. Runs everywhere,
     /// without the model.
     @Test func onlyTheMissingAssetCodesMeanMissingAssets() {
@@ -360,7 +360,7 @@ struct FoundationModelsRealModelTests {
         for code in [1018, 1019, 1026, 1028] {
             #expect(
                 Self.missingAssets(error(wrapper, -1, under: [error(Self.missingAssetsDomain, code)])),
-                "as on the runner (#170, #177): \(code)")
+                "as on the runner (pklnx/dokumentum-legacy#170, pklnx/dokumentum-legacy#177): \(code)")
         }
         #expect(Self.missingAssets(assets))
         #expect(Self.missingAssets(error(wrapper, -1, under: [error("Other", 1, under: [assets])])), "nested")
@@ -452,11 +452,11 @@ extension DeprecatedErrorCasesProviding {
 /// Düsseldorf AG, with the head-office address, phone number and website of its own imprint (swd-ag.de, "Impressum",
 /// read 2026-12-03): no personal data. Everything about the customer is invented: the addressee and the delivery point,
 /// "Musterstraße 88, 40210 Düsseldorf", are obviously fictional (a made-up street with a real Düsseldorf postcode;
-/// #474, #479), and so are the customer, contract, meter and invoice numbers, the management name and the figures.
+/// pklnx/dokumentum-legacy#474, pklnx/dokumentum-legacy#479), and so are the customer, contract, meter and invoice numbers, the management name and the figures.
 /// The model's answer turns on small details: with "Musterstraße 1" or a Musterstadt postcode in the recipient block
 /// it named no correspondent (iOS simulator, 2026-12-02), and neither with a Musterstadt sender nor with a nationwide
-/// supplier named without an address (#479). With this sender and this recipient both model tests passed 10 of 10,
-/// none skipped (`-test-iterations 10`, iPhone 18 Pro simulator, iOS 27.0 (24A434), 2026-12-03, #479).
+/// supplier named without an address (pklnx/dokumentum-legacy#479). With this sender and this recipient both model tests passed 10 of 10,
+/// none skipped (`-test-iterations 10`, iPhone 18 Pro simulator, iOS 27.0 (24A434), 2026-12-03, pklnx/dokumentum-legacy#479).
 let syntheticBill = """
     Stadtwerke Düsseldorf AG
     Höherweg 100 · 40233 Düsseldorf

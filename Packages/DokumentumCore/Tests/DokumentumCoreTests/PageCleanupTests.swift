@@ -6,7 +6,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The page cleanup (#5, step 4, plan tests 3–6) on rendered pages: crop, EXIF orientation, turns, filters.
+/// The page cleanup (pklnx/dokumentum-legacy#5, step 4, plan tests 3–6) on rendered pages: crop, EXIF orientation, turns, filters.
 struct PageCleanupTests {
     static let canvas = CGSize(width: 1200, height: 1600)
 

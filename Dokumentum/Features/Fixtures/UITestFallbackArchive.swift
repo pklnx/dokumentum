@@ -5,7 +5,7 @@
     import Synchronization
     import SwiftData
 
-    /// `-UITestFallbackArchive <mode>` (Debug builds only; #54 item 11, part 2), together with `-UITestLocalStore
+    /// `-UITestFallbackArchive <mode>` (Debug builds only; pklnx/dokumentum-legacy#54 item 11, part 2), together with `-UITestLocalStore
     /// <name>`: the launch's temporary folder gets a second fallback, `Dokumentum-local.store`, with three documents
     /// (one in the Trash) that the empty main archive does not hold, so the take-over bar shows through the real
     /// inspection and the real take-over. Written by `DokumentumApp.openStore` inside its `-UITestLocalStore` block,
@@ -26,7 +26,7 @@
     enum UITestFallbackArchive {
         static let argument = "-UITestFallbackArchive"
         /// `-UITestFallbackMainSamples YES`, with the fixture: the main archive starts with the sample documents instead
-        /// of empty, so lists such as Deadlines have rows (and their notices show) next to the take-over bar (#437).
+        /// of empty, so lists such as Deadlines have rows (and their notices show) next to the take-over bar (pklnx/dokumentum-legacy#437).
         static let mainSamplesArgument = "-UITestFallbackMainSamples"
 
         enum Mode: String, CaseIterable {
@@ -125,7 +125,7 @@
         }
 
         /// `busy`: the take-over is excluded as if a backup import or export were busy, so the bar shows that reason
-        /// (maintainer decision of 2026-11-24 on #433). `nil` for every other mode and without the fixture: the app's
+        /// (maintainer decision of 2026-11-24 on pklnx/dokumentum-legacy#433). `nil` for every other mode and without the fixture: the app's
         /// own exclusion stays.
         static func excluded(arguments: [String]) -> (@MainActor () -> Bool)? {
             guard mode(arguments: arguments) == .busy else { return nil }
@@ -140,7 +140,7 @@
             case .hold:
                 // Before the third document, after the importer reported 2 of 3 (it reports a document once its save
                 // and the record's entry are done), so the progress line and the list agree: "Taking over 2 of 3" with
-                // two documents in the list (review N3 of #433). The importer's hook is synchronous, so it waits on its
+                // two documents in the list (review N3 of pklnx/dokumentum-legacy#433). The importer's hook is synchronous, so it waits on its
                 // own thread of the pool for the Cancel, looking every 50 ms, for at most `holdLimit`: a test that
                 // forgets to cancel then sees the run fail instead of a held thread (review A, delta N1). A Debug UI-test
                 // fixture only.

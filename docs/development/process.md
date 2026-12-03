@@ -27,6 +27,9 @@ The rules for working on Dokumentum: who decides, which model does what, what it
   `ready`, never merges and never talks to the maintainer.
 - **Agents**: write plans, implement, fix, review. Each works in its own worktree and never pushes or writes to
   GitHub; the sub-coordinator does that for them.
+- **References:** `#<n>` names an issue or PR of this repository; one of the private previous repository is written
+  `pklnx/dokumentum-legacy#<n>`. `scripts/check-issue-references.py` fails a bare number that this repository cannot
+  have given out yet (`checks.md`, "Issue references").
 
 English on GitHub and in the repository. GitHub texts end with `— Claude, <role>` (`— OpenCode, <role>` for an
 OpenCode agent's text); the role is the text's author: planner, reviewer, sub-coordinator, coordinator. No model
@@ -136,7 +139,7 @@ The subscription's weekly quota is paced:
 
 The API credit runs agents only, through the helper: the coordinator and every sub-coordinator run on the
 subscription. So at 95 % all work stops until the reset, even if credit is left, because nothing could drive key runs
-then (maintainer, 2026-11-24, #445): nothing more is started and the coordinator writes the handover (section 7). A
+then (maintainer, 2026-11-24, pklnx/dokumentum-legacy#445): nothing more is started and the coordinator writes the handover (section 7). A
 sub-coordinator never passes work to another account: it hands back `blocked`, and the coordinator decides which account
 each tier uses when it starts the next one. When no account is left for a tier, work of that tier stops and the
 coordinator writes the handover.
@@ -174,7 +177,7 @@ Most cost is context read again: every step of an agent re-sends its whole histo
   reading of the plan and the whole diff. It gets only the diff since the head that agent reviewed and that review's
   findings, in a worktree of the new head (exact SHA, `git rev-parse HEAD` checked): for an OpenCode agent at the same
   path; for a Claude agent the message may name a new path instead, which replaces `<worktree>` in the agent rules. A
-  continued agent still sees its earlier conversation (the coordinator's check of 2026-11-24, #447: a subagent that had
+  continued agent still sees its earlier conversation (the coordinator's check of 2026-11-24, pklnx/dokumentum-legacy#447: a subagent that had
   handed back, continued by a message, did). A fresh reviewer takes a delta review, and stands in for that reviewer at
   an open "changes requested" (section 2, item 1), only when that agent cannot be reached (for instance after a fresh
   sub-coordinator took over); its brief then adds the plan and that review's text. The loop review stays a fresh agent
@@ -206,9 +209,9 @@ Most cost is context read again: every step of an agent re-sends its whole histo
   every other agent is started by a sub-coordinator, except in the fallback below.
 - **Sub-coordinators** run as Claude Code subagents of the coordinator's session; their agents run as subagents of the
   sub-coordinator. That is one level deeper, so `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` must not be `1` (cloud sessions
-  set it to `1`, #441); the coordinator reads it at session start (section 7). A sub-coordinator that has no tool to
+  set it to `1`, pklnx/dokumentum-legacy#441); the coordinator reads it at session start (section 7). A sub-coordinator that has no tool to
   start agents hands back `blocked` at once, with that cause, and never does an agent's work itself.
-- **Fallback (maintainer, #447).** The sub-coordinator model stays the rule. Only where a sub-coordinator cannot be
+- **Fallback (maintainer, pklnx/dokumentum-legacy#447).** The sub-coordinator model stays the rule. Only where a sub-coordinator cannot be
   started, or cannot start agents (the `blocked` above), the coordinator does the sub-coordinator's work for that ticket
   itself: it writes the briefs, starts and reads the agents, pushes the PR branch, posts plans, reviews and comments,
   moves `plan` to `review` and opens the PR. Where this file or [checks.md](./checks.md) gives the sub-coordinator a

@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import SwiftUI
 
-/// "iCloud Sync" (plan of #31, P1): the footer's line, and for a CloudKit store the account, the last download and the
+/// "iCloud Sync" (plan of pklnx/dokumentum-legacy#31, P1): the footer's line, and for a CloudKit store the account, the last download and the
 /// last upload (relative and absolute) and, for a problem, its CloudKit code ("CKError 25"), so a screenshot is
 /// enough for a diagnosis. A popover on the Mac, a sheet on the iPhone.
 struct SyncStatusDetailView: View {

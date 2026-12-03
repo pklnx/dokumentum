@@ -4,7 +4,7 @@ import Testing
 
 @testable import Dokumentum
 
-/// The refused-store screen's model (#54, PR B; plan §2): "Try Again" checks the refused file, an absent file keeps the
+/// The refused-store screen's model (pklnx/dokumentum-legacy#54, PR B; plan §2): "Try Again" checks the refused file, an absent file keeps the
 /// refusal, nothing ends the app but the user's button. A scripted `recheck` and a spy `closeApp`.
 @MainActor
 struct StoreRefusedModelTests {
@@ -61,7 +61,7 @@ struct StoreRefusedModelTests {
         #expect(spy.closes == 1)
     }
 
-    /// (b2) An absent file (gone: ENOENT under a real folder, or empty; any other stat error is `unreadable`, #352)
+    /// (b2) An absent file (gone: ENOENT under a real folder, or empty; any other stat error is `unreadable`, pklnx/dokumentum-legacy#352)
     /// keeps the refusal: an empty store beside one that may still be there is worse than the screen.
     /// Counter-proof: treat `.absent` as ready → the phase is `readyToClose`.
     @Test func anAbsentFileKeepsTheRefusal() {

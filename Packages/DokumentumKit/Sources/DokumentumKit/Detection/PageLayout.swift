@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where the text lines of one page are (plan of #11, Approach 1): the input of `SenderDetector`.
+/// Where the text lines of one page are (plan of pklnx/dokumentum-legacy#11, Approach 1): the input of `SenderDetector`.
 ///
 /// Boxes are normalised to the visible page (0…1, origin top left, crop box and rotation applied); the page's size in
 /// points gives them millimetres (`PageGeometry`). Part 2 builds a layout from Vision's lines or from PDFKit's lines,

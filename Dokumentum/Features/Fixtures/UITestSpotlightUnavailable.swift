@@ -1,7 +1,7 @@
 #if DEBUG
     import Foundation
 
-    /// `-UITestSpotlightUnavailable YES` (Debug builds only; #13, part 2, review B N5 of #231): the launch's in-memory
+    /// `-UITestSpotlightUnavailable YES` (Debug builds only; pklnx/dokumentum-legacy#13, part 2, review B N5 of pklnx/dokumentum-legacy#231): the launch's in-memory
     /// Spotlight index reports a device that cannot index, so `LibrarySmokeTests` sees the settings' disabled switch and
     /// its note. Without it the in-memory index can index.
     enum UITestSpotlightUnavailable {

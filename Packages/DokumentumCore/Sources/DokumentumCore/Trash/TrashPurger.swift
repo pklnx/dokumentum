@@ -32,7 +32,7 @@ public protocol TrashPurging: Sendable {
     func run(mode: TrashPurgeMode, lastImportStart: Date?) async -> TrashPurgeReport?
 }
 
-/// The automatic purge of expired trash (#16, part 1b; plan §1, "The purge itself"): a background writer like the
+/// The automatic purge of expired trash (pklnx/dokumentum-legacy#16, part 1b; plan §1, "The purge itself"): a background writer like the
 /// repair, off the main actor. Each run, in `TrashPurge.perform`:
 /// 1. reads the trashed documents' rows (no blob table: `TrashPurgeSQLTests`), each with its `persistentModelID`,
 ///    updates this device's sightings and plans with Kit's rule (`TrashPurgeRules`);
@@ -44,7 +44,7 @@ public protocol TrashPurging: Sendable {
 /// 3. writes the sightings, and returns the report.
 ///
 /// **Copies sharing an `instanceID`** (B2): each row is planned, re-checked and deleted by its own
-/// `persistentModelID`, never through `RowState.read` (which keeps the pick, #339) and never by `instanceID`.
+/// `persistentModelID`, never through `RowState.read` (which keeps the pick, pklnx/dokumentum-legacy#339) and never by `instanceID`.
 ///
 /// **Idempotent:** a second run finds nothing due and saves nothing. A failed save rolls its batch back, keeps the
 /// sightings and logs the code; the next run retries.

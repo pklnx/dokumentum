@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The remaining sites of the plan's table that meet one copy (#339, part 1b-W of #281; tests 1, 2, 10, 11 and 16): the
+/// The remaining sites of the plan's table that meet one copy (pklnx/dokumentum-legacy#339, part 1b-W of #32; tests 1, 2, 10, 11 and 16): the
 /// archive exporter, `ArchiveImporter.unit`, `ReminderStoreReader`, `DocumentImporter.existingDocument` and
 /// `SpotlightStoreReader.contents`. The fixtures are those of `CopyPickSitesTests`; each row names its counter-proof.
 struct CopyCheckSitesTests {

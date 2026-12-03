@@ -4,13 +4,13 @@ import Foundation
 import SwiftData
 import Testing
 
-/// The purge and V4's document fields (#14, part 1; Revision 1, R1.1). The purge compares its plan-time row with a row
+/// The purge and V4's document fields (pklnx/dokumentum-legacy#14, part 1; Revision 1, R1.1). The purge compares its plan-time row with a row
 /// captured at the re-check (`RowState.DocumentRow`), so both must hold `notes`, `isFavorite` and `archiveSerialNumber`
 /// with their values: a document that has them set is still purged, and a change of one of them alone in the re-check
 /// window makes the purge skip the document. The changes are saved **without `touch()`**, so `modifiedAt` stays and
 /// only the field's own comparison can cause the skip.
 ///
-/// Counter-proofs (PR #249): the plan-time row built with the three fields at `""`, `false` and `0` (the first test
+/// Counter-proofs (PR pklnx/dokumentum-legacy#249): the plan-time row built with the three fields at `""`, `false` and `0` (the first test
 /// fails: the document is never purged); the re-check's comparison without `archiveSerialNumber` (its case of the
 /// second test fails).
 @MainActor

@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// What the backup import puts into the store (#268, part 1; plan, Revision 3, "Approach" and "Tests", part 1). The
+/// What the backup import puts into the store (pklnx/dokumentum-legacy#268, part 1; plan, Revision 3, "Approach" and "Tests", part 1). The
 /// archives are folders `ArchiveExporter` wrote for a seeded source store; expected values are the seeds, read from
 /// the target store's models, and for whole documents the second export's files.
 struct ArchiveImporterTests {
@@ -54,7 +54,7 @@ struct ArchiveImporterTests {
         let imported = ModelContext(target)
         let documents = try imported.fetch(FetchDescriptor<Document>())
         let full = try #require(documents.first { $0.instanceID == seeds.full.instanceID })
-        // The archive's dates are built by `CopyDates` (at or just above the millisecond, #339), so the expected date is
+        // The archive's dates are built by `CopyDates` (at or just above the millisecond, pklnx/dokumentum-legacy#339), so the expected date is
         // too: the plain `Date(timeIntervalSince1970: 1_700_000_200.5)` would be one step lower for some values.
         #expect(full.deletedAt == CopyDates.wholeMilliseconds(Date(timeIntervalSince1970: 1_700_000_200.5)))
         #expect(full.thumbnail?.imageData != nil, "a thumbnail is rendered at insert")
@@ -182,7 +182,7 @@ struct ArchiveImporterTests {
         #expect(repair.plan.isEmpty && repair.saves == 0, "\(repair.plan)")
     }
 
-    /// A corrupt archive (#289): a tag whose parent is a tombstone in a parent cycle, the tombstone's chain ending at a
+    /// A corrupt archive (pklnx/dokumentum-legacy#289): a tag whose parent is a tombstone in a parent cycle, the tombstone's chain ending at a
     /// tag that used the store's. The tag is inserted under the store's tag, the parent the chain ends at; no tag
     /// is left without the parent it names.
     @Test func aTagUnderATombstoneInAParentCycleKeepsTheParentTheChainEndsAt() async throws {
@@ -321,7 +321,7 @@ struct ArchiveImporterTests {
         #expect(newViews.map { $0["instanceID"] as? String } == oldViews.map { $0["instanceID"] as? String })
     }
 
-    // MARK: B1: presence is by instanceID, then by id (#381)
+    // MARK: B1: presence is by instanceID, then by id (pklnx/dokumentum-legacy#381)
 
     /// Two documents of one `id`, each with its own PDF, its own text and one `contentHash`.
     static func twoCopies() async throws -> (folder: URL, pdfs: [UUID: Data], hash: String) {
@@ -399,7 +399,7 @@ struct ArchiveImporterTests {
         #expect(try F.snapshot(target).documents.map(\.id) == [uuid(999)])
     }
 
-    /// Review N2 of #381: inside a group the second of two members with one file or text `instanceID` (no export
+    /// Review N2 of pklnx/dokumentum-legacy#381: inside a group the second of two members with one file or text `instanceID` (no export
     /// writes that) is a conflict, as it is when the first was saved before it: the store never holds two blob records
     /// of one `instanceID` from one import. The check says so too.
     @Test(arguments: [BlobKind.file, .text])
@@ -740,7 +740,7 @@ struct ArchiveImporterTests {
     }
 }
 
-/// The import's gate (#268, P8): blocked on a CloudKit store until a CloudKit import of this store succeeded in this
+/// The import's gate (pklnx/dokumentum-legacy#268, P8): blocked on a CloudKit store until a CloudKit import of this store succeeded in this
 /// session; no gate on a local store. The app applies it (part 2); Core decides it.
 @MainActor
 struct ArchiveImportGateTests {

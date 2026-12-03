@@ -3,7 +3,7 @@ import DokumentumKit
 import Foundation
 import PDFKit
 
-/// Where the lines of one page are, for sender detection (plan of #11, Approach 1; review B2): the `PageLayout` of
+/// Where the lines of one page are, for sender detection (plan of pklnx/dokumentum-legacy#11, Approach 1; review B2): the `PageLayout` of
 /// the first page with text, which `DocumentStage` returns as `ProcessingResult.firstPageLayout`.
 ///
 /// Boxes are normalised to the **visible page** (0…1, origin top left): the crop box, turned by the page's `/Rotate`

@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The one-time re-queue of step 3's documents (#6, part 2, plan point 6, T6, N7, N3): `done` with `.none` goes
+/// The one-time re-queue of step 3's documents (pklnx/dokumentum-legacy#6, part 2, plan point 6, T6, N7, N3): `done` with `.none` goes
 /// back to `pending` with this device's claim, once per device; the thumbnail backfill is recorded; an edit in the
 /// window backs off.
 struct ProcessingRequeueTests {

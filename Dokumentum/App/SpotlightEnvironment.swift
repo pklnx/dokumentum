@@ -2,7 +2,7 @@ import DokumentumCore
 import DokumentumKit
 import Foundation
 
-/// The Spotlight state a launch uses (#13, part 2; plan §5, T7): the index, the settings suite and the state, chosen
+/// The Spotlight state a launch uses (pklnx/dokumentum-legacy#13, part 2; plan §5, T7): the index, the settings suite and the state, chosen
 /// together by `SpotlightIndexChoice`, so a run touches either all of this device's Spotlight state or none of it.
 /// - **In memory** (every test run, every `-UITest*` launch, every in-memory store): `InMemorySpotlightIndex`, the suite
 ///   `SpotlightSettings.inMemorySuiteName`, emptied at every such launch, and the state in memory

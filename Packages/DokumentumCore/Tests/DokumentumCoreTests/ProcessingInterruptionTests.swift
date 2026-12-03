@@ -7,11 +7,11 @@ import SwiftData
 import Synchronization
 import Testing
 
-/// The queue's hardening from #97 (plan of #6, part 1): the retry backoff (point 2), the stall watchdog (point 3),
+/// The queue's hardening from pklnx/dokumentum-legacy#97 (plan of pklnx/dokumentum-legacy#6, part 1): the retry backoff (point 2), the stall watchdog (point 3),
 /// at most one job besides the current one (N1), and `interruptNow()` (point 4). The watchdog sleeps on a
 /// `ManualDebounce` the test fires; stuck stages stand at a `Checkpoint` the test releases in a `defer`.
 struct ProcessingInterruptionTests {
-    // MARK: Backoff (#97 point 2)
+    // MARK: Backoff (pklnx/dokumentum-legacy#97 point 2)
 
     /// B-N4 with a stage that throws (N8): the two runs of one import (its insertion, then its store change) spend
     /// one attempt, and the next waits for the backoff, which the report names as its next wake. Three failures take
@@ -76,7 +76,7 @@ struct ProcessingInterruptionTests {
         #expect(try store.row(id).stateRaw == "done")
     }
 
-    // MARK: Stall watchdog (#97 point 3)
+    // MARK: Stall watchdog (pklnx/dokumentum-legacy#97 point 3)
 
     /// A stage that never reports progress is cancelled when the watchdog fires: its attempt stays counted, the
     /// report has `timedOut`, and the next document of the same run is processed. The stage's late result is dropped.
@@ -245,7 +245,7 @@ struct ProcessingInterruptionTests {
         #expect(try store.row(id).stateRaw == "done")
     }
 
-    // MARK: Interruptions (#97 point 4)
+    // MARK: Interruptions (pklnx/dokumentum-legacy#97 point 4)
 
     /// `interruptNow()` while the stage stands at its page: the counter is back where it was before the attempt
     /// (with its backoff), the run ends, the stage that returns later writes nothing, and the next run processes the
@@ -288,7 +288,7 @@ struct ProcessingInterruptionTests {
         #expect(failures.count(for: id) == 0)
     }
 
-    /// Review B1 of #120: a pause that lands after the decision and before the stage starts (here in the claim
+    /// Review B1 of pklnx/dokumentum-legacy#120: a pause that lands after the decision and before the stage starts (here in the claim
     /// write) finds no stage to interrupt. The run is cancelled first, as `ProcessingScheduler.pause()` does, so the
     /// queue sees it before it starts the stage: the stage never starts and the attempt is given back.
     @Test func aPauseBeforeTheStageStartsGivesTheAttemptBackAndStartsNoStage() async throws {

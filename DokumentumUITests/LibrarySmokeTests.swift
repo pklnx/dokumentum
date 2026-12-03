@@ -6,14 +6,14 @@ import XCTest
 
 /// The library on the sample documents (`-UITestSeed`): the sidebar filters, the tag tree expands,
 /// and the detail shows a PDF or why there is none. Rows show their first page's thumbnail, and the detail of a
-/// document whose text recognition failed says so and offers "Try again" (#6, part 4), one waiting for its
-/// suggestions says that (#8, part 3). The sidebar footer's sync line opens "iCloud Sync" (#31, with an injected
-/// status). The settings show the suggestions switch and the model's availability (#8, part 3, with an injected
-/// availability) and, from #12's part 3, the "Reminders" section (on, 3 days, 09:00, allowed, the footnote) and, from
-/// #13's part 2, the "Spotlight" section (on, enabled, the footnote). Deadlines
-/// (#12, part 2a) lists the open deadlines in day order, the overdue one marked, with a count
+/// document whose text recognition failed says so and offers "Try again" (pklnx/dokumentum-legacy#6, part 4), one waiting for its
+/// suggestions says that (#1, part 3). The sidebar footer's sync line opens "iCloud Sync" (pklnx/dokumentum-legacy#31, with an injected
+/// status). The settings show the suggestions switch and the model's availability (#1, part 3, with an injected
+/// availability) and, from pklnx/dokumentum-legacy#12's part 3, the "Reminders" section (on, 3 days, 09:00, allowed, the footnote) and, from
+/// pklnx/dokumentum-legacy#13's part 2, the "Spotlight" section (on, enabled, the footnote). Deadlines
+/// (pklnx/dokumentum-legacy#12, part 2a) lists the open deadlines in day order, the overdue one marked, with a count
 /// of overdue plus due soon, and the detail's deadline bar marks one done. On the iPhone the split view is a navigation
-/// stack, on the Mac three columns. The Favorites row (#14, part 3) counts and lists the two sample favorites.
+/// stack, on the Mac three columns. The Favorites row (pklnx/dokumentum-legacy#14, part 3) counts and lists the two sample favorites.
 final class LibrarySmokeTests: XCTestCase {
     // The identifiers and fixed IDs of the app (`AccessibilityID`, `FixtureCatalog`); a UI test
     // cannot see the app's code.
@@ -29,7 +29,7 @@ final class LibrarySmokeTests: XCTestCase {
         "sidebar.tagDisclosure." + String(format: "5EED0001-0000-4000-8000-%012d", number)
     }
 
-    /// The sample saved view "Stadtwerke Tax" (#15, part 4): the electricity bill and the water bill.
+    /// The sample saved view "Stadtwerke Tax" (pklnx/dokumentum-legacy#15, part 4): the electricity bill and the water bill.
     private static let sampleViewRow = "sidebar.savedView.5EED0004-0000-4000-8000-000000000001"
 
     private static let tax = 1
@@ -49,7 +49,7 @@ final class LibrarySmokeTests: XCTestCase {
     private static let annualStatement = 6
     /// The letter without a title (Inbox, a PDF waiting for its suggestions, `classify`).
     private static let letterWithoutTitle = 5
-    // Deadlines (#12, part 2a), relative to the run's `-UITestToday` (`UITestApp.today`): the medical invoice overdue by
+    // Deadlines (pklnx/dokumentum-legacy#12, part 2a), relative to the run's `-UITestToday` (`UITestApp.today`): the medical invoice overdue by
     // 2 days, the water bill due in 2, the account statement in 10; the car insurance's is done.
 
     override func setUp() {
@@ -77,8 +77,8 @@ final class LibrarySmokeTests: XCTestCase {
             XCTAssertTrue(ui.element("sidebar").waitForExistence(timeout: 10), "no sidebar after going back")
             ui.attachWindowScreenshot("2-sidebar", to: self)
         #endif
-        // Every sidebar row tells VoiceOver its count (#47, from the reviews of #53), and the app's own elements
-        // pass the system's accessibility audit (plan of #3, part 5).
+        // Every sidebar row tells VoiceOver its count (pklnx/dokumentum-legacy#47, from the reviews of pklnx/dokumentum-legacy#53), and the app's own elements
+        // pass the system's accessibility audit (plan of pklnx/dokumentum-legacy#3, part 5).
         assertEverySidebarRowHasACount(ui)
         ui.auditAccessibility("sidebar", in: self)
 
@@ -107,7 +107,7 @@ final class LibrarySmokeTests: XCTestCase {
         XCTAssertFalse(ui.element(Self.documentRow(Self.carInsurance)).exists, "a document without Tax")
         ui.attachWindowScreenshot("4-tag-tax", to: self)
 
-        // Favorites (#14, part 3): the row counts 2 and lists the electricity bill and the car insurance.
+        // Favorites (pklnx/dokumentum-legacy#14, part 3): the row counts 2 and lists the electricity bill and the car insurance.
         #if os(iOS)
             goBack(ui)
             XCTAssertTrue(ui.element("sidebar").waitForExistence(timeout: 10), "no sidebar after going back")
@@ -124,7 +124,7 @@ final class LibrarySmokeTests: XCTestCase {
         XCTAssertFalse(ui.element(Self.documentRow(Self.waterBill)).exists, "a document that is no favorite")
         ui.attachWindowScreenshot("favorites", to: self)
 
-        // The sample saved view (#15, part 4) under "Views" lists its two documents, Stadtwerke Musterstadt with Tax:
+        // The sample saved view (pklnx/dokumentum-legacy#15, part 4) under "Views" lists its two documents, Stadtwerke Musterstadt with Tax:
         // not the medical invoice, which has Tax from another correspondent.
         #if os(iOS)
             goBack(ui)
@@ -156,12 +156,12 @@ final class LibrarySmokeTests: XCTestCase {
         XCTAssertFalse(ui.element("documentDetail.pdf").exists)
         ui.attachWindowScreenshot("6-still-downloading", to: self)
         #if os(macOS)
-            // The placeholder's title and description are primary and reach 4.5:1 (#82 P1, #89), measured from
-            // their own pixels: the audit fails regular-weight text in light whatever its colour (plan of #89).
+            // The placeholder's title and description are primary and reach 4.5:1 (pklnx/dokumentum-legacy#82 P1, pklnx/dokumentum-legacy#89), measured from
+            // their own pixels: the audit fails regular-weight text in light whatever its colour (plan of pklnx/dokumentum-legacy#89).
             ui.assertTextContrast("documentDetail.stillDownloading", in: self)
             ui.assertTextContrast("documentDetail.stillDownloading.description", in: self)
 
-            // A file that is not a PDF says it cannot be shown (#89). The Inbox does not list the water bill, so
+            // A file that is not a PDF says it cannot be shown (pklnx/dokumentum-legacy#89). The Inbox does not list the water bill, so
             // the selection clears first.
             ui.activate("sidebar.inbox")
             ui.activate(Self.documentRow(Self.scannedReceipt))
@@ -173,7 +173,7 @@ final class LibrarySmokeTests: XCTestCase {
             ui.assertTextContrast("documentDetail.unreadable.description", in: self)
         #else
             // The annual statement is in the Inbox: back to the sidebar first. The Inbox row in full view before the
-            // tap, and the Inbox's list as the tap's signal (#168).
+            // tap, and the Inbox's list as the tap's signal (pklnx/dokumentum-legacy#168).
             goBack(ui)
             goBack(ui)
             XCTAssertTrue(ui.element("sidebar").waitForExistence(timeout: 10), "no sidebar after going back")
@@ -191,20 +191,20 @@ final class LibrarySmokeTests: XCTestCase {
         assertDeadlines(ui)
         ui.app.terminate()
 
-        // The sync status line of a CloudKit store, injected (`-UITestSyncStatus`, #31 T7): a problem and "on".
+        // The sync status line of a CloudKit store, injected (`-UITestSyncStatus`, pklnx/dokumentum-legacy#31 T7): a problem and "on".
         assertSyncStatusFooter(status: "storageFull", showsCode: true)
         assertSyncStatusFooter(status: "on", showsCode: false)
 
-        // The suggestions settings with an injected availability (`-UITestClassifierAvailability`, #8 part 3): turned
+        // The suggestions settings with an injected availability (`-UITestClassifierAvailability`, #1 part 3): turned
         // off in the system (the switch disabled, the reason shown) and getting ready (the switch works).
         assertSuggestionsSettings(
             availability: "appleIntelligenceNotEnabled", switchIsEnabled: false, spotlightUnavailable: true)
-        // The second launch also checks the "Reminders" (#12, part 3) and "Spotlight" (#13, part 2) sections.
+        // The second launch also checks the "Reminders" (pklnx/dokumentum-legacy#12, part 3) and "Spotlight" (pklnx/dokumentum-legacy#13, part 2) sections.
         assertSuggestionsSettings(availability: "notReady", switchIsEnabled: true, checksReminders: true)
     }
 
     #if os(iOS)
-        /// The saved view's Delete swipe action is the icon and the word white on the destructive fill (#464), not on
+        /// The saved view's Delete swipe action is the icon and the word white on the destructive fill (pklnx/dokumentum-legacy#464), not on
         /// the system red (3.4 to 3.6:1): measured on its own screenshot, the background pinned as for Move to Trash
         /// (`TrashSmokeTests`). At least 5 components: the icon is 1, and every letter adds at least one ("Delete" 7
         /// in English, "Löschen" 10 in German), so a title of four letters or more passes and the icon alone (the
@@ -232,12 +232,12 @@ final class LibrarySmokeTests: XCTestCase {
         }
     #endif
 
-    /// Deadlines (#12, part 2a): the sidebar row counts 2 (overdue, and due within the default 3 days; maintainer
+    /// Deadlines (pklnx/dokumentum-legacy#12, part 2a): the sidebar row counts 2 (overdue, and due within the default 3 days; maintainer
     /// decision Q7), the list shows the three open deadlines by day, the overdue medical invoice first, and not the done
     /// car insurance or a document without a deadline. The overdue row says so in words: its VoiceOver sentence ends
     /// with the status word of the detail bar, whose identifier names the overdue status (tests read no localized text).
     /// The medical invoice's bar passes the audit over its PDF (not over a placeholder, whose description the audit fails
-    /// in light whatever its contrast, #89). The water bill's "Edit…" opens the info panel's "Deadline" section, and its
+    /// in light whatever its contrast, pklnx/dokumentum-legacy#89). The water bill's "Edit…" opens the info panel's "Deadline" section, and its
     /// "Mark as Done" takes it out of the list and the count.
     @MainActor
     private func assertDeadlines(_ ui: UITestApp, file: StaticString = #filePath, line: UInt = #line) {
@@ -253,7 +253,7 @@ final class LibrarySmokeTests: XCTestCase {
         XCTAssertTrue(
             Self.waitForCount(2, of: ui.element("sidebar.deadlines")), "the Deadlines count is not 2", file: file,
             line: line)
-        // The whole value, not only its count (review N2 of #219): it says "overdue or due soon", so it differs from
+        // The whole value, not only its count (review N2 of pklnx/dokumentum-legacy#219): it says "overdue or due soon", so it differs from
         // the "2 documents" of the Important tag, which also counts 2 (tests read no localized text).
         let important = ui.element(Self.tagRow(Self.important))
         XCTAssertTrue(
@@ -330,7 +330,7 @@ final class LibrarySmokeTests: XCTestCase {
             ui.element("documentInfo.deadline.date").waitForExistence(timeout: 20), "“Edit…” opened no info panel",
             file: file, line: line)
         #if os(iOS)
-            // The first section's Favorite and number rows (#14, part 3), and the water bill's collision line, push the
+            // The first section's Favorite and number rows (pklnx/dokumentum-legacy#14, part 3), and the water bill's collision line, push the
             // deadline's last rows below the sheet's fold: the form creates them only once scrolled near.
             for _ in 0..<4 where !ui.element("documentInfo.deadline.remove").isHittable {
                 ui.element("documentInfo").swipeUp(velocity: .slow)
@@ -431,9 +431,9 @@ final class LibrarySmokeTests: XCTestCase {
             ui.activate("settings.open", file: file, line: line)
         #else
             // The audit covers the library window behind the Settings window too: a PDF there, not "No document
-            // selected", whose text the audit fails in light whatever its contrast (a known false positive, #89). The
+            // selected", whose text the audit fails in light whatever its contrast (a known false positive, pklnx/dokumentum-legacy#89). The
             // car insurance (in All Documents): its deadline is done, so the detail has no bar at its top. With the
-            // "Reminders" section (#12, part 3) the taller Settings window covers that place, and the audit failed the
+            // "Reminders" section (pklnx/dokumentum-legacy#12, part 3) the taller Settings window covers that place, and the audit failed the
             // electricity bill's due-date suggestion under it ("Contrast failed").
             ui.activate("sidebar.all", file: file, line: line)
             ui.activate(Self.documentRow(Self.carInsurance), file: file, line: line)
@@ -441,7 +441,7 @@ final class LibrarySmokeTests: XCTestCase {
                 ui.element("documentDetail.pdf").waitForExistence(timeout: 20), "the PDF did not appear", file: file,
                 line: line)
             ui.app.typeKey(",", modifierFlags: .command)
-            // The Settings window has a toolbar tab per section (maintainer decision on PR #231); "Suggestions" first.
+            // The Settings window has a toolbar tab per section (maintainer decision on PR pklnx/dokumentum-legacy#231); "Suggestions" first.
             openSettingsTab(.suggestions, ui, file: file, line: line)
         #endif
         let toggle = ui.element("settings.suggestions.switch")
@@ -456,7 +456,7 @@ final class LibrarySmokeTests: XCTestCase {
         ui.assertTextContrast("settings.suggestions.availability", in: self, file: file, line: line)
         ui.assertTextContrast("settings.suggestions.privacy", in: self, file: file, line: line)
         #if os(iOS)
-            // The system "Done" in its glass capsule: accepted in the audit, so measured here (#136, #139).
+            // The system "Done" in its glass capsule: accepted in the audit, so measured here (pklnx/dokumentum-legacy#136, pklnx/dokumentum-legacy#139).
             ui.assertTextContrast("settings.done", in: self, file: file, line: line)
         #endif
         ui.auditAccessibility(
@@ -493,11 +493,11 @@ final class LibrarySmokeTests: XCTestCase {
         #endif
     }
 
-    /// The settings audits' scope (#285). On the iPhone the audit scrolls the sheet to its end and also reports the
+    /// The settings audits' scope (pklnx/dokumentum-legacy#285). On the iPhone the audit scrolls the sheet to its end and also reports the
     /// "Backup" section after "Spotlight" (`archiveExport.*`, `archiveImport.*`: "Dynamic Type unsupported" on the
     /// foot row, "Contrast nearly passed" on "Export Archive", each in some runs only), which the archive tests audit
     /// themselves (`ArchiveExportSmokeTests`, `ArchiveImportSmokeTests`); so the settings audits count the settings'
-    /// own identifiers (`settings.*`, the matching section's `matching.*`), as the audit of #279. The Mac's window
+    /// own identifiers (`settings.*`, the matching section's `matching.*`), as the audit of pklnx/dokumentum-legacy#279. The Mac's window
     /// shows the form whole and keeps the audits unscoped.
     private static let settingsAuditScope: [String]? = {
         #if os(iOS)
@@ -507,7 +507,7 @@ final class LibrarySmokeTests: XCTestCase {
         #endif
     }()
 
-    /// The settings' "Reminders" section (#12, part 3; maintainer decisions Q3–Q5): on, 3 days before, at 09:00 (each
+    /// The settings' "Reminders" section (pklnx/dokumentum-legacy#12, part 3; maintainer decisions Q3–Q5): on, 3 days before, at 09:00 (each
     /// picker's identifier names its value, so no localized text is read), "allowed" (the launch's in-memory center
     /// answers `authorized` through `-UITestNotifications`, so there is no "Allow Notifications"), and the footnote
     /// on what a reminder shows. It passes the audit, and on the Mac its texts reach the contrast.
@@ -519,7 +519,7 @@ final class LibrarySmokeTests: XCTestCase {
             // The section is after "Matching": its switch scrolled to just below the navigation bar, so no row of
             // "Matching" lies under the translucent bar (the audit fails an element there, "Contrast failed") and the
             // section's texts stand high enough for the audit's larger text sizes (scrolled only as far as its own
-            // footnote, the audit failed the status line: "Dynamic Type font sizes are partially unsupported"; #224).
+            // footnote, the audit failed the status line: "Dynamic Type font sizes are partially unsupported"; pklnx/dokumentum-legacy#224).
             for _ in 0..<6 where !(toggle.exists && toggle.isHittable) {
                 ui.element("settings").swipeUp(velocity: .slow)
             }
@@ -535,15 +535,15 @@ final class LibrarySmokeTests: XCTestCase {
         XCTAssertFalse(
             ui.element("settings.reminders.allow").exists, "Allow Notifications while allowed", file: file, line: line)
         attachSettingsScreenshot(ui, "18-settings-reminders")
-        // On the iPhone too (#285): the audit sees the status line and the footnote only under the bar, where it
+        // On the iPhone too (pklnx/dokumentum-legacy#285): the audit sees the status line and the footnote only under the bar, where it
         // accepts their issues; here they stand in full view.
         ui.assertTextContrast("settings.reminders.status.authorized", in: self, file: file, line: line)
         ui.assertTextContrast("settings.reminders.footnote", in: self, file: file, line: line)
         #if os(iOS)
-            // The audit does not report a footnote cut to one line (#285, counter-proof `.lineLimit(1)`: it listed no
+            // The audit does not report a footnote cut to one line (pklnx/dokumentum-legacy#285, counter-proof `.lineLimit(1)`: it listed no
             // issue for it), so its height is checked: at least the lines its text needs at its width, by a lower
             // bound (regular callout font at the app's launch content size, no word wrap), which a truncated
-            // footnote falls short of (#287, N3: the runner's own size is not the app's).
+            // footnote falls short of (pklnx/dokumentum-legacy#287, N3: the runner's own size is not the app's).
             let font = UITestApp.preferredFont(forTextStyle: .callout)
             let textWidth = (footnote.label as NSString).size(withAttributes: [.font: font]).width
             let lines = (textWidth / max(footnote.frame.width, 1)).rounded(.up)
@@ -555,7 +555,7 @@ final class LibrarySmokeTests: XCTestCase {
         ui.auditAccessibility("settings-reminders", in: self, scope: Self.settingsAuditScope, file: file, line: line)
     }
 
-    /// The settings' "Spotlight" section (#13, part 2; Q1, Q2), after "Reminders": "Show Documents in Spotlight" on by
+    /// The settings' "Spotlight" section (pklnx/dokumentum-legacy#13, part 2; Q1, Q2), after "Reminders": "Show Documents in Spotlight" on by
     /// default (the launch's in-memory index and suite, never this device's), enabled (the in-memory index can index),
     /// no unavailability note, and the footnote. It passes the audit, and on the Mac its footnote reaches the contrast.
     @MainActor
@@ -576,13 +576,13 @@ final class LibrarySmokeTests: XCTestCase {
             ui.element("settings.spotlight.unavailable").exists, "“not available” with an index", file: file,
             line: line)
         attachSettingsScreenshot(ui, "19-settings-spotlight")
-        // On the iPhone too (#285): the audit lists a low-contrast footnote there under an element without an
-        // identifier, which does not fail the test (the mutation run of #285), so the measurement is the check.
+        // On the iPhone too (pklnx/dokumentum-legacy#285): the audit lists a low-contrast footnote there under an element without an
+        // identifier, which does not fail the test (the mutation run of pklnx/dokumentum-legacy#285), so the measurement is the check.
         ui.assertTextContrast("settings.spotlight.footnote", in: self, file: file, line: line)
         ui.auditAccessibility("settings-spotlight", in: self, scope: Self.settingsAuditScope, file: file, line: line)
     }
 
-    /// With `-UITestSpotlightUnavailable YES` (a device that cannot index; review B N5 of #231): the "Spotlight" switch
+    /// With `-UITestSpotlightUnavailable YES` (a device that cannot index; review B N5 of pklnx/dokumentum-legacy#231): the "Spotlight" switch
     /// is disabled and the note says why.
     @MainActor
     private func assertSpotlightUnavailable(_ ui: UITestApp, file: StaticString = #filePath, line: UInt = #line) {
@@ -703,7 +703,7 @@ final class LibrarySmokeTests: XCTestCase {
     }
 
     /// The annual statement is open: above its PDF the detail says that text recognition failed, with "Try again"
-    /// (#6, P2), and passes the audit (over the PDF: the placeholders' descriptions are a known false positive in light,
+    /// (pklnx/dokumentum-legacy#6, P2), and passes the audit (over the PDF: the placeholders' descriptions are a known false positive in light,
     /// see `assertTextContrast`); "Try again" sets it back to pending (the UI test's in-memory store runs no queue, so
     /// it stays there), and the button goes. On the Mac the line's text reaches 4.5:1 in light and dark, measured from
     /// its own pixels.
@@ -730,7 +730,7 @@ final class LibrarySmokeTests: XCTestCase {
         ui.attachWindowScreenshot("9-processing-pending", to: self)
     }
 
-    /// The Inbox's rows show their first page's thumbnail at the leading edge (#6, P1); the Scanned receipt has none
+    /// The Inbox's rows show their first page's thumbnail at the leading edge (pklnx/dokumentum-legacy#6, P1); the Scanned receipt has none
     /// (its file is not a PDF) and shows the placeholder. The thumbnail is hidden from VoiceOver, so it is compared
     /// in the rows' own pixels: the leading 72 × 60 pt of a row with a thumbnail differ from a row with the placeholder
     /// in at least a quarter of the thumbnail's area (a white page on the grey placeholder, in light and dark). With
@@ -780,7 +780,7 @@ final class LibrarySmokeTests: XCTestCase {
                 guard identifier.hasPrefix("sidebar."), !identifier.hasPrefix("sidebar.tagDisclosure."),
                     identifier != "sidebar.syncOff"
                 else { continue }
-                // A saved view's row has no count (#15, Q6).
+                // A saved view's row has no count (pklnx/dokumentum-legacy#15, Q6).
                 if identifier.hasPrefix("sidebar.savedView.") {
                     hasSavedView = true
                     continue
@@ -812,14 +812,14 @@ final class LibrarySmokeTests: XCTestCase {
         for (identifier, value) in values.sorted(by: { $0.key < $1.key }) {
             XCTAssertFalse(value.isEmpty, "\(identifier) has no count for VoiceOver", file: file, line: line)
         }
-        // Back up to the top, with the Inbox in full view (#168). Scrolled back only until the tags were in view, the
+        // Back up to the top, with the Inbox in full view (pklnx/dokumentum-legacy#168). Scrolled back only until the tags were in view, the
         // list left the Inbox under the status bar, and the later tap on it could land on the status bar.
         ui.revealSidebarRow("sidebar.inbox", file: file, line: line)
     }
 
     #if os(macOS)
-        /// What the Mac audit checks, asserted without it, because the audit is not fully stable (a review of #74;
-        /// plan of #82): the list has a name, a document row is a button that reads its sentence, and
+        /// What the Mac audit checks, asserted without it, because the audit is not fully stable (a review of pklnx/dokumentum-legacy#74;
+        /// plan of pklnx/dokumentum-legacy#82): the list has a name, a document row is a button that reads its sentence, and
         /// "No document selected" is the title alone, without its symbol.
         @MainActor
         private func assertMacListElements(_ ui: UITestApp, file: StaticString = #filePath, line: UInt = #line) {

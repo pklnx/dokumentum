@@ -3,18 +3,18 @@ import DokumentumKit
 import Foundation
 import PDFKit
 
-/// A document's text as the stage found it, page by page (#6, part 2), and where it came from.
+/// A document's text as the stage found it, page by page (pklnx/dokumentum-legacy#6, part 2), and where it came from.
 public struct ExtractedText: Equatable, Sendable {
-    /// Between two pages' texts: a form feed. The search (#7) relies on it to tell pages apart.
+    /// Between two pages' texts: a form feed. The search (pklnx/dokumentum-legacy#7) relies on it to tell pages apart.
     public static let pageSeparator = "\u{0C}"
-    /// The most `DocumentText.extractedText` holds, in UTF-8 bytes (T7, N6 of #6). A CloudKit record holds at most
+    /// The most `DocumentText.extractedText` holds, in UTF-8 bytes (T7, N6 of pklnx/dokumentum-legacy#6). A CloudKit record holds at most
     /// 1 MB of non-asset fields, so a text at the cap stays inline. A larger string moves to its asset field: case C7
-    /// of the two-device protocol's run 1 synced a 2 MB text that way (#54, item 2; "The text's type" in
-    /// data-model.md). The cap stays until its own follow-up lifts it (#31, T13).
+    /// of the two-device protocol's run 1 synced a 2 MB text that way (pklnx/dokumentum-legacy#54, item 2; "The text's type" in
+    /// data-model.md). The cap stays until its own follow-up lifts it (pklnx/dokumentum-legacy#31, T13).
     public static let byteLimit = 500_000
 
     /// Each page's text, in page order: the PDF's own text (trimmed) or the recognised lines joined by newlines. A
-    /// form feed inside a page's text is a newline here, so `pageSeparator` only ever separates pages (#122 splits
+    /// form feed inside a page's text is a newline here, so `pageSeparator` only ever separates pages (pklnx/dokumentum-legacy#122 splits
     /// on it).
     public var pages: [String]
     /// `.pdfText` when every page had text of its own; `.vision` when at least one page was recognised, also when
@@ -70,7 +70,7 @@ public struct ExtractedText: Equatable, Sendable {
     }
 }
 
-/// The rules of the text stage that do not depend on the recogniser (#6, part 2): which page has text of its own
+/// The rules of the text stage that do not depend on the recogniser (pklnx/dokumentum-legacy#6, part 2): which page has text of its own
 /// (T2), and how a page without is rendered for recognition (T3).
 public enum PageText {
     /// A page whose own text has at least this many non-whitespace characters is a text page (T2): fewer is a
@@ -119,7 +119,7 @@ public enum PageText {
         var bounds = page.bounds(for: .cropBox).size
         if page.rotation % 180 != 0 { bounds = CGSize(width: bounds.height, height: bounds.width) }
         context.scaleBy(x: CGFloat(size.width) / bounds.width, y: CGFloat(size.height) / bounds.height)
-        // `draw(with:to:)` applies the crop box's origin and the page's rotation (probe on #114).
+        // `draw(with:to:)` applies the crop box's origin and the page's rotation (probe on pklnx/dokumentum-legacy#114).
         page.draw(with: .cropBox, to: context)
         return context.makeImage()
     }

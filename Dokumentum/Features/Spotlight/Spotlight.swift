@@ -4,7 +4,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The app's Spotlight index (#13, part 2): this device's setting, whether the device can index, and the indexer that
+/// The app's Spotlight index (pklnx/dokumentum-legacy#13, part 2): this device's setting, whether the device can index, and the indexer that
 /// keeps the index in step with the store. One instance for the app; the settings and every window read it.
 ///
 /// **Events** (plan §3): the launch and every save of the container and every store change (`SpotlightIndexer.start`),
@@ -52,7 +52,7 @@ final class Spotlight {
         isAvailable = await environment.index.isAvailable()
     }
 
-    /// The switch. Only a real change reaches the indexer (#226 review, N3): "on" while on would run a full pass.
+    /// The switch. Only a real change reaches the indexer (pklnx/dokumentum-legacy#226 review, N3): "on" while on would run a full pass.
     func setEnabled(_ enabled: Bool) {
         guard enabled != isEnabled else { return }
         isEnabled = enabled

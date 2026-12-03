@@ -2,7 +2,7 @@ import AppIntents
 import DokumentumKit
 import Foundation
 
-/// How Shortcuts finds documents (#13, part 3; plan §6). Every answer leaves out the trash: a trashed or gone document
+/// How Shortcuts finds documents (pklnx/dokumentum-legacy#13, part 3; plan §6). Every answer leaves out the trash: a trashed or gone document
 /// is "not found".
 struct DocumentQuery: EntityStringQuery {
     /// The app process only (T6): there is no App Intents extension, and none may open the store.

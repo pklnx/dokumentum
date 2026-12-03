@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the processing queue knows about one document when it decides (plan of #4, part 5): read from the
+/// What the processing queue knows about one document when it decides (plan of pklnx/dokumentum-legacy#4, part 5): read from the
 /// document's row only, never from its file or text.
 public struct ProcessingClaimInput: Equatable, Sendable {
     public var state: ProcessingState
@@ -10,7 +10,7 @@ public struct ProcessingClaimInput: Equatable, Sendable {
     public var claimedAt: Date?
     public var isTrashed: Bool
     /// Whether the document links a file and a text record (`file != nil`, `text != nil` on its row). Whether the
-    /// file's data has arrived is only known when it is loaded; processing never creates a text (#2, Revision 6).
+    /// file's data has arrived is only known when it is loaded; processing never creates a text (pklnx/dokumentum-legacy#2, Revision 6).
     public var hasFile: Bool
     public var hasText: Bool
     /// When this device first saw the current claim of another device (the same `deviceID` and `claimedAt`), by
@@ -87,7 +87,7 @@ public enum ProcessingDecision: Equatable, Sendable {
     }
 }
 
-/// The one decision for one document (plan of #4, part 5; #97 in the plan of #6, part 1):
+/// The one decision for one document (plan of pklnx/dokumentum-legacy#4, part 5; pklnx/dokumentum-legacy#97 in the plan of pklnx/dokumentum-legacy#6, part 1):
 ///
 /// | State | Claim | Decision |
 /// |---|---|---|
@@ -99,7 +99,7 @@ public enum ProcessingDecision: Equatable, Sendable {
 /// | `pending`, `processing`, `classify` | another device, expired | take over |
 ///
 /// Before the table: `unknown` is skipped first (even in the trash), then `done`, a trashed document, and a
-/// document without its file or its text record (it waits; processing never creates them). `classify` (#8, the
+/// document without its file or its text record (it waits; processing never creates them). `classify` (#1, the
 /// classification step after the text) needs only the text record, not the file: its stage reads the text. After it, every
 /// "process" waits while this device's backoff runs (`retryNotBefore`, T9): `wait(.retryAfter(date))`.
 ///
@@ -115,7 +115,7 @@ public enum ProcessingDecision: Equatable, Sendable {
 /// once). The slow device then sees the taker's claim in the future and waits until it has seen it for the interval;
 /// by then the taker has written its result, which the exact claim keeps. For a takeover at once on both sides, each
 /// clock would have to be at least the interval behind the other, so the two devices never take the document from
-/// each other in turn (#97, A-N1; `ClaimSkewSimulationTests`). The early takeover costs at most a double
+/// each other in turn (pklnx/dokumentum-legacy#97, A-N1; `ClaimSkewSimulationTests`). The early takeover costs at most a double
 /// processing with the same result, never data.
 public enum ProcessingClaimRules {
     /// The takeover interval of the app: 6 hours (plan §3.4). Debug builds can shorten it

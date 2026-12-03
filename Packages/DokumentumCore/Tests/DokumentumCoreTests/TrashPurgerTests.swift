@@ -6,7 +6,7 @@ import SwiftData
 import Synchronization
 import Testing
 
-/// The trash purge on a store on disk (#16, part 1b; plan §1, Tests): what goes and what stays, copies sharing an
+/// The trash purge on a store on disk (pklnx/dokumentum-legacy#16, part 1b; plan §1, Tests): what goes and what stays, copies sharing an
 /// `instanceID` (B2), batches of 50, idempotence, two purgers at once, a failed save, and the sightings.
 struct TrashPurgerTests {
     private struct Planted: Error {}
@@ -31,7 +31,7 @@ struct TrashPurgerTests {
         #expect(try store.blobCounts() == [1, 0, 1], "the orphans stay")
     }
 
-    /// Not yet due, untrashed, and a live document sharing the trashed one's `id` (#70 item 1's case): all stay.
+    /// Not yet due, untrashed, and a live document sharing the trashed one's `id` (#15 item 1's case): all stay.
     /// Counter-proof: drop the `deletedAt != nil` filter, and the untrashed documents go.
     @Test func whatIsNotDueOrNotTrashedStays() throws {
         let store = try PurgeStore()
@@ -258,7 +258,7 @@ struct TrashPurgerTests {
         #expect(try store.documents()[id] == nil)
     }
 
-    /// The Debug override's interval form drives the purge too (#155's T-D): with 2 minutes, a document first seen
+    /// The Debug override's interval form drives the purge too (pklnx/dokumentum-legacy#155's T-D): with 2 minutes, a document first seen
     /// when trashed is due after 4 minutes, and the gate needs an import from minute 6.
     @Test func theOverrideDrivesThePurge() throws {
         let store = try PurgeStore()

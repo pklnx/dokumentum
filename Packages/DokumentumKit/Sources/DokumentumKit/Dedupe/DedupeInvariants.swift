@@ -17,9 +17,9 @@ public struct DedupeInvariantViolation: Hashable, Sendable, CustomStringConverti
     public var description: String { "\(invariant.rawValue.uppercased()): \(detail)" }
 }
 
-/// The invariants of the dedupe (#281, part 2, #336) that can be read from a before state, a plan and an after state.
+/// The invariants of the dedupe (#32, part 2, pklnx/dokumentum-legacy#336) that can be read from a before state, a plan and an after state.
 /// `RepairInvariants` I1 compares `instanceID` sets and cannot see a copy's delete (copies share one), so
-/// `CheckedRepair` checks the dedupe apart, with this (part 3, #337). A pure function, **independent of the
+/// `CheckedRepair` checks the dedupe apart, with this (part 3, #38). A pure function, **independent of the
 /// planner's conditions**: it shares with the planner the rows, the two orders of `CopyOrder` (`precedes`, through
 /// `DedupeSnapshot.precedes`, for the delete side; `pick` for what a reader shows), and `DedupePlanner.totalOrder`,
 /// which it uses only to sort the rows it reports on, so the report reads the same for every input order. It restates
@@ -44,7 +44,7 @@ public struct DedupeInvariantViolation: Hashable, Sendable, CustomStringConverti
 ///   trash state, a trash date not earlier, and the `contentHash`. **And if that deleted row was trashed, no row of the
 ///   keeper's `instanceID` that is left in `after` was trashed earlier**, whether a reader shows it or not: another
 ///   plan (another device, another build) may delete the rows shown there, and a reader then shows one of the others
-///   (#388). **And what a reader may show, before and after the
+///   (pklnx/dokumentum-legacy#388). **And what a reader may show, before and after the
 ///   whole plan:** for every `instanceID` that lost a row, each row a reader may show for it after held what a row it
 ///   may have shown before held; and where no row of it is left, each row a reader may show after for its keepers'
 ///   `instanceID` holds what every row it may have shown before held.
@@ -184,7 +184,7 @@ public enum DedupeInvariants {
     /// keeper's `instanceID`. Otherwise what the user removed on it comes back from another row, on this device or, once
     /// another device deletes a sibling that stays here, on both. And if it was trashed, no row of the keeper's
     /// `instanceID` that is `left` was trashed earlier, shown or not: once another plan deletes the rows shown there, a
-    /// reader shows one of the others, and the entry would leave the Trash sooner (#388).
+    /// reader shows one of the others, and the entry would leave the Trash sooner (pklnx/dokumentum-legacy#388).
     private static func shownRowOfInstanceLoss<Key>(
         of loser: DedupeSnapshot<Key>, group: [DedupeSnapshot<Key>], left: [DedupeSnapshot<Key>],
         against keeper: DedupeSnapshot<Key>

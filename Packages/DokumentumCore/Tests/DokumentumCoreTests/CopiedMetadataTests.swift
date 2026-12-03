@@ -8,9 +8,9 @@ import Testing
 @testable import DokumentumCore
 
 /// Metadata records with copies sharing an `instanceID` meet every background writer that links or checks metadata.
-/// Since #331 a record with copies is met through its **pick** (`MetadataCopies`: the smallest token): matched,
-/// linked, captured and checked through it, whichever copy a document links (plan revision of #331, tests 4, 5, 13 and
-/// 16). Only **tied** copies (no unique pick: both tokens `nil`) stay absent, as #205 and #207 made every copy: never
+/// Since pklnx/dokumentum-legacy#331 a record with copies is met through its **pick** (`MetadataCopies`: the smallest token): matched,
+/// linked, captured and checked through it, whichever copy a document links (plan revision of pklnx/dokumentum-legacy#331, tests 4, 5, 13 and
+/// 16). Only **tied** copies (no unique pick: both tokens `nil`) stay absent, as pklnx/dokumentum-legacy#205 and pklnx/dokumentum-legacy#207 made every copy: never
 /// captured, never checked, never linked, and a tied tag counts as a user tag. Every case names the pick through
 /// `CopyTokens` (`.pickFirst`, `.pickSecond`, `.tied`), and runs once per linked copy (the first- or the
 /// second-inserted). Every case lands on its first run and leaves nothing for the next. Stub classifier and stub
@@ -47,7 +47,7 @@ struct CopiedMetadataTests {
     /// Test 16a (and 5 for `.tied`): a document in `classify` links one copy of a tag, correspondent or type, the pick
     /// or the hidden copy, in both insertion orders, or one of two tied copies: every exit of the step leaves
     /// `classify` on its first writing run, the copy stays linked, and the next run writes nothing (counter-proof:
-    /// capture the linked row, `RowState.capture(record)` as on `main` after #450, with `copies()` holding only tied groups;
+    /// capture the linked row, `RowState.capture(record)` as on `main` after pklnx/dokumentum-legacy#450, with `copies()` holding only tied groups;
     /// every case where the document links the hidden copy backs off and stays in `classify`).
     @Test(arguments: MetadataKind.allCases, ExitRun.all)
     func everyExitLeavesClassifyOnItsFirstRun(kind: MetadataKind, run: ExitRun) async throws {
@@ -107,8 +107,8 @@ struct CopiedMetadataTests {
     // MARK: 2. The classifier's names meet copies
 
     /// The answer's correspondent and type exist only as two live copies each, the younger inserted first or the
-    /// older. With a pick (#331) the names resolve to the pick, which is linked; tied copies are resolved as if they
-    /// did not exist, so a new correspondent and type are linked (#207). Neither copy is changed (counter-proofs: the
+    /// older. With a pick (pklnx/dokumentum-legacy#331) the names resolve to the pick, which is linked; tied copies are resolved as if they
+    /// did not exist, so a new correspondent and type are linked (pklnx/dokumentum-legacy#207). Neither copy is changed (counter-proofs: the
     /// old `withoutCopies` creates new records next to a pick; resolving tied copies on all live records backs off in
     /// the order where the check keeps the other copy).
     @Test(arguments: [true, false], CopyTokens.allCases)
@@ -166,7 +166,7 @@ struct CopiedMetadataTests {
         try expectLive(store, .tag, tag, name: "Strom")
     }
 
-    /// Fix round 1 of #207 (review B P1, A-N3 = B-N2): two live copies "Strom" and one distinct live "Strom". Tied
+    /// Fix round 1 of pklnx/dokumentum-legacy#207 (review B P1, A-N3 = B-N2): two live copies "Strom" and one distinct live "Strom". Tied
     /// copies are resolved as if they did not exist, so the distinct tag is the only candidate and is linked; with a
     /// pick there are two live "Strom" (the pick and the distinct one), so `MetadataMatcher.tag` links none
     /// (counter-proofs: resolve tied copies on all live records, links none; dedupe the live records by `instanceID`
@@ -217,7 +217,7 @@ struct CopiedMetadataTests {
     // MARK: 5. T13: a tag with tied copies is a user tag
 
     /// The document's tag is one of two tied copies of a rule tag whose rule matches the text, alone or next to a live
-    /// rule tag whose rule matches too (plan review B1 of #207): the copy counts as a user tag, so the classifier's
+    /// rule tag whose rule matches too (plan review B1 of pklnx/dokumentum-legacy#207): the copy counts as a user tag, so the classifier's
     /// unique live tag "Strom" is not added (counter-proof A: read the copy's rule, and "Strom" is added in both;
     /// counter-proof CP1: leave copies out of the rules without counting them as user tags, and "Strom" is added next
     /// to the live tag).
@@ -271,7 +271,7 @@ struct CopiedMetadataTests {
 
     /// The document links one copy of a tag (the pick, the hidden copy, or a tied copy) and the live rule tag
     /// "Energie"; a rule edit of "Energie" in the write's window still makes it back off, and the next run lands with
-    /// the edit kept (plan review N1 of #207, R4; counter-proof: skip the whole tag capture when any linked tag has
+    /// the edit kept (plan review N1 of pklnx/dokumentum-legacy#207, R4; counter-proof: skip the whole tag capture when any linked tag has
     /// copies, and the first run lands over the edit).
     @Test(arguments: Linked.allCases, CopyTokens.allCases)
     func aRuleEditOfALiveTagNextToACopyInTheWindowBacksOff(linked: Linked, tokens: CopyTokens) async throws {
@@ -305,7 +305,7 @@ struct CopiedMetadataTests {
 
     /// Test 16d: the document links the **hidden** copy, and the pick's rule (a tag) or name (a correspondent, a type)
     /// is edited in the write's window. The write captured the pick, so it backs off, and the next run lands with the
-    /// edit kept, in both insertion orders (counter-proof: not capturing linked records with copies, #207's rule for
+    /// edit kept, in both insertion orders (counter-proof: not capturing linked records with copies, pklnx/dokumentum-legacy#207's rule for
     /// every copy, makes the first run land over the edit).
     @Test(arguments: MetadataKind.allCases, CopyTokens.picked)
     func anEditOfThePickInTheWindowBacksOff(kind: MetadataKind, tokens: CopyTokens) async throws {
@@ -344,7 +344,7 @@ struct CopiedMetadataTests {
         #expect(try store.linkedRows(id, kind).contains(hidden))
     }
 
-    /// Fix round 1 of #207 (review A P3, A-N1): the document already links a live correspondent or type without
+    /// Fix round 1 of pklnx/dokumentum-legacy#207 (review A P3, A-N1): the document already links a live correspondent or type without
     /// copies, and one copy of a tag (the pick, the hidden copy or a tied copy). A rename of that record in the write's
     /// window still makes the write back off, and the next run lands with the rename kept (counter-proof: review A's
     /// M3, skip the capture of the linked correspondent and type, and the first run lands over the rename).
@@ -380,8 +380,8 @@ struct CopiedMetadataTests {
 
     // MARK: 16c. A copy that is a tombstone
 
-    /// Test 16c (fix round 1 of #207, A-N2 = B-N1): the document links the live one of two records sharing an
-    /// `instanceID`, and the other is a merge's tombstone (#205's B1 shape), for every kind. The tombstone is the pick
+    /// Test 16c (fix round 1 of pklnx/dokumentum-legacy#207, A-N2 = B-N1): the document links the live one of two records sharing an
+    /// `instanceID`, and the other is a merge's tombstone (pklnx/dokumentum-legacy#205's B1 shape), for every kind. The tombstone is the pick
     /// (`.pickFirst` with the tombstone first, `.pickSecond` with it second), the hidden copy, or tied with the live
     /// one. The write lands on its first run, the live copy stays linked (a tombstone pick counts as a user tag), and
     /// the next run writes nothing (counter-proofs: capture the linked row; with the tombstone as the pick the check
@@ -466,7 +466,7 @@ struct CopiedMetadataTests {
     /// text that matches. With a pick the document links the pick, the write lands on its first run in both insertion
     /// orders, and the next run writes nothing; tied copies are no rule (`copiedRules` 1) and never linked
     /// (counter-proofs: `RowRecords.fetchMetadata` without `MetadataCopies.ordered` backs off in the order where the
-    /// check keeps the other copy, the #205 failure; the old `withoutCopies` never applies the rule; treating a tied
+    /// check keeps the other copy, the pklnx/dokumentum-legacy#205 failure; the old `withoutCopies` never applies the rule; treating a tied
     /// group as having a pick, its first row, backs off in one insertion order).
     @Test(arguments: MetadataKind.allCases, WriterRun.all)
     func aRuleOnCopiesLinksThePick(kind: MetadataKind, run: WriterRun) async throws {
@@ -568,7 +568,7 @@ struct CopiedMetadataTests {
 
     /// A copied loser: two live copies "Stadtwerke" and an older distinct "Stadtwerke", one document on each copy, for
     /// every `CopyTokens`. Run 1 merges the pick and moves **both** documents in the same pass (N1 of the plan review
-    /// of #331: `touched` collects the documents of every row of the loser), run 2 writes nothing; no pass meets
+    /// of pklnx/dokumentum-legacy#331: `touched` collects the documents of every row of the loser), run 2 writes nothing; no pass meets
     /// another save (counter-proof: collect only the pick row's `documents` in `touched`; run 2 then repoints the other
     /// copy's document).
     @Test(arguments: CopyTokens.allCases)
@@ -604,9 +604,9 @@ struct CopiedMetadataTests {
         #expect(try store.correspondents().count == 3, "no row is deleted")
     }
 
-    /// A copied keeper (plan review N3 of #207, R2): the classifier names a correspondent and a type that only two live
+    /// A copied keeper (plan review N3 of pklnx/dokumentum-legacy#207, R2): the classifier names a correspondent and a type that only two live
     /// copies carry, in either insertion order. Tied: the write creates new records, and the repair's first run merges
-    /// them into the copies without meeting another save. With a pick (#331): the write links the pick, and the repair
+    /// them into the copies without meeting another save. With a pick (pklnx/dokumentum-legacy#331): the write links the pick, and the repair
     /// has nothing to do. Either way the document ends on a copy for both kinds, and the next run writes nothing.
     @Test(arguments: [true, false], CopyTokens.allCases)
     func aCopiedKeeperTakesTheClassifiersNames(youngerFirst: Bool, tokens: CopyTokens) async throws {

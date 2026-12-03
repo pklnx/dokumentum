@@ -9,7 +9,7 @@
         import UIKit
     #endif
 
-    /// `-UITestArchiveExport <mode>` (Debug builds only, #17, part 2): File › Export Archive… and the iPhone's "Export
+    /// `-UITestArchiveExport <mode>` (Debug builds only, pklnx/dokumentum-legacy#17, part 2): File › Export Archive… and the iPhone's "Export
     /// Archive" export into `<tmp>/DokumentumUITestExport` of the app, without the system's folder picker, so a UI test
     /// drives the export without the picker (which shows the device's own files) and no folder is shared between the
     /// test runner and the app. Honoured only with an in-memory store (`-UITestSeed`, `-UITestEmptyStore`), never with

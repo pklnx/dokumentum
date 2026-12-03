@@ -13,8 +13,8 @@ import Testing
     import BackgroundTasks
 #endif
 
-/// The processing queue's background tasks on iOS (plan of #6, part 5, T13, N4, P3; #194), with a fake
-/// `BGTaskScheduler` that behaves like the SDK where the simulator showed it (#194's probes) and a stub runner: a
+/// The processing queue's background tasks on iOS (plan of pklnx/dokumentum-legacy#6, part 5, T13, N4, P3; pklnx/dokumentum-legacy#194), with a fake
+/// `BGTaskScheduler` that behaves like the SDK where the simulator showed it (pklnx/dokumentum-legacy#194's probes) and a stub runner: a
 /// user's import registers its own identifier and then asks for continued processing, a CloudKit insertion never
 /// does, each identifier is registered once, progress counts documents, the drain completes, the expiry pauses (the
 /// attempt is given back) and fails, and the background asks for one processing task. The logic is
@@ -53,7 +53,7 @@ struct BackgroundProcessingTests {
         }
     }
 
-    /// `BGTaskScheduler` as the tests need it, strict where the SDK is (#194's probes on the simulator): records
+    /// `BGTaskScheduler` as the tests need it, strict where the SDK is (pklnx/dokumentum-legacy#194's probes on the simulator): records
     /// registrations and requests in order, and starts tasks on demand.
     /// - `register` refuses (returns `false`, stores no handler) the wildcard itself and anything outside the
     ///   Info.plist's identifiers: only `processing` and `continuedPrefix` followed by a non-empty suffix pass (P1).
@@ -232,7 +232,7 @@ struct BackgroundProcessingTests {
     }
 
     /// Launch registers only the processing task; the Info.plist's list stays the wildcard and the processing task
-    /// (#194: the SDK refuses to register the wildcard itself).
+    /// (pklnx/dokumentum-legacy#194: the SDK refuses to register the wildcard itself).
     @Test func theLaunchRegistersOnlyTheProcessingTask() throws {
         let setup = try makeSetup(runner: StubRunner())
         #expect(setup.tasks.events == [.register(BackgroundTaskIdentifier.processing)])
@@ -267,7 +267,7 @@ struct BackgroundProcessingTests {
         #expect(tasks.registrations == BackgroundTaskIdentifier.registeredAtLaunch)
     }
 
-    /// T11 (#54, PR B): a refused launch registers the processing task, once, with a handler that ends the task at
+    /// T11 (pklnx/dokumentum-legacy#54, PR B): a refused launch registers the processing task, once, with a handler that ends the task at
     /// once as not completed, and touches no scheduler: a pending task that launches the app finds a handler. Counter-
     /// proof: register nothing → the events are empty; complete with `true` → the completion is `[true]`.
     @Test func aRefusedLaunchRegistersAnIdleProcessingHandler() {
@@ -352,7 +352,7 @@ struct BackgroundProcessingTests {
             importer: importer, reader: StubReader(), library: LibraryModel(source: EmptySource()),
             detector: StubPageDetector(), makeStaging: root.factory())
 
-        // Picked photos open the cleanup (#5, part 3); its Save imports them through `importEditedImages`.
+        // Picked photos open the cleanup (pklnx/dokumentum-legacy#5, part 3); its Save imports them through `importEditedImages`.
         await controller.importPhotos([StubPhoto(data: CleanupPhotos.photo("eins"))])
         await controller.saveCleanup()
         await setup.submits.wait(for: 1, "no continued request was submitted")
@@ -361,7 +361,7 @@ struct BackgroundProcessingTests {
         #expect(setup.background.tracked == [id])
     }
 
-    /// A scan saved in the app (#5, part 2) goes through the same importer and asks for continued processing (P3:
+    /// A scan saved in the app (pklnx/dokumentum-legacy#5, part 2) goes through the same importer and asks for continued processing (P3:
     /// an import or scan started on this iPhone).
     @Test func aSavedScanAsksForAContinuedTask() async throws {
         let setup = try makeSetup(runner: StubRunner())
@@ -437,7 +437,7 @@ struct BackgroundProcessingTests {
     }
 
     /// A drain while one of the user's documents still waits (its backoff, another device's claim) ends the task
-    /// without success instead of reporting "done" at "2 of 3" (review N3 of #129).
+    /// without success instead of reporting "done" at "2 of 3" (review N3 of pklnx/dokumentum-legacy#129).
     @Test func aDrainWithAUserDocumentStillOpenEndsWithoutSuccess() async throws {
         let setup = try makeSetup(runner: StubRunner())
         defer { setup.scheduler.stop() }
@@ -452,7 +452,7 @@ struct BackgroundProcessingTests {
         #expect(!setup.background.holdsWork)
     }
 
-    // MARK: - A launch in the background (review B1 of #129)
+    // MARK: - A launch in the background (review B1 of pklnx/dokumentum-legacy#129)
 
     /// The system launched the terminated app for the processing task: no scene phase arrives. The expiry gives the
     /// attempt back and the queue stays paused, so no attempt runs into the suspension.
@@ -567,7 +567,7 @@ struct BackgroundProcessingTests {
         #expect(setup.tasks.continuedRequests.count == 2)
     }
 
-    // MARK: - Registration of continued requests (#194)
+    // MARK: - Registration of continued requests (pklnx/dokumentum-legacy#194)
 
     /// A user's import registers a new identifier under `continuedPrefix` and only then submits that same
     /// identifier; the system starts the task through that registration, and its progress is reported.
@@ -643,7 +643,7 @@ struct BackgroundProcessingTests {
     }
 
     /// A launch of a request that is no longer asked for (an earlier one that the system refused) completes at once
-    /// with failure and changes nothing; the request asked for then starts normally (#194, T2).
+    /// with failure and changes nothing; the request asked for then starts normally (pklnx/dokumentum-legacy#194, T2).
     @Test func aLaunchOfAnOlderRequestCompletesAtOnce() async throws {
         let setup = try makeSetup(runner: StubRunner())
         defer { setup.scheduler.stop() }
@@ -708,7 +708,7 @@ struct BackgroundProcessingTests {
         #expect(setup.submits.count == 0)
     }
 
-    // MARK: - The Sync lab's hold (#31, T14)
+    // MARK: - The Sync lab's hold (pklnx/dokumentum-legacy#31, T14)
 
     /// While the scheduler is held, a user's import asks for no continued processing (its progress could not move);
     /// after the hold ends, the next import asks again.

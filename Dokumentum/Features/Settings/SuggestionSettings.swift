@@ -3,7 +3,7 @@ import DokumentumKit
 import Foundation
 import Observation
 
-/// The "Suggestions" settings (#8, part 3; maintainer decisions P3–P6): this device's switch and the on-device model's
+/// The "Suggestions" settings (#1, part 3; maintainer decisions P3–P6): this device's switch and the on-device model's
 /// availability, for the Mac's Settings window and the iPhone's settings sheet. One instance for the app.
 ///
 /// - **The switch** is `ClassificationSettings.isEnabled` (per device, never synced, on by default; P3, P4). The

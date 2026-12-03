@@ -2,7 +2,7 @@
     import DokumentumCore
     import Foundation
 
-    /// `-SearchBenchmark <count>` (Debug builds, or a Release build with `SEARCH_BENCHMARK`, plan of #7, T12): the
+    /// `-SearchBenchmark <count>` (Debug builds, or a Release build with `SEARCH_BENCHMARK`, plan of pklnx/dokumentum-legacy#7, T12): the
     /// app shows the search benchmark for `count` synthetic documents instead of the library, on an empty in-memory
     /// store, so no repair, processing or real index of the archive runs beside it. The runner writes its corpus
     /// into a container of its own (`SearchBenchmark`).

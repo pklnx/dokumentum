@@ -9,19 +9,19 @@ public enum DetectedSender: Equatable, Sendable {
     case name(String)
 }
 
-/// The sender of a letter, from the layout of its first page with text and the live correspondents (plan of #11,
+/// The sender of a letter, from the layout of its first page with text and the live correspondents (plan of pklnx/dokumentum-legacy#11,
 /// Approach 3; review B1, B2; re-review R1-B1, N-r2, N-r3, N-r4).
 ///
 /// Geometry is in DIN 5008 millimetres (`DetectionLimits`, `PageGeometry`). Lines are classified first:
 /// - **The field**: the lines whose left edge lies at 10–110 mm. When none of them lies in the union area (y 27–90 mm),
 ///   the letter has a right window (Swiss, French): the field is then the lines starting at or right of 110 mm
-///   (review B1 of #204).
+///   (review B1 of pklnx/dokumentum-legacy#204).
 /// - **Return-address line**: for each form, the topmost field line at or below the form's field top (with the zone's
 ///   tolerance), with its top in that form's return-address zone; at least two field lines below it, down to the
 ///   form's bottom; its height at most 0.8 × their median height (required); at least two segments, a later one with
 ///   a postcode. When both forms have one, the smaller line wins, and form B on a tie: a form B letterhead may reach
 ///   into form A's zone with a small line of its own, and a small recipient line may reach into form B's zone
-///   (review N3 of #204).
+///   (review N3 of pklnx/dokumentum-legacy#204).
 /// - **Recipient lines**: the field lines below the return-address line, down to the form's bottom; without one,
 ///   every line of the union area (x 10–110 mm, y 27–90 mm), or with a right window every line of it at y 40–100 mm.
 ///   So a form B letterhead without a return-address line counts as recipient lines: a pinned miss (N-r3).
@@ -37,7 +37,7 @@ public enum DetectedSender: Equatable, Sendable {
 /// is never detected; a structural name equal to or contained in such a line is rejected.
 ///
 /// The zones are tried in the order return-address line, letterhead (with the info block), footer; in each, its known
-/// names and then its structural names; the first with a result wins. One exception (reviews B2 and B4 of #209): the
+/// names and then its structural names; the first with a result wins. One exception (reviews B2 and B4 of pklnx/dokumentum-legacy#209): the
 /// return-address line's structural name yields to a known name in the letterhead that is **near-equal** to it
 /// (`NameSimilarity`), so a misread 7 pt return line links the known sender its letterhead names correctly, while a
 /// known third party beside a correctly read return line (`Gläubiger: Stadtwerke …`) never wins. The exception needs
@@ -47,13 +47,13 @@ public enum DetectedSender: Equatable, Sendable {
 /// 1. A known correspondent whose name occurs in the zone (folded, whole words); a name inside another found name
 ///    yields to the longer; two distinct names give **none for the document**;
 /// 2. else a structural name: the return-address line's first segment, unless it is a street, a post box or holds
-///    a postcode, or the next segment is only a postcode (a town: `Springfield, IL 62701`, review B2 of #204); in the
+///    a postcode, or the next segment is only a postcode (a town: `Springfield, IL 62701`, review B2 of pklnx/dokumentum-legacy#204); in the
 ///    letterhead (topmost first) and the footer, a segment with a legal form, cut after it, with a leading `©` and
 ///    years dropped, unless the words before the form read as a sentence (`readsAsSentence`) or hold another legal
-///    form (two names joined, review N5 of #204; combined forms such as `AG & Co. KGaA` are one form, DN1). It must be 2–80 characters, at
+///    form (two names joined, review N5 of pklnx/dokumentum-legacy#204; combined forms such as `AG & Co. KGaA` are one form, DN1). It must be 2–80 characters, at
 ///    most 8 words, with a letter, and no placeholder.
 ///
-/// **Limits** (review N6 of #204): a recipient block that starts left of 10 mm, or one above 27 mm, is no recipient
+/// **Limits** (review N6 of pklnx/dokumentum-legacy#204): a recipient block that starts left of 10 mm, or one above 27 mm, is no recipient
 /// block here; the owner's name there is excluded only when it also stands in a recipient or labelled line.
 public enum SenderDetector {
     public static let recipientLabels = [
@@ -73,7 +73,7 @@ public enum SenderDetector {
         "Registered office", "VAT", "Directors", "BLZ", "Kto", "Kontonummer",
     ]
     /// Lowercase words a company name may hold before its legal form (`Gesellschaft für Informatik e.V.`); any other
-    /// lowercase word makes the text a sentence, not a name (review N5 of #204).
+    /// lowercase word makes the text a sentence, not a name (review N5 of pklnx/dokumentum-legacy#204).
     static let nameParticles: Set<String> = [
         "für", "und", "der", "die", "das", "des", "den", "dem", "von", "vom", "zu", "zum", "zur", "am", "an", "im",
         "in",
@@ -137,7 +137,7 @@ public enum SenderDetector {
         zones.append(Zone(kind: .footer, lines: page.footerLines()))
 
         // The order: each zone's known names, then its structural names; the zones return-address line, letterhead
-        // (with the info block), footer. One exception (reviews B2, B4 of #209): the return-address line's structural
+        // (with the info block), footer. One exception (reviews B2, B4 of pklnx/dokumentum-legacy#209): the return-address line's structural
         // name yields to a known name in the letterhead that is near-equal to it (`NameSimilarity`), the case of a
         // misread 7 pt line (`Finanzamt Musterstact` under a letterhead `Finanzamt Musterstadt`). A known third party
         // named beside a correctly read return line (`Gläubiger: Stadtwerke …`) is not near-equal and never wins.
@@ -154,7 +154,7 @@ public enum SenderDetector {
             }
             for name in zone.structuralNames() where isAcceptable(name, recipientText: recipientText) {
                 // The exception never applies to a name the letterhead itself prints: it was read correctly
-                // (review B N6 of #209, `Elektro Meier` beside a known `Elektro Meyer`).
+                // (review B N6 of pklnx/dokumentum-legacy#209, `Elektro Meier` beside a known `Elektro Meyer`).
                 if zone.kind == .returnAddress,
                     !Folded.containsBounded(SuggestionRules.fold(name), in: letterheadText)
                 {
@@ -250,7 +250,7 @@ public enum SenderDetector {
 
     /// The words before a legal form read as a sentence: two lowercase words that are no name particles, or one of
     /// `sentenceMarkers` (`Ihre Bestellung bei Beispiel GmbH`). One lowercase word alone (`dm-drogerie markt GmbH + Co.
-    /// KG`) is a name (review DN1 of #204).
+    /// KG`) is a name (review DN1 of pklnx/dokumentum-legacy#204).
     static func readsAsSentence(_ words: ArraySlice<String>) -> Bool {
         let lowercase = words.filter(isSentenceWord)
         return lowercase.count >= 2 || lowercase.contains { sentenceMarkers.contains($0) }
@@ -342,7 +342,7 @@ public enum SenderDetector {
     }
 
     /// An IBAN as printed: two capital letters and two digits, then digit groups (`DE12 7015 0000 …`) or one run
-    /// (`DE1270150000…`), at least 15 characters without spaces (review N2 of #204).
+    /// (`DE1270150000…`), at least 15 characters without spaces (review N2 of pklnx/dokumentum-legacy#204).
     static func hasIBAN(_ text: String) -> Bool {
         let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
         for (index, word) in words.enumerated() {
@@ -426,7 +426,7 @@ struct Page {
     let lines: [PageLine]
     /// No line with a postcode starts in the left field's x-range within the union area: the recipient sits in a right
     /// window. A left reference block or a place-and-date line has no postcode; a DIN recipient block always has one
-    /// (review DB2 of #204).
+    /// (review DB2 of pklnx/dokumentum-legacy#204).
     let hasRightWindow: Bool
 
     init(_ layout: PageLayout) {

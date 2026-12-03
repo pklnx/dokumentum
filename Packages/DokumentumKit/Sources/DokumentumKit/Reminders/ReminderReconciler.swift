@@ -20,7 +20,7 @@ public struct ReminderReconcileReport: Sendable, Equatable {
     /// The reminders pending afterwards, by the rule.
     public var planned = 0
     /// Whether saving the scheduled set failed (a full disk). The next reconcile writes it again, but only partly heals
-    /// it (review A N2 of #222): it adds back every identifier that is still pending or delivered, not one the system
+    /// it (review A N2 of pklnx/dokumentum-legacy#222): it adds back every identifier that is still pending or delivered, not one the system
     /// delivered and the user removed from Notification Center meanwhile, which can then be caught up once more; and an
     /// unsaved withdrawal leaves its entry, so that reminder reads as fired and may be missed.
     public var scheduledSetSaveFailed = false

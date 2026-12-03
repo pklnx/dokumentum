@@ -22,7 +22,7 @@ extension ContentHash {
 }
 
 extension ContentHash {
-    /// `sha256(concatenating:)` over sources read one at a time (#73, item 2): each is read, fed to the hasher and let
+    /// `sha256(concatenating:)` over sources read one at a time (pklnx/dokumentum-legacy#73, item 2): each is read, fed to the hasher and let
     /// go before the next is read, so one photo's bytes are in memory at a time. Bit-identical to the hash of the
     /// joined bytes, so photos imported before the staging are still duplicates.
     /// - Returns: the hash and the number of bytes hashed.

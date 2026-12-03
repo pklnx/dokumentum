@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// Two devices (plan of #10, §7, T7): two stores seeded with the same documents and rules (the same `instanceID`s),
+/// Two devices (plan of pklnx/dokumentum-legacy#10, §7, T7): two stores seeded with the same documents and rules (the same `instanceID`s),
 /// inserted in different orders, reach the same values; a store that receives the other's result writes nothing; the
 /// import path and the bulk path agree; a store with an older rule set reaches its own deterministic result.
 struct MatchingConvergenceTests {
@@ -212,7 +212,7 @@ struct MatchingConvergenceTests {
         #expect(try Self.dump(current)[seed.documents[5].id]?.correspondent == seed.rules[1].id)
     }
 
-    // MARK: Fix round 2 of #205
+    // MARK: Fix round 2 of pklnx/dokumentum-legacy#205
 
     /// Review A, B3: with a correspondent rule that times out on one document, the text write (store A) and the bulk
     /// run (store B) give the same values, and only that document stays empty (counter-proof: the bulk run skips the
@@ -257,7 +257,7 @@ struct MatchingConvergenceTests {
     }
 
     /// Review A, N5 (probe A): a record with a rule whose copy has none is decided the same way on both paths, so the
-    /// text write and the bulk run agree. Since #331 that is the pick's rule: a pick with the rule matches next to
+    /// text write and the bulk run agree. Since pklnx/dokumentum-legacy#331 that is the pick's rule: a pick with the rule matches next to
     /// "Musterstadt" (ambiguous, so neither is set), a pick without it is no rule, tied copies are no rule and counted
     /// (counter-proof: take the pick in `readRules` among the records with a rule only; with the pick without a rule the
     /// bulk run applies the hidden copy's rule and the paths disagree).

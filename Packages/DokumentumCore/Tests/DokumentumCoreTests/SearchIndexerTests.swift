@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The search indexer (plan of #7, part 2): the build at launch, updates from local saves through the persistent
+/// The search indexer (plan of pklnx/dokumentum-legacy#7, part 2): the build at launch, updates from local saves through the persistent
 /// history and the metadata re-read, the per-subscriber updates, and the history-error rule. Every test waits for
 /// the indexer's own `updates()` elements.
 @MainActor
@@ -211,14 +211,14 @@ struct SearchIndexerTests {
         #expect(await indexer.search("tankquittung").matches == [document])
     }
 
-    /// An update reads the history, the changed texts and the metadata off the actor (#132, N-d): a query typed while
+    /// An update reads the history, the changed texts and the metadata off the actor (pklnx/dokumentum-legacy#132, N-d): a query typed while
     /// an update reads is answered at once, not after the reads.
     @Test func aQueryDoesNotWaitForAnUpdatesReads() async throws {
         let container = try TestSupport.makeContainer()
         let document = try SearchStore.insert(title: "Stromrechnung", text: "Zählerstand", in: container)
         let armed = Armed()
         let reading = Checkpoint()
-        // The reads run on a queue of their own, so the stop in the history read holds no thread of the pool (#164).
+        // The reads run on a queue of their own, so the stop in the history read holds no thread of the pool (pklnx/dokumentum-legacy#164).
         var hooks = SearchIndexer.Hooks()
         hooks.executor = TestSupport.OwnThreadExecutor(name: "SearchIndexer reads")
         let indexer = SearchIndexer(
@@ -271,7 +271,7 @@ struct SearchIndexerTests {
         indexer.start()
         await recorder.ready.wait()
         #expect(await indexer.builds == 1)
-        // The build's step 4 read the history and failed: the Sync lab shows its code (T11 of #31).
+        // The build's step 4 read the history and failed: the Sync lab shows its code (T11 of pklnx/dokumentum-legacy#31).
         #expect(await indexer.lastHistoryErrorCode == "SearchIndexerTests 7")
 
         for round in 1...3 {

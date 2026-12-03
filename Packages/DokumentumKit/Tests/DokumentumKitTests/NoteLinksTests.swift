@@ -2,7 +2,7 @@ import DokumentumKit
 import Foundation
 import Testing
 
-/// `NoteLinks` (#14, Q3): only http, https and mailto links in notes open; schemes compare case-insensitively.
+/// `NoteLinks` (pklnx/dokumentum-legacy#14, Q3): only http, https and mailto links in notes open; schemes compare case-insensitively.
 struct NoteLinksTests {
     @Test func webAndMailLinksAreAllowed() throws {
         for link in [

@@ -3,7 +3,7 @@ import Foundation
 import Synchronization
 import Testing
 
-/// The archive folder format's dates, encoder and reader (#17, part 1; plan §1, B3, N6–N8). The exporter's tests in
+/// The archive folder format's dates, encoder and reader (pklnx/dokumentum-legacy#17, part 1; plan §1, B3, N6–N8). The exporter's tests in
 /// DokumentumCore write real folders; these build folders by hand, so the reader's refusals and its tolerance of
 /// references it cannot resolve are pinned on Linux too.
 struct ArchiveFolderTests {
@@ -239,7 +239,7 @@ struct ArchiveFolderTests {
     // MARK: Fixtures
 
     static func document(title: String) -> ArchiveDocumentRecord {
-        // A date the reader gives back is built by `CopyDates` (at or just above the millisecond, #339), so the
+        // A date the reader gives back is built by `CopyDates` (at or just above the millisecond, pklnx/dokumentum-legacy#339), so the
         // fixture is too: the plain `Date(timeIntervalSince1970: 1_700_000_000.123)` reads back one step higher.
         let date = CopyDates.wholeMilliseconds(Date(timeIntervalSince1970: 1_700_000_000.123))
         return ArchiveDocumentRecord(
@@ -311,7 +311,7 @@ struct ArchiveFolderTests {
 
 /// The scratch roots `ArchiveFolderTests.writeFolder` made. The helper is static and returns a folder the caller
 /// reads later (also from `ArchiveImportPlanTests`), so the roots are removed when the test process exits, not per
-/// test (#54, item 9; this package cannot use the Core test support, it also builds on Linux).
+/// test (pklnx/dokumentum-legacy#54, item 9; this package cannot use the Core test support, it also builds on Linux).
 private enum ScratchRoots {
     private struct State {
         var roots: [URL] = []

@@ -4,9 +4,9 @@ import DokumentumKit
 import Foundation
 import SwiftData
 
-/// A document as Shortcuts sees it (#13, part 3; plan §6): a value built from the library's `LibraryDocument`, never a
+/// A document as Shortcuts sees it (pklnx/dokumentum-legacy#13, part 3; plan §6): a value built from the library's `LibraryDocument`, never a
 /// model object. Its identifier is the `instanceID`, the app's handle of a document and the identifier of its Spotlight
-/// item (T2), never `Document.id`, which copies can share until the dedupe of #281.
+/// item (T2), never `Document.id`, which copies can share until the dedupe of #32.
 struct DocumentEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
         name: LocalizedStringResource("Document", comment: "Shortcuts: the type of a document."),
@@ -69,8 +69,8 @@ struct DocumentEntity: AppEntity {
     }
 }
 
-/// The documents as the intents read them (#13, part 3): the library's light list query (`StoreLibrarySource.read`, no
-/// text, no blob), in a fresh context off the main actor. Of copies sharing an `instanceID` the pick is kept (#344: the
+/// The documents as the intents read them (pklnx/dokumentum-legacy#13, part 3): the library's light list query (`StoreLibrarySource.read`, no
+/// text, no blob), in a fresh context off the main actor. Of copies sharing an `instanceID` the pick is kept (pklnx/dokumentum-legacy#344: the
 /// copy modified last, then the smaller token), the one `StoreLibrarySource.read` collapses to for the list, the
 /// Spotlight reader and the search; a document whose pick is trashed is trashed.
 struct IntentLibrary: Sendable {

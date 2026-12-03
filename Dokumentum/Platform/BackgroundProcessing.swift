@@ -4,16 +4,16 @@ import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The task identifiers of the background work (plan of #6, T13 and N4; #194). They do not overlap: the continued
+/// The task identifiers of the background work (plan of pklnx/dokumentum-legacy#6, T13 and N4; pklnx/dokumentum-legacy#194). They do not overlap: the continued
 /// tasks' wildcard covers only identifiers under `continued.`, never the processing task's. `Config/Info-iOS.plist`
 /// permits exactly `permitted` (`BGTaskSchedulerPermittedIdentifiers`; `scripts/check-project.py` pins the list).
 enum BackgroundTaskIdentifier {
     /// The prefix of every continued-processing task. Each request registers and submits its own identifier,
-    /// `continuedPrefix` followed by a new UUID, just before its submission (#194).
+    /// `continuedPrefix` followed by a new UUID, just before its submission (pklnx/dokumentum-legacy#194).
     static let continuedPrefix = "space.pklnx.Dokumentum.continued."
     /// The wildcard the Info.plist permits for continued processing (wildcard notation of the SDK). It is never
     /// registered or submitted itself: the SDK refuses to register it, and a submission looks the handler up by the
-    /// exact identifier (#194).
+    /// exact identifier (pklnx/dokumentum-legacy#194).
     static let continued = continuedPrefix + "*"
     /// The one processing task for what is left when the app goes to the background.
     static let processing = "space.pklnx.Dokumentum.backgroundProcessing"
@@ -60,11 +60,11 @@ protocol BackgroundTaskScheduling: AnyObject {
     func submitProcessing(identifier: String) async throws
 }
 
-/// The background work of the processing queue on iOS (plan of #6, part 5, T13, N4, P3). It only calls the
+/// The background work of the processing queue on iOS (plan of pklnx/dokumentum-legacy#6, part 5, T13, N4, P3). It only calls the
 /// scheduler (`resume()`, `pause()`); the queue and its rules do not know about it.
 ///
 /// - **Continued processing** (`BGContinuedProcessingTask`, strategy `.fail`): asked for only when a **user's**
-///   import on this device completed (`userImported`: files, photos, the share queue, #5's scans, all through the
+///   import on this device completed (`userImported`: files, photos, the share queue, pklnx/dokumentum-legacy#5's scans, all through the
 ///   app's importer, `BackgroundImportNotifying`). A document that arrives through CloudKit never starts one (P3).
 ///   While it runs, the system shows "Processing documents" and how many of the user's documents are done
 ///   (progress, required by the SDK), updated after each store change and at the end. When the runs drain, it
@@ -75,10 +75,10 @@ protocol BackgroundTaskScheduling: AnyObject {
 ///   it, the scheduler resumes until the runs drain.
 /// - **Expiry:** the scheduler is paused, which gives the running attempt back (`interruptNow()`, part 1), and the
 ///   task completes with failure. In the foreground the queue goes on at once.
-/// - **Registration (#194):** launch registers only the processing task. Each continued request registers its own
+/// - **Registration (pklnx/dokumentum-legacy#194):** launch registers only the processing task. Each continued request registers its own
 ///   `continued.<UUID>` just before it is submitted, and is submitted only when that registration succeeded. Each
 ///   identifier is registered once per process: the SDK kills an app that registers one twice.
-/// - **The Sync lab's hold** (#31, T14; Debug builds): while the scheduler is held (`ProcessingScheduler.isHeld`), an
+/// - **The Sync lab's hold** (pklnx/dokumentum-legacy#31, T14; Debug builds): while the scheduler is held (`ProcessingScheduler.isHeld`), an
 ///   import asks for no continued processing, so no "Processing documents" progress shows that could not move, and a
 ///   processing task that starts completes at once instead of waiting for a drain that cannot come.
 @MainActor
@@ -104,7 +104,7 @@ final class BackgroundProcessing {
     private var processing: (any BackgroundTaskHandle)?
     /// Whether the application itself is in the foreground (`UIApplication.applicationState != .background` in the
     /// app). Asked, not assumed: the system launches a terminated app for the processing task in the background, and
-    /// then no scene phase change arrives (review B1 of #129).
+    /// then no scene phase change arrives (review B1 of pklnx/dokumentum-legacy#129).
     private let applicationIsInForeground: @MainActor () -> Bool
     /// The last scene phase `ProcessingLifecycle` handed over, if any.
     private var scenePhase: ScenePhase?
@@ -148,7 +148,7 @@ final class BackgroundProcessing {
         }
     }
 
-    /// A refused launch (#54, PR B) runs no queue, but a pending processing task may still launch the app, and the
+    /// A refused launch (pklnx/dokumentum-legacy#54, PR B) runs no queue, but a pending processing task may still launch the app, and the
     /// system raises an exception for a task whose identifier has no handler. So the processing task is registered, once
     /// per process, with a handler that ends the task at once as not completed. Call before the app finishes launching.
     static func registerIdle(tasks: any BackgroundTaskScheduling, registry: BackgroundTaskRegistry = .process) {
@@ -165,7 +165,7 @@ final class BackgroundProcessing {
     /// or adds them to the one asked for or running.
     func userImported(_ instanceIDs: [UUID]) {
         guard !instanceIDs.isEmpty else { return }
-        // A held scheduler processes nothing until the hold ends (the Sync lab, #31 T14): no progress to show.
+        // A held scheduler processes nothing until the hold ends (the Sync lab, pklnx/dokumentum-legacy#31 T14): no progress to show.
         guard !scheduler.isHeld else { return }
         tracked.formUnion(instanceIDs)
         if continued != nil {
@@ -173,7 +173,7 @@ final class BackgroundProcessing {
             return
         }
         guard !isContinuedRequested else { return }
-        // After every guard: a new identifier per request, registered just before its submission (#194). The SDK
+        // After every guard: a new identifier per request, registered just before its submission (pklnx/dokumentum-legacy#194). The SDK
         // looks the handler up by the exact identifier and raises an exception for one without a handler.
         let identifier = BackgroundTaskIdentifier.continuedPrefix + UUID().uuidString
         let accepted = tasks.register(identifier) { [weak self] task in
@@ -239,7 +239,7 @@ final class BackgroundProcessing {
     // MARK: - Tasks
 
     /// The system started the continued task registered as `identifier`. A launch of a request that is no longer
-    /// asked for (an earlier one that failed, #194 T2) completes at once and changes nothing, so two continued tasks
+    /// asked for (an earlier one that failed, pklnx/dokumentum-legacy#194 T2) completes at once and changes nothing, so two continued tasks
     /// never interleave.
     private func continuedStarted(_ task: any BackgroundTaskHandle, identifier: String) {
         guard identifier == requestedContinued else {
@@ -261,7 +261,7 @@ final class BackgroundProcessing {
     }
 
     private func processingStarted(_ task: any BackgroundTaskHandle) {
-        // A held scheduler never drains (the Sync lab, #31 T14): the task ends at once, and the scheduler stays as
+        // A held scheduler never drains (the Sync lab, pklnx/dokumentum-legacy#31 T14): the task ends at once, and the scheduler stays as
         // it was (paused in the background).
         guard !scheduler.isHeld else {
             task.complete(success: false)
@@ -279,7 +279,7 @@ final class BackgroundProcessing {
     /// user's documents is open any more. One that still waits (its backoff, another device's claim, its file data)
     /// ends it without success instead of keeping it: such a wait can last hours (a claim waits up to 6 h), the system
     /// expires a task whose progress stands still, and the processing task or the next foreground run does the rest
-    /// (review N3 of #129).
+    /// (review N3 of pklnx/dokumentum-legacy#129).
     private func drained() {
         reportProgress()
         if let continued {
@@ -361,7 +361,7 @@ final class BackgroundProcessing {
 }
 
 /// The app's importer, telling `BackgroundProcessing` about each new document (N4): every user import on this
-/// device goes through it (the windows' files and photos, the share queue, #5's scans), and nothing else does, so a
+/// device goes through it (the windows' files and photos, the share queue, pklnx/dokumentum-legacy#5's scans), and nothing else does, so a
 /// document from CloudKit never starts a continued-processing task.
 struct BackgroundImportNotifying: DocumentImporting {
     let base: any DocumentImporting

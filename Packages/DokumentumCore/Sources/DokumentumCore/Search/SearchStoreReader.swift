@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 /// The indexer's reads of the store, each synchronous in the context it is given, so `SearchIndexerSQLTests` can
-/// record their SQL (plan of #7, Approach 6 and 7). Never a blob: the metadata comes from the list query, the
+/// record their SQL (plan of pklnx/dokumentum-legacy#7, Approach 6 and 7). Never a blob: the metadata comes from the list query, the
 /// texts from `DocumentText` rows by key.
 enum SearchStoreReader {
     /// How many text rows one fetch reads by identifier (Revision 1, N3): with the 500,000-byte cap, at most
@@ -12,7 +12,7 @@ enum SearchStoreReader {
 
     /// One text row as the index needs it.
     struct TextRow: Sendable {
-        /// The linked document, with what `CopyOrder.pick` reads of it (#344): the owner of a text is the pick among
+        /// The linked document, with what `CopyOrder.pick` reads of it (pklnx/dokumentum-legacy#344): the owner of a text is the pick among
         /// the copies that link one.
         struct Owner: Sendable, Equatable {
             var instanceID: UUID
@@ -27,7 +27,7 @@ enum SearchStoreReader {
     }
 
     /// The metadata of every document, trashed ones included, through the light list query (T3). One row per
-    /// `instanceID`, the pick (`StoreLibrarySource.read` collapses the union of `.all` and `.trash`, #344).
+    /// `instanceID`, the pick (`StoreLibrarySource.read` collapses the union of `.all` and `.trash`, pklnx/dokumentum-legacy#344).
     static func metadata(in context: ModelContext) throws -> [UUID: SearchFields] {
         let snapshot = try StoreLibrarySource.read(in: context)
         let tree = TagTree(snapshot.tags)
@@ -57,7 +57,7 @@ enum SearchStoreReader {
         }
     }
 
-    /// The copy whose text the index holds for one `instanceID`, as the copies say now (#344, review B2): the pick among
+    /// The copy whose text the index holds for one `instanceID`, as the copies say now (pklnx/dokumentum-legacy#344, review B2): the pick among
     /// the copies that link a text row. A **narrow fallback**: the importer links a text row at import, so this steps
     /// over a copy only when its text row has not arrived yet, not over a copy whose text is empty.
     struct OwnerChoice: Sendable, Equatable {
@@ -67,7 +67,7 @@ enum SearchStoreReader {
         var tiebreaker: UUID?
     }
 
-    /// **The light read of the owner decision** (#344, review B2): the `Document` rows of the `instanceID`s of
+    /// **The light read of the owner decision** (pklnx/dokumentum-legacy#344, review B2): the `Document` rows of the `instanceID`s of
     /// `documents` and of `instances`, with their text link (`text?.persistentModelID`, as `linkedTexts` reads it), and
     /// **never a text row**. One choice per `instanceID` with at least one copy that links a text. Read in groups of
     /// `DocumentCopies.groupSize`; a document that is gone names nothing. `owners` are the text rows the index holds now

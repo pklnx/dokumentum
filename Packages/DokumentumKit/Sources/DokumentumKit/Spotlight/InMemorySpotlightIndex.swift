@@ -1,6 +1,6 @@
 import Foundation
 
-/// A Spotlight index in memory (#13, plan §5): what every test, every `-UITest*` launch and every in-memory store uses,
+/// A Spotlight index in memory (pklnx/dokumentum-legacy#13, plan §5): what every test, every `-UITest*` launch and every in-memory store uses,
 /// so none of them reaches the system's index. It follows `SpotlightIndexing`'s rules and records every call.
 ///
 /// A batch's `index` and `delete` are staged and applied together with the client state at `endBatch`; a mismatch or
@@ -61,7 +61,7 @@ public actor InMemorySpotlightIndex: SpotlightIndexing {
 
     /// - Parameter journalsEachCall: `index` and `delete` take effect at once, also inside a batch, and `endBatch` and
     ///   `abandonBatch` only handle the client state: the header read literally ("once the data has been journaled by the
-    ///   index"), where a batch that does not end successfully may still have reached Spotlight (#231 review A, N1).
+    ///   index"), where a batch that does not end successfully may still have reached Spotlight (pklnx/dokumentum-legacy#231 review A, N1).
     public init(isAvailable: Bool = true, journalsEachCall: Bool = false, hook: Hook? = nil) {
         available = isAvailable
         self.journalsEachCall = journalsEachCall

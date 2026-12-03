@@ -4,7 +4,7 @@
     import Foundation
     import Synchronization
 
-    /// A submission `SystemBackgroundTasks` refused before it reached `BGTaskScheduler` (#194).
+    /// A submission `SystemBackgroundTasks` refused before it reached `BGTaskScheduler` (pklnx/dokumentum-legacy#194).
     enum BackgroundTaskSubmissionError: Error, Equatable {
         /// No launch handler is registered for exactly this identifier in this process. The SDK would raise an
         /// Objective-C exception (`NSInternalInconsistencyException`, "No launch handler registered for task with
@@ -12,7 +12,7 @@
         case notRegistered(String)
     }
 
-    /// `BGTaskScheduler` for `BackgroundProcessing` (plan of #6, part 5; #194). Launch handlers run on the main queue;
+    /// `BGTaskScheduler` for `BackgroundProcessing` (plan of pklnx/dokumentum-legacy#6, part 5; pklnx/dokumentum-legacy#194). Launch handlers run on the main queue;
     /// the SDK calls an expiration handler on any thread, and this one runs it on the main actor at once
     /// (synchronously), so the attempt is given back before the system suspends the app. Requests are submitted off
     /// the main thread, as the SDK asks.
@@ -25,7 +25,7 @@
     ///   would raise an exception.
     ///
     /// Registration and submission are tested on the simulator (`SystemBackgroundTasksTests`); the tasks themselves
-    /// cannot run there (maintainer step M5 of #6, the device check of #194).
+    /// cannot run there (maintainer step M5 of pklnx/dokumentum-legacy#6, the device check of pklnx/dokumentum-legacy#194).
     @MainActor
     final class SystemBackgroundTasks: BackgroundTaskScheduling {
         /// The identifiers registered with `BGTaskScheduler` in this process.
@@ -95,7 +95,7 @@
         /// waits with `DispatchQueue.main.sync` until the main actor ran it, so the attempt is given back before the
         /// handler returns and the system suspends the app (an async hop could run after the suspension). It cannot
         /// deadlock: the main thread never waits synchronously for the queue the SDK runs this on, and nothing in the
-        /// app blocks the main thread on BackgroundTasks (review N2 of #129). A main thread busy with a long job
+        /// app blocks the main thread on BackgroundTasks (review N2 of pklnx/dokumentum-legacy#129). A main thread busy with a long job
         /// delays the refund until that job ends (M5).
         func onExpiration(_ handler: @escaping @MainActor @Sendable () -> Void) {
             task.expirationHandler = {

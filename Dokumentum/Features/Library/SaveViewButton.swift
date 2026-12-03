@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Save View…" while a search is active (#15, part 4), on both devices (the Mac's toolbar, a bar over the iPhone's
+/// "Save View…" while a search is active (pklnx/dokumentum-legacy#15, part 4), on both devices (the Mac's toolbar, a bar over the iPhone's
 /// results): the current search, its chips and text, becomes a saved view under "Views". Disabled where no view can hold the search: the scope "this
 /// list" in the Trash or Deadlines, inside a view this build cannot use, or over a cap (`LibraryModel.canSaveView`).
 struct SaveViewButton: View {

@@ -11,12 +11,12 @@ public struct FallbackTakeoverRecord: Codable, Sendable, Equatable {
         public var kind: Kind
         public var target: UUID
         public var firstExportLaunch: UUID?
-        /// The CloudKit user (record name) current when `firstExportLaunch` was set (#54 item 11, part 3, the
-        /// amendment for N2 of the review of #438): the gate counts the two exports for one account only. Optional, so
+        /// The CloudKit user (record name) current when `firstExportLaunch` was set (pklnx/dokumentum-legacy#54 item 11, part 3, the
+        /// amendment for N2 of the review of pklnx/dokumentum-legacy#438): the gate counts the two exports for one account only. Optional, so
         /// a record written before it decodes; an entry with a mark but no account starts its gate over.
         public var firstExportAccount: String?
         /// The archive's rows of `target` the entry is bound to, as stored when it was written or last rebound: each
-        /// row's `persistentModelID` in its encoded form, sorted (B1 of the second review of #438). A store never gives
+        /// row's `persistentModelID` in its encoded form, sorted (B1 of the second review of pklnx/dokumentum-legacy#438). A store never gives
         /// an identifier twice, so a row deleted and inserted again has another one. The release goes only by marks
         /// observed for these rows: rows that differ, or an entry without the field (written before it), start the gate
         /// over. Optional, so an older record decodes.

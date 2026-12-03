@@ -1,9 +1,9 @@
 import CoreGraphics
 import SwiftUI
 
-/// Where a list row's thumbnail comes from (#6, part 4): the library's source, and the library's `revision`, so a
+/// Where a list row's thumbnail comes from (pklnx/dokumentum-legacy#6, part 4): the library's source, and the library's `revision`, so a
 /// thumbnail that has not arrived is looked for again each time the library reads again. Not set: the row shows the
-/// placeholder and loads nothing (the Mac list's hidden measuring copy, #81).
+/// placeholder and loads nothing (the Mac list's hidden measuring copy, pklnx/dokumentum-legacy#81).
 struct RowThumbnails {
     let load: @Sendable (UUID) async -> CGImage?
     let revision: Int
@@ -12,13 +12,13 @@ struct RowThumbnails {
 extension EnvironmentValues {
     @Entry var rowThumbnails: RowThumbnails?
     /// The thumbnail's fixed size; the app's is `RowThumbnail.size`. `DocumentListViewTests` pass a smaller one, so
-    /// their rows' heights are their text's (#124's fixtures).
+    /// their rows' heights are their text's (pklnx/dokumentum-legacy#124's fixtures).
     @Entry var rowThumbnailSize = RowThumbnail.size
 }
 
-/// The miniature of a document's first page at the leading edge of its list row (maintainer decision P1 on #6), on
+/// The miniature of a document's first page at the leading edge of its list row (maintainer decision P1 on pklnx/dokumentum-legacy#6), on
 /// the iPhone and the Mac: a fixed 40 × 56 pt, so the row's height never depends on the image or on whether it has
-/// arrived (the Mac list measures rows by a hidden copy, #81). A neutral placeholder until the thumbnail is there.
+/// arrived (the Mac list measures rows by a hidden copy, pklnx/dokumentum-legacy#81). A neutral placeholder until the thumbnail is there.
 /// Decorative: hidden from VoiceOver, the row reads its sentence as before.
 struct RowThumbnail: View {
     nonisolated static let size = CGSize(width: 40, height: 56)

@@ -9,7 +9,7 @@ public struct DedupeOutcome<Key: Hashable & Comparable & Sendable>: Hashable, Se
     public var counts: DedupeCounts { DedupeCounts(deferrals) }
 }
 
-/// The pure part of the dedupe (#281, part 2, #336): which row of a group of copies may be deleted. Copies are rows
+/// The pure part of the dedupe (#32, part 2, pklnx/dokumentum-legacy#336): which row of a group of copies may be deleted. Copies are rows
 /// that share an `id`. **A row is deleted only if a row that precedes it exists in this device's view and that row
 /// already holds everything the deleted row holds.** Nothing is written to the keeper, no blob moves, no `modifiedAt`
 /// changes. **Dates never change which row is the keeper, and they may decide whether a pair is deferred** (B1): the
@@ -35,7 +35,7 @@ public struct DedupeOutcome<Key: Hashable & Comparable & Sendable>: Hashable, Se
 /// 1. `contentHash` is equal and non-empty on both, and `originalFileName` and `sourceRaw` are equal [inconsistent].
 ///    The importer sets both once and `ArchiveImporter` copies them, so copies of one import always agree; a pair that
 ///    differs came from two imports, and deleting the loser would lose its name or source (the maintainer's decision
-///    of 2026-11-22 on #337, question 2). `==` compares `String`s by canonical equivalence, so an NFC and an NFD form
+///    of 2026-11-22 on #38, question 2). `==` compares `String`s by canonical equivalence, so an NFC and an NFD form
 ///    of one name count as equal and the pair is not deferred as `inconsistent`; the delete loses only the loser's
 ///    byte form of the name. The fingerprint writes bytes, so it still differs on the two forms and the settle
 ///    restarts on the change.
@@ -72,10 +72,10 @@ public struct DedupeOutcome<Key: Hashable & Comparable & Sendable>: Hashable, Se
 /// edited later is shown for it. Without 4c, deleting L would bring a differing row of its `instanceID` to the front,
 /// or remove its entry while the entry that stays shows other data. Comparing with the keepers' shown rows always, not
 /// only when L's entry goes, keeps two devices apart when a sibling of L stays on one device only because it is still
-/// downloading or processing there (the second review of #281). Comparing with the siblings that stay, not with
+/// downloading or processing there (the second review of #32). Comparing with the siblings that stay, not with
 /// every sibling of the view, keeps I7: a sibling that the same plan deletes does not hold L back for a second run (the
-/// first review of #281). **If L is trashed, every trashed row of the keepers' `instanceID` that the plan leaves was
-/// trashed no earlier than L** (#388): the union of two plans can delete the rows shown there, and a reader then shows
+/// first review of #32). **If L is trashed, every trashed row of the keepers' `instanceID` that the plan leaves was
+/// trashed no earlier than L** (pklnx/dokumentum-legacy#388): the union of two plans can delete the rows shown there, and a reader then shows
 /// another row of that `instanceID`, so the trash date must hold for each of them, not only for the rows shown now.
 /// 4c only ever defers, and never changes the keeper.
 ///
@@ -201,7 +201,7 @@ enum DedupeConditions {
     /// (`showsWhatItShows`). Otherwise what the user removed on L would come back from that row, the document would move
     /// into or out of the Trash, leave it sooner, or show other bytes. Only ever a deferral.
     ///
-    /// **The trash clause of the keepers' `instanceID`** (#388): if L is trashed, every trashed row of a keeper's
+    /// **The trash clause of the keepers' `instanceID`** (pklnx/dokumentum-legacy#388): if L is trashed, every trashed row of a keeper's
     /// `instanceID` in `staying` was trashed no earlier than L, whether or not a reader may show it now. The clause
     /// above bounds only the rows shown after this plan. The union of two plans (two devices, or an old and a new
     /// build) can delete the rows shown for the keepers' `instanceID` too, and a reader then shows another row of it

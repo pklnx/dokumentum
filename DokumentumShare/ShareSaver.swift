@@ -5,18 +5,18 @@ import UniformTypeIdentifiers
 /// Writes shared attachments into the share queue. Only PDFs and images are taken (the activation rule offers
 /// the extension for nothing else); other attachments of the same share are left out.
 ///
-/// For each attachment, in this order (plan review N8), held by `ShareQueue.saveAttachment` (tested in Kit, #104);
+/// For each attachment, in this order (plan review N8), held by `ShareQueue.saveAttachment` (tested in Kit, pklnx/dokumentum-legacy#104);
 /// `save` reaches `saveData` only through it:
 /// 1. `loadFileRepresentation`: a file the system lends for the duration of the call, copied into the queue
 ///    inside the call. The file is never held in memory: `ShareQueue` copies it through one 1 MiB buffer. Only a
-///    regular file is copied (review of #85).
+///    regular file is copied (review of pklnx/dokumentum-legacy#85).
 /// 2. Only if no file was lent or the lent file could not be opened (a file that is gone, `EACCES`),
 ///    `loadDataRepresentation` for the same type, which most providers coerce to
 ///    (`ShareQueue.fallsBackToData(afterFileError:)`). **Never when the lent file was refused** as `NotARegularFile`
-///    (a symbolic link, a folder, a FIFO, a socket or a device), so the extension never reads a link's target (#87,
+///    (a symbolic link, a folder, a FIFO, a socket or a device), so the extension never reads a link's target (pklnx/dokumentum-legacy#87,
 ///    the maintainer's decision on P1): Files lends a link as a link, and the data would be the target's bytes.
 ///    **Never after `CopyFailed`**, a failure once the lent file was opened (reading it, or writing the queue: a
-///    full device, `EIO`; #104, the maintainer's decision P1 = A): the data would go to the same volume, and loading
+///    full device, `EIO`; pklnx/dokumentum-legacy#104, the maintainer's decision P1 = A): the data would go to the same volume, and loading
 ///    it holds the whole attachment in memory. In both cases the attachment is not saved and the sheet shows its
 ///    error.
 /// 3. Otherwise (an attachment that offers only an image object) it is not written: decoding an image here could

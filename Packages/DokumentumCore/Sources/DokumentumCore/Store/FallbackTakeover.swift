@@ -124,7 +124,7 @@ extension FallbackArchive {
         let forkTargets = forks
         // The progress counts the documents this run takes over (the offered ones: pending and changed), not every
         // document of the folder: the export holds every pick of the fallback, also those taken over before, which
-        // the importer finds present and counts as done (review B1 of #433).
+        // the importer finds present and counts as done (review B1 of pklnx/dokumentum-legacy#433).
         let offered = Set(
             sources.filter { states[$0.value.instanceID]?.isOffered == true }.keys)
         let counter = OfferedProgress(total: offered.count)
@@ -146,13 +146,13 @@ extension FallbackArchive {
                     let current = try readPick(source.instanceID, in: holding.container),
                     current.fingerprint == source.fingerprint
                 else { continue }
-                // Bound to the rows this save inserted (B1 of the second review of #438).
+                // Bound to the rows this save inserted (B1 of the second review of pklnx/dokumentum-legacy#438).
                 entries[source.instanceID.uuidString] = .init(
                     fingerprint: source.fingerprint, kind: forkTargets.contains(target) ? .forked : .inserted,
                     target: target, targetRows: try rowIdentities(of: target, in: primary))
             }
             // A write failure ends ArchiveImporter.run before the next group, with this save still counted.
-            // New evidence for rows this save inserted: replaces an equal stored entry and its export mark (B1, #438).
+            // New evidence for rows this save inserted: replaces an equal stored entry and its export mark (B1, pklnx/dokumentum-legacy#438).
             try await holding.record.addEntries(entries, for: stores, inserted: true)
         }
         let importer = ArchiveImporter(container: primary, deviceID: deviceID, hooks: importerHooks)
@@ -180,7 +180,7 @@ extension FallbackArchive {
     }
 }
 
-/// The take-over's progress over the offered documents only (review B1 of #433). The importer calls its member hook
+/// The take-over's progress over the offered documents only (review B1 of pklnx/dokumentum-legacy#433). The importer calls its member hook
 /// for each document of a group before the group's turn and reports its progress after the group, so the offered
 /// members started since the last report are the ones that report finished.
 final class OfferedProgress: Sendable {

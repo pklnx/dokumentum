@@ -9,7 +9,7 @@
 
     @testable import Dokumentum
 
-    /// The app's side of the share queue (plan of #4, part 4): import, removal only after a save or a duplicate,
+    /// The app's side of the share queue (plan of pklnx/dokumentum-legacy#4, part 4): import, removal only after a save or a duplicate,
     /// attempts and `Failed/`, the crash case, one run at a time, and the guard against the real app group.
     /// In-memory stores and a temporary queue folder per test; nothing touches the app group.
     @MainActor
@@ -100,7 +100,7 @@
             }
         }
 
-        /// A PDF that the sending app declared as an image (#86): the bytes decide, so it keeps every page and is
+        /// A PDF that the sending app declared as an image (pklnx/dokumentum-legacy#86): the bytes decide, so it keeps every page and is
         /// stored as it came; the same bytes as a PDF afterwards are a duplicate of it.
         @Test func aPDFItemLabelledAsAnImageKeepsItsPages() async throws {
             try await withQueue { queue in
@@ -392,7 +392,7 @@
                 "the app host never imports the real queue")
         }
 
-        /// T8 (#54, PR B): a refused launch imports no share queue, whatever the folder: the items wait for a launch
+        /// T8 (pklnx/dokumentum-legacy#54, PR B): a refused launch imports no share queue, whatever the folder: the items wait for a launch
         /// that opens the archive. With external work allowed the same folder gives a queue. Counter-proof: ignore
         /// `allowsExternalWork` in `queue` → the refused case is a queue.
         @Test func aRefusedLaunchImportsNoShareQueue() {

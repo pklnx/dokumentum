@@ -5,7 +5,7 @@
 
     /// `-UITestFailingSaves YES` (Debug builds, in-memory stores only): every save of the info panel's editor
     /// fails and is rolled back, as a store error would. The UI test of the "could not be saved" line uses it
-    /// (plan of #3, part 5; maintainer decision on #74). Never with a store on disk.
+    /// (plan of pklnx/dokumentum-legacy#3, part 5; maintainer decision on pklnx/dokumentum-legacy#74). Never with a store on disk.
     enum UITestFailingSaves {
         static let argument = "-UITestFailingSaves"
 

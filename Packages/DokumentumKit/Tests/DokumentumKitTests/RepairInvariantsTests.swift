@@ -296,7 +296,7 @@ struct RepairInvariantsTests {
         #expect(decisions(lightState, .relink(blob: uuid(10), to: uuid(2))).isEmpty)
     }
 
-    /// A relink of a blob that waits for the settle (#408), or of the oldest blob while a younger one of its `id` and kind
+    /// A relink of a blob that waits for the settle (pklnx/dokumentum-legacy#408), or of the oldest blob while a younger one of its `id` and kind
     /// waits: the planner links none of them then.
     @Test func i5FindsARelinkOfAWaitingBlob() {
         let state = RepairSnapshot(

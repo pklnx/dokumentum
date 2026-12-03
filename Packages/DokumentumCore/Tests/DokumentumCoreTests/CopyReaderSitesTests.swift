@@ -7,7 +7,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// **Every reader site meets the same copy** (#344, part 1b-R of #281; test 1): one row per changed reader site of the
+/// **Every reader site meets the same copy** (pklnx/dokumentum-legacy#344, part 1b-R of #32; test 1): one row per changed reader site of the
 /// plan's table that lives in Core, each run on the three fixtures of `CopyPickSitesTests` (the writers' sites of
 /// 1b-W). The copies carry content that names them, so a site that returns a blob says which copy it read. Kit
 /// (`SerialNumberCollisions`) and the app target (`IntentLibrary`, the Sync lab) have their own rows.

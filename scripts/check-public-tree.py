@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks what the public repository must carry and must not carry (#472, parts 1 and 2; docs/development/checks.md).
+"""Checks what the public repository must carry and must not carry (pklnx/dokumentum-legacy#472, parts 1 and 2; docs/development/checks.md).
 
 L1  `LICENSE` is the PolyForm Strict License 1.0.0 exactly as pklnx/design-system has it: the pinned size and sha256.
     It is copied, never retyped:

@@ -1,5 +1,5 @@
 extension ArchiveFormat {
-    /// `README.txt` of every archive folder (#17; its text goes to the maintainer's string check with part 2, #270).
+    /// `README.txt` of every archive folder (pklnx/dokumentum-legacy#17; its text goes to the maintainer's string check with part 2, pklnx/dokumentum-legacy#270).
     /// English on every device, as the folder and file names and the JSON keys it explains, so one archive reads the
     /// same wherever it was exported. Plain ASCII, so any editor shows it.
     public static let readme = """

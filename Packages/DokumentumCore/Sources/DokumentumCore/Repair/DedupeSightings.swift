@@ -1,8 +1,8 @@
 import DokumentumKit
 import Foundation
 
-/// When this device first saw each group the dedupe plans, with the group's fingerprint (#281, part 3c, #363; plan rev 4
-/// on #337, 1.3, G-settle): in the per-device `UserDefaults`, **never synced**, as the trash purge's `TrashSightings`.
+/// When this device first saw each group the dedupe plans, with the group's fingerprint (#32, part 3c, pklnx/dokumentum-legacy#363; plan rev 4
+/// on #38, 1.3, G-settle): in the per-device `UserDefaults`, **never synced**, as the trash purge's `TrashSightings`.
 /// The settle (`DedupeSettle`) counts the time on this device's own clock, so another device's sightings would mean
 /// nothing here. A fresh install starts with none, so it deletes later than the other device, never earlier.
 ///
@@ -20,7 +20,7 @@ import Foundation
 /// planned dropped (`DedupeSettle.plan`). A run where pass 6 did not run (an earlier pass wrote, failed or met another
 /// save; the planning read failed) writes nothing, so it never drops what it did not look at.
 ///
-/// **The relink sightings** (#408) are a second map of the same form under `relinkDefaultsKey`, keyed by the blob's
+/// **The relink sightings** (pklnx/dokumentum-legacy#408) are a second map of the same form under `relinkDefaultsKey`, keyed by the blob's
 /// `instanceID`: when this device first saw each unlinked blob that pass 4 could link, with the fingerprint of what it
 /// could link it to (`RelinkSettle`). Same store-identifier rule, so a store without an identifier never relinks on
 /// `.importGate`. Only pass 4's wait writes it, on `.importGate`, in every run, and only when it changed (`RepairRun`).
@@ -29,7 +29,7 @@ import Foundation
 public struct DedupeSightings: Sendable, Equatable {
     /// The key in the per-device defaults.
     public static let defaultsKey = "dedupeSightings"
-    /// The key of the relink sightings (#408).
+    /// The key of the relink sightings (pklnx/dokumentum-legacy#408).
     public static let relinkDefaultsKey = "relinkSightings"
 
     /// The `UserDefaults` suite; `nil` is `UserDefaults.standard`.
@@ -53,22 +53,22 @@ public struct DedupeSightings: Sendable, Equatable {
     /// only a damaged value could hold, keeps its latest sighting (a later one only delays).
     public var stored: Stored { stored(under: Self.defaultsKey) }
 
-    /// The stored relink sightings (#408), as `stored`.
+    /// The stored relink sightings (pklnx/dokumentum-legacy#408), as `stored`.
     public var storedRelink: Stored { stored(under: Self.relinkDefaultsKey) }
 
     /// The sightings of this store: none when they were written for another store, or when this one has no identifier.
     public var all: [UUID: DedupeSighting] { own(stored) }
 
-    /// The relink sightings of this store (#408), as `all`.
+    /// The relink sightings of this store (pklnx/dokumentum-legacy#408), as `all`.
     public var relinkAll: [UUID: DedupeSighting] { own(storedRelink) }
 
     /// Replaces every sighting with `sightings`, for this store, in one write; none leaves an empty list, never a
-    /// removed key (#251, see `ProcessingFailures`). Entries of another store are replaced too.
+    /// removed key (pklnx/dokumentum-legacy#251, see `ProcessingFailures`). Entries of another store are replaced too.
     public func replace(with sightings: [UUID: DedupeSighting]) {
         replace(sightings, under: Self.defaultsKey, current: stored)
     }
 
-    /// Replaces every relink sighting (#408), as `replace(with:)`; written only when it changed.
+    /// Replaces every relink sighting (pklnx/dokumentum-legacy#408), as `replace(with:)`; written only when it changed.
     public func replaceRelink(with sightings: [UUID: DedupeSighting]) {
         replace(sightings, under: Self.relinkDefaultsKey, current: storedRelink)
     }

@@ -8,7 +8,7 @@ import Testing
 
 @testable import DokumentumCore
 
-/// The blob fallback of the readers (#344, part 1b-R of #281; test 8, delta N14, N6, N8): the pick's slot is empty and
+/// The blob fallback of the readers (pklnx/dokumentum-legacy#344, part 1b-R of #32; test 8, delta N14, N6, N8): the pick's slot is empty and
 /// another copy's is full, so the file, the text, the thumbnail and the Spotlight contents come from that copy, under the
 /// conditions of the plan's table. With a full slot on the pick, no second blob row is read (the SQL pins).
 ///
@@ -370,7 +370,9 @@ struct CopyBlobFallbackSQLTests {
 
     /// *Counter-proof:* reading every copy's blob fails the first expectation (two reads with a full slot on the pick).
     @Test(
-        .enabled(if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on #29)"),
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ),
         arguments: Reader.allCases)
     func aFullSlotOnThePickReadsNoSecondBlob(reader: Reader) async throws {
         let store = try ProcessingStore()

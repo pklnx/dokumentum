@@ -4,13 +4,13 @@
     import Foundation
     import SwiftData
 
-    /// The Sync lab's "Documents" section (plan of #31, Approach 3): every document, trashed ones included, as a light
+    /// The Sync lab's "Documents" section (plan of pklnx/dokumentum-legacy#31, Approach 3): every document, trashed ones included, as a light
     /// list, and one document's large values on demand. Both read in a fresh context off the main actor; the list never
     /// loads a file, thumbnail or text.
     enum SyncLabDocuments {
         /// One document as the list shows it.
         struct Row: Identifiable, Hashable, Sendable {
-            /// The record itself: unique also when copies share an `instanceID` (review A, N3 of PR #155), so the
+            /// The record itself: unique also when copies share an `instanceID` (review A, N3 of PR pklnx/dokumentum-legacy#155), so the
             /// list's `ForEach` never sees one ID twice.
             let recordID: PersistentIdentifier
             let instanceID: UUID
@@ -68,7 +68,7 @@
         }
 
         /// The text as length and SHA-256 prefix, the file as length, SHA-256 prefix and layer marker, the thumbnail as
-        /// length and SHA-256 prefix, of the pick of the copies with `instanceID` (`DocumentCopies.pick`, #344): the copy
+        /// length and SHA-256 prefix, of the pick of the copies with `instanceID` (`DocumentCopies.pick`, pklnx/dokumentum-legacy#344): the copy
         /// the library list shows.
         @concurrent
         static func details(of instanceID: UUID, in container: ModelContainer) async throws -> Details {
