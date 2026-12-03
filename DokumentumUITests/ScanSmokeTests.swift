@@ -83,6 +83,30 @@ final class ScanSmokeTests: XCTestCase {
         #endif
         // The sheet's audit on both devices (a review of pklnx/dokumentum-legacy#133, pklnx/dokumentum-legacy#136).
         ui.auditAccessibility("cleanup", in: self)
+        #if os(macOS)
+            // The Filter menu still opens its list (pklnx/dokumentum#52: it is drawn as a button now). The items are the
+            // four filters' names; the checkmark of the chosen one is not exposed to XCUITest (no `value`, and
+            // `isSelected` is false for it too, measured), so the check is that the items appear. Escape comes after
+            // the audit and is waited out, because Cancel is the sheet's `.cancellationAction`: an Escape that finds no
+            // menu closes the whole sheet, which `cleanup.page` would show.
+            filter.click()
+            let filterNames: [[String: String]] = [
+                ["en": "Original", "de": "Original"], ["en": "Enhanced", "de": "Optimiert"],
+                ["en": "Grayscale", "de": "Graustufen"], ["en": "Black & White", "de": "Schwarzweiß"],
+            ]
+            var items: [XCUIElement] = []
+            for names in filterNames {
+                let accepted = UITestApp.acceptedTexts(names)
+                let item = filter.menus.menuItems.matching(NSPredicate(format: "title IN %@", accepted)).firstMatch
+                XCTAssertTrue(item.waitForExistence(timeout: 10), "no filter item \(accepted)")
+                items.append(item)
+            }
+            ui.app.typeKey(.escape, modifierFlags: [])
+            for item in items {
+                XCTAssertTrue(item.waitForNonExistence(timeout: 10), "the Filter menu stayed open")
+            }
+            XCTAssertTrue(page.exists, "Escape closed the whole sheet, not the menu")
+        #endif
 
         // Page 1 turned a quarter: the page shows landscape. The page's frame comes from the app's accessibility
         // tree, which can lag behind the screen on a busy simulator (the turned page was on screen in a failed run

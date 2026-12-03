@@ -294,6 +294,12 @@ private struct CleanupBar: View {
             Label("Filter", systemImage: "camera.filters")
                 .labelStyle(BarLabelStyle(identifier: AccessibilityID.cleanupFilterLabel))
         }
+        #if os(macOS)
+            // The Mac draws a plain `Menu` as an AppKit pop-up button: flatter, with its own chevron and tint. The
+            // button style draws it like the neighbouring buttons; the chevron stays off as they have none.
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+        #endif
     }
 
     private var filterOptions: some View {
