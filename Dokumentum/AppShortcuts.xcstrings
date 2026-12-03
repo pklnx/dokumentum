@@ -3,44 +3,48 @@
   "strings" : {
     "Add a file to ${applicationName}" : {
       "comment" : "App Shortcut phrase for Add File (Siri, Spotlight).",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Datei zu ${applicationName} hinzufügen"
+            "values" : [
+              "Datei zu ${applicationName} hinzufügen",
+              "Zu ${applicationName} hinzufügen"
+            ]
           }
-        }
-      }
-    },
-    "Add to ${applicationName}" : {
-      "comment" : "App Shortcut phrase for Add File (Siri, Spotlight).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zu ${applicationName} hinzufügen"
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Add a file to ${applicationName}",
+              "Add to ${applicationName}"
+            ]
           }
         }
       }
     },
     "Find documents in ${applicationName}" : {
       "comment" : "App Shortcut phrase for Find Documents (Siri, Spotlight).",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Dokumente in ${applicationName} finden"
+            "values" : [
+              "Dokumente in ${applicationName} finden",
+              "In ${applicationName} suchen"
+            ]
           }
-        }
-      }
-    },
-    "Search ${applicationName}" : {
-      "comment" : "App Shortcut phrase for Find Documents (Siri, Spotlight).",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In ${applicationName} suchen"
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Find documents in ${applicationName}",
+              "Search ${applicationName}"
+            ]
           }
         }
       }

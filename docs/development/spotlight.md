@@ -243,9 +243,17 @@ extension.
   `callAsFunction(donate` outside comments (`//` and `/* */` are not searched). Known limit (review N1 of pklnx/dokumentum-legacy#235): running
   an intent as `try await intent()` donates through `callAsFunction`'s default argument, and no word search finds that
   form; the review has to.
-  The German phrases are in `Dokumentum/AppShortcuts.xcstrings`: the metadata processor writes the phrases into the
-  table `AppShortcuts`, which the build mode of `check-localization.py` does not read, so its `--catalog` row checks
-  them. The intents' titles, parameters, summaries and dialogs are in `Localizable.xcstrings`.
+  The German phrases are in `Dokumentum/AppShortcuts.xcstrings`: the metadata processor writes one entry per
+  `AppShortcut(...)` into the table `AppShortcuts`, keyed by its first phrase, with all its phrases as the values. So
+  the catalog has two entries, "Add a file to ${applicationName}" and "Find documents in ${applicationName}", each
+  with an English and a German `stringSet` (the German values in the order of the English ones). That is the form
+  Xcode's string sync writes, so a build leaves the file unchanged; one key per phrase would be rewritten into this
+  form, and the German phrases would go to `needs_review` (pklnx/dokumentum#51). A compiled set is looked up under
+  `#!SET#!_<first phrase>[<index>]`, which `DokumentumShortcutsTests` reads. The German set has as many values as the
+  English one: the project translates the phrases one to one (the catalog format would allow other counts), and
+  `check-localization.py` checks it, as well as the match of the catalog with the phrases in
+  `DokumentumShortcuts.swift` and that no phrase is `needs_review`. The intents' titles, parameters, summaries and
+  dialogs are in `Localizable.xcstrings`.
 - **Never the system in tests (D5).** Every test calls `perform()` through `IntentServices.$override.withValue` against
   an in-memory container: never through Shortcuts, Siri or the system, so nothing is donated, registered or indexed.
   The intents' importer reads the Trash's retention at a fixed moment (`IntentTestSupport.moment`), and
