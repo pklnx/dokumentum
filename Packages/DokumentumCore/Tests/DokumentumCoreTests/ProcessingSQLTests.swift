@@ -123,10 +123,87 @@ struct ProcessingSQLTests {
         }
         let fileReads = statements.filter { SQLLog.statement($0, names: "ZDOCUMENTFILE") }
         #expect(fileReads.count == 1, "\(fileReads)")
-        #expect(fileReads.allSatisfy { $0.contains("WHERE  t0.Z_PK IN  (?)") }, "not by key: \(fileReads)")
+        #expect(
+            fileReads.allSatisfy { $0.contains("WHERE  t0.Z_PK = ?") || $0.contains("WHERE  t0.Z_PK IN  (?)") },
+            "not by key: \(fileReads)")
         for statement in statements {
             #expect(!SQLLog.statement(statement, names: "ZDOCUMENTTEXT"), "\(statement)")
             #expect(!SQLLog.statement(statement, names: "ZDOCUMENTTHUMBNAIL"), "\(statement)")
+        }
+    }
+
+    /// #44, part 2, plan test 8: with a hand-off, the load maps it and never reads the blob. Its SQL is the store
+    /// read's: the document row, the file row once by key (for its `instanceID`; SwiftData selects every column,
+    /// and for data stored outside the database the column holds only the reference), no
+    /// text or thumbnail table. That the blob is not read is shown on the blob itself: the PDF (2 MB, stored outside
+    /// the database) has its external file made unreadable during the load, which reading `pdfData` cannot survive;
+    /// the load from the hand-off succeeds. With the file readable again and no hand-off, the same load reads the
+    /// store. *Counter-proof:* reading `pdfData` before the hand-off is checked ends the test process at that load.
+    @Test(
+        .enabled(
+            if: SQLLog.isReadable, "Core Data logs no SQL in the xctest runner (measured on pklnx/dokumentum-legacy#29)"
+        ))
+    func withAHandOffTheLoadReadsNoBlob() async throws {
+        let store = try ProcessingStore()
+        defer { store.remove() }
+        let pdf = TestPDF.make(pages: ["Page 1", "Page 2"]) + Data(repeating: 0x20, count: 2_000_000)
+        let id = try store.insert(device: deviceA, claimedAt: processingStart, pageCount: 2, pdf: pdf)
+        try store.edit(id) { document, _ in document.fileSize = pdf.count }
+        let handOff = try #require(ProcessingHandOff(container: store.container))
+        let url = handOff.url(document: id, file: try #require(try store.row(id).fileInstanceID))
+        try handOff.makeFolder()
+        try pdf.write(to: url)
+        let blobs = Self.externalFiles(in: store.store.folder)
+        try #require(blobs.count == 1, "the PDF is stored outside the database: \(blobs)")
+
+        let recording = try SQLLog.Recording()
+        try Self.setPermissions(0, of: blobs)
+        let load = ProcessingQueue.loadFile(of: id, in: store.container, handOff: handOff)
+        try Self.setPermissions(0o644, of: blobs)
+        let statements = try await recording.statements()
+
+        guard case .file(let loaded) = load, loaded.fromHandOff else {
+            Issue.record("not loaded from the hand-off: \(load)")
+            return
+        }
+        #expect(TestSupport.isFileBacked(loaded.data))
+        #expect(loaded.data == pdf)
+        let fileReads = statements.filter { SQLLog.statement($0, names: "ZDOCUMENTFILE") }
+        #expect(fileReads.count == 1, "\(fileReads)")
+        #expect(
+            fileReads.allSatisfy { $0.contains("WHERE  t0.Z_PK = ?") || $0.contains("WHERE  t0.Z_PK IN  (?)") },
+            "not by key: \(fileReads)")
+        for statement in statements {
+            #expect(!SQLLog.statement(statement, names: "ZDOCUMENTTEXT"), "\(statement)")
+            #expect(!SQLLog.statement(statement, names: "ZDOCUMENTTHUMBNAIL"), "\(statement)")
+        }
+
+        // Without the hand-off, the store is read.
+        try FileManager.default.removeItem(at: url)
+        guard case .file(let read) = ProcessingQueue.loadFile(of: id, in: store.container, handOff: handOff),
+            !read.fromHandOff
+        else {
+            Issue.record("not read from the store")
+            return
+        }
+        #expect(read.data == pdf)
+        #expect(!TestSupport.isFileBacked(read.data))
+    }
+
+    /// The files Core Data keeps outside the database, under the store's folder.
+    static func externalFiles(in folder: URL) -> [URL] {
+        let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)
+        var found: [URL] = []
+        while let url = enumerator?.nextObject() as? URL {
+            if url.path.contains("_EXTERNAL_DATA/") { found.append(url) }
+        }
+        return found
+    }
+
+    static func setPermissions(_ permissions: Int, of files: [URL]) throws {
+        for file in files {
+            try FileManager.default.setAttributes(
+                [.posixPermissions: permissions], ofItemAtPath: file.path(percentEncoded: false))
         }
     }
 

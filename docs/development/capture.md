@@ -172,14 +172,18 @@ pklnx/dokumentum-legacy#112), both on the engine above and the one `DocumentImpo
   172,800 bytes for a 4:3 photo (at most 230,400 for a square one), 86.4 MB for 500 pages. They get no bound: they
   are cleared before the import (`closeCleanupForSave`), so they are not part of the Save peak, and 86 MB is a few
   percent of an iPhone's foreground limit (Apple publishes none; public measurements put it at about 2–3 GB on 4–6 GB
-  devices). If a device shows a need, the cheap bound is a thumbnail kept as JPEG data and decoded for display. And
-  **processing**, a few seconds after Save: the queue loads the stored PDF in full (a heap copy of the whole file)
-  and the text layer builds a second whole PDF (`dataRepresentation()`), so a 500-photo document still needs about
-  twice its PDF once processing reaches it (follow-up of pklnx/dokumentum-legacy#451).
+  devices). If a device shows a need, the cheap bound is a thumbnail kept as JPEG data and decoded for display.
+  **Processing**, a few seconds after Save, no longer grows with the page count on this device (#44): the import
+  hands it its build file (a hard link, "The hand-off" in [processing.md](./processing.md)), which the queue maps,
+  and the text layer is drawn and joined in chunks. Only the fallbacks (a document from another device, one taken
+  over, one imported before #44, a "Try again", a hand-off that could not be made) still load the stored PDF in
+  full, one heap copy.
 - **Disk while saving.** The staged photos of the pick, the build file (the PDF's size) and the store's external copy
   (the PDF's size again), until the build folder goes right after the save: for 500 photos of 4.9 MB about 2.5 GB
   plus twice about 400 MB. The build folder goes when its import ends, whatever the outcome; leftovers of a crash go
-  at launch, under the same rule as the pick's folders below.
+  at launch, under the same rule as the pick's folders below. The hand-off is a hard link to the build file, so it
+  costs no space while the build folder exists and keeps the build file's blocks after it goes: one more copy of the
+  PDF on disk until processing has written its text (a copy only when the link fails). It is not backed up.
 - **When the pick's folder goes.** Save removes it once its import returned, whatever the outcome; Cancel, a pick
   in which no photo arrives or none can be read, and a cancelled pick remove it at once, off the main actor. Every
   staged file holds its folder (`StagingFolder`'s `deinit`), so a folder whose pick ended in any other way goes

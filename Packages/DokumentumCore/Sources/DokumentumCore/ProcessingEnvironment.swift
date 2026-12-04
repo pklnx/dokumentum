@@ -12,10 +12,12 @@ public struct ProcessingEnvironment: Sendable {
     public var defaultsSuite: String?
 
     /// Tests only: runs in `DocumentImporter` after a file was checked and before its document is inserted,
-    /// with the first duplicate check behind it (pklnx/dokumentum-legacy#4, part 2). `nil` in the app.
-    public var importWillCommit: (@Sendable () async -> Void)?
+    /// with the first duplicate check behind it (pklnx/dokumentum-legacy#4, part 2), and after a PDF import wrote its
+    /// hand-off (#44, part 2). A hook that throws ends the import as the store refusing it, the tests' stand-in for an
+    /// import that ends between its work and its commit. `nil` in the app.
+    public var importWillCommit: (@Sendable () async throws -> Void)?
 
-    public init(defaultsSuite: String?, importWillCommit: (@Sendable () async -> Void)? = nil) {
+    public init(defaultsSuite: String?, importWillCommit: (@Sendable () async throws -> Void)? = nil) {
         self.defaultsSuite = defaultsSuite
         self.importWillCommit = importWillCommit
     }
