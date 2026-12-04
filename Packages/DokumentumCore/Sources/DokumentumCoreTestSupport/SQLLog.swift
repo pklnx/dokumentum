@@ -3,6 +3,7 @@ import Foundation
 import OSLog
 import SwiftData
 import Synchronization
+import Testing
 import os.activity
 
 /// The SQL statements Core Data runs, read back from this process's unified log: the automated evidence that
@@ -118,6 +119,8 @@ public enum SQLLog {
     public struct Recording {
         let marker: String
         let thread: UInt64
+        /// When the marker was logged: the point the window's head ages from (`markerLossLine`).
+        let started: ContinuousClock.Instant
         private let activity: RecordingActivity
 
         /// Turns the log on and starts recording on the current thread. A recording checks that the log
@@ -145,6 +148,7 @@ public enum SQLLog {
             let marker = "SQLLog recording \(UUID().uuidString)"
             self.marker = marker
             SQLLog.logger.info("\(marker, privacy: .public)")
+            started = ContinuousClock.now
         }
 
         /// Ends the recording and returns the statements logged on its thread since it started, without the
@@ -179,17 +183,30 @@ public enum SQLLog {
         func statements(
             read: @escaping SQLLog.EntryReader, report: @escaping @Sendable (String) -> Void,
             pause: @escaping @Sendable (Int) -> Void = SQLLog.sleepAfterRefusal,
+            reportLoss: @escaping @Sendable (String) -> Void = SQLLog.reportRefusal,
             isolation: isolated (any Actor)? = #isolation
         ) async throws -> [String] {
             let ended = try endWindow()
+            // Each attempt's start is noted by the wrapped reader; the last one is the attempt whose entries
+            // lacked the marker (`markerLossLine`).
+            let attempts = SQLLog.AttemptBox()
+            let noted: SQLLog.EntryReader = { activity in
+                attempts.start()
+                return try read(activity)
+            }
             let entries: [SQLLog.CapturedEntry]
             if SQLLog.isCooperativePoolStrict {
-                let window = SQLLog.WindowRead(of: ended, read: read, report: report, pause: pause)
+                let window = SQLLog.WindowRead(of: ended, read: noted, report: report, pause: pause)
                 entries = try await window.entries()
             } else {
-                entries = try SQLLog.readRetryingRefusals(of: ended, report: report, pause: pause, read: read)
+                entries = try SQLLog.readRetryingRefusals(of: ended, report: report, pause: pause, read: noted)
             }
-            return try SQLLog.statements(from: entries, marker: marker, thread: thread)
+            do {
+                return try SQLLog.statements(from: entries, marker: marker, thread: thread)
+            } catch RecordingError.markerNotFound {
+                reportLoss(attempts.lossLine(windowStart: started))
+                throw RecordingError.markerNotFound
+            }
         }
 
         /// The same read in place, on the caller's thread: for the canary's one read per process (`LogCheck`),
@@ -243,6 +260,63 @@ public enum SQLLog {
     /// The reads in flight, for the report of a refusal (the evidence for later: do refusals correlate with
     /// overlapping reads?).
     private static let readsInFlight = Mutex(0)
+
+    /// The reads in flight now, including the one that asks if it is itself counted (`readRetryingRefusals`).
+    static var readsInFlightNow: Int { readsInFlight.withLock { $0 } }
+
+    /// What the start of the latest read attempt of one window looked like: the attempt's number, the clock and
+    /// the reads in flight (this attempt's own included). The wrapped reader of `Recording.statements` calls
+    /// `start()` at the start of every attempt, so after the read returns the box holds the attempt whose entries
+    /// lacked the marker (pklnx/dokumentum#46). The clock and the count are read before the lock is taken.
+    final class AttemptBox: @unchecked Sendable {
+        struct Sample {
+            var attempt = 0
+            var at: ContinuousClock.Instant?
+            var inFlight = 0
+        }
+        private let sample = Mutex(Sample())
+
+        func start() {
+            let at = ContinuousClock.now
+            let inFlight = SQLLog.readsInFlightNow
+            sample.withLock {
+                $0.attempt += 1
+                $0.at = at
+                $0.inFlight = inFlight
+            }
+        }
+
+        var latest: Sample { sample.withLock { $0 } }
+
+        /// The line for a window that lost its marker: the latest attempt's figures, or zeros if no attempt
+        /// was noted (cannot happen after a read that returned entries). One field order, `markerLossLine`.
+        func lossLine(windowStart: ContinuousClock.Instant) -> String {
+            let latest = latest
+            return SQLLog.markerLossLine(
+                ageMs: latest.at.map { SQLLog.milliseconds(from: windowStart, to: $0) } ?? 0,
+                inFlight: latest.inFlight, attempt: latest.attempt, test: SQLLog.currentTestName)
+        }
+    }
+
+    /// Whole milliseconds from `start` to `end`, never negative.
+    static func milliseconds(from start: ContinuousClock.Instant, to end: ContinuousClock.Instant) -> Int {
+        let parts = (end - start).components
+        return max(0, Int(parts.seconds * 1000 + parts.attoseconds / 1_000_000_000_000_000))
+    }
+
+    /// The name of the running test, `Suite.function(labels)`; `nil` outside Swift Testing.
+    static var currentTestName: String? {
+        Test.current?.id.nameComponents.joined(separator: ".")
+    }
+
+    /// The line of a window that lost its marker (`RecordingError.markerNotFound`), one per failure, on standard
+    /// error like the refusal line: `grep 'SQLLog: marker not found' <the step's log>`. `ageMs`: the window's
+    /// start (its marker) to the start of the last read attempt; `inFlight`: the reads under way at that start,
+    /// that attempt included; `attempt`: which attempt that was; `test`: the failing test, `unknown` without one.
+    static func markerLossLine(ageMs: Int, inFlight: Int, attempt: Int, test: String?) -> String {
+        "SQLLog: marker not found, window_age_ms=\(ageMs) reads_in_flight=\(inFlight) attempt=\(attempt) "
+            + "test=\(test ?? "unknown")"
+    }
 
     /// The report of one refusal: a line on standard error, not a `Logger` entry, so the report adds nothing
     /// to the log being read. To see a gate run's refusals: `grep 'SQLLog: logd refused' <the step's log>`.
