@@ -178,6 +178,28 @@ struct ShareQueueTests {
         }
     }
 
+    /// #61: `giveBackAttempt` writes one attempt less to `item.json`, never below 0, and throws for an item that is
+    /// gone. *Counter-proofs:* writing the attempts unchanged fails the first expectation; no floor at 0 fails the
+    /// second.
+    @Test func aGivenBackAttemptIsWrittenToTheItem() throws {
+        try withQueue { queue, _ in
+            let id = try queue.add(data: Data("a".utf8), originalFileName: "a.pdf", typeIdentifier: "com.adobe.pdf")
+            let item = try #require(queue.scan().items.first)
+            let counted = try queue.recordAttempt(try queue.recordAttempt(item))
+
+            let given = try queue.giveBackAttempt(counted)
+            #expect(try #require(queue.scan().items.first).info.attempts == 1, "written to item.json")
+            #expect(given.info.attempts == 1)
+
+            _ = try queue.giveBackAttempt(try queue.giveBackAttempt(given))
+            #expect(try #require(queue.scan().items.first).info.attempts == 0, "never below 0")
+
+            try queue.remove(id)
+            #expect(throws: (any Error).self) { try queue.giveBackAttempt(given) }
+            #expect(names(in: queue.itemsFolder).isEmpty, "no folder is created again")
+        }
+    }
+
     @Test func anAttemptOnAnItemThatIsGoneThrowsAndWritesNothing() throws {
         try withQueue { queue, _ in
             let id = try queue.add(data: Data("a".utf8), originalFileName: "a.pdf", typeIdentifier: "com.adobe.pdf")

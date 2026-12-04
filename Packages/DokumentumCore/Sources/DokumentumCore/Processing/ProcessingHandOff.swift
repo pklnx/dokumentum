@@ -30,12 +30,18 @@ import Synchronization
 /// unlock", which the mapped read relies on: a mapped file with complete protection would fail on its first read
 /// after the device locks.
 ///
-/// **Room** (first review of #60, B1): a PDF import's `incoming-` file, and an image import's copy when its link
-/// fails, take the PDF's size on disk before the save, and the save then needs it again for the store's own copy. A
-/// save that finds the disk full ends the app (Core Data raises instead of throwing). So either is written only when
-/// the volume has room for both plus part 1's margin (`hasRoom`: 2 × the PDF's size + `TextLayer.roomMargin`, read
-/// with part 1's seam `TextLayer.volumeCapacity`); otherwise the import goes on without a hand-off and processing
-/// reads the store. A hard link takes no room and is always tried.
+/// **Room** (first review of #60, B1; #61, N1 and N4): a PDF import's `incoming-` file, and an image import's copy when
+/// its link fails, take the PDF's size on disk before the save, and the save then needs the PDF and its thumbnail for
+/// the store's own copy. A save that finds the disk full ends the app (Core Data raises instead of throwing). So either
+/// is written only when it leaves the import's save its room (`hasRoom`, `StoreRoom.fits`: both figures of the free
+/// space, the margin, and the bytes other saves on this store have reserved):
+/// - the `incoming-` file, written before the commit reserves: 2 × the PDF's size + the thumbnail;
+/// - the copy, made inside the commit, whose reservation (the PDF and the thumbnail) is already held: its own size
+///   beyond every reservation on the store, its commit's own included.
+///
+/// Both give the line combined ≥ 2 × size + thumbnail + `TextLayer.roomMargin` and plain ≥ 2 × size + thumbnail.
+/// Otherwise the import goes on without a hand-off and processing reads the store. A hard link takes no room and is
+/// always tried.
 ///
 /// **The registry** (`inFlight`, N4, N11): the importer registers a name before it links, writes or renames under it,
 /// and unregisters it after its save returned or after it removed the file. The cleanup pass (`cleanUp`) works in this
@@ -54,9 +60,12 @@ public struct ProcessingHandOff: Sendable, Equatable {
     public let root: URL
     /// `<root>/<store file name>/`: this store file's hand-offs.
     public let folder: URL
+    /// The store file, the key of its reservations (`StoreRoom`).
+    public let store: URL
 
     /// The hand-off folder of the store file at `storeURL`.
     public init(storeURL: URL) {
+        store = storeURL
         root = storeURL.deletingLastPathComponent().appending(path: Self.rootName, directoryHint: .isDirectory)
         folder = root.appending(path: storeURL.lastPathComponent, directoryHint: .isDirectory)
     }
@@ -106,28 +115,28 @@ public struct ProcessingHandOff: Sendable, Equatable {
     /// A hard link: the same inode, no copy.
     public static let hardLinker: Linker = { source, url in try FileManager.default.linkItem(at: source, to: url) }
 
-    /// Whether the volume has room for a hand-off that takes `size` bytes of disk: the hand-off itself, the store's
-    /// own copy at the import's save, and part 1's margin, so at least `TextLayer.need(source: size)` (2 × `size` +
-    /// `TextLayer.roomMargin`), read with part 1's seam on the hand-off folder. A save that finds the disk full ends
-    /// the app (Core Data raises instead of throwing), so a hand-off must never take the room the save needs. A free
-    /// space that cannot be read lets the hand-off go on, as part 1's checks do. Logged when there is no room.
-    func hasRoom(for size: Int, capacity: TextLayer.Capacity) -> Bool {
-        let need = TextLayer.need(source: size)
-        guard let free = capacity(folder), free < need else { return true }
-        Log.processing.notice(
-            "No hand-off: no room: need \(need, privacy: .public), free \(free, privacy: .public)")
+    /// Whether a hand-off that takes room on disk leaves the import's save its room: `bytes` fit
+    /// (`StoreRoom.fits`: both figures, the margin) beside the bytes reserved on this store, read with `free` on the
+    /// hand-off folder. It checks and reserves nothing: the hand-off is an ordinary file, on disk (and so in the free
+    /// space) before the commit reserves, or written while the commit's reservation is held. A free space that cannot
+    /// be read lets the hand-off go on, as part 1's checks do. Logged when there is no room.
+    func hasRoom(bytes: Int64, free: StoreRoom.Reader) -> Bool {
+        let figures = free(folder)
+        let reserved = StoreRoom.reserved(store)
+        guard !StoreRoom.fits(bytes: bytes, free: figures, reserved: reserved) else { return true }
+        StoreRoom.logRefusal("No hand-off", bytes: bytes, free: figures, reserved: reserved)
         return false
     }
 
     /// A PDF import's bytes as `incoming-<UUID>.pdf`: the name is registered first, then the file is written. The
     /// file is the import's own until its commit renames it (`File.rename`); a crash leaves an unregistered name that
-    /// is no document, which the next cleanup pass removes. `nil` without room for it (`hasRoom`: nothing is
-    /// registered or written) or when the folder or the file cannot be made (logged; nothing is left and nothing
-    /// stays registered): the import goes on without a hand-off.
+    /// is no document, which the next cleanup pass removes. `nil` without room for it (`hasRoom` for 2 × the PDF + its
+    /// `thumbnail`: the file and the commit's save; nothing is registered or written) or when the folder or the file
+    /// cannot be made (logged; nothing is left and nothing stays registered): the import goes on without a hand-off.
     func writeIncoming(
-        _ data: Data, write: Writer = newFileWriter, capacity: TextLayer.Capacity = TextLayer.volumeCapacity
+        _ data: Data, thumbnail: Int, write: Writer = newFileWriter, free: StoreRoom.Reader = TextLayer.volumeFree
     ) -> File? {
-        guard hasRoom(for: data.count, capacity: capacity) else { return nil }
+        guard hasRoom(bytes: 2 * Int64(data.count) + Int64(thumbnail), free: free) else { return nil }
         let url = folder.appending(path: "incoming-\(UUID().uuidString).pdf", directoryHint: .notDirectory)
         let file = File(url: url)
         do {
@@ -143,11 +152,12 @@ public struct ProcessingHandOff: Sendable, Equatable {
 
     /// An image import's build file (`size` bytes) as the hand-off of `document` and `file`: registered, then
     /// hard-linked (the same inode, no copy), or, when the link fails and the volume has room for a copy
-    /// (`hasRoom`), copied (a clone on APFS). `nil` when neither works (logged; nothing is left and nothing stays
+    /// (`hasRoom` for `size` beyond the store's reservations, the commit's own included: the copy runs inside the
+    /// commit), copied (a clone on APFS). `nil` when neither works (logged; nothing is left and nothing stays
     /// registered): the import goes on without a hand-off.
     func link(
         _ source: URL, size: Int, document: UUID, file: UUID, linker: Linker = hardLinker,
-        capacity: TextLayer.Capacity = TextLayer.volumeCapacity
+        free: StoreRoom.Reader = TextLayer.volumeFree
     ) -> File? {
         let url = url(document: document, file: file)
         let handOff = File(url: url)
@@ -156,7 +166,7 @@ public struct ProcessingHandOff: Sendable, Equatable {
             do {
                 try linker(source, url)
             } catch {
-                guard hasRoom(for: size, capacity: capacity) else {
+                guard hasRoom(bytes: Int64(size), free: free) else {
                     Log.processing.error("No hand-off: not linked: \(Log.code(of: error), privacy: .public)")
                     handOff.end()
                     return nil

@@ -292,8 +292,21 @@ public struct ShareQueue: Sendable {
     /// `recordAttempt(_:)` with a hook for tests: `beforeReplace` runs after the folder was opened and `item.json`
     /// was checked, right before the new file is written.
     func recordAttempt(_ item: ShareQueueItem, beforeReplace: (() throws -> Void)?) throws -> ShareQueueItem {
+        try rewriteAttempts(of: item, to: item.info.attempts + 1, beforeReplace: beforeReplace)
+    }
+
+    /// Gives back the attempt `recordAttempt` counted (#61): an item that was not imported for lack of room, which
+    /// never counts toward `Failed/`. The same atomic rewrite of `item.json` as `recordAttempt`, with one attempt
+    /// less (never below 0); throws, and writes nothing, as `recordAttempt` does.
+    public func giveBackAttempt(_ item: ShareQueueItem) throws -> ShareQueueItem {
+        try rewriteAttempts(of: item, to: max(0, item.info.attempts - 1), beforeReplace: nil)
+    }
+
+    private func rewriteAttempts(
+        of item: ShareQueueItem, to attempts: Int, beforeReplace: (() throws -> Void)?
+    ) throws -> ShareQueueItem {
         var info = item.info
-        info.attempts += 1
+        info.attempts = attempts
         let folder = try Self.openFolder(itemFolder(item.id))
         defer { close(folder) }
         var status = stat()

@@ -147,6 +147,16 @@ enum ArchiveImportText {
             "iOS stopped the import in the background. \(imported) documents were imported and stay; import the folder again and keep Dokumentum open until it is done."
     }
 
+    /// A group's save had no room on the device (#61, N3): what was imported stays.
+    static func noRoom(imported: Int) -> LocalizedStringResource {
+        guard imported > 0 else {
+            return
+                "The import stopped: there is not enough free storage on this device. No documents were imported. Free up storage, then import the folder again."
+        }
+        return
+            "The import stopped: there is not enough free storage on this device. \(imported) documents were imported and stay; free up storage, then import the folder again to continue."
+    }
+
     /// The first line of a failure; what stays and the system's description or the error's code follow it.
     static let failed: LocalizedStringResource = "The archive could not be imported."
     static func stays(imported: Int) -> LocalizedStringResource {

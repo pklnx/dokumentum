@@ -74,13 +74,15 @@ final class ArchiveImportModel {
         /// The check or the import failed: the system's description or the error's code, and what an import saved
         /// before it failed.
         case failed(String, ArchiveImportReport?)
+        /// A group's save had no room on the device (#61): the import stopped; earlier documents stay.
+        case noRoom(ArchiveImportReport)
 
         /// What the import did, for the lists under its end: the report of a finished, failed, cancelled or stopped
         /// import (a failed or cancelled one has none when it ended before the import began); `nil` for every
         /// phase that has no end.
         var resultReport: ArchiveImportReport? {
             switch self {
-            case .finished(let report), .stoppedInBackground(let report): report
+            case .finished(let report), .stoppedInBackground(let report), .noRoom(let report): report
             case .failed(_, let report), .cancelled(let report): report
             case .idle, .checking, .ready, .importing, .refused: nil
             }
@@ -286,6 +288,7 @@ final class ArchiveImportModel {
         case .finished: phase = .finished(report)
         case .cancelled: phase = isExpired ? .stoppedInBackground(report) : .cancelled(report)
         case .failed(let code): phase = .failed(code, report)
+        case .noRoom: phase = .noRoom(report)
         }
         release()
         background?.importEnded(success: report.end == .finished)

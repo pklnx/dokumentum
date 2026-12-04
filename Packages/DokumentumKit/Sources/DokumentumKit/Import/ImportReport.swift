@@ -17,6 +17,8 @@ public enum ImportFailure: Error, Hashable, Sendable, CaseIterable {
     case couldNotRead
     /// The archive could not be read for the duplicate check, or refused the save.
     case storeFailed
+    /// The device has too little free storage for the save (#61): nothing was saved.
+    case noRoom
 }
 
 /// What the importer did with one file.
@@ -70,6 +72,10 @@ public struct ImportNoticeStrings: Sendable {
     public var failureLine: @Sendable (_ fileName: String, _ failure: ImportFailure) -> String
     /// Photos of a document that could not be read and were left out: "%lld photos could not be read …".
     public var leftOutLine: @Sendable (_ count: Int) -> String
+    /// One kept entry (#61): a share item that was not imported for lack of room and stays for the next run.
+    public var keptLine: @Sendable (_ fileName: String) -> String
+    /// The title of a run whose entries are all kept: "Not imported yet".
+    public var notImportedYet: @Sendable () -> String
 
     public init(
         alreadyInArchive: @escaping @Sendable () -> String,
@@ -79,7 +85,9 @@ public struct ImportNoticeStrings: Sendable {
         duplicatesHeading: @escaping @Sendable (Int) -> String,
         duplicateLine: @escaping @Sendable (String, String, Bool) -> String,
         failureLine: @escaping @Sendable (String, ImportFailure) -> String,
-        leftOutLine: @escaping @Sendable (Int) -> String
+        leftOutLine: @escaping @Sendable (Int) -> String,
+        keptLine: @escaping @Sendable (String) -> String,
+        notImportedYet: @escaping @Sendable () -> String
     ) {
         self.alreadyInArchive = alreadyInArchive
         self.importedDuplicatesSkipped = importedDuplicatesSkipped
@@ -89,6 +97,8 @@ public struct ImportNoticeStrings: Sendable {
         self.duplicateLine = duplicateLine
         self.failureLine = failureLine
         self.leftOutLine = leftOutLine
+        self.keptLine = keptLine
+        self.notImportedYet = notImportedYet
     }
 }
 
@@ -100,11 +110,15 @@ public struct ImportReport: Hashable, Sendable {
         public var outcome: ImportOutcome
         /// Photos of this entry's document that could not be read and were left out (part 3 of pklnx/dokumentum-legacy#4).
         public var leftOut: Int
+        /// Not imported for lack of room and kept for another attempt (#61: a share item that stays in the queue).
+        /// Its outcome is `.failed(.noRoom)`; it is no failure: `failures` leaves it out, `kept` lists it.
+        public var kept: Bool
 
-        public init(fileName: String, outcome: ImportOutcome, leftOut: Int = 0) {
+        public init(fileName: String, outcome: ImportOutcome, leftOut: Int = 0, kept: Bool = false) {
             self.fileName = fileName
             self.outcome = outcome
             self.leftOut = leftOut
+            self.kept = kept
         }
     }
 
@@ -116,6 +130,11 @@ public struct ImportReport: Hashable, Sendable {
 
     public mutating func add(fileName: String, outcome: ImportOutcome, leftOut: Int = 0) {
         entries.append(Entry(fileName: fileName, outcome: outcome, leftOut: leftOut))
+    }
+
+    /// Adds a kept entry (#61): `.failed(.noRoom)`, kept for the next run.
+    public mutating func addKept(fileName: String) {
+        entries.append(Entry(fileName: fileName, outcome: .failed(.noRoom), kept: true))
     }
 
     /// The new documents, in batch order.
@@ -134,8 +153,16 @@ public struct ImportReport: Hashable, Sendable {
         }
     }
 
+    /// The files not imported, in batch order; kept entries are not among them (`kept`).
     public var failures: [(fileName: String, failure: ImportFailure)] {
-        entries.compactMap { if case .failed(let failure) = $0.outcome { ($0.fileName, failure) } else { nil } }
+        entries.compactMap { entry in
+            if !entry.kept, case .failed(let failure) = entry.outcome { (entry.fileName, failure) } else { nil }
+        }
+    }
+
+    /// The file names of the kept entries (#61), in batch order.
+    public var kept: [String] {
+        entries.filter(\.kept).map(\.fileName)
     }
 
     /// The photos left out of the batch's documents, all entries together.
@@ -162,22 +189,28 @@ public struct ImportReport: Hashable, Sendable {
 
     /// The notice for this batch; `nil` when every file was imported whole (PQ4) or the batch was empty.
     /// Wording of the predecessor's `ImportResult.notice`, with "Import failed" when nothing but failures came
-    /// out. Photos left out count like a failure: "Import partly failed", with their line last.
+    /// out. Photos left out count like a failure: "Import partly failed", with their line last. A kept entry (#61)
+    /// gets `keptLine`, after the failures, and counts as not imported: a run of kept entries only has the title
+    /// `notImportedYet`; with anything else the title rules count it with the failures.
     public func notice(_ strings: ImportNoticeStrings) -> ImportNotice? {
         let duplicates = duplicates
         let failures = failures
+        let kept = kept
         let leftOut = leftOut
-        guard !duplicates.isEmpty || !failures.isEmpty || leftOut > 0 else { return nil }
+        guard !duplicates.isEmpty || !failures.isEmpty || !kept.isEmpty || leftOut > 0 else { return nil }
         var lines: [String] = []
         if !duplicates.isEmpty {
             lines.append(strings.duplicatesHeading(duplicates.count))
             lines += duplicates.map { strings.duplicateLine($0.fileName, $0.title, $0.isTrashed) }
         }
         lines += failures.map { strings.failureLine($0.fileName, $0.failure) }
+        lines += kept.map { strings.keptLine($0) }
         if leftOut > 0 { lines.append(strings.leftOutLine(leftOut)) }
         let importedCount = imported.count
         let title: String
-        if failures.isEmpty, leftOut == 0 {
+        if !kept.isEmpty, kept.count == entries.count {
+            title = strings.notImportedYet()
+        } else if failures.isEmpty, kept.isEmpty, leftOut == 0 {
             title = importedCount == 0 ? strings.alreadyInArchive() : strings.importedDuplicatesSkipped(importedCount)
         } else {
             title = importedCount == 0 && duplicates.isEmpty ? strings.failed() : strings.partlyFailed()

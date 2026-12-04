@@ -18,9 +18,15 @@
     ///   a duplicate. A failure keeps it for the next run; its third failure moves it to `Failed/`, which nothing
     ///   empties (PQ6). A crash between the save and the removal imports the item again next time, which the
     ///   duplicate check turns into a duplicate, and then it is removed: no second document.
+    /// - **No room** (#61, part 1; `data-model.md`, "Room before a save"): an item the importer refuses for room
+    ///   (`.failed(.noRoom)`) stays, its attempt is given back (`ShareQueue.giveBackAttempt`), so a full disk never
+    ///   moves it to `Failed/`, and the run stops before the next item, which would meet the same disk. The item is a
+    ///   kept entry of the run's report (`ImportReport.addKept`) and the next run with room imports it. If the give-back
+    ///   fails, the item keeps the usual limit: kept while attempts remain, moved to `Failed/` on its last one.
     /// - **What the user sees:** no selection, nothing opened (PQ12); the Inbox lists the new documents. A run
-    ///   with duplicates or with items moved to `Failed/` leaves a report, which the window shows as the usual
-    ///   notice (PQ4). Failures that are tried again are not reported yet, so a notice names each such item once.
+    ///   with duplicates, with items moved to `Failed/` or with kept items leaves a report, which the window shows as the
+    ///   usual notice (PQ4). Other failures that are tried again are not reported yet, so a notice names each such item
+    ///   once; a kept item is reported at every run that keeps it.
     /// - **Where:** the group container from `containerURL(forSecurityApplicationGroupIdentifier:)`. Without one
     ///   (no entitlement) the importer is off. A run that stays away from real data (`TestEnvironment.isIsolated`:
     ///   unit tests in the app host, UI tests' in-memory stores; and every `-UITestLocalStore` launch) refuses the
@@ -131,21 +137,36 @@
         /// Tests only: asked after a save or a duplicate, before the item is removed; `false` skips the removal,
         /// as a crash at that point would (the crash case).
         let shouldRemove: (@Sendable (ShareQueueItem) async -> Bool)?
+        /// Gives an item refused for room its attempt back; `nil` is `ShareQueue.giveBackAttempt`. Tests make it throw.
+        let giveBack: (@Sendable (ShareQueueItem) throws -> Void)?
 
         init(
             queue: ShareQueue, importer: any DocumentImporting, now: @escaping @Sendable () -> Date = { Date() },
             willImport: (@Sendable (ShareQueueItem) async -> Void)? = nil,
-            shouldRemove: (@Sendable (ShareQueueItem) async -> Bool)? = nil
+            shouldRemove: (@Sendable (ShareQueueItem) async -> Bool)? = nil,
+            giveBack: (@Sendable (ShareQueueItem) throws -> Void)? = nil
         ) {
             self.queue = queue
             self.importer = importer
             self.now = now
             self.willImport = willImport
             self.shouldRemove = shouldRemove
+            self.giveBack = giveBack
+        }
+
+        /// What one item adds to the run's report.
+        private enum ItemResult {
+            /// An entry: imported, a duplicate, or moved to `Failed/`.
+            case entry(ImportReport.Entry)
+            /// Refused for room and kept in the queue (#61): a kept entry, and the run stops.
+            case kept
+            /// Kept for another attempt, not reported yet.
+            case none
         }
 
         /// Imports every item, oldest first, and returns the run's report: one entry per item imported, skipped
-        /// as a duplicate, or moved to `Failed/`. Items kept for another attempt are not in it.
+        /// as a duplicate, or moved to `Failed/`, and one kept entry for an item refused for room, after which the
+        /// run stops (#61). Other items kept for another attempt are not in it.
         @concurrent
         func run() async -> ImportReport {
             var report = ImportReport()
@@ -160,20 +181,32 @@
                     """)
             }
             for item in scan.items {
-                if let entry = await importItem(item) { report.add(fileName: entry.fileName, outcome: entry.outcome) }
+                let result = await importItem(item)
+                switch result {
+                case .entry(let entry):
+                    report.add(fileName: entry.fileName, outcome: entry.outcome)
+                case .kept:
+                    report.addKept(fileName: item.fileName)
+                case .none:
+                    break
+                }
+                // No room: the next item would meet the same disk.
+                if case .kept = result { break }
+                if case .entry(let entry) = result, entry.outcome == .failed(.noRoom) { break }
             }
             Log.importing.notice(
                 """
                 Share queue run: \(scan.items.count, privacy: .public) items, \
                 \(report.imported.count, privacy: .public) imported, \
                 \(report.duplicates.count, privacy: .public) duplicates, \
-                \(report.failures.count, privacy: .public) moved to Failed
+                \(report.failures.count, privacy: .public) moved to Failed, \
+                \(report.kept.count, privacy: .public) kept for room
                 """)
             return report
         }
 
-        /// One item: its entry in the report, or `nil` when it stays for another attempt.
-        private func importItem(_ item: ShareQueueItem) async -> ImportReport.Entry? {
+        /// One item: what it adds to the report.
+        private func importItem(_ item: ShareQueueItem) async -> ItemResult {
             let fileName = item.fileName
             // A crash during an earlier attempt can leave an item with no attempt left.
             if item.hasNoAttemptsLeft {
@@ -184,7 +217,7 @@
                 attempted = try queue.recordAttempt(item)
             } catch {
                 Log.importing.error("Share queue: attempt not recorded: \(Log.code(of: error), privacy: .public)")
-                return nil
+                return .none
             }
             if let willImport { await willImport(attempted) }
             let outcome: ImportOutcome
@@ -202,29 +235,40 @@
             switch outcome {
             case .imported, .duplicate:
                 // Saved, or already in the archive: only now the item may go.
-                if let shouldRemove, !(await shouldRemove(attempted)) { return nil }
+                if let shouldRemove, !(await shouldRemove(attempted)) { return .none }
                 do {
                     try queue.remove(attempted.id)
                 } catch {
                     Log.importing.error("Share queue: item not removed: \(Log.code(of: error), privacy: .public)")
                 }
-                return ImportReport.Entry(fileName: fileName, outcome: outcome)
+                return .entry(ImportReport.Entry(fileName: fileName, outcome: outcome))
+            case .failed(.noRoom):
+                // No room (#61): the item stays with its attempt given back, so a full disk never moves it to Failed.
+                do {
+                    if let giveBack { try giveBack(attempted) } else { _ = try queue.giveBackAttempt(attempted) }
+                    return .kept
+                } catch {
+                    Log.importing.error(
+                        "Share queue: attempt not given back: \(Log.code(of: error), privacy: .public)")
+                }
+                guard attempted.hasNoAttemptsLeft else { return .kept }
+                return moveToFailed(attempted, outcome: outcome)
             case .failed:
-                guard attempted.hasNoAttemptsLeft else { return nil }
+                guard attempted.hasNoAttemptsLeft else { return .none }
                 return moveToFailed(attempted, outcome: outcome)
             }
         }
 
-        private func moveToFailed(_ item: ShareQueueItem, outcome: ImportOutcome) -> ImportReport.Entry? {
+        private func moveToFailed(_ item: ShareQueueItem, outcome: ImportOutcome) -> ItemResult {
             do {
                 try queue.moveToFailed(item.id)
             } catch {
                 Log.importing.error("Share queue: item not moved to Failed: \(Log.code(of: error), privacy: .public)")
-                return nil
+                return .none
             }
             Log.importing.notice(
                 "Share queue: an item moved to Failed after \(item.info.attempts, privacy: .public) attempts")
-            return ImportReport.Entry(fileName: item.fileName, outcome: outcome)
+            return .entry(ImportReport.Entry(fileName: item.fileName, outcome: outcome))
         }
     }
 #endif

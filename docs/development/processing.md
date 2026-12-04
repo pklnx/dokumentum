@@ -179,10 +179,12 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
   refused save, a cancel or failure before the commit), and a hand-off that cannot be made (no room, the folder cannot
   be made) never fails the import: it is logged, and processing reads the store. **Room:** the `incoming-` file, and the
   copy when a link fails, take the PDF's size before the save, and the save needs it again for the store's own copy; a
-  save that finds the disk full ends the app (Core Data raises instead of throwing). So either is written only when the
-  volume has at least 2 × the PDF's size + 64 MiB free (`ProcessingHandOff.hasRoom`, part 1's `TextLayer.need` and
-  capacity seam, read on the hand-off folder; a free space that cannot be read lets it go on); otherwise the import goes
-  on without a hand-off. A link takes no room and is always tried. Each store file has its own folder (the fallback
+  save that finds the disk full ends the app (Core Data raises instead of throwing). So either is written only when it
+  fits by the rule of the store's saves (`ProcessingHandOff.hasRoom`, `StoreRoom.fits` with the reservations of its
+  store, both figures read on the hand-off folder; #61, [data-model.md](./data-model.md), "Room before a save"; a free
+  space that cannot be read lets it go on): the PDF import's `incoming-` file needs 2 × the PDF + its thumbnail (the
+  hand-off and the commit's save), the image import's copy, which runs inside the commit's reservation, its own size
+  beyond the reservations held. Otherwise the import goes on without a hand-off. A link takes no room and is always tried. Each store file has its own folder (the fallback
   store's never meets the CloudKit store's). `ProcessingSource/` is excluded from backups (`isExcludedFromBackup`, set
   each time the folder is made); it is outside the store's files, so CloudKit never syncs it. The files have the app's
   default data protection ("until first unlock"; a hard link shares the build file's), which the mapped read needs after
@@ -270,7 +272,13 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
   alone is over it, at its last whole character, after one form feed per blank page before it; the report counts it (`textsCapped`) and it is logged. The result write's check
   also reads the text row again, by key (`RowState.readText`; the only background writer of a linked text), and with
   a layer the file row (`RowState.readFile`, without comparing `pdfData`; the only writer of a linked file's data, under
-  the exact claim, T16), so a save to either in the window makes it back off too. Each is one synchronous call with no `await`: a fresh context
+  the exact claim, T16), so a save to either in the window makes it back off too. **Room** (#61,
+  [data-model.md](./data-model.md), "Room before a save"): a result write that stores a layer or inserts a thumbnail
+  first reserves their bytes (L + T, the backfill thumbnail counted whenever the write would insert one) on the store,
+  before `failures.succeed`, and holds the reservation through the write; nothing between them suspends. Without room it
+  is deferred like the stage's own deferral ("Room for the layer" below), with a wait the next attempt can use: with a
+  layer `need` = `TextLayer.need(source: max(source, L)) + T` and `plainNeed` = 2 × max(source, L) + T (the layer's work
+  file and the store's copy), a thumbnail only `need` = T + 64 MiB and `plainNeed` = T. Each is one synchronous call with no `await`: a fresh context
   fetches the document, re-checks what the decision was based on (state, claim device and time, not trashed, the same
   file, a text record) and writes nothing if one differs; it sets only the changed fields, reads the row again in a
   second fresh context (`RowState.read`) and saves only if every field still equals what it fetched. Otherwise it rolls
@@ -304,17 +312,19 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
     result is written, the stored file and its record are untouched, the work folder goes. The report counts it
     (`deferred`) and the log says `processing.deferred.noRoom`, without sizes.
   - *The wait* (`ProcessingRoomWaits`, per device in `UserDefaults` next to the failure counters, never synced; E3):
-    `need` and `retryAt` = now + 10 minutes (`ProcessingQueue.roomRetry`). `need` is 2 × the source + 64 MiB, or after a
+    `need`, `plainNeed` (a result write's deferral only, #61; an entry without it, also one an older build wrote, reads
+    as none) and `retryAt` = now + 10 minutes (`ProcessingQueue.roomRetry`). `need` is 2 × the source + 64 MiB, or after a
     stop while writing 2 × max(source, W × n ÷ k) + 64 MiB (W the work folder's bytes at the stop, k the pages drawn of
     n), so the next attempt does not start with the room the last one ran out of. The claim rules decide first; then,
     before `retryAt`, the document waits (`nextRetry`, so the scheduler's wake comes then) with no load, no write and
-    no stage; at or after it the room is read once: below `need` the wait moves on 10 minutes from that read, else the
-    wait goes and the document is processed. So a disk that stays full causes at most one read per waiting document
+    no stage; at or after it the room is read once (`ProcessingStage.availableFree()`, both figures): below `need` (the
+    combined figure) or, where the wait has one, the plain figure below `plainNeed`, the wait moves on 10 minutes from
+    that read, else the wait goes and the document is processed. So a disk that stays full causes at most one read per waiting document
     every 10 minutes, no write, no wake in the past and no OCR. Kept per device, a relaunch costs nothing: no claim and
     release written again, no OCR repeated. A wait goes when its document is processed, and when it is seen `done` or
     gone. A retry time more than 10 minutes away (the clock was set back) is read as 10 minutes from now.
-  - *Today's path stays:* a result save that still fails for lack of room is `failed` as before (nothing written, the
-    next run repeats the stage, whose check before the text will usually defer it then).
+  - *The result write:* a result write without room is deferred too (#61, "Writes" above), never saved: before #61 that
+    save ended the app, since a save that writes the layer or a thumbnail as an external file raises on a full disk.
 - **Triggers** (`ProcessingScheduler`, stores on disk only): launch, every save that inserts a `Document` (an import,
   from any context), `scenePhase == .active` (`resume()`), every debounced store change, and the earlier of the next
   expiry of another device's claim, the next backoff end that a run waited for (a room wait's `retryAt` included,

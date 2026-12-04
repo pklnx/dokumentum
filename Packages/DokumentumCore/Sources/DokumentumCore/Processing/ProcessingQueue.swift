@@ -159,8 +159,18 @@ public protocol ProcessingRunning: Sendable {
 /// back (a `false` refund stops the run, as an interruption), one write under the discipline (`Write.deferral`)
 /// puts back the state the claim write replaced (`failed` stays `failed`, else `pending`) and releases the claim, and
 /// nothing of the result is written. The document then waits in `ProcessingRoomWaits` (per device): before `retryAt`
-/// without a load, a write or a stage (`nextRetry`); after it the stage's `availableRoom()` is read once, and below
-/// `need` the wait moves on by `roomRetry` from that read.
+/// without a load, a write or a stage (`nextRetry`); after it the stage's `availableFree()` is read once, and below
+/// `need` (the combined figure) or, where the wait has one, below `plainNeed` (the plain figure) the wait moves on by
+/// `roomRetry` from that read.
+///
+/// **Room before the result write** (#61, part 1; `StoreRoom`): a result write that stores a layer or inserts a
+/// thumbnail writes them as external files, and a save that finds the disk full ends the app. So before
+/// `failures.succeed` the queue reserves the layer's (L) and the backfill thumbnail's (T) bytes on the store, the free
+/// space read with the stage's `availableFree()`, and holds the reservation through `write(.result …)`; nothing
+/// between them suspends. Without room the result is deferred as the stage's deferral is (attempt given back, state
+/// put back, claim released, nothing written, the work folder gone, the hand-off kept), with the need the next attempt
+/// can use: with a layer `TextLayer.need(source: max(source, L)) + T` and the plain need `2 × max(source, L) + T` (the
+/// layer's work file plus the store's copy); a thumbnail only `T + TextLayer.roomMargin` and the plain need `T`.
 ///
 /// **Try again** (`retry(_:)`, pklnx/dokumentum-legacy#6 P2): a `failed` document goes back to `pending` with this device's claim in one
 /// write under the discipline below, and this device's failure counter is cleared after it saved; refused while the
@@ -335,6 +345,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     nonisolated let roomWaits: ProcessingRoomWaits
     /// This store's hand-off folder (#44, part 2); `nil` for a store in memory.
     nonisolated let handOff: ProcessingHandOff?
+    /// The store file, whose room the result write reserves (#61, `StoreRoom`); `nil` for a store in memory.
+    nonisolated let storeURL: URL?
 
     /// - Parameters:
     ///   - sightings: this device's claim sightings; by default in the failure counter's defaults suite.
@@ -385,6 +397,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         self.detectionStash = detectionStash ?? DetectionStash(defaultsSuite: failures.defaultsSuite)
         self.roomWaits = roomWaits ?? ProcessingRoomWaits(defaultsSuite: failures.defaultsSuite)
         self.handOff = ProcessingHandOff(container: container)
+        self.storeURL = StoreRoom.storeURL(of: container)
         self.calendar = calendar
         self.matchingBudget = matchingBudget
         stages = StageTracker(onWait: hooks.waitsForStage)
@@ -576,17 +589,30 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         case .returned(let result):
             // The work folder goes once the queue has handled the result, whatever the outcome (#44).
             defer { result.layeredFile?.folder.remove() }
+            let layered = result.layeredPDF
+            let thumbnail = backfills ? result.thumbnail : nil
+            // The room for the external files this write stores (#61), before the attempt counts as finished, held
+            // through the write: nothing between the check and the write suspends.
+            let reservation: StoreRoom.Reservation?
+            switch reserveResult(layer: layered?.count ?? 0, thumbnail: thumbnail?.count ?? 0) {
+            case .granted(let granted): reservation = granted
+            case .noRoom:
+                let need = Self.resultNeed(
+                    source: loaded.data.count, layer: layered?.count ?? 0, thumbnail: thumbnail?.count ?? 0)
+                return deferred(
+                    candidate, attempt: attempt, held: held, need: need.need, plainNeed: need.plainNeed,
+                    into: &report)
+            }
+            defer { reservation?.release() }
             // Finished before the counter goes, in one step: a late interruption changes nothing (N2).
             guard failures.succeed(attempt) else {
                 report.interrupted += 1
                 return .stop
             }
             let text = result.text.map { ($0.source, $0.capped()) }
-            let layered = result.layeredPDF
             // Decided before the write, read from the row inside it (the cut-off compares its `createdAt`).
             let classifies = since != nil && classificationIsOn
             var nextState = ProcessingState.done
-            let thumbnail = backfills ? result.thumbnail : nil
             var inserted = false
             // The rules, outside the write's window (N6); `nil` without a text or without rule records (N4).
             let rules = text.flatMap { Self.textWriteRules(on: $0.1.text, in: container, budget: matchingBudget) }
@@ -644,6 +670,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
                 if classifies, let since, document.createdAt >= since { nextState = .classify }
                 document.processingState = nextState
             }
+            // The save returned: the written bytes count in the free space now.
+            reservation?.release()
             if count(outcome, into: &report) {
                 // The text is written: the hand-off's work has ended (classification never reads the file).
                 removeHandOff(of: id, loaded: loaded)
@@ -680,8 +708,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             }
             failed(attempt, expecting: held, loaded: loaded, into: &report)
             return .next
-        case .threw(let deferral as ProcessingDeferral):
-            return deferred(candidate, attempt: attempt, held: held, deferral: deferral, into: &report)
+        case .threw(ProcessingDeferral.noRoom(let need)):
+            return deferred(candidate, attempt: attempt, held: held, need: need, plainNeed: nil, into: &report)
         case .threw(let error):
             guard failures.fail(attempt) else {
                 report.interrupted += 1
@@ -766,9 +794,10 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     /// is given back (a `false` refund means it was interrupted already: the run stops, as for a rate limit); one
     /// write under the discipline puts back the state the claim write replaced (`failed` stays `failed`, every other
     /// state is `pending`) and releases this device's claim, so the document shows "pending" and another device may
-    /// take it at once; nothing of the result is written. The room wait is recorded whatever the write did.
+    /// take it at once; nothing of the result is written. The room wait is recorded whatever the write did, with
+    /// `need` (combined) and `plainNeed` (plain; `nil` for the stage's own deferral, #61).
     private func deferred(
-        _ candidate: Candidate, attempt: ProcessingFailures.Attempt, held: Held, deferral: ProcessingDeferral,
+        _ candidate: Candidate, attempt: ProcessingFailures.Attempt, held: Held, need: Int64, plainNeed: Int64?,
         into report: inout ProcessingReport
     ) -> Next {
         guard failures.refund(attempt) else {
@@ -784,9 +813,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         }
         _ = count(outcome, into: &report)
         let retryAt = now().addingTimeInterval(Self.roomRetry)
-        switch deferral {
-        case .noRoom(let need): roomWaits.set(ProcessingRoomWaits.Wait(need: need, retryAt: retryAt), for: id)
-        }
+        roomWaits.set(ProcessingRoomWaits.Wait(need: need, plainNeed: plainNeed, retryAt: retryAt), for: id)
         report.deferred += 1
         report.nextRetry = min(report.nextRetry ?? retryAt, retryAt)
         Log.processing.notice("Processing deferred: processing.deferred.noRoom")
@@ -794,8 +821,9 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     }
 
     /// Whether a document the rules let this device process still waits for room (#44, option B): before its
-    /// `retryAt` it waits; at or after it the stage's room is read once, and below `need` the wait moves on by
-    /// `roomRetry` from now. Waiting writes nothing. Room found, or a room that cannot be read, ends the wait.
+    /// `retryAt` it waits; at or after it the stage's free space is read once (`availableFree()`), and below `need`
+    /// (combined) or, where both are set, below `plainNeed` (plain, #61) the wait moves on by `roomRetry` from now.
+    /// Waiting writes nothing. Room found, or a free space that cannot be read, ends the wait.
     private func waitsForRoom(_ id: UUID, now: Date, into report: inout ProcessingReport) -> Bool {
         guard var wait = roomWaits.wait(for: id) else { return false }
         // A retry time further away than one wait (the clock was set back) is one wait from now.
@@ -808,7 +836,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             report.nextRetry = min(report.nextRetry ?? wait.retryAt, wait.retryAt)
             return true
         }
-        if let room = stage.availableRoom(), room < wait.need {
+        if let free = stage.availableFree(), !Self.waitEnds(wait, free: free) {
             wait.retryAt = now.addingTimeInterval(Self.roomRetry)
             roomWaits.set(wait, for: id)
             report.waiting += 1
@@ -817,6 +845,43 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         }
         roomWaits.forget([id])
         return false
+    }
+
+    /// Whether `free` meets a room wait: the combined figure at least `need` and, where both are set, the plain figure
+    /// at least `plainNeed`.
+    static func waitEnds(_ wait: ProcessingRoomWaits.Wait, free: TextLayer.Free) -> Bool {
+        guard free.combined >= wait.need else { return false }
+        if let plainNeed = wait.plainNeed, let plain = free.plain, plain < plainNeed { return false }
+        return true
+    }
+
+    /// What the room check before the result write gave.
+    enum ResultRoom {
+        /// Room, reserved (`nil` when nothing external is written or the store is in memory).
+        case granted(StoreRoom.Reservation?)
+        case noRoom
+    }
+
+    /// Reserves the room of a result write that stores a `layer` and a `thumbnail` (bytes) on the store (#61): the
+    /// stage's free space, read under `StoreRoom`'s lock. A write of neither, and a store in memory, need none.
+    private func reserveResult(layer: Int, thumbnail: Int) -> ResultRoom {
+        let bytes = Int64(layer) + Int64(thumbnail)
+        guard bytes > 0, let storeURL else { return .granted(nil) }
+        let stage = stage
+        guard let reservation = StoreRoom.reserve(store: storeURL, bytes: bytes, free: { stage.availableFree() })
+        else { return .noRoom }
+        return .granted(reservation)
+    }
+
+    /// The room wait of a result write refused for room (#61): what the next attempt needs. With a layer it rewrites
+    /// the layer (its work file, up to max(source, L)) and then stores it with the thumbnail: `need` =
+    /// `TextLayer.need(source: max(source, L)) + T`, `plainNeed` = 2 × max(source, L) + T. A thumbnail only needs its
+    /// write: `need` = T + `TextLayer.roomMargin`, `plainNeed` = T.
+    static func resultNeed(source: Int, layer: Int, thumbnail: Int) -> (need: Int64, plainNeed: Int64) {
+        let thumbnail = Int64(thumbnail)
+        guard layer > 0 else { return (thumbnail + TextLayer.roomMargin, thumbnail) }
+        let larger = max(source, layer)
+        return (TextLayer.need(source: larger) + thumbnail, 2 * Int64(larger) + thumbnail)
     }
 
     /// The `failed` write; once it saved, the hand-off goes, so a failed document keeps no second copy on disk (Try

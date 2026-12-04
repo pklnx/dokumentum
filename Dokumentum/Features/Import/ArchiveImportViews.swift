@@ -133,6 +133,10 @@ struct ArchiveImportEndLines: View {
                 Text(verbatim: description)
             }
             .modifier(ArchiveImportLineStyle(identifier: AccessibilityID.archiveImportFailed))
+        case .noRoom(let report):
+            lines(
+                [ArchiveImportText.noRoom(imported: report.imported)],
+                identifier: AccessibilityID.archiveImportFailed)
         case .idle, .checking, .ready, .importing:
             EmptyView()
         }
@@ -327,7 +331,7 @@ extension ArchiveImportReport {
                 .accessibilityIdentifier(AccessibilityID.archiveImportConfirm)
                 Button("Cancel") { model.cancel() }
                     .accessibilityIdentifier(AccessibilityID.archiveImportCancel)
-            case .idle, .finished, .cancelled, .stoppedInBackground, .refused, .failed:
+            case .idle, .finished, .cancelled, .stoppedInBackground, .refused, .failed, .noRoom:
                 Button {
                     if let folder = model.folderWithoutPicker {
                         model.start(from: folder)

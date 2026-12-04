@@ -36,6 +36,9 @@ public struct ArchiveImportReport: Sendable, Equatable {
         case cancelled
         /// A read of the store, a save or a seam failed; `code` is the error's domain and code (`Log.code(of:)`).
         case failed(code: String)
+        /// A group's save had no room on the device (#61, `StoreRoom`): it was not made. Earlier groups stay;
+        /// importing the folder again continues.
+        case noRoom
     }
 
     /// A saved view the import inserted with its filter as stored, because this build cannot read the filter.
@@ -170,6 +173,13 @@ public enum ArchiveImportGate: String, Sendable, Equatable {
 /// - **Cancellation** is checked before each group and before the saved views; the report then ends `.cancelled`
 ///   and names what was imported. The metadata saves come before the first check, so a cancel during them still
 ///   inserts the tags, correspondents and document types.
+/// - **Room before a group's save** (#61, part 1; `StoreRoom`): the save writes each inserted member's PDF and
+///   thumbnail as external files, and a save that finds the disk full ends the app. So right before `saveChecked`
+///   the group reserves the sum of its inserted members' PDFs and rendered thumbnails on the store, the free space read
+///   on the store file's folder (`Hooks.free`, `TextLayer.volumeFree` in the app), and holds the reservation through the
+///   save; a save that met another save (rolled back) releases it, and the next attempt reserves again. Without room
+///   the import ends `.noRoom`: earlier groups stay, nothing of this group is saved, and importing again continues. A
+///   store in memory is not checked.
 public struct ArchiveImporter: Sendable {
     /// One save of an import.
     public enum Step: Hashable, Sendable {
@@ -199,18 +209,25 @@ public struct ArchiveImporter: Sendable {
         /// Awaited outside the synchronous decide/build/save step, before the next group. A failure keeps
         /// that save in the report and ends the run; the fallback record must not silently lose later groups.
         public var afterSave: (@Sendable (Step, _ inserted: [UUID]) async throws -> Void)?
+        /// Both figures of the free space before a group's save (#61); `nil` reads `TextLayer.volumeFree`.
+        public var free: StoreRoom.Reader?
+        /// A group's save only: after its reservation was granted, right before the save (#61).
+        public var insideReservation: (@Sendable (Step) throws -> Void)?
 
         public init(
             read: (@Sendable (URL) throws -> Data)? = nil, afterMetadata: (@Sendable () throws -> Void)? = nil,
             beforeDocument: (@Sendable (UUID) throws -> Void)? = nil,
             beforeSave: (@Sendable (Step) throws -> Void)? = nil,
-            afterSave: (@Sendable (Step, _ inserted: [UUID]) async throws -> Void)? = nil
+            afterSave: (@Sendable (Step, _ inserted: [UUID]) async throws -> Void)? = nil,
+            free: StoreRoom.Reader? = nil, insideReservation: (@Sendable (Step) throws -> Void)? = nil
         ) {
             self.read = read
             self.afterMetadata = afterMetadata
             self.beforeDocument = beforeDocument
             self.beforeSave = beforeSave
             self.afterSave = afterSave
+            self.free = free
+            self.insideReservation = insideReservation
         }
     }
 
@@ -223,6 +240,9 @@ public struct ArchiveImporter: Sendable {
 
     /// A step met another save of its rows `maximumAttempts` times.
     struct TooManyConcurrentSaves: Error {}
+
+    /// A group's save had no room (#61): `run` ends `.noRoom`.
+    struct NoRoom: Error {}
 
     private let container: ModelContainer
     private let deviceID: String
@@ -358,6 +378,8 @@ public struct ArchiveImporter: Sendable {
             try await write(check.folder, report: &report, progress: progress)
         } catch is CancellationError {
             report.end = .cancelled
+        } catch is NoRoom {
+            report.end = .noRoom
         } catch {
             Log.archive.error("Archive import failed: \(Log.code(of: error), privacy: .public)")
             report.end = .failed(code: Log.code(of: error))
@@ -624,6 +646,7 @@ public struct ArchiveImporter: Sendable {
         let decided = try decide(group, in: context, keepingContents: true)
         var existing = Existing()
         var outcomes: [MemberOutcome] = []
+        var bytes: Int64 = 0
         for (entry, decision) in zip(group, decided) {
             switch decision {
             case .skipped(let unit): outcomes.append(.skipped(unit))
@@ -632,19 +655,37 @@ public struct ArchiveImporter: Sendable {
                 outcomes.append(
                     try build(
                         entry.document.record, contents: contents, mapping: mapping, into: context,
-                        existing: &existing))
+                        existing: &existing, bytes: &bytes))
             }
         }
         guard outcomes.contains(where: { if case .inserted = $0 { true } else { false } }) else { return outcomes }
-        try hooks.beforeSave?(.document(group[0].document.record.instanceID))
+        let step = Step.document(group[0].document.record.instanceID)
+        try hooks.beforeSave?(step)
+        // The room for the group's PDFs and thumbnails (#61), held through the save, released whatever it did.
+        let reservation = try reserve(bytes)
+        defer { reservation?.release() }
+        try hooks.insideReservation?(step)
         guard try saveChecked(context, existing: existing) else { return nil }
         return outcomes
     }
 
-    /// Inserts one document with its file, text, thumbnail and references into `context`, unsaved.
+    /// Reserves `bytes` on the store (`StoreRoom`), the free space read on the store file's folder; `nil` for no bytes
+    /// or a store in memory. Throws `NoRoom` without room.
+    private func reserve(_ bytes: Int64) throws -> StoreRoom.Reservation? {
+        guard bytes > 0, let store = StoreRoom.storeURL(of: container) else { return nil }
+        let folder = StoreRoom.folder(of: store)
+        let free = hooks.free ?? TextLayer.volumeFree
+        guard let reservation = StoreRoom.reserve(store: store, bytes: bytes, free: { free(folder) }) else {
+            throw NoRoom()
+        }
+        return reservation
+    }
+
+    /// Inserts one document with its file, text, thumbnail and references into `context`, unsaved; adds the bytes of
+    /// its PDF and thumbnail to `bytes` (the save's external files, #61).
     private func build(
         _ record: ArchiveDocumentRecord, contents: Contents, mapping: Mapping, into context: ModelContext,
-        existing: inout Existing
+        existing: inout Existing, bytes: inout Int64
     ) throws -> MemberOutcome {
         let document = Document(id: record.id, title: record.title, createdAt: record.createdAt)
         document.instanceID = record.instanceID
@@ -671,7 +712,9 @@ public struct ArchiveImporter: Sendable {
             (model.id, model.instanceID) = (file.id, file.instanceID)
             context.insert(model)
             document.file = model
+            bytes += Int64(pdf.count)
             if let imageData = makeThumbnail(pdf) {
+                bytes += Int64(imageData.count)
                 let thumbnail = DocumentThumbnail(documentID: record.id, imageData: imageData, createdAt: now())
                 context.insert(thumbnail)
                 document.thumbnail = thumbnail
@@ -996,6 +1039,7 @@ public struct ArchiveImporter: Sendable {
         case .finished: "finished"
         case .cancelled: "cancelled"
         case .failed: "failed"
+        case .noRoom: "no room"
         }
     }
 }

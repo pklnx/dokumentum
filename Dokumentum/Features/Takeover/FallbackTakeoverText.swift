@@ -69,6 +69,8 @@ enum FallbackTakeoverText {
             lines.append(count == 0 ? cancelledNone : cancelled(count))
         case .failed:
             lines.append(count == 0 ? failedNone : failed(count))
+        case .noRoom:
+            lines.append(count == 0 ? noRoomNone : noRoom(count))
         }
         if result.inTrash > 0 { lines.append(inTrash(result.inTrash)) }
         if result.forked > 0 { lines.append(forked(result.forked)) }
@@ -103,5 +105,13 @@ enum FallbackTakeoverText {
 
     static func failed(_ count: Int) -> LocalizedStringResource {
         "The takeover stopped because of an error. \(count) documents were taken over; the rest stay in the separate archive."
+    }
+
+    /// A group's save had no room on the device (#61, N4).
+    static let noRoomNone: LocalizedStringResource =
+        "The documents could not be taken over: there is not enough free storage on this device. They stay in the separate archive. Free up storage, then take them over again."
+
+    static func noRoom(_ count: Int) -> LocalizedStringResource {
+        "The takeover stopped: there is not enough free storage on this device. \(count) documents were taken over; the rest stay in the separate archive. Free up storage, then take them over again."
     }
 }

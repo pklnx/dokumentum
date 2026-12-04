@@ -613,48 +613,60 @@ struct ProcessingHandOffTests {
 
     // MARK: - Test 11
 
-    /// How the room for a hand-off is in test 11 (first review of #60, B1).
+    /// How the room for a hand-off is in test 11 (first review of #60, B1; #61, N1).
     enum Room: String, CaseIterable, CustomTestStringConvertible {
-        /// A PDF import, the free space one byte below 2 × the PDF + the margin.
+        /// A PDF import, the free space one byte below 2 × the PDF + the thumbnail + the margin.
         case pdfBelowTheLine
-        /// A PDF import, the free space exactly 2 × the PDF + the margin.
+        /// A PDF import, the free space exactly 2 × the PDF + the thumbnail + the margin.
         case pdfAtTheLine
-        /// An image import whose link fails, no room for a copy.
+        /// An image import whose link fails, room for the commit only (the PDF + the thumbnail + the margin).
         case imageCopyWithoutRoom
         /// An image import whose link fails, room for a copy.
         case imageCopyWithRoom
-        /// An image import whose link holds, no room: a link takes none.
+        /// An image import whose link holds, room for the commit only: a link takes none.
         case imageLinkWithoutRoom
         var testDescription: String { rawValue }
 
-        var kind: Kind {
+        var kind: StoreRoomFixtures.Kind {
             switch self {
             case .pdfBelowTheLine, .pdfAtTheLine: .pdf
-            default: .image
+            default: .images
             }
         }
     }
 
     struct LinkFailed: Error {}
 
-    /// Test 11 (first review of #60, B1): a PDF import writes its `incoming-` file, and an image import copies its
-    /// build file when the link fails, only when the volume has room for the hand-off, the store's copy and part 1's
-    /// margin (2 × the PDF's size + `TextLayer.roomMargin`, read with the importer's capacity seam on the hand-off
-    /// folder). Without room the import is `.imported` without a hand-off, nothing is written or left registered, and
-    /// processing reads the store; with room (the line itself included) the hand-off is made and mapped. A link takes
-    /// no room and is made whatever the free space. *Counter-proofs:* without the check in `writeIncoming`,
-    /// `pdfBelowTheLine` counts one write; with `<=` for `<` in `hasRoom`, `pdfAtTheLine` counts none; without the
-    /// check before the copy, `imageCopyWithoutRoom` leaves a copy; checking room before the link fails
-    /// `imageLinkWithoutRoom`.
+    /// Test 11 (first review of #60, B1; the lines of #61, N1): a PDF import writes its `incoming-` file, and an image
+    /// import copies its build file when the link fails, only when that leaves the commit's save its room (2 × the
+    /// PDF's size + the thumbnail + `TextLayer.roomMargin`, read with the importer's free-space seam on the hand-off
+    /// folder; the commit reads the store file's folder). Without room the import is `.imported` without a hand-off,
+    /// nothing is written or left registered, and processing reads the store; with room (the line itself included) the
+    /// hand-off is made and mapped. A link takes no room and is made whatever the free space. *Counter-proofs:* without
+    /// the check in `writeIncoming`, `pdfBelowTheLine` counts one write; with `<=` for `<` in the rule, `pdfAtTheLine`
+    /// counts none; without the check before the copy, `imageCopyWithoutRoom` leaves a copy; checking room before the
+    /// link fails `imageLinkWithoutRoom`. T13 (`StoreRoomTests`) adds the plain figure and the reservations.
     @Test(arguments: Room.allCases)
     func aHandOffThatTakesRoomIsMadeOnlyWithRoom(_ room: Room) async throws {
         let store = try ProcessingStore()
         defer { store.remove() }
         let clock = TestClock()
         let handOff = try Self.handOff(store)
-        let need = TextLayer.need(source: Self.textPDF.count)
+        let storeFolder = StoreRoom.folder(of: try #require(StoreRoom.storeURL(of: store.container)))
+        let buildRoot = try TestSupport.makeBuildRoot()
+        let thumbnail = Int64(StoreRoomFixtures.thumbnail.count)
+        let margin = TextLayer.roomMargin
+        let script = RoomScript(buildRoot: buildRoot, pdfSize: room.kind.pdfSize) { size in
+            let free: Int64
+            switch room {
+            case .pdfBelowTheLine: free = 2 * size + thumbnail + margin - 1
+            case .pdfAtTheLine: free = 2 * size + thumbnail + margin
+            case .imageCopyWithoutRoom, .imageLinkWithoutRoom: free = size + thumbnail + margin
+            case .imageCopyWithRoom: free = 1 << 40
+            }
+            return StoreRoomFixtures.free(free)
+        }
         let writes = Mutex(0)
-        let asked = Mutex<[URL]>([])
         var seams = DocumentImporter.Seams()
         seams.writeHandOff = { data, url in
             writes.withLock { $0 += 1 }
@@ -663,17 +675,10 @@ struct ProcessingHandOffTests {
         if [.imageCopyWithoutRoom, .imageCopyWithRoom].contains(room) {
             seams.linkHandOff = { _, _ in throw LinkFailed() }
         }
-        seams.capacity = { url in
-            asked.withLock { $0.append(url) }
-            switch room {
-            case .pdfBelowTheLine: return need - 1
-            case .pdfAtTheLine: return need
-            case .imageCopyWithoutRoom, .imageLinkWithoutRoom: return 0
-            case .imageCopyWithRoom: return Int64.max
-            }
-        }
+        seams.free = script.reader
 
-        let id = try Self.imported(await room.kind.run(try Self.importer(store, clock: clock, seams: seams)))
+        let id = try Self.imported(
+            await room.kind.run(StoreRoomFixtures.importer(store, buildRoot: buildRoot, seams: seams)))
 
         let url = try Self.handOffURL(store, id)
         let made = ![.pdfBelowTheLine, .imageCopyWithoutRoom].contains(room)
@@ -681,11 +686,13 @@ struct ProcessingHandOffTests {
         #expect(TestSupport.entries(in: handOff.folder).count == (made ? 1 : 0))
         #expect(Self.registered(handOff).isEmpty, "no name stays registered")
         if room.kind == .pdf { #expect(writes.withLock { $0 } == (made ? 1 : 0)) }
-        let askedFolders = asked.withLock { $0 }
-        if room == .imageLinkWithoutRoom {
-            #expect(askedFolders.isEmpty, "a link does not ask for room")
-        } else {
-            #expect(askedFolders == [handOff.folder], "the room was read once, on the hand-off folder")
+        switch room {
+        case .imageLinkWithoutRoom:
+            #expect(script.asked == [storeFolder], "a link does not ask for room; the commit does")
+        case .pdfBelowTheLine, .pdfAtTheLine:
+            #expect(script.asked == [handOff.folder, storeFolder], "the hand-off, then the commit")
+        case .imageCopyWithoutRoom, .imageCopyWithRoom:
+            #expect(script.asked == [storeFolder, handOff.folder], "the commit, then the copy inside it")
         }
         let stored = try #require(try store.pdfData(of: id))
         let stage = RecordingStage()

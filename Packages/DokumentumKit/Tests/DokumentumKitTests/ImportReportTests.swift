@@ -13,7 +13,9 @@ struct ImportReportTests {
         duplicatesHeading: { $0 == 1 ? "ONE DUPLICATE:" : "\($0) DUPLICATES:" },
         duplicateLine: { "• \($0) → “\($1)”" + ($2 ? " (TRASH)" : "") },
         failureLine: { "\($0): \($1)" },
-        leftOutLine: { "\($0) LEFT OUT" })
+        leftOutLine: { "\($0) LEFT OUT" },
+        keptLine: { "\($0): KEPT" },
+        notImportedYet: { "NOT YET" })
 
     let a = UUID()
     let b = UUID()
@@ -73,6 +75,35 @@ struct ImportReportTests {
             .init(fileName: "b.pdf", outcome: .failed(.couldNotRead)),
         ])
         #expect(imported.notice(Self.strings)?.title == "PARTLY FAILED")
+    }
+
+    /// T9, Kit (#61): a `.failed(.noRoom)` entry gets the `.noRoom` failure line; a kept entry gets `keptLine`, not a
+    /// failure line; a run of kept entries only has the title `notImportedYet`, and a run of one imported and one kept
+    /// entry "partly failed" (Q4); with one kept entry and one `.failed(.noRoom)` entry that is not kept, `failures`
+    /// holds only the second and `kept` only the first (N2). *Counter-proofs:* a kept entry rendered with
+    /// `failureLine`; `notImportedYet` not used for a kept-only run; `failures` including kept entries.
+    @Test func noRoomHasItsLines() {
+        let failed = ImportReport(entries: [.init(fileName: "a.pdf", outcome: .failed(.noRoom))])
+        #expect(failed.notice(Self.strings) == ImportNotice(title: "FAILED", message: "a.pdf: noRoom"))
+
+        var keptOnly = ImportReport()
+        keptOnly.addKept(fileName: "k.pdf")
+        keptOnly.addKept(fileName: "l.pdf")
+        #expect(keptOnly.notice(Self.strings) == ImportNotice(title: "NOT YET", message: "k.pdf: KEPT\nl.pdf: KEPT"))
+        #expect(keptOnly.failures.isEmpty)
+        #expect(keptOnly.kept == ["k.pdf", "l.pdf"])
+
+        var mixed = ImportReport(entries: [.init(fileName: "a.pdf", outcome: .imported(instanceID: a))])
+        mixed.addKept(fileName: "k.pdf")
+        #expect(mixed.notice(Self.strings) == ImportNotice(title: "PARTLY FAILED", message: "k.pdf: KEPT"))
+
+        var both = ImportReport()
+        both.addKept(fileName: "k.pdf")
+        both.add(fileName: "f.pdf", outcome: .failed(.noRoom))
+        #expect(both.failures.map(\.fileName) == ["f.pdf"])
+        #expect(both.failures.map(\.failure) == [.noRoom])
+        #expect(both.kept == ["k.pdf"])
+        #expect(both.notice(Self.strings) == ImportNotice(title: "FAILED", message: "f.pdf: noRoom\nk.pdf: KEPT"))
     }
 
     /// Photos left out of an imported document (part 3): a partial failure, their count last; a document

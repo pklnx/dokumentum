@@ -121,6 +121,21 @@ struct FallbackTakeoverTextTests {
                 "The takeover stopped because of an error. 5 documents were taken over; the rest stay in the separate archive.",
                 "Die Übernahme wurde wegen eines Fehlers abgebrochen. 5 Dokumente wurden übernommen; die übrigen bleiben im separaten Archiv."
             ),
+            (
+                "no room none", T.noRoomNone,
+                "The documents could not be taken over: there is not enough free storage on this device. They stay in the separate archive. Free up storage, then take them over again.",
+                "Die Dokumente konnten nicht übernommen werden: Auf diesem Gerät ist nicht genug Speicherplatz frei. Sie bleiben im separaten Archiv. Gib Speicherplatz frei und übernimm sie dann noch einmal."
+            ),
+            (
+                "no room one", T.noRoom(1),
+                "The takeover stopped: there is not enough free storage on this device. 1 document was taken over; the rest stay in the separate archive. Free up storage, then take them over again.",
+                "Die Übernahme wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. 1 Dokument wurde übernommen; der Rest bleibt im separaten Archiv. Gib Speicherplatz frei und übernimm sie dann noch einmal."
+            ),
+            (
+                "no room other", T.noRoom(4),
+                "The takeover stopped: there is not enough free storage on this device. 4 documents were taken over; the rest stay in the separate archive. Free up storage, then take them over again.",
+                "Die Übernahme wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. 4 Dokumente wurden übernommen; der Rest bleibt im separaten Archiv. Gib Speicherplatz frei und übernimm sie dann noch einmal."
+            ),
         ]
         for (name, resource, english, german) in expected {
             #expect(rendered(resource, "en") == english, "\(name), English")
@@ -156,6 +171,15 @@ struct FallbackTakeoverTextTests {
         #expect(
             english(R(end: .failed, imported: 1)) == [
                 "The takeover stopped because of an error. 1 document was taken over; the rest stay in the separate archive."
+            ])
+        // #61, N4: a run stopped for room, with and without documents taken over.
+        #expect(
+            english(R(end: .noRoom)) == [
+                "The documents could not be taken over: there is not enough free storage on this device. They stay in the separate archive. Free up storage, then take them over again."
+            ])
+        #expect(
+            english(R(end: .noRoom, imported: 3)) == [
+                "The takeover stopped: there is not enough free storage on this device. 3 documents were taken over; the rest stay in the separate archive. Free up storage, then take them over again."
             ])
     }
 }

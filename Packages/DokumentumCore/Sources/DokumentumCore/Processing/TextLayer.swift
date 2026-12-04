@@ -193,6 +193,9 @@ public struct TextLayer: Sendable {
     let alterRewrite: (@Sendable (Data) -> Data)?
     /// The free space; `volumeCapacity` in the app.
     let availableCapacity: Capacity
+    /// Both figures of the free space (#61); `volumeFree` in the app. The queue's result write reads it
+    /// (`ProcessingStage.availableFree()`).
+    let availableFree: StoreRoom.Reader
     /// Tests only: what happens as the layer is written.
     let events: (@Sendable (Event) -> Void)?
     /// Opens the joined file for writing; tests pass their own.
@@ -204,24 +207,56 @@ public struct TextLayer: Sendable {
         self.init(alterRewrite: nil)
     }
 
+    /// - Parameters:
+    ///   - availableCapacity: the combined figure; `nil` derives it from `availableFree` (its `combined`).
+    ///   - availableFree: both figures; `nil` derives them from `availableCapacity` (plain = important = the
+    ///     injected figure), and without either the app's `volumeCapacity` and `volumeFree` are read.
     init(
         alterRewrite: (@Sendable (Data) -> Data)? = nil,
-        availableCapacity: @escaping Capacity = TextLayer.volumeCapacity,
+        availableCapacity: Capacity? = nil, availableFree: StoreRoom.Reader? = nil,
         events: (@Sendable (Event) -> Void)? = nil, openOutput: @escaping PDFWriter.Opener = PDFWriter.createFile,
         chunkPages: Int = ProcessingChunk.pages
     ) {
         self.alterRewrite = alterRewrite
-        self.availableCapacity = availableCapacity
+        switch (availableCapacity, availableFree) {
+        case (let capacity?, let free?):
+            self.availableCapacity = capacity
+            self.availableFree = free
+        case (let capacity?, nil):
+            self.availableCapacity = capacity
+            self.availableFree = StoreRoom.reader(from: capacity)
+        case (nil, let free?):
+            self.availableCapacity = { free($0)?.combined }
+            self.availableFree = free
+        case (nil, nil):
+            self.availableCapacity = TextLayer.volumeCapacity
+            self.availableFree = TextLayer.volumeFree
+        }
         self.events = events
         self.openOutput = openOutput
         self.chunkPages = max(1, chunkPages)
     }
 
-    /// The free space of `url`'s volume for important use (what iOS frees for the user's own data, purgeable space
-    /// included), or the plain free space where that figure is not computed (a disk image reports 0 there); read on
-    /// the nearest folder that exists. The work root (the temporary folder) and the store (Application Support)
-    /// are both in the app's container, on one volume (checked on the Mac and the iOS simulator, #44).
-    public static let volumeCapacity: Capacity = { url in
+    /// Both figures of the free space of a volume (#61), as one resource read gives them: `important` is
+    /// `volumeAvailableCapacityForImportantUsage` (what iOS frees for the user's own data, purgeable space included),
+    /// `plain` is `volumeAvailableCapacity` (what is free right now). Either can be missing.
+    public struct Free: Equatable, Sendable {
+        public var important: Int64?
+        public var plain: Int64?
+
+        public init(important: Int64?, plain: Int64?) {
+            self.important = important
+            self.plain = plain
+        }
+
+        /// The larger of the two (a disk image reports 0 for `important`): the figure part 1 and #60 read.
+        public var combined: Int64 { max(important ?? 0, plain ?? 0) }
+    }
+
+    /// The free space of `url`'s volume, both figures (`Free`), read on the nearest folder that exists; `nil` when
+    /// neither can be read. The work root (the temporary folder) and the store (Application Support) are both in the
+    /// app's container, on one volume (checked on the Mac and the iOS simulator, #44).
+    public static let volumeFree: StoreRoom.Reader = { url in
         var folder = url
         while !FileManager.default.fileExists(atPath: folder.path(percentEncoded: false)),
             folder.pathComponents.count > 1
@@ -236,8 +271,12 @@ public struct TextLayer: Sendable {
         let important = values.volumeAvailableCapacityForImportantUsage
         let plain = values.volumeAvailableCapacity.map(Int64.init)
         if important == nil, plain == nil { return nil }
-        return max(important ?? 0, plain ?? 0)
+        return Free(important: important, plain: plain)
     }
+
+    /// The free space of `url`'s volume for important use, or the plain free space where that figure is not
+    /// computed: `volumeFree`'s `combined`, the same read.
+    public static let volumeCapacity: Capacity = { volumeFree($0)?.combined }
 
     /// The room the layer needs before it is drawn: 2 × the source + `roomMargin`.
     static func need(source: Int) -> Int64 {
