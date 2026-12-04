@@ -114,6 +114,18 @@ diff. Python only, so it also runs on Linux (the `lint` check):
   text on #ffffff and #f2f2f7 in light and on #000000, #1c1c1e and #2c2c2e in dark; white on the fill (AccentFill)
   and on the extension's AccentColor, light and dark. Each pair reaches 4.5:1. The UISmoke audit does not see a closed
   swipe action, hence this check.
+- The date picker's tint (#67, part A of #45). The brand accent stays as decided: ACCENT_PINS pins the exact colours of
+  AccentColor, AccentFill and the extension's AccentColor, light and dark. The date picker has its own colour set,
+  DatePickerTint (dark #d4d2f9, light #484aaa), which reaches 4.5:1 on the backgrounds DATE_TINT lists: the capsule,
+  the popover's chevron and, in dark, the one measured disc of today's number (`0x595967`, one cell, not the grid:
+  measured again when the tint changes, checks.md). The colour is used only in Dokumentum/Platform/DatePickerTint.swift,
+  as `.tint(Color(.datePickerTint))` inside `#if os(iOS)`; elsewhere the modifier call `.datePickerTint()` is the only
+  form (not `Color(.datePickerTint)`, `Color.datePickerTint`, `UIColor.datePickerTint`, the names "DatePickerTint" or
+  "datePickerTint" in a string, a reference to the modifier without its call). Every `DatePicker` of Dokumentum/
+  (`DatePicker(`, `DatePicker<...>(`, `DatePicker.init(`; any other use of the name fails) has `.datePickerTint()` in the
+  6 lines after its call and trailing closure, and the extension has no DatePicker. A text pattern: not seen are a
+  picker built in a helper whose view is returned without the modifier, a name put together from pieces, and a
+  modifier that belongs to the next view.
 - The prominent and default buttons (pklnx/dokumentum-legacy#458): white sits on their fill, so the fill is the accent's fill role, never the
   tint (#9791f1 in dark: 2.75:1). In Dokumentum/: every `.buttonStyle(...)` whose argument has "prominent" (also
   `BorderedProminentButtonStyle()` and over a line break) has `.tint(Color(.accentFill))` in the 6 lines of its modifier
@@ -326,9 +338,9 @@ STORE_OPEN = re.compile(
 STRING_START = re.compile(r'(#*)("""|")')
 
 
-def code_lines(text):
+def code_lines(text, keep_strings=False):
     """The code of each line of Swift `text`, with comments and string literals blanked (newlines kept, so line
-    numbers stay). A small scanner with three states: code, a string literal ("...", \"\"\"...\"\"\", raw #"..."#,
+    numbers stay; with `keep_strings` the string literals stay and only the comments are blanked). A small scanner with three states: code, a string literal ("...", \"\"\"...\"\"\", raw #"..."#,
     with escapes) and a block comment (nested, as Swift's). The code of an interpolation \\( ... ) inside a string
     counts as code. So a // or /* inside a string hides nothing (review D2 of pklnx/dokumentum-legacy#235), and a word in a string or a
     comment is not code."""
@@ -339,6 +351,9 @@ def code_lines(text):
 
     def blank(segment):
         out.append(re.sub(r"[^\n]", " ", segment))
+
+    def literal(segment):
+        out.append(segment if keep_strings else re.sub(r"[^\n]", " ", segment))
 
     while i < n:
         top = stack[-1] if stack else None
@@ -357,19 +372,19 @@ def code_lines(text):
             close = ('"""' if multiline else '"') + "#" * hashes
             if text.startswith(escape + "(", i):
                 stack.append(["interpolation", 0])
-                blank(text[i:i + len(escape) + 1])
+                literal(text[i:i + len(escape) + 1])
                 i += len(escape) + 1
             elif text.startswith(escape, i):
-                blank(text[i:i + len(escape) + 1])
+                literal(text[i:i + len(escape) + 1])
                 i += len(escape) + 1
             elif text.startswith(close, i):
                 stack.pop()
-                blank(close)
+                literal(close)
                 i += len(close)
             else:
                 if text[i] == "\n" and not multiline:
                     stack.pop()  # an unterminated literal ends with its line
-                blank(text[i])
+                literal(text[i])
                 i += 1
             continue
         if text.startswith("//", i):
@@ -386,7 +401,7 @@ def code_lines(text):
         start = STRING_START.match(text, i) if text[i] in '#"' else None
         if start:
             stack.append(["string", len(start.group(1)), start.group(2) == '"""'])
-            blank(start.group(0))
+            literal(start.group(0))
             i = start.end()
             continue
         if top and top[0] == "interpolation":
@@ -395,7 +410,7 @@ def code_lines(text):
             elif text[i] == ")":
                 if top[1] == 0:
                     stack.pop()
-                    blank(")")
+                    literal(")")
                     i += 1
                     continue
                 top[1] -= 1
@@ -548,15 +563,32 @@ APP_TINT = "Dokumentum/Assets.xcassets/AccentColor.colorset"
 APP_FILL = "Dokumentum/Assets.xcassets/AccentFill.colorset"
 APP_DESTRUCTIVE = "Dokumentum/Assets.xcassets/DestructiveFill.colorset"  # pklnx/dokumentum-legacy#464: white under it on a swipe action
 SHARE_FILL = "DokumentumShare/Assets.xcassets/AccentColor.colorset"
+APP_DATE_TINT = "Dokumentum/Assets.xcassets/DatePickerTint.colorset"  # #67: the date picker's own, lighter tint in dark
 MINIMUM_CONTRAST = 4.5
 WHITE = 0xFFFFFF
 TINT_BACKGROUNDS = {"light": [0xFFFFFF, 0xF2F2F7], "dark": [0x000000, 0x1C1C1E, 0x2C2C2E]}
 FILL_BACKGROUNDS = {"light": [WHITE], "dark": [WHITE]}
+# The date picker's tint (#67, part A of #45) is text and a glyph on the picker's capsule and on its glass popover on
+# the iPhone. The backgrounds are measured on the iPhone simulator (iOS 27) with the colour as decided: the capsule
+# (`#3e3e42` dark, `#efeff0` light), the popover's chevron (`#424245`, `#ffffff`), and the lightest pixel of today's
+# disc, the tint at about 17 % over the glass (`#595967`, `#e5e5f5`). The dark `0x595967` is ONE measured cell, not the
+# grid: it is the disc of today's number on 4 December 2026 (row 1, Friday) and is measured again whenever the tint
+# changes (checks.md). The glass follows what lies under it, so other cells can differ.
+DATE_TINT = {"light": [0xEFEFF0, 0xFFFFFF, 0xE5E5F5], "dark": [0x3E3E42, 0x424245, 0x595967]}
 CONTRAST_ROLES = {
     APP_TINT: ("the tint, as text on", TINT_BACKGROUNDS),
+    APP_DATE_TINT: ("the date picker tint, as text on", DATE_TINT),
     APP_FILL: ("the fill, under the text", FILL_BACKGROUNDS),
     APP_DESTRUCTIVE: ("the destructive fill, under the text", FILL_BACKGROUNDS),
     SHARE_FILL: ("the extension's fill, under the text", FILL_BACKGROUNDS),
+}
+# The brand accent stays as decided (#67, part A of #45: only the date picker gets a lighter tint in dark). The contrast
+# check above only needs 4.5:1, so a colour set that drifts to another passing value would go unseen; these exact
+# values are pinned, per colour set and mode. A new brand colour is the maintainer's decision, and changes here.
+ACCENT_PINS = {
+    APP_TINT: {"light": 0x484AAA, "dark": 0x9791F1},
+    APP_FILL: {"light": 0x484AAA, "dark": 0x484AAA},
+    SHARE_FILL: {"light": 0x484AAA, "dark": 0x484AAA},
 }
 # A tracked file with a NUL byte in its first BINARY_PROBE_BYTES is binary. The repository holds text only (plan of #2,
 # probe 2: the icon too), with no exceptions.
@@ -1576,6 +1608,21 @@ def check_accent_contrast(root):
     return problems
 
 
+def check_accent_pins(root):
+    """The brand accent's colour sets hold exactly the values of ACCENT_PINS (#67): the date picker's lighter tint
+    changes nothing else. An unreadable colour set is reported by `check_accent_contrast`."""
+    problems = []
+    for name, pinned in ACCENT_PINS.items():
+        colours, problem = read_colour_set(root, name)
+        if problem:
+            continue
+        for mode, value in pinned.items():
+            if colours[mode] != value:
+                problems.append(f"{name}: the {mode} colour is #{colours[mode]:06x}, pinned to #{value:06x}; the brand "
+                                "accent does not change, only the date picker has its own tint, DatePickerTint (#67, look.md)")
+    return problems
+
+
 # The prominent and default buttons (pklnx/dokumentum-legacy#458, after #2, P4): white sits on the button's fill there, so the fill is the
 # accent's fill role (AccentFill), never the tint, which is #9791f1 in dark (white on it: 2.75:1).
 PROMINENT_TINT = ".tint(Color(.accentFill))"
@@ -1839,6 +1886,8 @@ def check_prominent_fill(root, allowed=None):
             number = text.count("\n", 0, match.start()) + 1
             argument = text[match.end():end - 1] if end is not None else ""
             for branch in tint_branches(argument):
+                if relative == DATE_TINT_FILE and re.sub(r"\s+", "", branch) == DATE_TINT_ARGUMENT:
+                    continue  # the one place the date picker's colour is used (check_date_picker_tint)
                 if re.sub(r"\s+", "", branch) not in TINT_ARGUMENTS:
                     problems.append(f"{relative}:{number}: .tint({branch.strip()}) is none of "
                                     f"{', '.join(sorted(TINT_ARGUMENTS))}; measure the contrast of the label on it, "
@@ -1893,6 +1942,91 @@ def check_prominent_fill(root, allowed=None):
         # The red fills over the whole text, so a call split over lines is seen as in the app.
         for number, _ in red_fills("\n".join(code)):
             problems.append(f"{relative}:{number}: {extension_has}")
+    return problems
+
+
+# The date picker's tint (#67, part A of #45). Its colour is used in one file, by one modifier; every `DatePicker` of the
+# app takes the modifier, so none keeps the brand tint, which is 3.87:1 on the capsule in dark.
+DATE_TINT_FILE = "Dokumentum/Platform/DatePickerTint.swift"
+DATE_TINT_ARGUMENT = "Color(.datePickerTint)"
+DATE_TINT_MODIFIER = re.compile(r"\.datePickerTint\s*\(\s*\)")
+# Any other mention of the colour: `Color(.datePickerTint)`, `Color.datePickerTint`, `UIColor.datePickerTint`,
+# `ColorResource.datePickerTint`, the names "DatePickerTint" and "datePickerTint" in strings (`Color("...")`,
+# `UIColor(named:)`), a reference to the modifier without its call.
+DATE_TINT_NAME = re.compile(r"datepickertint", re.IGNORECASE)
+DATE_PICKER = re.compile(r"\bDatePicker\b")
+DATE_PICKER_CALL = re.compile(r"\bDatePicker\s*(?:<[^<>()]*>)?\s*(?:\.init\s*)?\(")
+DATE_PICKER_WINDOW = 6  # lines of the modifier chain after the picker's call, directive lines skipped
+
+
+def check_date_picker_tint(root):
+    """The date picker's colour is used in `DATE_TINT_FILE` only, there as `.tint(Color(.datePickerTint))` inside
+    `#if os(iOS)`, and every `DatePicker` of Dokumentum/ has `.datePickerTint()` in the DATE_PICKER_WINDOW lines
+    after its call (or its trailing closure); a picker with no tint of its own would draw the brand tint, which is
+    3.87:1 on the open capsule in dark. A text pattern: it does not see a picker built in a helper whose view is
+    returned without the modifier, a name put together from pieces, or a modifier that belongs to the next view."""
+    problems = []
+    file = root / DATE_TINT_FILE
+    if not file.is_file():
+        problems.append(f"{DATE_TINT_FILE} is missing: it holds the one use of the date picker's colour (#67)")
+    else:
+        lines = code_lines(file.read_bytes().decode("utf-8", errors="replace"))
+        tint = f".tint({DATE_TINT_ARGUMENT})"
+        tinted = [number for number, line in enumerate(lines) if tint in re.sub(r"\s+", "", line)]
+        if (len(tinted) != 1 or re.sub(r"\s+", "", lines[tinted[0]]).count(tint) != 1
+                or re.sub(r"\s+", "", "".join(lines)).count(tint) != 1 or tinted[0] not in ios_only_lines(lines)):
+            problems.append(f"{DATE_TINT_FILE}: needs exactly one `.tint({DATE_TINT_ARGUMENT})`, inside `#if os(iOS)` "
+                            "(the Mac's compact picker is a text field and keeps the system's look) (#67)")
+    for folder in (PROMINENT_FOLDER, SHARE_FOLDER):
+        for path in swift_sources(root / folder):
+            relative = path.relative_to(root).as_posix()
+            raw = path.read_bytes().decode("utf-8", errors="replace")
+            text = "\n".join(code_lines(raw, keep_strings=True))  # comments blanked, strings kept
+            code = "\n".join(code_lines(raw))
+            if relative != DATE_TINT_FILE:
+                allowed = {match.start() + 1 for match in DATE_TINT_MODIFIER.finditer(text)}  # after the point
+                for match in DATE_TINT_NAME.finditer(text):
+                    if match.start() not in allowed:
+                        number = text.count("\n", 0, match.start()) + 1
+                        problems.append(f"{relative}:{number}: the date picker's colour DatePickerTint is used only in "
+                                        f"{DATE_TINT_FILE}; elsewhere the modifier `.datePickerTint()` is the only form (#67)")
+            pickers = [match.start() for match in DATE_PICKER.finditer(code)]
+            calls = {match.start(): match for match in DATE_PICKER_CALL.finditer(code)}
+            for index, start in enumerate(pickers):
+                number = code.count("\n", 0, start) + 1
+                if folder == SHARE_FOLDER:
+                    problems.append(f"{relative}:{number}: a DatePicker in the extension, whose catalog has no "
+                                    "DatePickerTint; the app's pickers take .datePickerTint() (#67)")
+                    continue
+                if relative == DATE_TINT_FILE:
+                    continue
+                if start not in calls:
+                    problems.append(f"{relative}:{number}: a use of DatePicker that is not a call the check can read "
+                                    "(`DatePicker(`, `DatePicker<...>(`, `DatePicker.init(`); write the call, then "
+                                    "put .datePickerTint() after it (#67)")
+                    continue
+                end = closing_index(code, calls[start].end() - 1)
+                if end is None:
+                    problems.append(f"{relative}:{number}: a DatePicker call the check cannot read (#67)")
+                    continue
+                after = re.match(r"\s*\{", code[end:])
+                if after:  # the trailing closure (the label)
+                    end = closing_index(code, end + after.end() - 1) or end
+                limit = end
+                seen = 0
+                for line_end in re.finditer(r"\n", code[end:]):
+                    seen += 1
+                    limit = end + line_end.end()
+                    if seen > DATE_PICKER_WINDOW:
+                        break
+                else:
+                    limit = len(code)
+                if index + 1 < len(pickers):
+                    limit = min(limit, pickers[index + 1])
+                if not DATE_TINT_MODIFIER.search(code[end:limit]):
+                    problems.append(f"{relative}:{number}: a DatePicker without .datePickerTint() in the "
+                                    f"{DATE_PICKER_WINDOW} lines after it (and its trailing closure): the picker would "
+                                    "draw the brand tint, 3.87:1 on its open capsule in dark (look.md, #67)")
     return problems
 
 
@@ -1967,7 +2101,9 @@ def check(root):
     problems += check_app_icon(root)
     problems += check_brand(root)
     problems += check_accent_contrast(root)
+    problems += check_accent_pins(root)
     problems += check_prominent_fill(root)
+    problems += check_date_picker_tint(root)
     problems += check_text_only(root)
 
     target_ids = {target_id: objects.get(target_id, {}).get("name") for target_id in project.get("targets", [])}
@@ -2105,7 +2241,28 @@ FIXTURE_COLOUR_SETS = {
     APP_FILL: fixture_colour_set(fixture_colour("484AAA")),
     APP_DESTRUCTIVE: fixture_colour_set(fixture_colour("D70015")),
     SHARE_FILL: fixture_colour_set(fixture_colour("484AAA")),
+    APP_DATE_TINT: fixture_colour_set(fixture_colour("484AAA"), fixture_colour("D4D2F9", "dark")),  # #67, option A
 }
+
+# The date picker's modifier as the app holds it (#67): the one file that uses the colour.
+FIXTURE_DATE_TINT_SWIFT = """import SwiftUI
+
+struct DatePickerTint: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(iOS)
+            content.tint(Color(.datePickerTint))
+        #else
+            content
+        #endif
+    }
+}
+
+extension View {
+    func datePickerTint() -> some View {
+        modifier(DatePickerTint())
+    }
+}
+"""
 
 
 FIXTURE_DEFAULT_PLAN = fixture_plan(
@@ -2122,6 +2279,7 @@ def write_fixture(root):
         UNSIGNED_XCCONFIG: FIXTURE_UNSIGNED,
         SCHEME: FIXTURE_SCHEME,
         f"{SHARE_FOLDER}/ShareViewController.swift": "import UIKit\n",
+        DATE_TINT_FILE: FIXTURE_DATE_TINT_SWIFT,
         "TestPlans/Default.xctestplan": FIXTURE_DEFAULT_PLAN,
         "TestPlans/UISmoke.xctestplan": fixture_plan(("container:Dokumentum.xcodeproj", "A8", "DokumentumUITests")),
         XCODE_VERSION: "27.1\n",
@@ -2331,6 +2489,10 @@ def self_test():
                     "        .disabled(!ok)"]
     no_fill = "a prominent button without .tint(Color(.accentFill))"
     no_default_fill = "a default or confirmation button that reaches the Mac without"
+    picker = ["DatePicker(\"Date\", selection: $d, displayedComponents: .date)"]
+    no_date_tint = "a DatePicker without .datePickerTint()"
+    only_modifier = "the modifier `.datePickerTint()` is the only form"
+    only_pins = "only the pins"  # no contrast problem: the colour passes 4.5:1, and only ACCENT_PINS (#67) objects
 
     front = "dokumentum-icon-layer-front.svg"
     back = "dokumentum-icon-layer-back.svg"
@@ -3193,12 +3355,12 @@ def self_test():
          "the extension's fill, under the text #ffffff in light mode is #007aff, 4.02:1"),
         ("a ratio that rounds to the minimum", colour_set(APP_FILL, colour("767676"), colour("7C7480", "dark")),
          "the fill, under the text #ffffff in dark mode is #7c7480, 4.4998:1"),
-        ("a ratio just at the minimum", colour_set(APP_FILL, colour("767676")), None),
+        ("a ratio just at the minimum", colour_set(APP_FILL, colour("767676")), only_pins),
         ("a tint without a dark colour shows it in dark", colour_set(APP_TINT, colour("6929C4")),
          "#2c2c2e in dark mode is #6929c4, 1.80:1"),
         ("a light colour of its own", colour_set(APP_TINT, colour("BE95FF"), colour("6929C4", "light"),
-                                                 colour("BE95FF", "dark")), None),
-        ("fractions and 8-bit integers", colour_set(APP_TINT, fractions, integers), None),
+                                                 colour("BE95FF", "dark")), only_pins),
+        ("fractions and 8-bit integers", colour_set(APP_TINT, fractions, integers), only_pins),
         ("a Display P3 colour", colour_set(APP_FILL, colour("8A3FFC", space="display-p3")),
          "the colour space is display-p3"),
         ("a translucent fill", colour_set(APP_FILL, colour("8A3FFC", alpha="0.500")), "a colour is not opaque"),
@@ -3496,6 +3658,100 @@ def self_test():
          "the destructive fill, under the text #ffffff in dark mode is #ff453a, 3.41:1"),
         ("a missing destructive fill", remove(f"{APP_DESTRUCTIVE}/Contents.json"),
          "DestructiveFill.colorset/Contents.json is missing"),
+        # The date picker's tint (#67, part A of #45): contrast, pins, the colour's one file and the modifier on every picker.
+        ("the brand tint as the date picker tint", colour_set(APP_DATE_TINT, colour("484AAA"), colour("9791F1", "dark")),
+         "the date picker tint, as text on #3e3e42 in dark mode is #9791f1, 3.87:1"),
+        ("the brand tint on the date picker's chevron", colour_set(APP_DATE_TINT, colour("484AAA"), colour("9791F1", "dark")),
+         "the date picker tint, as text on #424245 in dark mode is #9791f1, 3.64:1"),
+        ("the brand tint on today's disc", colour_set(APP_DATE_TINT, colour("484AAA"), colour("9791F1", "dark")),
+         "the date picker tint, as text on #595967 in dark mode is #9791f1, 2.50:1"),
+        ("a dark date picker tint of #aea9f4 on today's disc",
+         colour_set(APP_DATE_TINT, colour("484AAA"), colour("AEA9F4", "dark")),
+         "the date picker tint, as text on #595967 in dark mode is #aea9f4, 3.21:1"),
+        ("a light date picker tint that is too light on today's disc",
+         colour_set(APP_DATE_TINT, colour("8A8CD0"), colour("D4D2F9", "dark")),
+         "the date picker tint, as text on #e5e5f5 in light mode is #8a8cd0"),
+        ("a date picker tint without a dark colour", colour_set(APP_DATE_TINT, colour("484AAA")),
+         "the date picker tint, as text on #3e3e42 in dark mode is #484aaa"),
+        ("a missing date picker colour set", remove(f"{APP_DATE_TINT}/Contents.json"),
+         "DatePickerTint.colorset/Contents.json is missing"),
+        ("a date picker tint of #d4d2f9", colour_set(APP_DATE_TINT, colour("484AAA"), colour("D4D2F9", "dark")), None),
+        ("a lighter date picker tint of #e5e4fc", colour_set(APP_DATE_TINT, colour("484AAA"), colour("E5E4FC", "dark")), None),
+        # The brand accent is pinned exactly (#67): a value that still passes the contrast is a change too.
+        ("a changed dark tint that still passes", colour_set(APP_TINT, colour("484AAA"), colour("A09BF3", "dark")),
+         "AccentColor.colorset: the dark colour is #a09bf3, pinned to #9791f1"),
+        ("the date picker's dark value as the brand tint", colour_set(APP_TINT, colour("484AAA"), colour("D4D2F9", "dark")),
+         "AccentColor.colorset: the dark colour is #d4d2f9, pinned to #9791f1"),
+        ("a changed light tint that still passes", colour_set(APP_TINT, colour("4A4CAC"), colour("9791F1", "dark")),
+         "AccentColor.colorset: the light colour is #4a4cac, pinned to #484aaa"),
+        ("a tint with one colour for both modes", colour_set(APP_TINT, colour("484AAA")),
+         "AccentColor.colorset: the dark colour is #484aaa, pinned to #9791f1"),
+        ("a changed fill in dark", colour_set(APP_FILL, colour("484AAA"), colour("464AA8", "dark")),
+         "AccentFill.colorset: the dark colour is #464aa8, pinned to #484aaa"),
+        ("a changed extension accent", colour_set(SHARE_FILL, colour("4A4CAC")),
+         "DokumentumShare/Assets.xcassets/AccentColor.colorset: the light colour is #4a4cac, pinned to #484aaa"),
+        ("a changed destructive fill (not pinned)", colour_set(APP_DESTRUCTIVE, colour("D60014")), None),
+        # The colour's one file, and a modifier on every DatePicker.
+        ("a missing date picker modifier file", remove(DATE_TINT_FILE), "DatePickerTint.swift is missing"),
+        ("a modifier without the tint", write(DATE_TINT_FILE, FIXTURE_DATE_TINT_SWIFT.replace("content.tint(Color(.datePickerTint))", "content")),
+         "needs exactly one `.tint(Color(.datePickerTint))`"),
+        ("a modifier that tints on the Mac too", write(DATE_TINT_FILE, FIXTURE_DATE_TINT_SWIFT.replace("#if os(iOS)\n", "#if true\n")),
+         "needs exactly one `.tint(Color(.datePickerTint))`, inside `#if os(iOS)`"),
+        ("a modifier that tints twice", write(DATE_TINT_FILE, FIXTURE_DATE_TINT_SWIFT.replace(
+            "content.tint(Color(.datePickerTint))", "content.tint(Color(.datePickerTint)).tint(Color(.datePickerTint))")),
+         "needs exactly one `.tint(Color(.datePickerTint))`"),
+        ("a modifier with another colour", write(DATE_TINT_FILE, FIXTURE_DATE_TINT_SWIFT.replace("Color(.datePickerTint)", "Color(.accentFill)")),
+         "needs exactly one `.tint(Color(.datePickerTint))`"),
+        ("a date picker without the modifier", view(picker), no_date_tint),
+        ("a date picker with the modifier", view([*picker, "    .datePickerTint()"]), None),
+        ("a date picker with other modifiers first", view([*picker, "    .disabled(x)", "    .padding()", "    .datePickerTint()"]), None),
+        ("a date picker with the modifier on the sixth line",
+         view([*picker, *["    .padding()"] * 5, "    .datePickerTint()"]), None),
+        ("a date picker with the modifier after the window",
+         view([*picker, *["    .padding()"] * 7, "    .datePickerTint()"]), no_date_tint),
+        ("a date picker over several lines",
+         view(["DatePicker(", "    \"Due\", selection: $d,", "    displayedComponents: .date", ")", "    .datePickerTint()"]), None),
+        ("a date picker over several lines without the modifier",
+         view(["DatePicker(", "    \"Due\", selection: $d,", "    displayedComponents: .date", ")", "    .padding()"]), no_date_tint),
+        ("a date picker with a label closure and the modifier",
+         view(["DatePicker(selection: $d) {", "    Text(verbatim: \"Date\")", "}", "    .datePickerTint()"]), None),
+        ("a date picker with a label closure and a long label",
+         view(["DatePicker(selection: $d) {", *["    Text(verbatim: \"x\")"] * 8, "}", "    .datePickerTint()"]), None),
+        ("a date picker with a label closure without the modifier",
+         view(["DatePicker(selection: $d) {", "    Text(verbatim: \"Date\")", "}", "    .padding()"]), no_date_tint),
+        ("the next picker's modifier does not count",
+         view([*picker, "VStack {}", *picker, "    .datePickerTint()"]), no_date_tint),
+        ("two date pickers with the modifier",
+         view([*picker, "    .datePickerTint()", *picker, "    .datePickerTint()"]), None),
+        ("a DatePicker.init call without the modifier", view(["DatePicker.init(\"x\", selection: $d)"]), no_date_tint),
+        ("a DatePicker.init call with the modifier", view(["DatePicker.init(\"x\", selection: $d)", "    .datePickerTint()"]), None),
+        ("a DatePicker with generics without the modifier", view(["DatePicker<Text>(selection: $d) { Text(\"x\") }"]), no_date_tint),
+        ("a DatePicker without a call", view(["typealias Picker = DatePicker"]), "not a call the check can read"),
+        ("a DatePicker as a type of a stored property", view(["let make: DatePicker = x"]), "not a call the check can read"),
+        ("a DatePicker in a comment", view(["// DatePicker(\"x\", selection: $d)"]), None),
+        ("a DatePicker in a string", view(["Text(\"DatePicker(selection: $d)\")"]), None),
+        ("a DatePickerStyle is no picker", view(["x.datePickerStyle(.compact)", "let s: DatePickerStyle? = nil"]), None),
+        ("a date picker in the Sync lab without the modifier",
+         write_deep("Dokumentum/Features/SyncLab/SyncLabView.swift",
+                    "struct V: View {\n    var body: some View {\n        DatePicker(selection: $date) { Text(verbatim: \"Date\") }\n    }\n}\n"),
+         no_date_tint),
+        ("a date picker in the extension", share_view(["let a = DatePicker(selection: $d) { Text(\"x\") }"]),
+         "a DatePicker in the extension"),
+        ("the colour in a foreground style", view(["Text(\"x\")", "    .foregroundStyle(Color(.datePickerTint))"]), only_modifier),
+        ("the colour as a tint on a button", view(["Button(\"x\") {}", "    .tint(Color(.datePickerTint))"]), only_modifier),
+        ("the colour as Color.datePickerTint", view(["let c = Color.datePickerTint"]), only_modifier),
+        ("the colour as UIColor.datePickerTint", view(["let c = UIColor.datePickerTint"]), only_modifier),
+        ("the colour as ColorResource.datePickerTint", view(["let c = ColorResource.datePickerTint"]), only_modifier),
+        ("the colour by name in Color", view(["Button(\"x\") {}", "    .foregroundStyle(Color(\"DatePickerTint\"))"]), only_modifier),
+        ("the colour by name in UIColor", view(["let c = UIColor(named: \"datePickerTint\")"]), only_modifier),
+        ("the colour by name in a multi-line string", view(["let c = \"\"\"", "DatePickerTint", "\"\"\""]), only_modifier),
+        ("the colour by name in an interpolation", view(["let c = \"\\(Color(.datePickerTint))\""]), only_modifier),
+        ("the modifier as a function reference", view(["let f = View.datePickerTint"]), only_modifier),
+        ("the modifier called elsewhere", view(["Text(\"x\")", "    .datePickerTint()"]), None),
+        ("the modifier called with spaces", view(["Text(\"x\")", "    .datePickerTint ( )"]), None),
+        ("the colour in a comment", view(["// Color(.datePickerTint) is the date picker's"]), None),
+        ("the colour in a block comment", view(["/* \"DatePickerTint\" */"]), None),
+        ("the colour in the extension", share_view(["let c = Color(.datePickerTint)"]), only_modifier),
     ]
     # Every setting of the category fails in the xcconfig, on a target and on the project.
     for name in sorted(CAPABILITY_SETTINGS - {HARDENED_RUNTIME}):
@@ -3510,7 +3766,9 @@ def self_test():
             write_fixture(root)
             mutate(root)
             problems = check(root)
-            if expected is None:
+            if expected == "only the pins":
+                assert all("pinned to" in problem for problem in problems), f"{description}: expected no problem but the pins, got {problems}"
+            elif expected is None:
                 assert not problems, f"{description}: expected no problem, got {problems}"
             else:
                 assert any(expected in problem for problem in problems), \
@@ -3521,6 +3779,10 @@ def self_test():
     assert parse_xcconfig("A[sdk=x*][arch=y] = 1\n// B = 2\n#include? \"C\"\nD =\nE = f // g\n") == \
         {"A": [("[sdk=x*][arch=y]", "1")], "D": [("", "")], "E": [("", "f")]}
     assert len(CAPABILITY_SETTINGS) == 25
+    # `code_lines` with `keep_strings` blanks the comments only (the date picker's colour name in a string, #67).
+    assert [line.rstrip() for line in code_lines('a("X") // "X"\nb = """\nY\n""" /* "Z" */', keep_strings=True)] == \
+        ['a("X")', 'b = """', 'Y', '"""']
+    assert [line.rstrip() for line in code_lines('a("X") // "X"')] == ["a(   )"]
 
     # The allow-list of a Mac button that cannot take the fill (pklnx/dokumentum-legacy#458): a listed button passes, a stale entry fails.
     def prominent_problems(files, allowed):

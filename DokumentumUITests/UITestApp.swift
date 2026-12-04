@@ -900,6 +900,33 @@ struct UITestApp {
         minimumShare: Double = 0.5, maximumDroppedShare: Double = TextContrast.defaultMaximumDroppedShare,
         excludingBottom: Double = 0, in testCase: XCTestCase, file: StaticString = #filePath, line: UInt = #line
     ) -> TextContrast? {
+        guard
+            let (contrast, screenshot) = measureTextContrast(
+                element, name: name, atLeast: minimum, excludingBottom: excludingBottom, in: testCase, file: file,
+                line: line)
+        else { return nil }
+        if let reason = contrast.failure(
+            minimum: minimum, minimumPixels: minimumPixels, minimumShare: minimumShare,
+            maximumDroppedShare: maximumDroppedShare)
+        {
+            let image = XCTAttachment(screenshot: screenshot)
+            image.name = Self.attachmentName("contrast-failed-" + name)
+            image.lifetime = .keepAlways
+            testCase.add(image)
+            XCTFail("\(name): \(contrast.description); \(reason)", file: file, line: line)
+        }
+        return contrast
+    }
+
+    /// The measuring half of `assertTextContrast` (#67): waits for the element, takes its own screenshot, measures it
+    /// and prints and attaches the measurement (`contrast-<name>`), and judges nothing. It fails the test, and returns
+    /// nil, only when the element did not appear, the band is not shorter than the frame, or the screenshot cannot be
+    /// measured. A caller that does not gate the ratio (today's number in a date picker, whose cell moves with the day)
+    /// still has to judge the measurement's guards (`TextContrast.guardFailure`), or it can pass on nothing.
+    func measureTextContrast(
+        _ element: XCUIElement, name: String, atLeast minimum: Double = 4.5, excludingBottom: Double = 0,
+        in testCase: XCTestCase, file: StaticString = #filePath, line: UInt = #line
+    ) -> (contrast: TextContrast, screenshot: XCUIScreenshot)? {
         guard element.waitForExistence(timeout: 20) else {
             XCTFail("\(name) did not appear", file: file, line: line)
             return nil
@@ -929,17 +956,7 @@ struct UITestApp {
         measurement.name = Self.attachmentName("contrast-" + name)
         measurement.lifetime = .keepAlways
         testCase.add(measurement)
-        if let reason = contrast.failure(
-            minimum: minimum, minimumPixels: minimumPixels, minimumShare: minimumShare,
-            maximumDroppedShare: maximumDroppedShare)
-        {
-            let image = XCTAttachment(screenshot: screenshot)
-            image.name = Self.attachmentName("contrast-failed-" + name)
-            image.lifetime = .keepAlways
-            testCase.add(image)
-            XCTFail("\(name): \(contrast.description); \(reason)", file: file, line: line)
-        }
-        return contrast
+        return (contrast, screenshot)
     }
 }
 
@@ -1003,6 +1020,118 @@ extension UITestApp {
         XCTAssertTrue(
             TextContrast.isClose(contrast.background, to: Self.accentFill),
             "\(identifier) is not the accent's fill #484aaa: \(contrast)", file: file, line: line)
+        return contrast
+    }
+}
+
+extension UITestApp {
+    /// The date picker's tint (`DatePickerTint`, #67; `look.md`): what the capsule's text, the popover's chevron and
+    /// today's number are drawn in while the popover is open.
+    static let datePickerTintDark: UInt32 = 0xD4D2F9
+    static let datePickerTintLight: UInt32 = 0x484AAA
+
+    /// The tint of this run's appearance: the simulator's setting (`deviceAppearance`). Nil when it is unspecified, so a
+    /// test fails loudly instead of measuring against a guess.
+    static var datePickerTint: UInt32? {
+        switch deviceAppearance {
+        case "dark": return datePickerTintDark
+        case "light": return datePickerTintLight
+        default: return nil
+        }
+    }
+
+    /// The width in points of the compact date picker's popover button that holds the chevron (`DatePicker.Show`, the
+    /// month title and the chevron beside it): the trailing strip of the button's screenshot holds the chevron and
+    /// nothing else (#67; measured on iOS 27: the title ends before it). A wider strip reaches the white title, whose
+    /// colour is not the tint, so the pin on the strip fails.
+    static let datePickerChevronStrip = 17.0
+
+    /// The chevron beside the month title of an open date picker (#67): cropped from the screenshot of the button
+    /// `DatePicker.Show`, since the button's own text is white. The ratio is gated (`minimum`), and the strip's text
+    /// must be close to `tint` (`TextContrast.isClose`), so the modifier is shown to reach the popover and a strip that
+    /// reaches the title fails. The measurement is attached as `contrast-<name>`, the strip as `chevron-<name>`.
+    @discardableResult
+    func assertDatePickerChevron(
+        _ button: XCUIElement, name: String, tint: UInt32, strip points: Double = UITestApp.datePickerChevronStrip,
+        atLeast minimum: Double = 4.5, in testCase: XCTestCase, file: StaticString = #filePath, line: UInt = #line
+    ) -> TextContrast? {
+        guard button.waitForExistence(timeout: 20) else {
+            XCTFail("\(name) did not appear", file: file, line: line)
+            return nil
+        }
+        let frame = button.frame
+        guard
+            let strip = TextContrast.trailingStrip(
+                png: button.screenshot().pngRepresentation, points: points, frameWidth: frame.width),
+            let contrast = TextContrast(png: strip, minimum: minimum)
+        else {
+            XCTFail(
+                "\(name): the chevron's strip of \(points) pt could not be cut from \(frame.width) pt and measured",
+                file: file, line: line)
+            return nil
+        }
+        let summary =
+            "CONTRAST \(Self.attachmentName(name)): \(contrast.description), "
+            + "\(contrast.pixelsReachingMinimum) px ≥ \(minimum):1; strip \(points) pt of \(frame.width) pt; "
+            + contrast.measurementDetail(minimum: minimum)
+        print(summary)
+        let figure = XCTAttachment(string: summary)
+        figure.name = Self.attachmentName("contrast-" + name)
+        figure.lifetime = .keepAlways
+        testCase.add(figure)
+        let image = XCTAttachment(data: strip, uniformTypeIdentifier: "public.png")
+        image.name = Self.attachmentName("chevron-" + name)
+        image.lifetime = .keepAlways
+        testCase.add(image)
+        if let reason = contrast.failure(
+            minimum: minimum, minimumPixels: 10, minimumShare: 0.5,
+            maximumDroppedShare: TextContrast.defaultMaximumDroppedShare)
+        {
+            XCTFail("\(name): \(contrast.description); \(reason)", file: file, line: line)
+        }
+        XCTAssertTrue(
+            TextContrast.isClose(contrast.text, to: tint),
+            "\(name): the strip's text is #\(String(format: "%06x", contrast.text)), not the date picker's tint "
+                + "#\(String(format: "%06x", tint)): \(contrast)",
+            file: file, line: line)
+        return contrast
+    }
+
+    /// Today's number in an open date picker (#67): pinned to the tint, not gated on its ratio. The number sits on a
+    /// disc the system fills with the tint at a low alpha over the glass, and the glass follows what lies under the
+    /// popover, so the ratio changes with the cell today falls in, which moves with the day (`look.md`). The test
+    /// attaches it (`date-today-<name>`: the ratio, the disc, the text) and fails only on what is not the day's:
+    /// the element missing, a screenshot that cannot be measured, nothing kept clear of the edge, too few kept pixels
+    /// (`TextContrast.guardFailure`), or a text that is not close to `tint`.
+    @discardableResult
+    func measureDatePickerToday(
+        _ today: XCUIElement, name: String, tint: UInt32, minimumPixels: Int = 10, in testCase: XCTestCase,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> TextContrast? {
+        guard let (contrast, screenshot) = measureTextContrast(today, name: name, in: testCase, file: file, line: line)
+        else { return nil }
+        let figure =
+            "DATE TODAY \(Self.attachmentName(name)): \(contrast.description); disc #\(String(format: "%06x", contrast.background)), "
+            + "text #\(String(format: "%06x", contrast.text)), ratio \(String(format: "%.2f", contrast.ratio)):1 "
+            + "(pinned to the tint, not gated)"
+        print(figure)
+        let attachment = XCTAttachment(string: figure)
+        attachment.name = Self.attachmentName("date-today-" + name)
+        attachment.lifetime = .keepAlways
+        testCase.add(attachment)
+        if let reason = contrast.guardFailure(minimumPixels: minimumPixels) {
+            let image = XCTAttachment(screenshot: screenshot)
+            image.name = Self.attachmentName("date-today-failed-" + name)
+            image.lifetime = .keepAlways
+            testCase.add(image)
+            XCTFail("\(name): \(contrast.description); \(reason)", file: file, line: line)
+            return contrast
+        }
+        XCTAssertTrue(
+            TextContrast.isClose(contrast.text, to: tint),
+            "\(name): today's number is #\(String(format: "%06x", contrast.text)), not the date picker's tint "
+                + "#\(String(format: "%06x", tint)): \(contrast)",
+            file: file, line: line)
         return contrast
     }
 }
@@ -1340,6 +1469,42 @@ struct TextContrast: CustomStringConvertible {
                 + "text joined to the edge did not vote"
         }
         return nil
+    }
+
+    /// Why a measurement whose ratio is not gated is still empty (#67), or nil: nothing is kept clear of the frame's
+    /// edge, or fewer than `minimumPixels` kept pixels. The ratio and the pixels reaching it are not asked for, so the
+    /// call can pin the text's colour and attach the ratio without failing on it; but a missing glyph, a frame that
+    /// holds only a fill or one that holds a stray pixel cannot pass.
+    func guardFailure(minimumPixels: Int) -> String? {
+        if keptPixels == 0 {
+            return "nothing in the frame is clear of its edge, so there is no text to measure"
+        }
+        if keptPixels < minimumPixels {
+            return "only \(keptPixels) kept px, \(minimumPixels) needed"
+        }
+        return nil
+    }
+
+    /// The PNG of the trailing `points` of a screenshot `frameWidth` pt wide, full height: the points scaled by the
+    /// screenshot's width over the frame's, rounded (#67). Nil when the width is missing, the strip is empty or is not
+    /// narrower than the screenshot, or the PNG cannot be read or written.
+    static func trailingStrip(png: Data, points: Double, frameWidth: Double) -> Data? {
+        guard let source = CGImageSourceCreateWithData(png as CFData, nil),
+            let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+            points > 0, frameWidth > 0
+        else { return nil }
+        let columns = Int((points * Double(image.width) / frameWidth).rounded())
+        guard columns > 0, columns < image.width,
+            let strip = image.cropping(
+                to: CGRect(x: image.width - columns, y: 0, width: columns, height: image.height))
+        else { return nil }
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(output, "public.png" as CFString, 1, nil) else {
+            return nil
+        }
+        CGImageDestinationAddImage(destination, strip, nil)
+        guard CGImageDestinationFinalize(destination) else { return nil }
+        return output as Data
     }
 
     /// Whether at least `share` of the sized kept components hold a pixel reaching the minimum.

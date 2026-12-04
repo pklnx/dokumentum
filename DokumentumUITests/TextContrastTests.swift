@@ -836,4 +836,94 @@ final class TextContrastTests: XCTestCase {
         XCTAssertFalse(ScreenFrames.lies(.zero, inside: visible), "an empty frame")
         XCTAssertFalse(ScreenFrames.lies(CGRect(x: 900, y: 900, width: 0, height: 24), inside: visible), "no width")
     }
+
+    // MARK: The date picker's measurements (#67)
+
+    /// A date picker's popover button 120 pt wide: white title on the left, the tinted chevron in its last 17 pt, on
+    /// the glass. As a 3x screenshot of 360 columns the strip is 51 columns wide.
+    private func datePickerButton(chevron: UInt32 = 0xd4d2f9, scale: Int = 1) -> Canvas {
+        var canvas = Canvas(width: 120, height: 36, fill: 0x424245)
+        canvas.glyphs(14, x: 8, y: 12, 0xffffff, height: 12)  // the month title, white
+        canvas.fill(x: 107, y: 14, width: 2, height: 8, chevron)  // the chevron, 8 px high
+        canvas.fill(x: 109, y: 16, width: 2, height: 4, chevron)
+        return scale == 1 ? canvas : canvas.doubled()
+    }
+
+    private func width(of png: Data) throws -> Int {
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(png as CFData, nil))
+        return try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil)).width
+    }
+
+    /// The strip keeps the trailing points, scaled by the screenshot's width over the frame's.
+    func testTheTrailingStripKeepsTheLastPointsAtTheScreenshotsScale() throws {
+        let button = datePickerButton()
+        let one = try XCTUnwrap(
+            TextContrast.trailingStrip(png: try XCTUnwrap(button.png()), points: 17, frameWidth: 120))
+        XCTAssertEqual(try width(of: one), 17)
+        let two = try XCTUnwrap(
+            TextContrast.trailingStrip(
+                png: try XCTUnwrap(datePickerButton(scale: 2).png()), points: 17, frameWidth: 120))
+        XCTAssertEqual(try width(of: two), 34)
+        // The strip holds the chevron and no title: the farthest pixel is the tint, not white.
+        let measured = try XCTUnwrap(TextContrast(png: one, minimum: 4.5))
+        XCTAssertEqual(measured.text, 0xd4d2f9)
+        XCTAssertEqual(measured.background, 0x424245)
+        XCTAssertNil(measured.failure(minimum: 4.5, minimumPixels: 10, minimumShare: 0.5))
+        XCTAssertTrue(TextContrast.isClose(measured.text, to: 0xd4d2f9))
+        // Not narrower than the screenshot, empty, or without a width: nothing.
+        XCTAssertNil(TextContrast.trailingStrip(png: try XCTUnwrap(button.png()), points: 120, frameWidth: 120))
+        XCTAssertNil(TextContrast.trailingStrip(png: try XCTUnwrap(button.png()), points: 0, frameWidth: 120))
+        XCTAssertNil(TextContrast.trailingStrip(png: try XCTUnwrap(button.png()), points: 17, frameWidth: 0))
+        XCTAssertNil(TextContrast.trailingStrip(png: Data("no png".utf8), points: 17, frameWidth: 120))
+    }
+
+    /// Counter-proof of the pin on the crop (DN2 of #45): a strip that reaches the white month title measures white as
+    /// the text, which is not close to the tint, so the pin fails; the same strip still reaches 4.5:1.
+    func testAStripThatReachesTheWhiteTitleFailsThePinOnTheTint() throws {
+        let png = try XCTUnwrap(datePickerButton().png())
+        let wide = try XCTUnwrap(TextContrast.trailingStrip(png: png, points: 90, frameWidth: 120))
+        let measured = try XCTUnwrap(TextContrast(png: wide, minimum: 4.5))
+        XCTAssertEqual(measured.text, 0xffffff)
+        XCTAssertNil(measured.failure(minimum: 4.5, minimumPixels: 10, minimumShare: 0.5), "the ratio alone passes")
+        XCTAssertFalse(TextContrast.isClose(measured.text, to: 0xd4d2f9), "the pin catches it")
+    }
+
+    /// Counter-proof of the chevron's ratio: the brand tint in dark is 3.64:1 on the glass.
+    func testTheChevronInTheBrandTintFailsTheRatio() throws {
+        let png = try XCTUnwrap(datePickerButton(chevron: 0x9791f1).png())
+        let strip = try XCTUnwrap(TextContrast.trailingStrip(png: png, points: 17, frameWidth: 120))
+        let measured = try XCTUnwrap(TextContrast(png: strip, minimum: 4.5))
+        XCTAssertEqual(measured.ratio, 3.64, accuracy: 0.01)
+        XCTAssertEqual(
+            measured.failure(minimum: 4.5, minimumPixels: 10, minimumShare: 0.5), "only 0 px reach 4.5:1, 10 needed")
+    }
+
+    /// The measure-only call for today's number (D1 of #45) judges no ratio, but it still fails on an empty
+    /// measurement: a frame that holds only the disc, nothing clear of the edge, or a stray pixel. A real glyph passes.
+    func testTheGuardOfAMeasurementWithoutARatioFailsOnAnEmptyFrame() throws {
+        let disc: UInt32 = 0x585865
+        // The number: glyph-like bars in the tint on the disc, clear of the edge.
+        var number = Canvas(width: 44, height: 44, fill: disc)
+        number.glyphs(3, x: 14, y: 14, 0xd4d2f9, height: 16)
+        XCTAssertNil(try XCTUnwrap(number.contrast()).guardFailure(minimumPixels: 10))
+        // A faint ratio does not fail the guard (the ratio is not gated): the same number in a colour near the disc.
+        var faint = Canvas(width: 44, height: 44, fill: disc)
+        faint.glyphs(3, x: 14, y: 14, 0x7a7a8a, height: 16)
+        XCTAssertNil(try XCTUnwrap(faint.contrast()).guardFailure(minimumPixels: 10))
+        // Only the disc: one colour, nothing to measure.
+        let onlyDisc = try XCTUnwrap(Canvas(width: 44, height: 44, fill: disc).contrast())
+        XCTAssertEqual(
+            onlyDisc.guardFailure(minimumPixels: 10),
+            "nothing in the frame is clear of its edge, so there is no text to measure")
+        // The disc's rim and the glass around it: content joined to the edge, nothing clear of it.
+        var rim = Canvas(width: 44, height: 44, fill: 0x424245)
+        rim.fill(x: 0, y: 14, width: 44, height: 16, 0x6a6a80)
+        XCTAssertEqual(
+            try XCTUnwrap(rim.contrast()).guardFailure(minimumPixels: 10),
+            "nothing in the frame is clear of its edge, so there is no text to measure")
+        // A stray pixel or two.
+        var stray = Canvas(width: 44, height: 44, fill: disc)
+        stray.fill(x: 20, y: 20, width: 2, height: 2, 0xd4d2f9)
+        XCTAssertEqual(try XCTUnwrap(stray.contrast()).guardFailure(minimumPixels: 10), "only 4 kept px, 10 needed")
+    }
 }
