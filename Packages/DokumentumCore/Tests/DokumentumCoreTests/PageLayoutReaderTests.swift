@@ -164,7 +164,7 @@ struct PageLayoutReaderTests {
     @Test func onlyTheFirstPageWithTextIsRead() async throws {
         let contents: [TestPDF.PageContent] = [.blank] + (2...20).map { .text("Seite \($0) mit eigenem Text") }
         // The blank page is recognised and holds no line.
-        let result = try await DocumentStage(recognizer: StubRecognizer { _ in [] }).process(
+        let result = try await DocumentStage(recognizer: StubRecognizer { _ in [] }, workRoot: testWorkRoot).process(
             pdfData: TestPDF.make(contents: contents)
         ) { _, _ in }
 
@@ -183,7 +183,9 @@ struct PageLayoutReaderTests {
         })
         let data = TestPDF.makeImageOnly(pages: [["Eins"], ["Zwei"], ["Drei"]])
 
-        let result = try await DocumentStage(recognizer: recognizer).process(pdfData: data) { _, _ in }
+        let result = try await DocumentStage(recognizer: recognizer, workRoot: testWorkRoot).process(pdfData: data) {
+            _, _ in
+        }
 
         #expect(recognizer.count == 3)
         let first = pageOneHasText ? 1 : 2

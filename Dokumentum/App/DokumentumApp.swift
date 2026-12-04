@@ -116,12 +116,13 @@ struct DokumentumApp: App {
         #if DEBUG && os(macOS)
             UITestAppearance.apply(arguments: ProcessInfo.processInfo.arguments)
         #endif
-        // Photos a crash or a kill left staged (pklnx/dokumentum-legacy#73, item 2), and PDFs it left half built (pklnx/dokumentum-legacy#451), before any window
-        // exists; only where the temporary folder is the app's own (not the unsigned Mac build's, shared with other
-        // Dokumentum processes).
+        // Photos a crash or a kill left staged (pklnx/dokumentum-legacy#73, item 2), PDFs it left half built (pklnx/dokumentum-legacy#451), and text layers it
+        // left half written (#44), before any window exists; only where the temporary folder is the app's own (not
+        // the unsigned Mac build's, shared with other Dokumentum processes).
         if StagingFolder.removesLeftoversAtLaunch {
             StagingFolder.removeLeftovers(in: PhotoStaging.defaultRoot)
             StagingFolder.removeLeftovers(in: DocumentImporter.defaultBuildRoot)
+            StagingFolder.removeLeftovers(in: DocumentStage.defaultWorkRoot)
         }
         // The store of this launch. Only the effective choice is in scope here: on a refused launch it is the throwaway
         // in-memory one (`ArchiveStore.refusedLaunchChoice`), so everything below that keys on `choice.isOnDisk` stays

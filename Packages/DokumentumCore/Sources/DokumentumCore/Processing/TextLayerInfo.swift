@@ -4,8 +4,9 @@ import Foundation
 // The Info dictionary of a text layer rewrite (pklnx/dokumentum-legacy#6, part 3, fix round 1 of PR pklnx/dokumentum-legacy#134, B1): PDFKit's
 // `dataRepresentation()` rewrites Info values (Keywords as an array, dates in this device's time zone, booleans as
 // integers), so the rewrite carries the source's Info itself. It reads every entry as CoreGraphics does, by type
-// and exact value (a string's bytes, a name's bytes), writes them back as they were into an incremental update that
-// replaces the Info dictionary, and the guard compares the result the same way.
+// and exact value (a string's bytes, a name's bytes), and the joiner (`PDFChunkJoiner`, #44) writes them back as
+// they were into the layered file's Info dictionary; the guard compares the result the same way. The incremental
+// update that did this before #44 is gone with its 32-bit `%010d` cross-reference entry.
 
 extension TextLayer {
     /// One Info value as CoreGraphics reads it: its type and its exact value. Strings and names are their bytes, so
@@ -154,54 +155,5 @@ extension TextLayer {
                 (0x21...0x7E).contains(byte) && !delimiters.contains(byte)
                     ? String(UnicodeScalar(byte)) : String(format: "#%02X", byte)
             }.joined()
-    }
-
-    /// `data` with an incremental update appended whose trailer names a new Info dictionary holding `info`, written
-    /// with `serialized`. The update keeps `/Root` and `/ID` of the last trailer. `nil` when `data` does not end in a
-    /// classic cross-reference table and trailer (then no rewrite), or a value cannot be written.
-    static func replacingInfo(in data: Data, with info: [[UInt8]: InfoValue]) -> Data? {
-        guard let body = serializedDictionary(info),
-            let startxref = data.range(of: Data("startxref".utf8), options: .backwards),
-            let trailer = data.range(of: Data("trailer".utf8), options: .backwards, in: 0..<startxref.lowerBound),
-            let trailerText = String(data: data[trailer.upperBound..<startxref.lowerBound], encoding: .isoLatin1),
-            let tail = String(data: data[startxref.upperBound...], encoding: .isoLatin1),
-            let previous = Int(tail.split(whereSeparator: \.isWhitespace).first ?? ""),
-            previous >= 0, previous < data.count,
-            data[previous...].starts(with: Data("xref".utf8)),
-            let root = firstMatch(#"/Root\s+(\d+\s+\d+\s+R)"#, in: trailerText),
-            let sizeText = firstMatch(#"/Size\s+(\d+)"#, in: trailerText), let size = Int(sizeText)
-        else { return nil }
-        var identifier = ""
-        if trailerText.contains("/ID") {
-            guard let id = firstMatch(#"(/ID\s*\[\s*<[0-9A-Fa-f]*>\s*<[0-9A-Fa-f]*>\s*\])"#, in: trailerText) else {
-                return nil
-            }
-            identifier = " " + id
-        }
-        var update = Data("\n".utf8)
-        let objectOffset = data.count + update.count
-        update.append(Data("\(size) 0 obj\n\(body)\nendobj\n".utf8))
-        let xrefOffset = data.count + update.count
-        update.append(Data("xref\n\(size) 1\n\(String(format: "%010d", objectOffset)) 00000 n \n".utf8))
-        update.append(
-            Data(
-                """
-                trailer
-                << /Size \(size + 1) /Root \(root) /Info \(size) 0 R\(identifier) /Prev \(previous) >>
-                startxref
-                \(xrefOffset)
-                %%EOF
-
-                """.utf8))
-        return data + update
-    }
-
-    /// The first capture group of `pattern` in `text`.
-    static func firstMatch(_ pattern: String, in text: String) -> String? {
-        guard let expression = try? NSRegularExpression(pattern: pattern),
-            let match = expression.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
-            match.numberOfRanges > 1, let range = Range(match.range(at: 1), in: text)
-        else { return nil }
-        return String(text[range])
     }
 }

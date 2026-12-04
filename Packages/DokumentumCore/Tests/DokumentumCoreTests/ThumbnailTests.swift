@@ -145,7 +145,7 @@ struct ThumbnailTests {
     ) -> ProcessingQueue {
         ProcessingQueue(
             container: store.container, deviceID: deviceA, failures: failures,
-            stage: DocumentStage(recognizer: StubRecognizer()), requeue: requeue,
+            stage: DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot), requeue: requeue,
             watchdogSleep: ManualDebounce().sleep, now: clock.function, hooks: hooks)
     }
 

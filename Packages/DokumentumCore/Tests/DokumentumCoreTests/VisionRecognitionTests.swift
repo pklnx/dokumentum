@@ -61,8 +61,10 @@ struct VisionRecognitionTests {
         let finished = TestSignal()
         let stage = Task {
             defer { finished.fire() }
-            return try await DocumentStage(recognizer: RetryingVisionRecognizer(VisionTextRecognizer()))
-                .process(pdfData: data) { _, _ in }
+            return try await DocumentStage(
+                recognizer: RetryingVisionRecognizer(VisionTextRecognizer()), workRoot: testWorkRoot
+            )
+            .process(pdfData: data) { _, _ in }
         }
         guard await finished.wait(timeout: .seconds(120), "Vision did not answer within the safety net") else {
             stage.cancel()

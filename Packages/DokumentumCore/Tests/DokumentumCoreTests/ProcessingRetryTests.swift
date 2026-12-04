@@ -15,7 +15,8 @@ import Testing
 struct ProcessingRetryTests {
     private func queue(
         _ store: ProcessingStore, failures: ProcessingFailures, clock: TestClock,
-        stage: any ProcessingStage = DocumentStage(recognizer: StubRecognizer()), hooks: ProcessingQueue.Hooks = .init()
+        stage: any ProcessingStage = DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot),
+        hooks: ProcessingQueue.Hooks = .init()
     ) -> ProcessingQueue {
         store.queue(deviceA, failures: failures, stage: stage, clock: clock, hooks: hooks)
     }
@@ -122,7 +123,7 @@ struct ProcessingRetryTests {
         defer { recognition.release() }
         let processing = queue(
             store, failures: failures, clock: clock,
-            stage: DocumentStage(recognizer: StubRecognizer(checkpoint: recognition)))
+            stage: DocumentStage(recognizer: StubRecognizer(checkpoint: recognition), workRoot: testWorkRoot))
         let run = Task { await processing.run() }
         await recognition.reached()
         #expect(try store.row(id).stateRaw == "processing", "the claim write")

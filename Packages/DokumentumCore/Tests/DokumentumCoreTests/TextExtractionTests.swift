@@ -21,7 +21,8 @@ struct TextExtractionTests {
         _ data: Data, recognizer: StubRecognizer = StubRecognizer(),
         progress: @escaping ProcessingProgress = { _, _ in }
     ) async throws -> ProcessingResult {
-        try await DocumentStage(recognizer: recognizer).process(pdfData: data, progress: progress)
+        try await DocumentStage(recognizer: recognizer, workRoot: testWorkRoot).process(
+            pdfData: data, progress: progress)
     }
 
     @Test func aTextPDFGivesItsOwnTextWithoutRecognition() async throws {
@@ -136,7 +137,9 @@ struct TextExtractionTests {
         let data = TestPDF.makeImageOnly(pages: [["1"], ["2"], ["3"]])
         let stage = Task {
             defer { ended.fire() }
-            return try await DocumentStage(recognizer: recognizer).process(pdfData: data) { _, _ in }
+            return try await DocumentStage(recognizer: recognizer, workRoot: testWorkRoot).process(pdfData: data) {
+                _, _ in
+            }
         }
 
         await checkpoint.reached()

@@ -22,6 +22,17 @@ import Foundation
 ///   components match its JPEG's frame header; its `/ColorSpace` is `/DeviceGray`, `/DeviceRGB` or `[/ICCBased n 0 R]`
 ///   with a profile stream whose `/N` matches; no profile is written twice; the Info dictionary has `/CreationDate`
 ///   and `/ModDate`.
+///
+/// **The joined text layer** (#44, part 1, plan test 5): `joinedProblems(in:rotations:)` walks a file of
+/// `PDFChunkJoiner` the same way (header, walk, table, trailer), with hex strings and `null` as values, and checks
+/// its object graph instead: every reference resolves; the catalog has only `/Type /Catalog /Pages`, and it is the
+/// only catalog; one page tree, its `/Count` the number of `/Kids` and of `rotations`; each page has only keys of
+/// `TextLayer.pageKeys`, its `/Parent` is the tree, a `/MediaBox`, its `/Contents` a stream, and `/Rotate` exactly
+/// when its rotation is not 0; no Info of a chunk is left (no dictionary but the trailer's Info holds `/Producer`);
+/// no literal string outside streams; **the tags**: no two font descriptors share a subset tag, a simple font's
+/// `/BaseFont` tag is its descriptor's `/FontName` tag, a Type 0 font's `/BaseFont` tag is its descendant's
+/// `/BaseFont` tag, which is the descendant's descriptor's `/FontName` tag. It is a third reader beside the joiner and
+/// `PDFLayoutCheck`, written for the tests.
 enum PDFStructureCheck {
     /// The problems found, in the order above; empty when the file is valid. The walk stops at the first object it
     /// cannot read, the table at its first entry it cannot read.
@@ -29,6 +40,20 @@ enum PDFStructureCheck {
         var check = Checker(bytes: [UInt8](data))
         check.run(pages: pages)
         return check.problems
+    }
+
+    /// The problems of a joined text layer whose pages have `rotations`; empty when it is valid.
+    static func joinedProblems(in data: Data, rotations: [Int]) -> [String] {
+        var check = Checker(bytes: [UInt8](data))
+        check.runJoined(rotations: rotations)
+        return check.problems
+    }
+
+    /// The objects of a valid file by number, for tests that look into them; `nil` when the walk fails.
+    static func objects(in data: Data) -> [Int: Object]? {
+        var check = Checker(bytes: [UInt8](data))
+        guard var position = check.header(), check.walk(from: &position) else { return nil }
+        return check.objects
     }
 
     /// A PDF value, as far as the writer's layout uses them.
@@ -41,6 +66,8 @@ enum PDFStructureCheck {
         case reference(Int)
         case boolean(Bool)
         case string(String)
+        case hexString([UInt8])
+        case null
 
         subscript(key: String) -> Value? {
             if case .dictionary(let entries) = self { entries[key] } else { nil }
@@ -49,6 +76,27 @@ enum PDFStructureCheck {
         var reference: Int? { if case .reference(let value) = self { value } else { nil } }
         var name: String? { if case .name(let value) = self { value } else { nil } }
         var keys: Set<String> { if case .dictionary(let entries) = self { Set(entries.keys) } else { [] } }
+        var hexBytes: [UInt8]? { if case .hexString(let bytes) = self { bytes } else { nil } }
+
+        /// Every reference in the value.
+        var references: [Int] {
+            switch self {
+            case .reference(let number): [number]
+            case .array(let elements): elements.flatMap(\.references)
+            case .dictionary(let entries): entries.values.flatMap(\.references)
+            default: []
+            }
+        }
+
+        /// Whether the value holds a literal string.
+        var hasLiteralString: Bool {
+            switch self {
+            case .string: true
+            case .array(let elements): elements.contains(where: \.hasLiteralString)
+            case .dictionary(let entries): entries.values.contains(where: \.hasLiteralString)
+            default: false
+            }
+        }
     }
 
     /// One object the walk met.
@@ -71,6 +119,114 @@ enum PDFStructureCheck {
             guard let size = table(at: &position) else { return }
             guard let trailer = trailer(at: &position, size: size, xref: xref) else { return }
             graph(trailer: trailer, pages: pages)
+        }
+
+        mutating func runJoined(rotations: [Int]) {
+            guard var position = header() else { return }
+            guard walk(from: &position) else { return }
+            let xref = position
+            guard let size = table(at: &position) else { return }
+            guard let trailer = trailer(at: &position, size: size, xref: xref) else { return }
+            joinedGraph(trailer: trailer, rotations: rotations)
+        }
+
+        // MARK: The joined file's graph
+
+        mutating func joinedGraph(trailer: Value, rotations: [Int]) {
+            for number in objects.keys.sorted() {
+                let value = objects[number]!.value
+                for target in value.references where objects[target] == nil {
+                    problems.append("obj \(number): a reference to \(target), no object")
+                }
+                if value.hasLiteralString { problems.append("obj \(number): a literal string") }
+            }
+            let catalogs = objects.values.filter { $0.value["Type"]?.name == "Catalog" }
+            let trees = objects.values.filter { $0.value["Type"]?.name == "Pages" }
+            if catalogs.count != 1 || trees.count != 1 { problems.append("not one catalog and one page tree") }
+            let infoNumber = trailer["Info"]?.reference
+            for number in objects.keys.sorted() where number != infoNumber {
+                if objects[number]!.value["Producer"] != nil { problems.append("obj \(number): an Info of a chunk") }
+            }
+            guard let root = trailer["Root"]?.reference, let catalog = objects[root]?.value else { return }
+            if catalog.keys != ["Type", "Pages"] || catalog["Type"]?.name != "Catalog" {
+                problems.append("catalog: not only `/Type /Catalog /Pages`")
+            }
+            guard let treeNumber = catalog["Pages"]?.reference, let tree = objects[treeNumber]?.value,
+                tree["Type"]?.name == "Pages", case .array(let kids)? = tree["Kids"]
+            else {
+                problems.append("page tree: no /Type /Pages with /Kids")
+                return
+            }
+            if tree["Count"]?.integer != kids.count { problems.append("page tree: /Count is not the number of /Kids") }
+            if kids.count != rotations.count {
+                problems.append("page tree: \(kids.count) pages, not \(rotations.count)")
+            }
+            for (index, kid) in kids.enumerated() {
+                guard let number = kid.reference, let page = objects[number]?.value, page["Type"]?.name == "Page" else {
+                    problems.append("page \(index): /Kids names no page")
+                    continue
+                }
+                if !page.keys.isSubset(of: TextLayer.pageKeys) {
+                    problems.append("page \(index): a key outside the list")
+                }
+                if page["Parent"]?.reference != treeNumber { problems.append("page \(index): /Parent is not the tree") }
+                if case .array(let box)? = page["MediaBox"], box.count == 4 {
+                } else {
+                    problems.append("page \(index): no /MediaBox")
+                }
+                if page["Contents"]?.reference.flatMap({ objects[$0]?.stream }) == nil {
+                    problems.append("page \(index): /Contents names no stream")
+                }
+                let expected = index < rotations.count ? rotations[index] : 0
+                if page["Rotate"]?.integer != (expected == 0 ? nil : expected) {
+                    problems.append("page \(index): /Rotate is not \(expected)")
+                }
+            }
+            tags()
+        }
+
+        /// The subset tags of the fonts (B2).
+        mutating func tags() {
+            var seen: [String: Int] = [:]
+            for number in objects.keys.sorted() {
+                let value = objects[number]!.value
+                guard value["Type"]?.name == "FontDescriptor", let tag = Self.tag(value["FontName"]?.name) else {
+                    continue
+                }
+                if let other = seen[tag] { problems.append("obj \(number): the tag \(tag) of obj \(other) too") }
+                seen[tag] = number
+            }
+            for number in objects.keys.sorted() {
+                let font = objects[number]!.value
+                guard font["Type"]?.name == "Font", let base = font["BaseFont"]?.name else { continue }
+                if font["Subtype"]?.name == "Type0" {
+                    guard case .array(let descendants)? = font["DescendantFonts"], let first = descendants.first,
+                        let descendant = first.reference.flatMap({ objects[$0]?.value })
+                    else {
+                        problems.append("obj \(number): a Type 0 font without its descendant")
+                        continue
+                    }
+                    if Self.tag(base) != Self.tag(descendant["BaseFont"]?.name) {
+                        problems.append("obj \(number): a Type 0 font's tag is not its descendant's")
+                    }
+                    let descriptor = descendant["FontDescriptor"]?.reference.flatMap { objects[$0]?.value }
+                    if Self.tag(descendant["BaseFont"]?.name) != Self.tag(descriptor?["FontName"]?.name) {
+                        problems.append("obj \(number): a descendant's tag is not its descriptor's")
+                    }
+                } else if let descriptor = font["FontDescriptor"]?.reference.flatMap({ objects[$0]?.value }) {
+                    if Self.tag(base) != Self.tag(descriptor["FontName"]?.name) {
+                        problems.append("obj \(number): a font's tag is not its descriptor's")
+                    }
+                }
+            }
+        }
+
+        /// The six capitals before `+`, or `nil`.
+        static func tag(_ name: String?) -> String? {
+            guard let name, name.count > 7, Array(name)[6] == "+",
+                name.prefix(6).allSatisfy({ $0.isASCII && $0.isUppercase })
+            else { return nil }
+            return String(name.prefix(6))
         }
 
         // MARK: Header and walk
@@ -336,6 +492,11 @@ enum PDFStructureCheck {
             while let first = characters.first {
                 if first == " " {
                     characters.removeFirst()
+                } else if first == "<", characters.dropFirst().first != "<" {
+                    // A hex string.
+                    guard let end = characters.firstIndex(of: ">") else { return ["?"] }
+                    tokens.append(String(characters[characters.startIndex...end]))
+                    characters = characters[(end + 1)...]
                 } else if first == "<" || first == ">" {
                     guard characters.count >= 2, characters.dropFirst().first == first else { return ["?"] }
                     tokens.append(String([first, first]))
@@ -395,7 +556,14 @@ enum PDFStructureCheck {
                 return .array(entries)
             case "true": return .boolean(true)
             case "false": return .boolean(false)
+            case "null": return .null
             default:
+                if token.hasPrefix("<"), token.hasSuffix(">"), token.count >= 2 {
+                    let digits = Array(token.dropFirst().dropLast())
+                    guard digits.count % 2 == 0, digits.allSatisfy(\.isHexDigit) else { return nil }
+                    return .hexString(
+                        stride(from: 0, to: digits.count, by: 2).map { UInt8(String(digits[$0...$0 + 1]), radix: 16)! })
+                }
                 if token.hasPrefix("/"), token.count > 1 { return .name(String(token.dropFirst())) }
                 if token.hasPrefix("(") { return .string(token) }
                 if let integer = Int(token) {

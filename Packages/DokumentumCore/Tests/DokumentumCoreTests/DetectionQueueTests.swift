@@ -47,7 +47,7 @@ struct DetectionQueueTests {
         try store.insertMetadata(.correspondent, letterRecipient)
 
         let report = await store.detectingQueue(
-            stage: DocumentStage(recognizer: StubRecognizer()), clock: TestClock()
+            stage: DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot), clock: TestClock()
         ).run()
 
         #expect(report.done == 1)

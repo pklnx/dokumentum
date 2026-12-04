@@ -53,6 +53,8 @@ struct ProcessingConcurrentEditTests {
         case .classification:
             try store.insert(title: "Original", stateRaw: "classify", device: deviceA, claimedAt: processingStart)
         case .retry: try store.insert(title: "Original", stateRaw: "failed")
+        // The release of a deferred document (#44) comes after a claim write, as the result write does.
+        case .deferral: try store.insert(title: "Original")
         }
     }
 

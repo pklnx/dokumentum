@@ -17,6 +17,11 @@ let deviceB = "DEVICE-B"
 /// The time the processing tests start at.
 let processingStart = Date(timeIntervalSinceReferenceDate: 830_000_000)
 let hour: TimeInterval = 60 * 60
+/// The work root of the stages of tests that do not look at it (#44): a temporary folder of this test process, never
+/// `<tmp>/ProcessingWork`. A test that checks its work root makes its own.
+let testWorkRoot: URL =
+    (try? TestSupport.makeTemporaryDirectory())
+    ?? FileManager.default.temporaryDirectory.appending(path: "ProcessingWork-\(UUID().uuidString)")
 
 /// A clock the test sets.
 final class TestClock: Sendable {
@@ -73,7 +78,7 @@ final class ProcessingStore: Sendable {
     /// its own.
     func queue(
         _ device: String, failures: ProcessingFailures? = nil,
-        stage: any ProcessingStage = DocumentStage(recognizer: StubRecognizer()),
+        stage: any ProcessingStage = DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot),
         clock: TestClock, watchdog: ManualDebounce = ManualDebounce(), hooks: ProcessingQueue.Hooks = .init(),
         matchingBudget: MatchingBudget = testMatchingBudget
     ) -> ProcessingQueue {
@@ -199,7 +204,8 @@ final class TestStage: ProcessingStage {
             return true
         }
         if fails { throw Failure() }
-        return try await DocumentStage(recognizer: StubRecognizer()).process(pdfData: pdfData, progress: progress)
+        return try await DocumentStage(recognizer: StubRecognizer(), workRoot: testWorkRoot).process(
+            pdfData: pdfData, progress: progress)
     }
 }
 
