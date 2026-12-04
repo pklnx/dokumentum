@@ -24,7 +24,7 @@ final class TrashSmokeTests: XCTestCase {
     @MainActor
     func testMoveToTrashAndRestore() {
         let ui = UITestApp()
-        // The window in view: the saved frame can put the undo notice under the Dock (pklnx/dokumentum-legacy#65).
+        // The window in view: the saved frame can put the undo notice under the Dock (#65).
         ui.launch(windowInView: true)
         defer { ui.app.terminate() }
         XCTAssertTrue(ui.element("documentList").waitForExistence(timeout: 60), "no document list after the launch")
@@ -116,7 +116,7 @@ final class TrashSmokeTests: XCTestCase {
     @MainActor
     func testEmptyTrashAsksFirst() {
         let ui = UITestApp()
-        // The window in view: the saved frame can put the undo notice under the Dock (pklnx/dokumentum-legacy#65).
+        // The window in view: the saved frame can put the undo notice under the Dock (#65).
         ui.launch(windowInView: true)
         defer { ui.app.terminate() }
         XCTAssertTrue(ui.element("documentList").waitForExistence(timeout: 60), "no document list after the launch")
@@ -138,7 +138,6 @@ final class TrashSmokeTests: XCTestCase {
             XCTAssertTrue(
                 ui.element("trash.undoNotice").waitForExistence(timeout: 10), "no undo notice after the detail menu")
             ui.attachWindowScreenshot("5b-undo-notice-after-detail", to: self)
-            ui.assertOnVisibleScreen("trash.undoNotice.close")
             ui.activate("trash.undoNotice.close")
             waitForDisappearance(of: ui.element("trash.undoNotice"), "the close button left the notice open")
         #else

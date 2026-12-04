@@ -409,10 +409,13 @@ lab's line "Fallback"). That line's `exports this launch` counts the successful 
 since the launch started, the launch's own sync included, not since the take-over: information only, no device check
 decides by it.
 The texts are measured with `assertTextContrast`, the offer, the progress and the result are audited with the scope
-`fallbackTakeover.` and every audit type, and the screenshots are `takeover-*`. Two issues are accepted on the iPhone (the second, "Contrast failed" on the same element at AccessibilityXXXL in dark, is the fill's capsule against the black window, 2.84:1, pklnx/dokumentum-legacy#458):
+`fallbackTakeover.` and every audit type, and the screenshots are `takeover-*`. Two issues are accepted on the iPhone (the second, "Contrast failed" on the same element, is the fill's capsule against the black window, 2.84:1, pklnx/dokumentum-legacy#458; it is accepted only at AccessibilityXXXL in dark, `AcceptedAuditIssue.condition`, #66, so the same issue at the default size or in light fails; the audit reads the size from its call, `auditAccessibility(contentSize:)`, and the appearance from the device, `XCUIDevice.shared.appearance`):
 "Text clipped" on `fallbackTakeover.notice`, which the audit reports in German at the default size (three lines, frame
 370 × 61.33 pt) although the text wraps inside the bar's own scroll view and shows in full; at AccessibilityXXXL it
-reports nothing. The bar's scroll view has no soft edge: it faded the last line to 1.78:1. On the Mac the window must lie within
+reports nothing. That entry has no condition and stays as it is (maintainer, 2026-12-04). The notice's own element is
+342 × 481 pt, of which 143.67 pt are visible in the bar's scroll view, so its screenshot cannot be measured;
+`testTakeOverIsReachableAtAccessibilityXXXL` measures `fallbackTakeover.sentences`, the visible part, with
+`assertTextContrast` (white on black, 21.00:1 in dark), which is what the accepted "Contrast failed" rests on. The bar's scroll view has no soft edge: it faded the last line to 1.78:1. On the Mac the window must lie within
 the screen once the bar shows and the bar's button must be hittable (review B1 of pklnx/dokumentum-legacy#433: with fixed-size sentences the
 bar raised the window's minimum height to about 2,700 pt, so the window ran past the screen or its content rose above
 it; `FallbackTakeoverNoticeLayoutTests` pins the minimum size). On the iPhone
@@ -444,8 +447,9 @@ with its top at y=150, so its foot (1067) lay under the Dock: the visible frame 
 a 90 pt Dock. Undo of the notice was at y 1033 to 1057 and not hittable, XCUITest clicked its centre point, the click
 landed on the Dock, and the test waited 20 s for a notice that stayed. It failed 8 of 8 runs there and looked flaky
 elsewhere because other windows change the saved frame. `TrashSmokeTests` launches with `windowInView: true`: on the
-Mac that adds the launch argument `-NSWindow Frame library-AppWindow-1 "<x y w h screen>"` (argument domain, so it
-overrides the saved frame and never writes it; no `defaults write`) with a 1100×720 window just under the menu bar of
+Mac that adds two launch arguments, `-NSWindow Frame library-AppWindow-1` (one argument, with its spaces) and, as an
+argument of its own and unquoted, the value `<x y w h screen>` (argument domain, so it overrides the saved frame and
+never writes it; no `defaults write`), with a 1100×720 window just under the menu bar of
 the primary screen's visible frame (`ScreenFrames.windowFrameValue`); it grows downward to its minimum height and
 still ends above the Dock. The argument is built only in `UITestApp.launch`, which only tests call. Other Mac tests
 keep the saved frame: some accepted audit verdicts depend on it (above). `UITestApp.assertOnVisibleScreen` fails the
