@@ -110,8 +110,14 @@ public protocol ProcessingRunning: Sendable {
 ///
 /// A run scans the `Document` rows that are not `done` (never a blob), asks `ProcessingClaimRules` for each, and
 /// processes those it may, oldest first:
-/// 1. **load** the PDF in a short-lived context of its own (the `DocumentFileLoader` pattern): the only read of a
-///    blob, once per processed document, by key. A file whose data has not arrived yet waits, and nothing is
+/// 1. **load** the PDF in a short-lived context of its own (the `DocumentFileLoader` pattern). **The hand-off first**
+///    (#44, part 2, `ProcessingHandOff`): for a document imported on this device, the file its import left in this
+///    store's hand-off folder is mapped (`.alwaysMapped`) and the blob is never read, when its name is the document's
+///    and its file record's (`instanceID`s; the file's read without its data), its size is `fileSize` and its PDFKit
+///    page count is `pageCount`; one that does not match is removed. **Otherwise the store** (the fallback: another
+///    device's document, a takeover, a document from before #44, an archive restore, Try again after its hand-off
+///    went): the only read of a blob, once per processed document, by key, one heap copy of the PDF. Logged as
+///    `load.handOff`, `load.handOffMismatch`, `load.store`. A file whose data has not arrived yet waits, and nothing is
 ///    written;
 /// 2. **claim write**, unless the claim is already this device's and fresh (a document this device imported):
 ///    `processingDeviceID`, `processingClaimedAt`, `processingState = .processing`;
@@ -138,6 +144,16 @@ public protocol ProcessingRunning: Sendable {
 ///    imported by this build got its thumbnail at import and is never recorded, so a device that has the document
 ///    before its thumbnail never makes a second one. A recorded document leaves the record when a result write saved,
 ///    or when it is seen `done` or gone.
+///
+/// **The hand-off goes** (#44, part 2) after the result write saved (`done` or `classify`: classification never reads
+/// the file) and after the `failed` write saved (Try again then reads the store), and in the **cleanup pass** at the
+/// start of every run, which lists this store's hand-off folder, then reads the importers' registry, then fetches the
+/// listed documents, and removes every name that is not registered and is not the hand-off of a document that is
+/// still open (not `done`, not trashed, not `failed` and given up on this device): trashed, purged, finished
+/// elsewhere, a removal lost in a crash after its write saved, crash leftovers (`ProcessingHandOff`, "The registry",
+/// for why that order cannot remove a hand-off before its import saved). A deferred document keeps its hand-off for
+/// the next attempt, and so does a `failed` document this device still retries. A write that did not save keeps it
+/// too.
 ///
 /// **Room** (#44, the maintainer's option B): a stage that throws `ProcessingDeferral.noRoom(need:)` gets its attempt
 /// back (a `false` refund stops the run, as an interruption), one write under the discipline (`Write.deferral`)
@@ -257,11 +273,15 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         /// Runs in the text result write with the layered file's bytes, before they are handed to the file record
         /// (#44): where a test sees that they are mapped.
         public var layerWillStore: (@Sendable (Data) -> Void)?
+        /// Runs in the hand-off cleanup pass between its listing of the folder and its read of the registry (#44, part
+        /// 2, N11): where a test registers and links a hand-off in between.
+        public var handOffsListed: (@Sendable () -> Void)?
 
         public init(
             afterScan: (@Sendable () async -> Void)? = nil, beforeCheck: (@Sendable (Write) throws -> Void)? = nil,
             waitsForStage: (@Sendable () -> Void)? = nil, afterRules: (@Sendable () -> Void)? = nil,
-            willLoad: (@Sendable (UUID) -> Void)? = nil, layerWillStore: (@Sendable (Data) -> Void)? = nil
+            willLoad: (@Sendable (UUID) -> Void)? = nil, layerWillStore: (@Sendable (Data) -> Void)? = nil,
+            handOffsListed: (@Sendable () -> Void)? = nil
         ) {
             self.afterScan = afterScan
             self.beforeCheck = beforeCheck
@@ -269,6 +289,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             self.afterRules = afterRules
             self.willLoad = willLoad
             self.layerWillStore = layerWillStore
+            self.handOffsListed = handOffsListed
         }
     }
 
@@ -312,6 +333,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     var modelWaits: [UUID: ModelWait] = [:]
     /// Documents deferred for lack of room (#44, option B), per device.
     nonisolated let roomWaits: ProcessingRoomWaits
+    /// This store's hand-off folder (#44, part 2); `nil` for a store in memory.
+    nonisolated let handOff: ProcessingHandOff?
 
     /// - Parameters:
     ///   - sightings: this device's claim sightings; by default in the failure counter's defaults suite.
@@ -361,6 +384,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         self.classificationSettings = settings
         self.detectionStash = detectionStash ?? DetectionStash(defaultsSuite: failures.defaultsSuite)
         self.roomWaits = roomWaits ?? ProcessingRoomWaits(defaultsSuite: failures.defaultsSuite)
+        self.handOff = ProcessingHandOff(container: container)
         self.calendar = calendar
         self.matchingBudget = matchingBudget
         stages = StageTracker(onWait: hooks.waitsForStage)
@@ -418,6 +442,13 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         let classificationSince = classifier.map { _ in classificationSettings.recordSince(now()) }
         let candidates: [Candidate]
         do {
+            if let handOff {
+                let failures = failures
+                try Self.cleanUpHandOffs(
+                    handOff, in: container,
+                    givenUp: { failures.count(for: $0) >= ProcessingClaimRules.failureLimit },
+                    afterListing: hooks.handOffsListed)
+            }
             try Self.forgetCounters(
                 [failures, classificationFailures], sightings: sightings, requeue: requeue, stash: detectionStash,
                 roomWaits: roomWaits, in: container)
@@ -507,7 +538,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         guard await stages.waitUntilStartable(), !Task.isCancelled else { return .stop }
         hooks.willLoad?(id)
         let loaded: LoadedFile
-        switch Self.loadFile(of: id, in: container) {
+        switch Self.loadFile(of: id, in: container, handOff: handOff) {
         case .file(let file): loaded = file
         case .noData:
             report.waiting += 1
@@ -536,7 +567,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             failures.fail(attempt)
             Log.processing.error(
                 "Processing gave up: \(attempt.number - 1, privacy: .public) attempts on this device never returned")
-            writeFailed(id, expecting: held, into: &report)
+            writeFailed(id, expecting: held, loaded: loaded, into: &report)
             return .next
         }
         // N3: only a document the re-queue pass recorded gets a thumbnail from processing.
@@ -614,6 +645,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
                 document.processingState = nextState
             }
             if count(outcome, into: &report) {
+                // The text is written: the hand-off's work has ended (classification never reads the file).
+                removeHandOff(of: id, loaded: loaded)
                 if nextState == .classify { report.toClassify += 1 } else { report.done += 1 }
                 if layered != nil { report.layered += 1 }
                 if inserted { report.thumbnailsBackfilled += 1 }
@@ -645,7 +678,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
                 report.interrupted += 1
                 return .stop
             }
-            failed(attempt, expecting: held, into: &report)
+            failed(attempt, expecting: held, loaded: loaded, into: &report)
             return .next
         case .threw(let deferral as ProcessingDeferral):
             return deferred(candidate, attempt: attempt, held: held, deferral: deferral, into: &report)
@@ -659,7 +692,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
                 Processing failed: \(Log.code(of: error), privacy: .public), attempt \(attempt.number, privacy: .public) \
                 on this device
                 """)
-            failed(attempt, expecting: held, into: &report)
+            failed(attempt, expecting: held, loaded: loaded, into: &report)
             return .next
         case .timedOut:
             guard failures.fail(attempt) else {
@@ -669,7 +702,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             report.timedOut += 1
             Log.processing.error(
                 "Processing timed out: no progress, attempt \(attempt.number, privacy: .public) on this device")
-            failed(attempt, expecting: held, into: &report)
+            failed(attempt, expecting: held, loaded: loaded, into: &report)
             guard stages.timedOutAlive < 2 else {
                 report.stalled = true
                 Log.processing.error("Processing stalled: two stages that timed out have not returned")
@@ -716,7 +749,8 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
     /// A failed attempt (thrown or timed out): below the limit nothing is written and the backoff starts; the third
     /// writes `failed`.
     private func failed(
-        _ attempt: ProcessingFailures.Attempt, expecting held: Held, into report: inout ProcessingReport
+        _ attempt: ProcessingFailures.Attempt, expecting held: Held, loaded: LoadedFile,
+        into report: inout ProcessingReport
     ) {
         guard attempt.number >= ProcessingClaimRules.failureLimit else {
             report.failures += 1
@@ -725,7 +759,7 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
             }
             return
         }
-        writeFailed(attempt.document, expecting: held, into: &report)
+        writeFailed(attempt.document, expecting: held, loaded: loaded, into: &report)
     }
 
     /// A stage deferred for lack of room (#44, the maintainer's option B, the addendum's section 1, E1): the attempt
@@ -785,9 +819,22 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         return false
     }
 
-    private func writeFailed(_ id: UUID, expecting held: Held, into report: inout ProcessingReport) {
+    /// The `failed` write; once it saved, the hand-off goes, so a failed document keeps no second copy on disk (Try
+    /// again reads the store).
+    private func writeFailed(
+        _ id: UUID, expecting held: Held, loaded: LoadedFile, into report: inout ProcessingReport
+    ) {
         let outcome = write(.result, id, expecting: held) { $0.processingState = .failed }
-        if count(outcome, into: &report) { report.failed += 1 }
+        if count(outcome, into: &report) {
+            report.failed += 1
+            removeHandOff(of: id, loaded: loaded)
+        }
+    }
+
+    /// Removes the document's hand-off after a write that ended its work saved (#44, part 2).
+    private func removeHandOff(of id: UUID, loaded: LoadedFile) {
+        guard let handOff, let file = loaded.fileInstanceID else { return }
+        handOff.remove(document: id, file: file)
     }
 
     /// Runs the stage in a task of its own, raced by the stall watchdog and `interruptNow()`. A stage that loses the
@@ -938,6 +985,10 @@ extension ProcessingQueue {
     struct LoadedFile {
         var data: Data
         var file: PersistentIdentifier
+        /// The file record's `instanceID`, read for the hand-off (#44, part 2); `nil` without a hand-off folder.
+        var fileInstanceID: UUID?
+        /// Whether `data` is the hand-off, mapped, rather than the store's copy.
+        var fromHandOff = false
     }
 
     enum Load {
@@ -1031,17 +1082,73 @@ extension ProcessingQueue {
         return TextWriteRules(rules: rules, outcome: outcome, text: text, budget: budget)
     }
 
-    /// The document's PDF, in a context of its own that ends with the load: the one blob read of a run.
-    static func loadFile(of instanceID: UUID, in container: ModelContainer) -> Load {
+    /// The document's PDF, in a context of its own that ends with the load: the hand-off mapped when it matches, else
+    /// the one blob read of a run (#44, part 2). A load from the hand-off reads the file row's columns (its
+    /// `instanceID`) but never `pdfData`, so the blob, stored outside the database, is not read
+    /// (`ProcessingSQLTests.withAHandOffTheLoadReadsNoBlob`).
+    static func loadFile(
+        of instanceID: UUID, in container: ModelContainer, handOff: ProcessingHandOff? = nil
+    ) -> Load {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         do {
             guard let document = try fetch(instanceID, in: context) else { return .changed }
-            guard let file = document.file, let data = file.pdfData, !data.isEmpty else { return .noData }
-            return .file(LoadedFile(data: data, file: file.persistentModelID))
+            guard let file = document.file else { return .noData }
+            let fileID = file.persistentModelID
+            var fileInstanceID: UUID?
+            if let handOff {
+                // The file row's columns, not its data: a column stored outside the database holds only the
+                // reference, and the data is read when `pdfData` is.
+                fileInstanceID = file.instanceID
+                if let fileInstanceID {
+                    switch handOff.mapped(
+                        document: instanceID, file: fileInstanceID, fileSize: document.fileSize,
+                        pageCount: document.pageCount)
+                    {
+                    case .mapped(let data):
+                        Log.processing.notice("Processing load: load.handOff")
+                        return .file(
+                            LoadedFile(data: data, file: fileID, fileInstanceID: fileInstanceID, fromHandOff: true))
+                    case .mismatch:
+                        Log.processing.notice("Processing load: load.handOffMismatch")
+                    case .none:
+                        break
+                    }
+                }
+            }
+            guard let data = file.pdfData, !data.isEmpty else { return .noData }
+            Log.processing.notice("Processing load: load.store")
+            return .file(LoadedFile(data: data, file: fileID, fileInstanceID: fileInstanceID))
         } catch {
             Log.processing.error("Could not load a document's file: \(Log.code(of: error), privacy: .public)")
             return .noData
+        }
+    }
+
+    /// The hand-off cleanup pass (#44, part 2): lists this store's hand-off folder, then reads the registry, then
+    /// fetches the listed documents (`Document` rows only), and removes the names that are neither registered nor the
+    /// hand-off of a document whose pick is open: not `done`, not trashed, and not `failed` and given up on this
+    /// device (`givenUp`: its own failure counter reached the limit, so the queue never retries it; first review of
+    /// #60, N3). A `failed` document this device still retries (another device gave it up, `ProcessingClaimRules`)
+    /// keeps its hand-off for that retry. `afterListing` runs between the listing and the registry read (a test's
+    /// seam).
+    static func cleanUpHandOffs(
+        _ handOff: ProcessingHandOff, in container: ModelContainer, givenUp: (UUID) -> Bool = { _ in false },
+        afterListing: (@Sendable () -> Void)? = nil
+    ) throws {
+        try handOff.cleanUp(afterListing: afterListing) { listed in
+            let context = ModelContext(container)
+            return Set(
+                DocumentCopies.picks(try DocumentCopies.fetchAll(listed, in: context))
+                    .filter { document in
+                        guard document.deletedAt == nil else { return false }
+                        switch document.processingState {
+                        case .done: return false
+                        case .failed: return !givenUp(document.instanceID)
+                        default: return true
+                        }
+                    }
+                    .map(\.instanceID))
         }
     }
 

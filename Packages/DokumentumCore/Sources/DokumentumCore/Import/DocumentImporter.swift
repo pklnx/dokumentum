@@ -78,6 +78,21 @@ public protocol DocumentImporting: Sendable {
 /// `.storeFailed`: nothing is stored. The file is never rewritten while it is mapped, only removed after the commit.
 /// The mapped file relies on the temporary folder having no complete file protection (`NSFileProtectionComplete`):
 /// a page read after the device locks would otherwise crash; the app has no data-protection entitlement.
+///
+/// **The hand-off to processing** (#44, part 2; `ProcessingHandOff`). Every import into a store on disk leaves the
+/// stored bytes as a file of their own, so processing maps them instead of reading the store's blob into memory:
+/// - an image import hard-links its build file as `<document>.<file>.pdf` inside `commit`, after the insert and
+///   **before the save** (the save starts a queue run at once, which must find it);
+/// - a PDF import writes its bytes as `incoming-<UUID>.pdf` **after the first duplicate check and PDFKit's check**,
+///   off the actor and outside `commit`, and `commit` renames it to its final name before the save (D2 of #44);
+/// - the name is registered (`ProcessingHandOff.inFlight`) before anything is written under it and unregistered after
+///   the save returned; one `defer` removes the file on every path that does not save it (a duplicate in `commit`, a
+///   refused save, any other end after the write);
+/// - the `incoming-` file, and an image import's copy when its link fails, are written only when the volume has room
+///   for them, the store's copy at the save and part 1's margin (`ProcessingHandOff.hasRoom`): a save that finds the
+///   disk full ends the app;
+/// - a hand-off that cannot be made (no room, the folder, the write, the link, the rename) is logged and the import
+///   goes on without one: processing then reads the store. It never fails an import.
 public actor DocumentImporter: DocumentImporting {
     public let container: ModelContainer
     /// This device's `processingDeviceID` (`DeviceIdentity`): the importing device claims the document (T4).
@@ -88,6 +103,8 @@ public actor DocumentImporter: DocumentImporting {
     private let moment: @Sendable () -> TrashRetention.Moment
     /// The folder under which each image import builds its PDF.
     public let buildRoot: URL
+    /// Where the import hands its file to processing; `nil` for a store in memory.
+    public let handOff: ProcessingHandOff?
     private let seams: Seams
 
     /// `<tmp>/PDFBuild`, the app's build root. The launch removes leftovers there where the temporary folder is the
@@ -104,6 +121,12 @@ public actor DocumentImporter: DocumentImporting {
         var openBuildFile: PDFWriter.Opener = PDFWriter.createFile
         /// Saves the commit's context.
         var save: @Sendable (ModelContext) throws -> Void = { try $0.save() }
+        /// Writes a PDF import's `incoming-` hand-off (#44, part 2).
+        var writeHandOff: ProcessingHandOff.Writer = ProcessingHandOff.newFileWriter
+        /// Hard-links an image import's build file as its hand-off (#44, part 2).
+        var linkHandOff: ProcessingHandOff.Linker = ProcessingHandOff.hardLinker
+        /// The free space before a hand-off takes room on disk (part 1's seam; first review of #60, B1).
+        var capacity: TextLayer.Capacity = TextLayer.volumeCapacity
     }
 
     /// Renders a document's thumbnail from its opened PDF; `Thumbnail.make(from:)` in the app, a failing one in
@@ -141,6 +164,7 @@ public actor DocumentImporter: DocumentImporting {
         self.retention = retention
         self.moment = moment ?? { TrashRetention.Moment.system(now: now()) }
         self.buildRoot = buildRoot
+        self.handOff = ProcessingHandOff(container: container)
         self.seams = seams
     }
 
@@ -219,10 +243,38 @@ public actor DocumentImporter: DocumentImporting {
         case .failure(let failure): return .failed(failure)
         case .success(let result): checked = result
         }
-        if let hook = ProcessingEnvironment.current.importWillCommit { await hook() }
+        // The hand-off after both checks, so a duplicate or bytes PDFKit does not open never write one (D2 of #44).
+        // The `defer` removes it on every path that does not reach a saved commit.
+        let incoming = await Self.writeIncoming(
+            data, to: handOff, write: seams.writeHandOff, capacity: seams.capacity)
+        defer { incoming?.end() }
+        guard await Self.willCommit() else { return .failed(.storeFailed) }
         return commit(
             pdfData: data, hash: hash, title: importTitle(fromFileName: fileName), fileName: fileName,
-            source: source, checked: checked, at: moment)
+            source: source, checked: checked, at: moment, handOff: incoming.map { .incoming($0) })
+    }
+
+    /// Writes a PDF import's hand-off off the actor (up to the PDF's size): `nil` without a hand-off folder, without
+    /// room for it (`ProcessingHandOff.hasRoom`) or when it cannot be written.
+    @concurrent
+    static func writeIncoming(
+        _ data: Data, to handOff: ProcessingHandOff?, write: @escaping ProcessingHandOff.Writer,
+        capacity: @escaping TextLayer.Capacity
+    ) async -> ProcessingHandOff.File? {
+        handOff?.writeIncoming(data, write: write, capacity: capacity)
+    }
+
+    /// The test hook before the commit (`ProcessingEnvironment.importWillCommit`); `false` when it threw, which ends the
+    /// import as the store refusing it (a test's stand-in for an import that ends between its work and its commit).
+    private static func willCommit() async -> Bool {
+        guard let hook = ProcessingEnvironment.current.importWillCommit else { return true }
+        do {
+            try await hook()
+            return true
+        } catch {
+            Log.importing.error("Import ended before its commit: \(Log.code(of: error), privacy: .public)")
+            return false
+        }
     }
 
     /// Images to one PDF: the hash over the original bytes, the first duplicate check, the PDF built into the
@@ -250,11 +302,11 @@ public actor DocumentImporter: DocumentImporting {
         case .failure: return ImageImportResult(outcome: .failed(.unreadableImage))
         case .success(let result): checked = result
         }
-        if let hook = ProcessingEnvironment.current.importWillCommit { await hook() }
+        guard await Self.willCommit() else { return ImageImportResult(outcome: .failed(.storeFailed)) }
         guard let pdfData = Self.mapped(built.url) else { return ImageImportResult(outcome: .failed(.storeFailed)) }
         let outcome = commit(
             pdfData: pdfData, hash: hash, title: title ?? importTitle(fromFileName: fileName),
-            fileName: fileName, source: source, checked: checked, at: moment)
+            fileName: fileName, source: source, checked: checked, at: moment, handOff: .link(built.url))
         // Left out counts only for the document saved here.
         guard case .imported = outcome else { return ImageImportResult(outcome: outcome) }
         return ImageImportResult(outcome: outcome, leftOut: built.leftOut)
@@ -297,12 +349,13 @@ public actor DocumentImporter: DocumentImporting {
         case .failure: return (ImageImportResult(outcome: .failed(.unreadableImage)), hashed.bytes)
         case .success(let result): checked = result
         }
-        if let hook = ProcessingEnvironment.current.importWillCommit { await hook() }
+        guard await Self.willCommit() else { return (ImageImportResult(outcome: .failed(.storeFailed)), hashed.bytes) }
         guard let pdfData = Self.mapped(built.url) else {
             return (ImageImportResult(outcome: .failed(.storeFailed)), hashed.bytes)
         }
         let outcome = commit(
-            pdfData: pdfData, hash: hash, title: title, fileName: "", source: source, checked: checked, at: moment)
+            pdfData: pdfData, hash: hash, title: title, fileName: "", source: source, checked: checked, at: moment,
+            handOff: .link(built.url))
         guard case .imported = outcome else { return (ImageImportResult(outcome: outcome), hashed.bytes) }
         return (ImageImportResult(outcome: outcome, leftOut: built.leftOut), hashed.bytes)
     }
@@ -319,11 +372,21 @@ public actor DocumentImporter: DocumentImporting {
         }
     }
 
-    /// The second duplicate check, the insert and the one save, in a fresh context, without a suspension.
-    /// `hash` is the input's (T3), `pdfData` what is stored; `moment` is the first check's, so both agree.
+    /// Where a commit's hand-off comes from (#44, part 2).
+    enum HandOffSource {
+        /// An image import's build file, hard-linked under the final name.
+        case link(URL)
+        /// A PDF import's `incoming-` file, renamed to the final name.
+        case incoming(ProcessingHandOff.File)
+    }
+
+    /// The second duplicate check, the insert, the hand-off and the one save, in a fresh context, without a
+    /// suspension. `hash` is the input's (T3), `pdfData` what is stored; `moment` is the first check's, so both agree.
+    /// The hand-off is made under the final name after the insert and before the save, and removed when the save
+    /// fails; its name is unregistered when `commit` returns.
     private func commit(
         pdfData data: Data, hash: String, title: String, fileName: String, source: DocumentSource, checked: Checked,
-        at moment: TrashRetention.Moment
+        at moment: TrashRetention.Moment, handOff handOffSource: HandOffSource? = nil
     ) -> ImportOutcome {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -361,6 +424,9 @@ public actor DocumentImporter: DocumentImporting {
             context.insert(thumbnail)
             document.thumbnail = thumbnail
         }
+        // Before the save: the save starts a queue run, which must find it (#44, part 2).
+        let handed = makeHandOff(handOffSource, size: data.count, document: document.instanceID, file: file.instanceID)
+        defer { handed?.end() }
         do {
             try seams.save(context)
         } catch {
@@ -368,7 +434,22 @@ public actor DocumentImporter: DocumentImporting {
             Log.importing.error("Import not saved: \(Log.code(of: error), privacy: .public)")
             return .failed(.storeFailed)
         }
+        handed?.markSaved()
         return .imported(instanceID: document.instanceID)
+    }
+
+    /// The hand-off under its final name, or `nil` without one (logged where it failed).
+    private func makeHandOff(
+        _ source: HandOffSource?, size: Int, document: UUID, file: UUID
+    ) -> ProcessingHandOff.File? {
+        guard let handOff, let source else { return nil }
+        switch source {
+        case .link(let url):
+            return handOff.link(
+                url, size: size, document: document, file: file, linker: seams.linkHandOff, capacity: seams.capacity)
+        case .incoming(let incoming):
+            return incoming.rename(to: handOff.url(document: document, file: file)) ? incoming : nil
+        }
     }
 
     /// What the importer does with a file of a type.

@@ -150,7 +150,8 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
     document, because `contentHash` is the original's.
   - **Memory and disk** (#44): during the layer the stage holds one chunk's documents and drawing (measured below),
     never the file: the layered file is mapped, and the result write hands it to the store mapped (`LayeredFile`).
-    What remains is the load, one heap copy of the stored PDF (the store gives no other way; part 2 of #44). The work
+    The load maps the import's hand-off (part 2 of #44, "The hand-off" below); only its fallback reads the stored
+    PDF, one heap copy (the store gives no other way). The work
     folder holds, during the redraw, all chunk files drawn so far; during the join, the chunk files not yet joined
     plus `layered.pdf`, about the layered size plus one chunk at its peak. Then the store copies the file into its own
     external file at the save: beyond the stored file, about twice the PDF's size at that moment. The figures of
@@ -165,10 +166,76 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
     | iOS simulator, before #44 | 1,030 MiB | 5,152 MiB |
     | iOS simulator, with #44 | 156 MiB | 612 MiB |
 
-    So what is left is the load (the PDF's size) plus about 70 MiB on the Mac and 40 MiB on the simulator, the same
-    at 100 and 500 pages. A 500-page run took 40.8 s (39.0 s before) on the Mac and 65.6 s (73.1 s) on the simulator;
+    So what was left after part 1 is the load (the PDF's size) plus about 70 MiB on the Mac and 40 MiB on the
+    simulator, the same at 100 and 500 pages; part 2's figures are under "The hand-off" below. A 500-page run took 40.8 s (39.0 s before) on the Mac and 65.6 s (73.1 s) on the simulator;
     the same file with a broken `startxref` took 356 s (42 s before), because every open rebuilds the table. The work
     folder peaked at 570 MiB, the layered file's size (1.001 × the source).
+- **The hand-off** (#44, part 2; `ProcessingHandOff`): the store gives its external blob only as a heap copy, so the
+  import hands processing its own file. Each import on this device leaves `<store folder>/ProcessingSource/<store file
+  name>/<document instanceID>.<file instanceID>.pdf` **before its save** (the save starts a queue run, which must find
+  it): an image import hard-links its build file (a copy when the link fails); a PDF import writes its bytes as
+  `incoming-<UUID>.pdf` only after the first duplicate check and PDFKit's check, off the actor, and `commit` renames it
+  to the final name before the save. One `defer` removes it on every path that does not save (a duplicate in `commit`, a
+  refused save, a cancel or failure before the commit), and a hand-off that cannot be made (no room, the folder cannot
+  be made) never fails the import: it is logged, and processing reads the store. **Room:** the `incoming-` file, and the
+  copy when a link fails, take the PDF's size before the save, and the save needs it again for the store's own copy; a
+  save that finds the disk full ends the app (Core Data raises instead of throwing). So either is written only when the
+  volume has at least 2 × the PDF's size + 64 MiB free (`ProcessingHandOff.hasRoom`, part 1's `TextLayer.need` and
+  capacity seam, read on the hand-off folder; a free space that cannot be read lets it go on); otherwise the import goes
+  on without a hand-off. A link takes no room and is always tried. Each store file has its own folder (the fallback
+  store's never meets the CloudKit store's). `ProcessingSource/` is excluded from backups (`isExcludedFromBackup`, set
+  each time the folder is made); it is outside the store's files, so CloudKit never syncs it. The files have the app's
+  default data protection ("until first unlock"; a hard link shares the build file's), which the mapped read needs after
+  the device locks.
+  - **The load** maps the hand-off (`.alwaysMapped`) when its name is the document's and its file record's
+    `instanceID`, its size is the document's `fileSize`, and its page count (PDFKit, the reader the importer counted
+    with) is `pageCount`. Within one file record only `fileSize` tells a text layer from its original (the layer
+    keeps the record and the page count); the page count catches a file that is not the stored PDF at all. A
+    hand-off that does not match is removed (unless an import holds its name) and the load reads the store. The log
+    names the path: `load.handOff`, `load.handOffMismatch`, `load.store`. A load from the hand-off reads the file
+    row's columns (its `instanceID`) but never `pdfData`; the blob, stored outside the database, is not read
+    (`ProcessingSQLTests`).
+  - **The fallbacks** read the store as before #44, part 2: a document imported on another device (its hand-off is
+    on that device), one this device takes over, one imported before #44, part 2, one an archive restore wrote, a
+    "Try again" after `failed` (the hand-off went with the `failed` write), a hand-off that could not be made, and a
+    hand-off that does not match. **The CloudKit window:** another device's text layer can arrive in the file record
+    before its document row's `fileSize`; this device then sees its own original under the old `fileSize`, maps it,
+    and processes the original again; at worst its result write puts its own layer over the other device's
+    equivalent one: a double processing with the same text, no wrong data.
+  - **When it goes:** after the result write saved (`done` or `classify`; classification never reads the file), after
+    the `failed` write saved, and in **the cleanup pass** at the start of every queue run. The pass lists the folder,
+    **then** reads the process's registry of names whose import has not ended (`ProcessingHandOff.inFlight`), then
+    fetches the listed documents (`Document` rows only), and removes every name that is not registered and not the
+    hand-off of a document whose pick is open: not `done`, not trashed, and not `failed` and given up on this device
+    (its own failure counter at the limit, so the queue never retries it). So a trashed or purged document, one that
+    turned `done` without this device's write (on the other device, which a deferral makes common, or when a crash came
+    between the result write's save and the removal), a `failed` one whose removal a crash lost, a name that is no
+    document and a leftover `incoming-` file of a crash go at the next run, and an import's hand-off is never removed
+    before its save: its name is registered before the file exists and stays registered until the save returned, and a
+    name registered after the listing was not listed. A document deferred for lack of room keeps its hand-off for its
+    next attempt, and so does a document another device marked `failed`, which this device still retries
+    (`ProcessingClaimRules`): that retry maps it. A store file that is never opened again (for example a fallback store
+    after a move to CloudKit) keeps its folder's leftovers.
+  - **Disk while processing:** one more copy of the PDF beside the store's from the import until its text is
+    written, for an image import too: its link keeps the build file's blocks after the build folder goes (as
+    `capture.md`, "Disk while saving", says). For a deferred document, or one another device marked `failed`, until
+    this device has processed it or given it up; for a trashed one, one that turned `done` without this device's
+    write, or a `failed` one whose removal a crash lost, until the next run. None for an import that had no room
+    for it. Plus the work folder and the store's own copy as above.
+  - **Memory** (the method of part 1 above: `ProcessingQueue.run()` with a stub recogniser whose lines the layer
+    draws, lifetime peak of the physical footprint (`ledger_phys_footprint_peak`) minus the start, one process per
+    figure; a `PDFBuilder` PDF of 500 photo-like 2400 × 1800 pages, 590.8 MiB, imported through `DocumentImporter`;
+    for the fallback the hand-off folder was removed before the run; the layer was built in every run; 2026-12-04,
+    macOS 27 and the iOS 27 simulator on the Mac mini):
+
+    | 500 pages (590.8 MiB) | with the hand-off | without (the fallback) |
+    |---|---|---|
+    | Mac | 76.0 MiB | 666.8 MiB |
+    | iOS simulator | 44.3 MiB | 633.6 MiB |
+
+    With the hand-off the peak no longer holds the PDF; the fallback is the load (the PDF's size) plus about the same
+    76 and 43 MiB. A run took 40.3 s (fallback 39.9 s) on the Mac and 75.2 s (73.5 s) on the simulator.
+
 - **Re-queue of step 3's documents** (pklnx/dokumentum-legacy#6, part 2, T6, N7): `ProcessingRequeue`, run by the queue at the start of each
   run until one pass completed, then never again on this device (the flag `processingRequeue.textV1` in the per-device
   defaults). Every `Document` that is `done` with `textSource == .none` (trashed ones too) goes back to `pending` **with
@@ -191,8 +258,8 @@ document is seen `done` or gone. Of copies sharing an `instanceID`, the queue us
   that document on this device, from its start until the queue has handled its outcome (`busy`: the other device's
   `failed` can arrive during this device's own retry). An in-memory
   store has no scheduler; its "Try again" writes through a queue that no scheduler runs.
-- **Reads.** The scan reads only `Document` rows that are not `done`; the PDF is read once per processed document, by
-  key, in a context that ends with the load, before anything is written (a file whose data has not arrived causes no
+- **Reads.** The scan reads only `Document` rows that are not `done`; the PDF is mapped from its hand-off or read once
+  per processed document, by key, in a context that ends with the load, before anything is written (a file whose data has not arrived causes no
   write). `ProcessingSQLTests` checks the SQL under `swift test`.
 - **Writes** (T6): the claim write (only when the claim is not already this device's and fresh), a deferral's release
   (#44, "Room for the layer" above) and the result write
