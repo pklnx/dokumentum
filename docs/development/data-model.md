@@ -272,8 +272,9 @@ when the save returns, saved or not.
 **The hand-off** (`ProcessingHandOff.hasRoom`, [processing.md](./processing.md)) uses the same rule with the
 reservations of its store: the PDF import's `incoming-` write needs 2 × the PDF + its thumbnail (the hand-off and the
 commit's save), the image import's copy fallback, which runs inside the commit's reservation, its own size beyond the
-reservations held. So a PDF import that wrote a hand-off passes the commit's check, unless a writer outside the app took
-the room in between.
+reservations held. It reads the reservations before the free space, so a save that releases its reservation between
+the two reads is counted twice, never in neither. So a PDF import that wrote a hand-off passes the commit's check,
+unless a writer outside the app took the room in between.
 
 **Known residuals** (not checked, bounded):
 - **CloudKit's own saves (S4)** cannot be checked or turned into an error. Every app save now leaves at least 64 MiB

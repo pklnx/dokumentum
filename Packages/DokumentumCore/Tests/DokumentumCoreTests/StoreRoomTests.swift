@@ -381,4 +381,51 @@ struct StoreRoomTests {
         #expect(ProcessingHandOff.inFlight.names(in: handOff.folder).isEmpty)
         #expect(StoreRoom.reserved(storeURL) == (other == nil ? 0 : held))
     }
+
+    /// T13r (first review of #69, NB1, the reviewer's probe P2): the hand-off reads the reservations before the free
+    /// space. Another save holds R on the store; the hand-off's read of its folder gives combined = plain = 2 × size +
+    /// T + margin + R − 1 (the figure before that save wrote) and that save releases R inside the read. The PDF import's
+    /// `incoming-` write must not be made: R's bytes are counted in the reservations read first. The commit then still
+    /// fits (size + T beside nothing reserved) and the import is `.imported` without a hand-off.
+    /// *Counter-proof:* reading the free space before the reservations (the head before this fix) reads R as gone and
+    /// makes the hand-off (a hand-off in the folder, one write).
+    @Test func theHandOffReadsTheReservationsBeforeTheFreeSpace() async throws {
+        let store = try ProcessingStore()
+        defer { store.remove() }
+        let storeURL = try F.storeURL(store)
+        let handOff = try #require(ProcessingHandOff(container: store.container))
+        let buildRoot = try TestSupport.makeBuildRoot()
+        let held: Int64 = 3 << 20
+        let other = try #require(StoreRoom.reserve(store: storeURL, bytes: held) { nil })
+        defer { other.release() }
+        let line = 2 * Int64(F.Kind.pdfBytes.count) + Int64(F.thumbnail.count) + F.margin + held - 1
+        let handOffFolder = handOff.folder.standardizedFileURL
+        let releasedInRead = Mutex(false)
+        var seams = DocumentImporter.Seams()
+        seams.free = { url in
+            // Only the hand-off's read releases R: the commit's read runs under `StoreRoom`'s lock.
+            if url.standardizedFileURL == handOffFolder {
+                other.release()
+                releasedInRead.withLock { $0 = true }
+            }
+            return F.free(line)
+        }
+        let writes = Mutex(0)
+        seams.writeHandOff = { data, url in
+            writes.withLock { $0 += 1 }
+            try ProcessingHandOff.newFileWriter(data, url)
+        }
+
+        let outcome = await F.Kind.pdf.run(F.importer(store, buildRoot: buildRoot, seams: seams))
+
+        guard case .imported = outcome else {
+            Issue.record("\(outcome)")
+            return
+        }
+        #expect(releasedInRead.withLock { $0 }, "R was released inside the hand-off's read")
+        #expect(writes.withLock { $0 } == 0, "no incoming- write")
+        #expect(TestSupport.entries(in: handOff.folder).isEmpty, "\(TestSupport.entries(in: handOff.folder))")
+        #expect(ProcessingHandOff.inFlight.names(in: handOff.folder).isEmpty)
+        #expect(StoreRoom.reserved(storeURL) == 0)
+    }
 }

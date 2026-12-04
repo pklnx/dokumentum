@@ -120,9 +120,14 @@ public struct ProcessingHandOff: Sendable, Equatable {
     /// hand-off folder. It checks and reserves nothing: the hand-off is an ordinary file, on disk (and so in the free
     /// space) before the commit reserves, or written while the commit's reservation is held. A free space that cannot
     /// be read lets the hand-off go on, as part 1's checks do. Logged when there is no room.
+    ///
+    /// **The order** (first review of #69, NB1): the reservations are read **before** the free space. A save that
+    /// releases its reservation between the two reads has written its bytes, so they are in the figure read after; read
+    /// the other way round, they would be in neither (the figure read before the save wrote, the reservation gone), and
+    /// a hand-off could take room the save had used. In this order such bytes count twice, which only errs on refusing.
     func hasRoom(bytes: Int64, free: StoreRoom.Reader) -> Bool {
-        let figures = free(folder)
         let reserved = StoreRoom.reserved(store)
+        let figures = free(folder)
         guard !StoreRoom.fits(bytes: bytes, free: figures, reserved: reserved) else { return true }
         StoreRoom.logRefusal("No hand-off", bytes: bytes, free: figures, reserved: reserved)
         return false

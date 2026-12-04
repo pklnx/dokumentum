@@ -56,14 +56,18 @@ struct ArchiveImportRoomTests {
 
     /// T7 (#61): two documents, one group each; room for the first group exactly (4 + T + margin) and one byte less
     /// than that for the second. The end is `.noRoom`, the first document is saved, the second is not; importing again
-    /// with room imports the second. *Counter-proofs:* without the check the second is saved; a need without the
-    /// thumbnails saves the second (its free space is still above 4 + margin).
+    /// with room imports the second. Every read is on the store file's folder (first review of #69, NB4).
+    /// *Counter-proofs:* without the check the second is saved; a need without the thumbnails saves the second (its
+    /// free space is still above 4 + margin); reading the free space on the store file instead of its folder fails the
+    /// folder check.
     @Test func anArchiveImportWithoutRoomStops() async throws {
         let folder = try await Self.archive(2)
         let store = try TemporaryStore()
         defer { store.remove() }
         let reads = Mutex(0)
-        let hooks = ArchiveImporter.Hooks(free: { _ in
+        let asked = Mutex<[URL]>([])
+        let hooks = ArchiveImporter.Hooks(free: { url in
+            asked.withLock { $0.append(url) }
             let read = reads.withLock {
                 $0 += 1
                 return $0
@@ -77,6 +81,10 @@ struct ArchiveImportRoomTests {
         #expect(report.imported == 1)
         #expect(try Self.instances(store) == [uuid(1)], "the first stays, the second was not saved")
         #expect(StoreRoom.reserved(try Self.storeURL(store)) == 0)
+        let storeFolder = StoreRoom.folder(of: try Self.storeURL(store)).standardizedFileURL
+        let folders = asked.withLock { $0 }
+        #expect(folders.count == 2, "one read per group")
+        #expect(folders.allSatisfy { $0.standardizedFileURL == storeFolder }, "\(folders)")
 
         let again = try await Self.importing(
             folder, into: store, hooks: ArchiveImporter.Hooks(free: { _ in Self.free(1 << 40) }))
@@ -152,7 +160,8 @@ struct ArchiveImportRoomTests {
     // MARK: - T8
 
     /// T8 (#61): a takeover whose group save has no room ends `.noRoom`, not `.failed`, and the document stays in the
-    /// fallback. *Counter-proof:* mapping the importer's `.noRoom` to `.failed` fails it.
+    /// fallback, with its file (first review of #69, NB4). *Counter-proofs:* mapping the importer's `.noRoom` to
+    /// `.failed` fails it; a takeover that deletes the fallback's documents on `.noRoom` fails the fallback check.
     @Test func aTakeoverWithoutRoomEndsNoRoom() async throws {
         let f = try FallbackFixtures()
         try FallbackFixtures.seed(1, in: f.fallback)
@@ -164,5 +173,7 @@ struct ArchiveImportRoomTests {
         #expect(report.end == .noRoom)
         #expect(report.imported == 0)
         #expect(try FallbackFixtures.documents(f.primary).isEmpty)
+        #expect(try FallbackFixtures.documents(f.fallback).map(\.instanceID) == [uuid(1)], "still in the fallback")
+        #expect(try ModelContext(f.fallback).fetchCount(FetchDescriptor<DocumentFile>()) == 1, "with its file")
     }
 }
