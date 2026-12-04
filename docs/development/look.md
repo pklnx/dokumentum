@@ -99,9 +99,16 @@ icon's tile top `#7d80dc` was rejected as the dark tint (3.98:1 on `#2c2c2e`, an
   `check-project.py` fails `lint` for a `.buttonStyle(` with "prominent" or a default or confirmation button that
   reaches the Mac without `.tint(Color(.accentFill))` in its modifier chain, for any `.tint(` argument other than the
   fill, `Color(.destructiveFill)` or `.primary`, and for a new `.white` colour (`checks.md`). It is a text pattern: it
-  does not see a custom style, a white made another way, a style passed in as a parameter,
-  `.keyboardShortcut(.return, modifiers: [])` or `KeyboardShortcut.defaultAction` (the tree has neither), so those are
-  measured by hand.
+  does not see a custom style, a white made another way, a style passed in as a parameter, a `modifiers` value held in
+  a variable (`.keyboardShortcut(.return, modifiers: none)`) or the `.init(...)` forms
+  (`.keyboardShortcut(.init(.return, modifiers: []))`), so those are measured by hand. It does see the forms of the
+  default shortcut `.keyboardShortcut(.defaultAction)`, `KeyboardShortcut.defaultAction`, `.return`,
+  `KeyEquivalent.return`, `"\r"` and `"\n"` with `modifiers: []` (also inside `KeyboardShortcut(...)`, with line
+  breaks); `.keyboardShortcut(.return)` alone is Command-Return and is not a default button. For the Mac's buttons the
+  fill counts only outside every `#if`, inside `#if os(macOS)` or in the `#else` of `#if os(iOS)`; a fill in
+  `#if os(iOS)`, `#if !os(macOS)`, `#if canImport(UIKit)`, `#if DEBUG` or any other condition does not count, since it
+  may not reach the Mac. A prominent button reaches both platforms, so only a fill outside every `#if` counts for it; a
+  fill in both branches of a conditional is not recognised there (put it after the conditional).
 - **Destructive swipe actions and red fills (pklnx/dokumentum-legacy#464).** The system draws a destructive swipe action as white on its
   red, 3.57:1 in light and 3.43:1 in dark (measured; table above), so a destructive swipe action is
   `.tint(Color(.destructiveFill))`, 5.38:1, and `check-project.py` fails `lint` for a `.swipeActions` block (bare,

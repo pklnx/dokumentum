@@ -117,12 +117,17 @@ diff. Python only, so it also runs on Linux (the `lint` check):
 - The prominent and default buttons (pklnx/dokumentum-legacy#458): white sits on their fill, so the fill is the accent's fill role, never the
   tint (#9791f1 in dark: 2.75:1). In Dokumentum/: every `.buttonStyle(...)` whose argument has "prominent" (also
   `BorderedProminentButtonStyle()` and over a line break) has `.tint(Color(.accentFill))` in the 6 lines of its modifier
-  chain after it (directive lines skipped; a tint before the style is not recognised); every
-  `.keyboardShortcut(.defaultAction)` and `placement: .confirmationAction` that can reach the Mac has it in the next 8
+  chain after it (directive lines skipped; a tint before the style is not recognised); every default shortcut
+  (`.keyboardShortcut(.defaultAction)`, `KeyboardShortcut.defaultAction`, and `.return`, `KeyEquivalent.return`,
+  `"\r"` or `"\n"` with `modifiers: []`, also inside `KeyboardShortcut(...)`; not seen: a `modifiers` value held in a
+  variable, `.init(...)`) and `placement: .confirmationAction` that can reach the Mac has it in the next 8
   lines (inside `#if os(macOS)` when the button is shared with the iPhone, whose glass must not change). Reaching the Mac
   is decided by a small `#if` stack: iOS-only is only `#if os(iOS)` and the `#else` of `#if os(macOS)` (`#elseif`
   replaces the top entry, `#else` flips it); every other condition, such as `#if !os(macOS)` or
-  `#if canImport(UIKit)`, counts as reaching the Mac, on purpose. A Mac button that cannot take the fill goes into
+  `#if canImport(UIKit)`, counts as reaching the Mac, on purpose. The fill counts the other way round: for the Mac's
+  buttons only outside every `#if`, inside `#if os(macOS)` or in the `#else` of `#if os(iOS)` (`mac_tint_lines`); for a
+  prominent button, which reaches both platforms, only outside every `#if` (`all_platform_tint_lines`; a fill in both
+  branches is not recognised). A Mac button that cannot take the fill goes into
   UNFILLED_BUTTONS (file, line text, reason); an entry that matches no such line fails. Every `.tint(` argument (a
   ternary's branches too) is `Color(.accentFill)`, `Color(.destructiveFill)` or `.primary` (TINT_ARGUMENTS); a new
   colour is measured first. `.white` as a colour appears only as WHITE_ALLOWED lists (the corner handles' ring). The
@@ -1711,18 +1716,81 @@ def ios_only_lines(lines):
     return only
 
 
-def chain_has_tint(lines, index, window):
-    """True when line `index` or one of the next `window` lines (directive lines skipped) has the fill tint."""
+def tint_lines(lines, counts, empty_only=False):
+    """The indexes of the code lines whose fill tint counts, by the same small `#if` stack as `ios_only_lines`: each
+    entry holds the conditions of its chain so far and whether its branch counts now. `counts(kind, conditions)` says
+    so for a branch: `kind` is "if", "elseif" or "else", `conditions` the chain's conditions up to and including this
+    branch. A line counts when every open entry counts; with `empty_only` only a line outside every `#if` does."""
+    stack = []
+    counted = set()
+    for index, line in enumerate(lines):
+        directive = DIRECTIVE.match(line)
+        if directive:
+            kind, condition = directive.group(1), re.sub(r"\s+", "", directive.group(2))
+            if kind == "if":
+                stack.append([[condition], counts(kind, [condition])])
+            elif kind == "elseif" and stack:
+                chain = stack[-1][0] + [condition]
+                stack[-1] = [chain, counts(kind, chain)]
+            elif kind == "else" and stack:
+                stack[-1][1] = counts(kind, stack[-1][0])
+            elif kind == "endif" and stack:
+                stack.pop()
+            continue
+        if not stack or (not empty_only and all(entry[1] for entry in stack)):
+            counted.add(index)
+    return counted
+
+
+def mac_tint_lines(lines):
+    """The indexes of the lines whose fill tint counts for the Mac: outside every `#if`, inside `#if os(macOS)` (also an
+    `#elseif os(macOS)`), or in the `#else` of `#if os(iOS)` alone. A tint inside `#if os(iOS)`, `#if !os(macOS)`,
+    `#if canImport(UIKit)`, `#if DEBUG` or any other condition does not count: it may not reach the Mac."""
+    return tint_lines(lines, lambda kind, conditions: conditions[-1] == "os(macOS)" if kind != "else"
+                      else conditions == ["os(iOS)"])
+
+
+def all_platform_tint_lines(lines):
+    """The indexes of the lines outside every `#if`: the only tint that reaches both platforms, which a prominent
+    button needs (a fill in both branches of a conditional is not recognised)."""
+    return tint_lines(lines, lambda kind, conditions: False, empty_only=True)
+
+
+def chain_has_tint(lines, index, window, counting):
+    """True when line `index` or one of the next `window` lines (directive lines skipped) has the fill tint on a line
+    of `counting` (the indexes `mac_tint_lines` or `all_platform_tint_lines` return)."""
     seen = 0
     for number in range(index, len(lines)):
         if DIRECTIVE.match(lines[number]):
             continue
-        if PROMINENT_TINT in re.sub(r"\s+", "", lines[number]):
+        if number in counting and PROMINENT_TINT in re.sub(r"\s+", "", lines[number]):
             return True
         seen += 1
         if seen > window:
             break
     return False
+
+
+# The default shortcut's forms, matched on the squeezed argument of `.keyboardShortcut(`: `.defaultAction`,
+# `KeyboardShortcut.defaultAction`, and a return key (`.return`, `KeyEquivalent.return`, "\r", "\n") with
+# `modifiers: []`, bare or inside `KeyboardShortcut(...)`. `.keyboardShortcut(.return)` alone is Command-Return.
+RETURN_KEY = r"(?:\.return|KeyEquivalent\.return|\"\\r\"|\"\\n\")"
+DEFAULT_SHORTCUT = re.compile(
+    r"(?:KeyboardShortcut)?\.defaultAction"
+    rf"|{RETURN_KEY},modifiers:\[\](?:,.*)?"
+    rf"|KeyboardShortcut\({RETURN_KEY},modifiers:\[\]\)(?:,.*)?")
+SHORTCUT_CALL = re.compile(r"\.keyboardShortcut\s*\(")
+
+
+def default_shortcuts(blanked, raw):
+    """The offsets of the `.keyboardShortcut(` calls of `blanked` (the code, comments and strings blanked) whose argument
+    in `raw` (the same text, strings kept) is one of the default shortcut's forms (DEFAULT_SHORTCUT)."""
+    found = []
+    for match in SHORTCUT_CALL.finditer(blanked):
+        end = closing_index(blanked, match.end() - 1)
+        if end is not None and DEFAULT_SHORTCUT.fullmatch(re.sub(r"\s+", "", raw[match.end():end - 1])):
+            found.append(match.start())
+    return found
 
 
 def check_prominent_fill(root, allowed=None):
@@ -1732,9 +1800,11 @@ def check_prominent_fill(root, allowed=None):
     matched = set()
     for path in swift_sources(root / PROMINENT_FOLDER):
         relative = path.relative_to(root).as_posix()
-        lines = code_lines(path.read_bytes().decode("utf-8", errors="replace"))
+        raw = path.read_bytes().decode("utf-8", errors="replace")
+        lines = code_lines(raw)
         text = "\n".join(lines)
         ios_only = ios_only_lines(lines)
+        mac_tint, all_tint = mac_tint_lines(lines), all_platform_tint_lines(lines)
 
         def report(number, message):
             line_text = lines[number - 1].strip()
@@ -1748,19 +1818,22 @@ def check_prominent_fill(root, allowed=None):
             end = closing_index(text, match.end() - 1)
             if end is not None and "prominent" in text[match.end():end].lower():
                 number = text.count("\n", 0, match.start()) + 1
-                if not chain_has_tint(lines, number - 1, PROMINENT_WINDOW):
+                if not chain_has_tint(lines, number - 1, PROMINENT_WINDOW, all_tint):
                     report(number, f"a prominent button without {PROMINENT_TINT} in the {PROMINENT_WINDOW} lines "
                                    "after the style: white sits on the tint, which is #9791f1 in dark (2.75:1); add the "
                                    "fill tint after the style (look.md). A tint before the style is not recognised")
-        for match in re.finditer(r"\.keyboardShortcut\(\s*\.defaultAction\s*\)|placement:\s*\.confirmationAction", text):
-            number = text.count("\n", 0, match.start()) + 1
+        starts = default_shortcuts(text, raw) + [match.start() for match in re.finditer(r"placement:\s*\.confirmationAction", text)]
+        for start in sorted(starts):
+            number = text.count("\n", 0, start) + 1
             if number - 1 in ios_only:
                 continue
-            if not chain_has_tint(lines, number - 1, DEFAULT_WINDOW):
+            if not chain_has_tint(lines, number - 1, DEFAULT_WINDOW, mac_tint):
                 report(number, f"a default or confirmation button that reaches the Mac without {PROMINENT_TINT} in "
                                f"the {DEFAULT_WINDOW} lines after it (inside #if os(macOS) for a shared one). iOS-only "
                                "is only `#if os(iOS)` and the `#else` of `#if os(macOS)`; other forms such as "
-                               "`#if !os(macOS)` or `#if canImport(UIKit)` count as reaching the Mac, on purpose")
+                               "`#if !os(macOS)` or `#if canImport(UIKit)` count as reaching the Mac, on purpose; "
+                               "the fill counts only outside every `#if`, in `#if os(macOS)` or in the `#else` of "
+                               "`#if os(iOS)`")
         for match in re.finditer(r"\.tint\(", text):
             end = closing_index(text, match.end() - 1)
             number = text.count("\n", 0, match.start()) + 1
@@ -2254,6 +2327,8 @@ def self_test():
     fill = ".tint(Color(.accentFill))"
     prominent = ["Button(\"x\") {}", "    .buttonStyle(.borderedProminent)"]
     default_button = ["Button(\"Done\", action: close)", "    .keyboardShortcut(.defaultAction)"]
+    confirmation = ["ToolbarItem(placement: .confirmationAction) {", "    Button(\"Save\", action: save)",
+                    "        .disabled(!ok)"]
     no_fill = "a prominent button without .tint(Color(.accentFill))"
     no_default_fill = "a default or confirmation button that reaches the Mac without"
 
@@ -3149,7 +3224,15 @@ def self_test():
         ("a prominent button with the fill after the window",
          view([*prominent, *["    .padding()"] * 7, f"    {fill}"]), no_fill),
         ("the fill before the style", view([prominent[0], f"    {fill}", prominent[1]]), no_fill),
-        ("the fill behind a directive line", view([*prominent, "#if os(macOS)", f"    {fill}", "#endif"]), None),
+        # A prominent button reaches both platforms: only a fill outside every `#if` counts (revision 1, 4.2). This case
+        # passed before the Mac-only fill was told apart; now iOS would be left without the fill.
+        ("the fill behind a directive line", view([*prominent, "#if os(macOS)", f"    {fill}", "#endif"]), no_fill),
+        ("a prominent button with the fill only in #if os(iOS)",
+         view([*prominent, "#if os(iOS)", f"    {fill}", "#endif"]), no_fill),
+        ("a prominent button with the fill in both branches",
+         view([*prominent, "#if os(macOS)", f"    {fill}", "#else", f"    {fill}", "#endif"]), no_fill),
+        ("a prominent button with an unrelated directive before the fill",
+         view([*prominent, "#if DEBUG", "    .padding()", "#endif", f"    {fill}"]), None),
         ("a prominent style in a comment", view(["// .buttonStyle(.borderedProminent)"]), None),
         ("a prominent style in a string", view(['Text(".buttonStyle(.borderedProminent)")']), None),
         ("a style object without the fill", view(["Button(\"x\") {}", "    .buttonStyle(BorderedProminentButtonStyle())"]),
@@ -3212,6 +3295,74 @@ def self_test():
          view(["#if os(iOS)", "ToolbarItem(placement: .confirmationAction) {", "    Button(\"Save\", action: save)", "}",
                "#endif"]), None),
         ("a default button in a comment", view(["// .keyboardShortcut(.defaultAction)"]), None),
+        # Where the fill of a default or confirmation button counts for the Mac (revision 1, 4.2): outside every `#if`,
+        # in `#if os(macOS)`, in the `#else` of `#if os(iOS)`; in no other branch.
+        ("a confirmation item with the fill only in #if os(iOS)",
+         view([*confirmation, "#if os(iOS)", f"        {fill}", "#endif", "}"]), no_default_fill),
+        ("a confirmation item with the fill only in #if !os(macOS)",
+         view([*confirmation, "#if !os(macOS)", f"        {fill}", "#endif", "}"]), no_default_fill),
+        ("a confirmation item with the fill only in #if canImport(UIKit)",
+         view([*confirmation, "#if canImport(UIKit)", f"        {fill}", "#endif", "}"]), no_default_fill),
+        ("a confirmation item with the fill only in #if DEBUG",
+         view([*confirmation, "#if DEBUG", f"        {fill}", "#endif", "}"]), no_default_fill),
+        ("a confirmation item with the fill in the #else of #if os(iOS)",
+         view([*confirmation, "#if os(iOS)", "#else", f"        {fill}", "#endif", "}"]), None),
+        ("a confirmation item with the fill in the #else of #if os(macOS)",
+         view([*confirmation, "#if os(macOS)", "#else", f"        {fill}", "#endif", "}"]), no_default_fill),
+        ("a confirmation item with the fill in #if os(macOS)",
+         view([*confirmation, "#if os(macOS)", f"        {fill}", "#endif", "}"]), None),
+        ("a confirmation item with the fill in the #elseif os(macOS)",
+         view([*confirmation, "#if os(iOS)", "#elseif os(macOS)", f"        {fill}", "#endif", "}"]), None),
+        ("a confirmation item with the fill in #if DEBUG inside #if os(macOS)",
+         view([*confirmation, "#if os(macOS)", "#if DEBUG", f"        {fill}", "#endif", "#endif", "}"]),
+         no_default_fill),
+        ("a confirmation item with the fill outside every #if",
+         view([*confirmation, f"        {fill}", "}"]), None),
+        ("a default button with the fill only in #if os(iOS)",
+         view([*default_button, "#if os(iOS)", f"    {fill}", "#endif"]), no_default_fill),
+    ]
+    # The other forms of the default shortcut (revision 1, 4.4): the same rule as `.keyboardShortcut(.defaultAction)`.
+    default_forms = {
+        "KeyboardShortcut.defaultAction": [".keyboardShortcut(KeyboardShortcut.defaultAction)"],
+        ".defaultAction with spaces": [".keyboardShortcut( .defaultAction )"],
+        ".return with empty modifiers": [".keyboardShortcut(.return, modifiers: [])"],
+        "KeyEquivalent.return with empty modifiers": [".keyboardShortcut(KeyEquivalent.return, modifiers: [])"],
+        "KeyboardShortcut(.return, modifiers: [])": [".keyboardShortcut(KeyboardShortcut(.return, modifiers: []))"],
+        "a carriage return literal": ['.keyboardShortcut("\\r", modifiers: [])'],
+        "a line feed literal": ['.keyboardShortcut("\\n", modifiers: [])'],
+        "a call over several lines": [".keyboardShortcut(", "    .return,", "    modifiers: []", ")"],
+        "a KeyboardShortcut over several lines": [".keyboardShortcut(", "    KeyboardShortcut(", "        .return, modifiers: []",
+                                                  "    )", ")"],
+    }
+    for name, form in default_forms.items():
+        cases += [
+            (f"a default button as {name} without the fill", view(["Button(\"Done\", action: close)", *form]),
+             no_default_fill),
+            (f"a default button as {name} with the fill",
+             view(["Button(\"Done\", action: close)", *form, f"    {fill}"]), None),
+            (f"a default button as {name} in #if os(iOS)",
+             view(["#if os(iOS)", "Button(\"Done\", action: close)", *form, "#endif"]), None),
+            (f"a default button as {name} with the fill only in #if os(iOS)",
+             view(["Button(\"Done\", action: close)", *form, "#if os(iOS)", f"    {fill}", "#endif"]),
+             no_default_fill),
+        ]
+    # Not the default shortcut: Command-Return alone, another key or another modifier, and the forms not seen
+    # (a `modifiers` value held in a variable, `.init(...)`), which look.md and checks.md name.
+    other_shortcuts = {
+        ".return alone (Command-Return)": ".keyboardShortcut(.return)",
+        ".return with Command": ".keyboardShortcut(.return, modifiers: .command)",
+        ".return with Shift": ".keyboardShortcut(.return, modifiers: [.shift])",
+        "a letter without modifiers": '.keyboardShortcut("k", modifiers: [])',
+        "Escape without modifiers": ".keyboardShortcut(.escape, modifiers: [])",
+        ".cancelAction": ".keyboardShortcut(.cancelAction)",
+        "modifiers in a variable (not seen)": ".keyboardShortcut(.return, modifiers: none)",
+        ".init (not seen)": ".keyboardShortcut(.init(.return, modifiers: []))",
+        "a comment": "// .keyboardShortcut(.return, modifiers: [])",
+        "a string": 'Text(".keyboardShortcut(.return, modifiers: [])")',
+    }
+    cases += [(f"{name} is no default button", view(["Button(\"Done\", action: close)", f"    {line}"]), None)
+              for name, line in other_shortcuts.items()]
+    cases += [
         ("a white as a colour", view(["Circle().stroke(.white, lineWidth: 2)"]), "has 1 `.white` colour(s)"),
         ("Color.white", view(["Text(\"a\").foregroundStyle(Color.white)"]), "has 1 `.white` colour(s)"),
         (".whitespaces", view(["let a = CharacterSet.whitespaces"]), None),

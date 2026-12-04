@@ -151,7 +151,7 @@ final class ArchiveImportSmokeTests: XCTestCase {
                 XCTAssertTrue(ui.element(Self.invoiceRow).exists, "the result does not list the existing type")
                 #if os(iOS)
                     // The row's frame includes the separator below it, which counts as faint content at the edge in
-                    // dark (pklnx/dokumentum-legacy#65): the band cuts it.
+                    // dark (#65): the band cuts it.
                     ui.assertTextContrast(Self.invoiceRow, excludingBottom: UITestApp.rowSeparatorBand, in: self)
                 #endif
             }
