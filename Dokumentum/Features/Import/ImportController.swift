@@ -346,19 +346,40 @@ extension ImportNoticeStrings {
             case .unreadableImage:
                 String(localized: "“\(fileName)” is damaged or not an image and was not imported.")
             case .storeFailed: String(localized: "“\(fileName)” could not be saved in the archive.")
+            case .noRoom:
+                String(
+                    localized:
+                        "“\(fileName)” was not imported: there is not enough free storage on this device. Free up storage, then import it again."
+                )
             }
         },
         leftOutLine: { count in
             count == 1
                 ? String(localized: "One photo could not be read and was left out.")
                 : String(localized: "\(count) photos could not be read and were left out.")
-        })
+        },
+        keptLine: { fileName in
+            String(
+                localized:
+                    "“\(fileName)” was not imported yet: there is not enough free storage on this device. It is kept and imported the next time you open Dokumentum after freeing up storage."
+            )
+        },
+        notImportedYet: { String(localized: "Not imported yet") })
 }
 
 extension ImportNoticeStrings {
-    /// A scan's notice: the app's words, with pages instead of photos left out (pklnx/dokumentum-legacy#5, part 2).
+    /// A scan's notice: the app's words, with pages instead of photos left out (pklnx/dokumentum-legacy#5, part 2), and
+    /// a scan refused for room asks to scan the pages again (N1s, #61): the pages are not kept.
     static let scan: ImportNoticeStrings = {
         var strings = ImportNoticeStrings.app
+        let appFailureLine = strings.failureLine
+        strings.failureLine = { fileName, failure in
+            guard failure == .noRoom else { return appFailureLine(fileName, failure) }
+            return String(
+                localized:
+                    "“\(fileName)” was not saved: there is not enough free storage on this device. Free up storage, then scan the pages again."
+            )
+        }
         strings.leftOutLine = { count in
             count == 1
                 ? String(localized: "One page could not be read and was left out.")

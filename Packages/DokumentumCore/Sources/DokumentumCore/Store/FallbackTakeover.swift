@@ -7,6 +7,9 @@ public struct FallbackTakeoverReport: Sendable {
     public enum End: Sendable, Equatable {
         case finished, cancelled, blocked
         case failed(code: String)
+        /// A group's save had no room on the device (#61): what was taken over stays, the rest stays in the separate
+        /// archive, and taking over again continues.
+        case noRoom
     }
     public var end: End = .finished
     /// Plain inserts, excluding forks.
@@ -170,6 +173,7 @@ extension FallbackArchive {
         case .finished: report.end = .finished
         case .cancelled: report.end = .cancelled
         case .failed(let code): report.end = .failed(code: code)
+        case .noRoom: report.end = .noRoom
         }
         let inserted = saved.withLock { $0 }
         report.forked = inserted.intersection(forkTargets).count

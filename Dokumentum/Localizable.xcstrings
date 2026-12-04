@@ -3498,6 +3498,23 @@
         }
       }
     },
+    "Not imported yet" : {
+      "comment" : "Import notice title: every shared file of the run was kept for lack of free storage.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht importiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not imported yet"
+          }
+        }
+      }
+    },
     "Notes" : {
       "comment" : "Info panel: the section of the document's notes; also the notes editor's title and its text field.",
       "localizations" : {
@@ -4624,6 +4641,17 @@
         }
       }
     },
+    "The documents could not be taken over: there is not enough free storage on this device. They stay in the separate archive. Free up storage, then take them over again." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: stopped for lack of free storage before any document was taken over.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dokumente konnten nicht übernommen werden: Auf diesem Gerät ist nicht genug Speicherplatz frei. Sie bleiben im separaten Archiv. Gib Speicherplatz frei und übernimm sie dann noch einmal."
+          }
+        }
+      }
+    },
     "The documents in this view are not deleted." : {
       "comment" : "Message of the alert that deletes a saved view.",
       "localizations" : {
@@ -4664,6 +4692,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Datei ist beschädigt oder kein PDF."
+          }
+        }
+      }
+    },
+    "The import stopped: there is not enough free storage on this device. %lld documents were imported and stay; free up storage, then import the folder again to continue." : {
+      "comment" : "Import Archive: the import stopped because the device has not enough free storage; what was imported stays.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Import wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. 1 Dokument wurde importiert und bleibt erhalten; gib Speicherplatz frei und importiere den Ordner dann noch einmal, um fortzufahren."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Der Import wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. %lld Dokumente wurden importiert und bleiben erhalten; gib Speicherplatz frei und importiere den Ordner dann noch einmal, um fortzufahren."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The import stopped: there is not enough free storage on this device. 1 document was imported and stays; free up storage, then import the folder again to continue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The import stopped: there is not enough free storage on this device. %lld documents were imported and stay; free up storage, then import the folder again to continue."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The import stopped: there is not enough free storage on this device. No documents were imported. Free up storage, then import the folder again." : {
+      "comment" : "Import Archive: the import stopped because the device has not enough free storage, before any document was imported.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. Es wurden keine Dokumente importiert. Gib Speicherplatz frei und importiere den Ordner dann noch einmal."
           }
         }
       }
@@ -4820,6 +4900,47 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "The takeover stopped because of an error. %lld documents were taken over; the rest stay in the separate archive."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The takeover stopped: there is not enough free storage on this device. %lld documents were taken over; the rest stay in the separate archive. Free up storage, then take them over again." : {
+      "comment" : "Take-over bar of the separate archive (second fallback): result: stopped for lack of free storage after some documents were taken over.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Übernahme wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. 1 Dokument wurde übernommen; der Rest bleibt im separaten Archiv. Gib Speicherplatz frei und übernimm sie dann noch einmal."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Übernahme wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. %lld Dokumente wurden übernommen; der Rest bleibt im separaten Archiv. Gib Speicherplatz frei und übernimm sie dann noch einmal."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The takeover stopped: there is not enough free storage on this device. 1 document was taken over; the rest stay in the separate archive. Free up storage, then take them over again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The takeover stopped: there is not enough free storage on this device. %lld documents were taken over; the rest stay in the separate archive. Free up storage, then take them over again."
                 }
               }
             }
@@ -5869,6 +5990,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“ in den Papierkorb gelegt. Du kannst das widerrufen."
+          }
+        }
+      }
+    },
+    "“%@” was not imported yet: there is not enough free storage on this device. It is kept and imported the next time you open Dokumentum after freeing up storage." : {
+      "comment" : "Import notice line of a shared file: not imported yet for lack of free storage; it stays in the queue; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde noch nicht importiert: Auf diesem Gerät ist nicht genug Speicherplatz frei. Die Datei wird aufbewahrt und importiert, wenn du Speicherplatz freigegeben hast und Dokumentum wieder öffnest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was not imported yet: there is not enough free storage on this device. It is kept and imported the next time you open Dokumentum after freeing up storage."
+          }
+        }
+      }
+    },
+    "“%@” was not imported: there is not enough free storage on this device. Free up storage, then import it again." : {
+      "comment" : "Import notice line: the file was not imported because the device has not enough free storage; %@ is the file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde nicht importiert: Auf diesem Gerät ist nicht genug Speicherplatz frei. Gib Speicherplatz frei und importiere die Datei dann noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was not imported: there is not enough free storage on this device. Free up storage, then import it again."
+          }
+        }
+      }
+    },
+    "“%@” was not saved: there is not enough free storage on this device. Free up storage, then scan the pages again." : {
+      "comment" : "Import notice line of a scan: the scan was not saved because the device has not enough free storage; %@ is the scan's file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde nicht gespeichert: Auf diesem Gerät ist nicht genug Speicherplatz frei. Gib Speicherplatz frei und scanne die Seiten dann noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was not saved: there is not enough free storage on this device. Free up storage, then scan the pages again."
           }
         }
       }

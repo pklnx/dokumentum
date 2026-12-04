@@ -39,8 +39,16 @@ the group's queue folder and closes, and the app imports the items at launch and
   atomically). **An item is removed only after its document was saved or the importer reported a
   duplicate**; a crash in between imports it again next time, which becomes a duplicate, and then it goes.
   A failure keeps the item; its third failure moves it to `Failed/`, which nothing empties, and the notice
-  names it once. Share-queue imports never select or open a document (PQ12); duplicates and items moved to
-  `Failed/` appear as the usual import notice. A run that stays away from real data (`TestEnvironment.isIsolated`)
+  names it once. **Without room** (#61, [data-model.md](./data-model.md), "Room before a save"): an item the importer
+  refuses for room (`.failed(.noRoom)`) stays, its attempt is given back (`ShareQueue.giveBackAttempt`, the same atomic
+  rewrite of `item.json`), so a full disk never moves it to `Failed/`, and the run stops before the next item, which
+  would meet the same disk. It is a kept entry of the run's report ("… was not imported yet: … It is kept and imported
+  the next time you open Dokumentum after freeing up storage."; a run of kept entries only has the title "Not imported
+  yet"), at every run that keeps it, and the next run with room imports it. `ImportReport.failures` leaves kept entries
+  out (`ImportReport.kept` lists them), and the run's log counts them apart from the items moved to `Failed/`. If the
+  give-back fails, the item keeps the usual limit: kept while attempts remain, moved to `Failed/` on its last one with
+  the no-room line ("… was not imported: there is not enough free storage …"). Share-queue imports never select or
+  open a document (PQ12); duplicates, kept items and items moved to `Failed/` appear as the usual import notice. A run that stays away from real data (`TestEnvironment.isIsolated`)
   and every `-UITestLocalStore` launch refuse the group container (`ArchiveStore.isLiveStorePath`), so unit tests
   and UI-test launches never touch the queue; tests pass a temporary folder.
 - **Regular files only, opened once, no symbolic link from the item's folder down** (pklnx/dokumentum-legacy#85, pklnx/dokumentum-legacy#87). Every file is

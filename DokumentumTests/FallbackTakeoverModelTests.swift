@@ -256,6 +256,23 @@ struct FallbackTakeoverModelTests {
         #expect(model.phase == .ended(.init(end: .cancelled, imported: 2)))
     }
 
+    /// #61: a run whose group save had no room ends `.noRoom` with what it took over, not `.failed`; "OK" inspects
+    /// again and offers the rest. *Counter-proof:* mapping the report's `.noRoom` to `.failed` fails the phase.
+    @Test func aRunWithoutRoomEndsNoRoom() async {
+        let inspections = Inspections([
+            Self.found { _, _ in Self.report(.noRoom, imported: 1) },
+            Self.found(offered: 2, inTrash: 0),
+        ])
+        let model = model(inspections)
+        await started(model)
+        model.takeOver()
+        await model.task?.value
+        #expect(model.phase == .ended(.init(end: .noRoom, imported: 1)))
+        model.acknowledge()
+        await model.task?.value
+        #expect(model.phase == .offer(.init(count: 2, inTrash: 0)), "the rest is offered again")
+    }
+
     /// Nothing is offered for no fallback, an unreadable one or nothing left to take over.
     @Test func nothingToOfferShowsNothing() async {
         for found in [nil, Self.found(offered: 0, inTrash: 0)] {

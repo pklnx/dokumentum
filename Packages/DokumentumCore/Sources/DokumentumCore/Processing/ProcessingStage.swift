@@ -87,10 +87,17 @@ public protocol ProcessingStage: Sendable {
     /// The free space the stage's work needs, read by the queue before it retries a document that waits for room
     /// (#44, option B); `nil` when unknown (then the queue goes on).
     func availableRoom() -> Int64?
+    /// Both figures of the free space (#61), read by the result write's room check and by a room wait that has a
+    /// plain need; `nil` when unknown. By default `availableRoom()` as both figures.
+    func availableFree() -> TextLayer.Free?
 }
 
 extension ProcessingStage {
     public func availableRoom() -> Int64? { nil }
+
+    public func availableFree() -> TextLayer.Free? {
+        availableRoom().map { TextLayer.Free(important: $0, plain: $0) }
+    }
 }
 
 /// The app's stage (pklnx/dokumentum-legacy#6, part 2): PDFKit opens the PDF (unreadable, locked or page-less throws, as step 3's inspect
@@ -172,6 +179,10 @@ public struct DocumentStage: ProcessingStage {
 
     public func availableRoom() -> Int64? {
         textLayer.availableCapacity(workRoot)
+    }
+
+    public func availableFree() -> TextLayer.Free? {
+        textLayer.availableFree(workRoot)
     }
 
     @concurrent

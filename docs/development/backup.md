@@ -313,7 +313,8 @@ menu command, the folder panel, the sheet, the strings, the gate's use) is part 
   counts and duplicate `instanceID`s. `ArchiveImportSummary` is what the user confirms.
 - **Core** (`Archive/ArchiveImporter.swift`): `check(_:progress:)` reads only (the folder through one coordinated
   read, the PDF of each document that would be inserted once, the store) and returns the folder with its summary; `run(_:progress:)` writes and returns an
-  `ArchiveImportReport`, never throwing: `end` is `.finished`, `.cancelled` or `.failed(code:)`, and whatever it says,
+  `ArchiveImportReport`, never throwing: `end` is `.finished`, `.cancelled`, `.failed(code:)` or `.noRoom` (a group's
+  save had no room on the device, #61; [data-model.md](./data-model.md), "Room before a save"), and whatever it says,
   what was saved stays. The run decides everything again in the same synchronous step as each save, because sync can
   change the store after the summary. `unit(for:isFirst:in:claimed:)` reads the documents with the archive's
   `instanceID` or its `id` in one fetch, no blobs (by `instanceID` first, so a store row with the archive's
@@ -452,7 +453,10 @@ with the views that may not show what the user expects):
   (`DokumentumApp.archiveImport`). `start(from:)` runs `ArchiveImporter.check` (reads only) and ends in
   `.ready(summary)`, in `.refused(refusal)` for a folder that is not imported at all, in `.cancelled(nil)` or in
   `.failed`; `confirm()` runs `ArchiveImporter.run` on exactly the checked folder and ends in `.finished(report)`,
-  `.cancelled(report)`, `.stoppedInBackground(report)` (the iPhone's expiry) or `.failed(code, report)`. Cancel
+  `.cancelled(report)`, `.stoppedInBackground(report)` (the iPhone's expiry), `.failed(code, report)` or
+  `.noRoom(report)` (#61: "The import stopped: there is not enough free storage on this device. …", with the number of
+  documents that stay, or "No documents were imported."; the fallback take-over's run ends `.noRoom` likewise, with its
+  own line). Cancel
   cancels the task; what an import saved stays, and importing the folder again continues. The summary's Cancel, and
   closing the Mac's sheet on it, import nothing.
 - **Cancel the check does not observe (pklnx/dokumentum-legacy#293, part 1).** The check observes a cancellation at one place only, between
@@ -518,7 +522,7 @@ with the views that may not show what the user expects):
   folder, imported without PDF, imported without text, the existing records used (with the note that colours and
   matching rules were not taken over), and the saved views whose filter this build cannot read, an empty filter
   among them. Documents are named by title and their folder in the archive. The lists show after every end that
-  has a report (`Phase.resultReport`): a finished, a failed, a cancelled and a system-stopped import show what it did
+  has a report (`Phase.resultReport`): a finished, a failed, a cancelled, a system-stopped and a no-room import show what it did
   until then under the end's line (the failure with "N documents stay" and its description, the cancellation, the
   stop), maintainer decision of 2026-11-20. A failure or a cancellation before the import began has no report and no
   lists.

@@ -210,6 +210,71 @@
             }
         }
 
+        /// T10 (#61): two items, the first refused for room. It stays with its attempt given back (0), the second is
+        /// not tried (the stub saw one call), and the report has one kept entry and no failure: the two counts the run
+        /// logs. Three such runs never move it to `Failed/`; the notice is N2 with the title N2t. *Counter-proofs:*
+        /// no give-back moves it to `Failed/` on the third run; not stopping the run calls the stub for "b.pdf";
+        /// reporting it as a failure entry instead of kept fails `kept` and `failures`.
+        @Test func aShareItemWithoutRoomStaysAndStopsTheRun() async throws {
+            try await withQueue { queue in
+                let stub = StubImporter(["a.pdf": .failed(.noRoom), "b.pdf": .imported(instanceID: UUID())])
+                let id = try queue.add(
+                    data: Data("a".utf8), originalFileName: "a.pdf", typeIdentifier: "com.adobe.pdf",
+                    createdAt: Self.date)
+                try queue.add(
+                    data: Data("b".utf8), originalFileName: "b.pdf", typeIdentifier: "com.adobe.pdf",
+                    createdAt: Self.date.addingTimeInterval(1))
+                let importer = ShareQueueImporter(runner: ShareQueueRunner(queue: queue, importer: stub))
+
+                for run in 1...ShareQueue.maxAttempts {
+                    let report = try #require(await runOnce(importer))
+                    #expect(stub.fileNames == Array(repeating: "a.pdf", count: run), "the run stopped after a.pdf")
+                    #expect(report.kept == ["a.pdf"])
+                    #expect(report.failures.isEmpty)
+                    #expect(report.entries.count == 1)
+                    let item = try #require(queue.scan().items.first { $0.id == id })
+                    #expect(item.info.attempts == 0, "the attempt was given back")
+                    #expect(queue.scan().items.count == 2, "both items stay")
+                    #expect(names(in: queue.failedFolder).isEmpty, "run \(run)")
+                }
+                let notices = importer.takeReports().compactMap { $0.notice(.app) }
+                #expect(notices.count == ShareQueue.maxAttempts, "reported at every run that keeps it")
+                #expect(notices.first?.title == ImportNoticeStrings.app.notImportedYet())
+                #expect(notices.first?.message == ImportNoticeStrings.app.keptLine("a.pdf"))
+            }
+        }
+
+        struct GiveBackFailed: Error {}
+
+        /// T10g (#61): the runner's `giveBack` throws. On the first and second run the item stays and is a kept
+        /// entry; on the third it moves to `Failed/` and its entry is `.failed(.noRoom)`, not kept (line N1).
+        /// *Counter-proof:* reporting the moved item as kept fails the third run's lists.
+        @Test func aShareItemWhoseGiveBackFailsKeepsTodaysLimit() async throws {
+            try await withQueue { queue in
+                let stub = StubImporter(["a.pdf": .failed(.noRoom)])
+                let id = try queue.add(
+                    data: Data("a".utf8), originalFileName: "a.pdf", typeIdentifier: "com.adobe.pdf",
+                    createdAt: Self.date)
+                let importer = ShareQueueImporter(
+                    runner: ShareQueueRunner(queue: queue, importer: stub, giveBack: { _ in throw GiveBackFailed() }))
+
+                for attempt in 1..<ShareQueue.maxAttempts {
+                    let report = try #require(await runOnce(importer))
+                    #expect(report.kept == ["a.pdf"], "attempt \(attempt)")
+                    #expect(report.failures.isEmpty)
+                    #expect(queue.scan().items.map(\.info.attempts) == [attempt], "the attempt stays counted")
+                }
+                let report = try #require(await runOnce(importer))
+
+                #expect(report.kept.isEmpty)
+                #expect(report.failures.map(\.fileName) == ["a.pdf"])
+                #expect(report.failures.map(\.failure) == [.noRoom])
+                #expect(names(in: queue.failedFolder) == [id.uuidString])
+                #expect(
+                    report.notice(.app)?.message == ImportNoticeStrings.app.failureLine("a.pdf", .noRoom), "line N1")
+            }
+        }
+
         /// A crash after the save and before the removal: the next run gives no second document and removes the
         /// item.
         @Test func theCrashCaseGivesNoSecondDocumentAndRemovesTheItem() async throws {

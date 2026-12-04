@@ -674,4 +674,45 @@ struct ImportControllerTests {
             String(format: de("“%@” could not be saved in the archive."), "Rechnung.pdf")
                 == "„Rechnung.pdf“ konnte nicht im Archiv gespeichert werden.")
     }
+
+    /// T9, app (#61): a scan's no-room line is N1s and differs from the app's N1 (the scan's pages are not kept), the
+    /// scan's other lines are the app's, and the kept line and title are N2 and N2t, in English and German.
+    /// *Counter-proofs:* `.scan` without its own `.noRoom` line fails the first expectation; a `.noRoom` case giving
+    /// the generic save failure fails the N1 rows.
+    @Test func theNoRoomLinesOfTheAppAndTheScan() throws {
+        let n1 =
+            "“%@” was not imported: there is not enough free storage on this device. Free up storage, then import it again."
+        let n1s =
+            "“%@” was not saved: there is not enough free storage on this device. Free up storage, then scan the pages again."
+        let n2 =
+            "“%@” was not imported yet: there is not enough free storage on this device. It is kept and imported the next time you open Dokumentum after freeing up storage."
+        let n2t = "Not imported yet"
+        func live(_ key: String) -> String { Bundle.main.localizedString(forKey: key, value: "missing", table: nil) }
+        let name = "Scan 1.pdf"
+        let app = ImportNoticeStrings.app.failureLine(name, .noRoom)
+        let scan = ImportNoticeStrings.scan.failureLine(name, .noRoom)
+        #expect(scan != app)
+        #expect(app == String(format: live(n1), name))
+        #expect(scan == String(format: live(n1s), name))
+        #expect(ImportNoticeStrings.scan.failureLine(name, .empty) == ImportNoticeStrings.app.failureLine(name, .empty))
+        #expect(ImportNoticeStrings.app.keptLine(name) == String(format: live(n2), name))
+        #expect(ImportNoticeStrings.app.notImportedYet() == live(n2t))
+
+        let path = try #require(Bundle.main.path(forResource: "de", ofType: "lproj"), "no German localization")
+        let german = try #require(Bundle(path: path))
+        func de(_ key: String) -> String { german.localizedString(forKey: key, value: "missing", table: nil) }
+        #expect(
+            String(format: de(n1), "a.pdf")
+                == "„a.pdf“ wurde nicht importiert: Auf diesem Gerät ist nicht genug Speicherplatz frei. Gib Speicherplatz frei und importiere die Datei dann noch einmal."
+        )
+        #expect(
+            String(format: de(n1s), "a.pdf")
+                == "„a.pdf“ wurde nicht gespeichert: Auf diesem Gerät ist nicht genug Speicherplatz frei. Gib Speicherplatz frei und scanne die Seiten dann noch einmal."
+        )
+        #expect(
+            String(format: de(n2), "a.pdf")
+                == "„a.pdf“ wurde noch nicht importiert: Auf diesem Gerät ist nicht genug Speicherplatz frei. Die Datei wird aufbewahrt und importiert, wenn du Speicherplatz freigegeben hast und Dokumentum wieder öffnest."
+        )
+        #expect(de(n2t) == "Noch nicht importiert")
+    }
 }

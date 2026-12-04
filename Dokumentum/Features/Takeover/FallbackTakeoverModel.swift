@@ -184,7 +184,8 @@ final class FallbackTakeoverModel: ImportGateFollowing {
     /// A run's end as the bar shows it.
     struct Result: Equatable {
         enum End: Equatable {
-            case finished, cancelled, failed
+            /// `noRoom`: a group's save had no room on the device (#61).
+            case finished, cancelled, failed, noRoom
         }
 
         var end: End
@@ -416,6 +417,7 @@ final class FallbackTakeoverModel: ImportGateFollowing {
         case .finished: result = .finished
         case .cancelled: result = .cancelled
         case .failed: result = .failed
+        case .noRoom: result = .noRoom
         }
         found = nil
         phase = .ended(

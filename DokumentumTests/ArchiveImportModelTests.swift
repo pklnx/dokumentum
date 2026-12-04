@@ -250,6 +250,39 @@ struct ArchiveImportModelTests {
         #expect(scope.begun.count == 2 && scope.isBalanced)
     }
 
+    /// #61: an import whose group save had no room ends in `noRoom` with its report, not in `failed`, and gives the
+    /// access back; its end is the N3 line, with and without imported documents, in English and German.
+    /// *Counter-proofs:* mapping the report's `.noRoom` to `.failed` fails the phase; giving both variants one text
+    /// fails the "none" lines.
+    @Test func anImportWithoutRoomEndsNoRoom() async throws {
+        let scope = Scope()
+        let stopped = Self.report(.noRoom, imported: 2)
+        let model = ArchiveImportModel(check: Self.checked(report: stopped), access: scope.access)
+        await check(model)
+        model.confirm()
+        await model.task?.value
+        #expect(model.phase == .noRoom(stopped))
+        #expect(model.phase.resultReport == stopped)
+        #expect(scope.begun.count == 1 && scope.isBalanced)
+
+        #expect(
+            string(ArchiveImportText.noRoom(imported: 2), "en")
+                == "The import stopped: there is not enough free storage on this device. 2 documents were imported and stay; free up storage, then import the folder again to continue."
+        )
+        #expect(
+            string(ArchiveImportText.noRoom(imported: 2), "de")
+                == "Der Import wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. 2 Dokumente wurden importiert und bleiben erhalten; gib Speicherplatz frei und importiere den Ordner dann noch einmal, um fortzufahren."
+        )
+        #expect(
+            string(ArchiveImportText.noRoom(imported: 0), "en")
+                == "The import stopped: there is not enough free storage on this device. No documents were imported. Free up storage, then import the folder again."
+        )
+        #expect(
+            string(ArchiveImportText.noRoom(imported: 0), "de")
+                == "Der Import wurde angehalten: Auf diesem Gerät ist nicht genug Speicherplatz frei. Es wurden keine Dokumente importiert. Gib Speicherplatz frei und importiere den Ordner dann noch einmal."
+        )
+    }
+
     /// The folder picker's failure shows as a failure; nothing while an import is under way.
     @Test func thePickersFailureIsShown() async throws {
         let model = ArchiveImportModel(check: Self.checked())
@@ -713,6 +746,7 @@ struct ArchiveImportModelTests {
             ("cancelled with a report", .cancelled(listed), listed),
             ("cancelled during the check", .cancelled(nil), nothing),
             ("stopped in the background", .stoppedInBackground(listed), listed),
+            ("no room", .noRoom(listed), listed),
         ]
         for (name, phase, expected) in rows {
             #expect(phase.resultReport == expected, "\(name)")

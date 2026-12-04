@@ -224,6 +224,74 @@ If CloudKit cannot open, the same file opens locally; if that fails too, `Dokume
 second fallback is for a store that cannot be created or opened (for example a folder that cannot be made, or a failed
 migration of a compatible store); it is never used for a refused store (below).
 
+### Room before a save
+
+**Why** (#61): `DocumentFile.pdfData` and `DocumentThumbnail.imageData` use external storage. A save that writes one of
+them as an external file (an insert of a file or thumbnail record, or an assignment of either attribute) first writes an
+interim file of the blob's size; on a full disk Core Data then raises `NSInternalInconsistencyException` instead of
+throwing, and the app ends. Saves that write no external file (the claim, deferral, `failed` and Try again writes, trash,
+restore and purge, the repair's relinks, detail edits and autosave, the archive import's metadata and saved-view saves)
+throw on a full disk, which their callers handle.
+
+**The sites.** Every save in release code that writes either attribute:
+
+| # | Where | What it writes |
+|---|---|---|
+| S1 | `DocumentImporter.commit` (every import: picker, ⌘O, drag and drop, share queue, Add File, images, scan, photo cleanup) | a new `DocumentFile` and, if rendered, a `DocumentThumbnail` |
+| S2 | `ProcessingQueue.process`, the result write | the text layer (`pdfData`) and/or a backfilled thumbnail ([processing.md](./processing.md)) |
+| S3 | `ArchiveImporter.insertGroup` (the backup import and the fallback takeover) | a `DocumentFile` and a `DocumentThumbnail` per inserted document of a group |
+| S4 | CloudKit's own import context | `pdfData` and `imageData` of arriving records; no app code runs before its save |
+
+The `#if DEBUG` writers (the Sync lab, the fixture seeder, the UI tests' fallback archive and archive import, the debug
+fallback seed) write small synthetic data and are **not checked**. A new writer of either attribute is checked against
+this list.
+
+**The rule** (`StoreRoom`, in `Store/StoreRoom.swift`). S1 to S3 reserve their bytes (the PDFs and thumbnails the save
+writes) before the save and go ahead only when `free.combined − reserved ≥ bytes + 64 MiB` (`TextLayer.roomMargin`)
+and `free.plain − reserved ≥ bytes` (skipped when `plain` cannot be read). The figures come from one resource read,
+`TextLayer.volumeFree`, on the store file's folder: `important` (`volumeAvailableCapacityForImportantUsage`), `plain`
+(`volumeAvailableCapacity`), `combined` = the larger. The margin covers the inline rows, the WAL growth of one save and
+whatever the system needs right then; the plain condition makes sure the file fits without counting purgeable space. A
+free space that cannot be read lets the save go on; a store in memory is not checked. A refusal is logged with both
+figures, the bytes and the reserved bytes (numbers only).
+
+**Reservations.** A process-wide registry of reserved bytes per store file, behind one lock. `reserve` reads the free
+space under the lock and grants only when the bytes fit beside the reservations held on that store, so two saves on
+different actors never both pass with the same free space. The save runs while its reservation is held; it is released
+when the save returns, saved or not.
+
+**Without room:**
+- S1: the import is `.failed(.noRoom)`; nothing is inserted and no hand-off stays. A duplicate needs no room and stays a
+  duplicate. The notice and Add File show "… was not imported: there is not enough free storage …", a scan "… was not
+  saved: … scan the pages again". A share item stays in the queue ([capture.md](./capture.md)).
+- S2: the result is deferred like the stage's own deferral, with a room wait that needs both figures
+  ([processing.md](./processing.md), "Room for the layer").
+- S3: the import ends `.noRoom` (the takeover too): earlier groups stay, and importing again continues
+  ([backup.md](./backup.md)).
+
+**The hand-off** (`ProcessingHandOff.hasRoom`, [processing.md](./processing.md)) uses the same rule with the
+reservations of its store: the PDF import's `incoming-` write needs 2 × the PDF + its thumbnail (the hand-off and the
+commit's save), the image import's copy fallback, which runs inside the commit's reservation, its own size beyond the
+reservations held. It reads the reservations before the free space, so a save that releases its reservation between
+the two reads is counted twice, never in neither. So a PDF import that wrote a hand-off passes the commit's check,
+unless a writer outside the app took the room in between.
+
+**Known residuals** (not checked, bounded):
+- **CloudKit's own saves (S4)** cannot be checked or turned into an error. Every app save now leaves at least 64 MiB
+  free, so this change does not make S4 more likely; whether S4 raises on a full disk is not known (it cannot be probed
+  without a disk image). One line is in the collected 1.0 device checks.
+- **CloudKit's export** may stage an asset file of the blob's size for each new `pdfData` after the import's save,
+  outside the margin. Not verified; the same device check covers it.
+- **The stage's layer write** does not subtract `StoreRoom` reservations (the stage does not know the store). A
+  reservation is held only for one synchronous save, the stage reads the free space again per chunk, its chunk files
+  are ordinary files (a full disk throws, `Kept.noRoom`), and the next app save checks again with them on disk. The
+  residual is a save that started just before a chunk took its room.
+- **Writers outside the app** (other apps, iOS) can take room between the check and the save; the 64 MiB margin covers
+  ordinary cases.
+- **iOS's purgeable space:** a purge that iOS does not finish in time for the margin.
+- **A share item that already has no attempts left** when a run reaches it (a crash during an earlier attempt, or a
+  give-back and a move to `Failed/` that both failed) moves to `Failed/` as unreadable: the cause is not recorded.
+
 ### Inspecting and taking over the second fallback
 
 **Part 1 of pklnx/dokumentum-legacy#54 item 11** is Core and Kit; **part 2** wires it into the app (the take-over bar,

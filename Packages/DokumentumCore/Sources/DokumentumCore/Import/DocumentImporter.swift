@@ -88,11 +88,17 @@ public protocol DocumentImporting: Sendable {
 /// - the name is registered (`ProcessingHandOff.inFlight`) before anything is written under it and unregistered after
 ///   the save returned; one `defer` removes the file on every path that does not save it (a duplicate in `commit`, a
 ///   refused save, any other end after the write);
-/// - the `incoming-` file, and an image import's copy when its link fails, are written only when the volume has room
-///   for them, the store's copy at the save and part 1's margin (`ProcessingHandOff.hasRoom`): a save that finds the
-///   disk full ends the app;
+/// - the `incoming-` file, and an image import's copy when its link fails, are written only when they leave the
+///   commit's save its room (`ProcessingHandOff.hasRoom`, #61): a save that finds the disk full ends the app;
 /// - a hand-off that cannot be made (no room, the folder, the write, the link, the rename) is logged and the import
 ///   goes on without one: processing then reads the store. It never fails an import.
+///
+/// **Room before the save** (#61, part 1; `StoreRoom`): the commit's save writes the PDF and the thumbnail as
+/// external files, and a save that finds the disk full ends the app. So `commit`, after its duplicate check (a
+/// duplicate needs no room) and before the insert, reserves the PDF's and the thumbnail's bytes on the store, the free
+/// space read on the store file's folder, and holds the reservation through the save. Without room the import is
+/// `.failed(.noRoom)`: nothing is inserted, and the hand-off, its registration and the build folder go as on every
+/// other path that does not save. A store in memory is not checked.
 public actor DocumentImporter: DocumentImporting {
     public let container: ModelContainer
     /// This device's `processingDeviceID` (`DeviceIdentity`): the importing device claims the document (T4).
@@ -105,7 +111,11 @@ public actor DocumentImporter: DocumentImporting {
     public let buildRoot: URL
     /// Where the import hands its file to processing; `nil` for a store in memory.
     public let handOff: ProcessingHandOff?
+    /// The store file, whose room the commit reserves (`StoreRoom`); `nil` for a store in memory.
+    let storeURL: URL?
     private let seams: Seams
+    /// Both figures of the free space: `seams.free`, or derived from `seams.capacity`, or `TextLayer.volumeFree`.
+    private let free: StoreRoom.Reader
 
     /// `<tmp>/PDFBuild`, the app's build root. The launch removes leftovers there where the temporary folder is the
     /// app's own (`StagingFolder.removesLeftoversAtLaunch`).
@@ -125,8 +135,17 @@ public actor DocumentImporter: DocumentImporting {
         var writeHandOff: ProcessingHandOff.Writer = ProcessingHandOff.newFileWriter
         /// Hard-links an image import's build file as its hand-off (#44, part 2).
         var linkHandOff: ProcessingHandOff.Linker = ProcessingHandOff.hardLinker
-        /// The free space before a hand-off takes room on disk (part 1's seam; first review of #60, B1).
-        var capacity: TextLayer.Capacity = TextLayer.volumeCapacity
+        /// The free space before a hand-off takes room on disk and before the commit's save (part 1's seam; first
+        /// review of #60, B1): one figure, for plain and important alike. `nil` with `free` `nil` reads
+        /// `TextLayer.volumeFree`.
+        var capacity: TextLayer.Capacity?
+        /// Both figures of the free space (#61); `nil` derives them from `capacity`.
+        var free: StoreRoom.Reader?
+
+        /// The reader the importer uses.
+        var reader: StoreRoom.Reader {
+            free ?? capacity.map(StoreRoom.reader(from:)) ?? TextLayer.volumeFree
+        }
     }
 
     /// Renders a document's thumbnail from its opened PDF; `Thumbnail.make(from:)` in the app, a failing one in
@@ -165,7 +184,9 @@ public actor DocumentImporter: DocumentImporting {
         self.moment = moment ?? { TrashRetention.Moment.system(now: now()) }
         self.buildRoot = buildRoot
         self.handOff = ProcessingHandOff(container: container)
+        self.storeURL = StoreRoom.storeURL(of: container)
         self.seams = seams
+        self.free = seams.reader
     }
 
     public func importFile(
@@ -246,7 +267,7 @@ public actor DocumentImporter: DocumentImporting {
         // The hand-off after both checks, so a duplicate or bytes PDFKit does not open never write one (D2 of #44).
         // The `defer` removes it on every path that does not reach a saved commit.
         let incoming = await Self.writeIncoming(
-            data, to: handOff, write: seams.writeHandOff, capacity: seams.capacity)
+            data, thumbnail: checked.thumbnail?.count ?? 0, to: handOff, write: seams.writeHandOff, free: free)
         defer { incoming?.end() }
         guard await Self.willCommit() else { return .failed(.storeFailed) }
         return commit(
@@ -255,13 +276,14 @@ public actor DocumentImporter: DocumentImporting {
     }
 
     /// Writes a PDF import's hand-off off the actor (up to the PDF's size): `nil` without a hand-off folder, without
-    /// room for it (`ProcessingHandOff.hasRoom`) or when it cannot be written.
+    /// room for it and the commit's save (`ProcessingHandOff.hasRoom`: 2 × the PDF + the `thumbnail`'s bytes) or when
+    /// it cannot be written.
     @concurrent
     static func writeIncoming(
-        _ data: Data, to handOff: ProcessingHandOff?, write: @escaping ProcessingHandOff.Writer,
-        capacity: @escaping TextLayer.Capacity
+        _ data: Data, thumbnail: Int, to handOff: ProcessingHandOff?, write: @escaping ProcessingHandOff.Writer,
+        free: @escaping StoreRoom.Reader
     ) async -> ProcessingHandOff.File? {
-        handOff?.writeIncoming(data, write: write, capacity: capacity)
+        handOff?.writeIncoming(data, thumbnail: thumbnail, write: write, free: free)
     }
 
     /// The test hook before the commit (`ProcessingEnvironment.importWillCommit`); `false` when it threw, which ends the
@@ -380,10 +402,11 @@ public actor DocumentImporter: DocumentImporting {
         case incoming(ProcessingHandOff.File)
     }
 
-    /// The second duplicate check, the insert, the hand-off and the one save, in a fresh context, without a
-    /// suspension. `hash` is the input's (T3), `pdfData` what is stored; `moment` is the first check's, so both agree.
-    /// The hand-off is made under the final name after the insert and before the save, and removed when the save
-    /// fails; its name is unregistered when `commit` returns.
+    /// The second duplicate check, the room (#61), the insert, the hand-off and the one save, in a fresh context,
+    /// without a suspension. `hash` is the input's (T3), `pdfData` what is stored; `moment` is the first check's, so
+    /// both agree. The room: the PDF's and the thumbnail's bytes reserved on the store (`StoreRoom`) and held through
+    /// the save; without room `.failed(.noRoom)`, nothing inserted. The hand-off is made under the final name after the
+    /// insert and before the save, and removed when the save fails; its name is unregistered when `commit` returns.
     private func commit(
         pdfData data: Data, hash: String, title: String, fileName: String, source: DocumentSource, checked: Checked,
         at moment: TrashRetention.Moment, handOff handOffSource: HandOffSource? = nil
@@ -400,6 +423,19 @@ public actor DocumentImporter: DocumentImporting {
             Log.importing.error("Duplicate check failed: \(Log.code(of: error), privacy: .public)")
             return .failed(.storeFailed)
         }
+        // After the duplicate check (a duplicate needs no room), before anything is inserted or handed off (#61).
+        var reservation: StoreRoom.Reservation?
+        if let storeURL {
+            let bytes = Int64(data.count) + Int64(checked.thumbnail?.count ?? 0)
+            let folder = StoreRoom.folder(of: storeURL)
+            let free = free
+            guard let granted = StoreRoom.reserve(store: storeURL, bytes: bytes, free: { free(folder) }) else {
+                return .failed(.noRoom)
+            }
+            reservation = granted
+        }
+        // Released when the save returned or threw: the written bytes then count in the free space.
+        defer { reservation?.release() }
         let date = now()
         // `documentDate` stays the import time until step 10 detects it (PQ2); `isInbox` keeps its default.
         let document = Document(title: normalizedTitle(title), createdAt: date)
@@ -445,8 +481,7 @@ public actor DocumentImporter: DocumentImporting {
         guard let handOff, let source else { return nil }
         switch source {
         case .link(let url):
-            return handOff.link(
-                url, size: size, document: document, file: file, linker: seams.linkHandOff, capacity: seams.capacity)
+            return handOff.link(url, size: size, document: document, file: file, linker: seams.linkHandOff, free: free)
         case .incoming(let incoming):
             return incoming.rename(to: handOff.url(document: document, file: file)) ? incoming : nil
         }
