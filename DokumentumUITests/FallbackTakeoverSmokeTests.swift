@@ -408,7 +408,11 @@ final class FallbackTakeoverSmokeTests: XCTestCase {
             XCTAssertLessThanOrEqual(button.frame.maxY, screen.maxY, "“Take Over” lies below the screen at \(size)")
             assertBarWithinHalfColumn(ui, "offer\(suffix)")
             ui.attachWindowScreenshot("takeover-1-offer\(suffix)", to: self)
-            ui.auditAccessibility("takeover-offer\(suffix)", in: self, scope: ["fallbackTakeover."])
+            // The notice's own element is taller than the bar's scroll view, so its screenshot cannot be measured; the
+            // visible part, `sentences`, is, and the audit's accepted "Contrast failed" on the notice rests on it (#66).
+            ui.assertTextContrast(sentences, in: self)
+            ui.auditAccessibility(
+                "takeover-offer\(suffix)", in: self, scope: ["fallbackTakeover."], contentSize: size)
 
             button.tap()
             XCTAssertTrue(ui.element(result).waitForExistence(timeout: UITestApp.timeout(60)), "no result")

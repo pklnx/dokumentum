@@ -402,6 +402,45 @@ final class TextContrastTests: XCTestCase {
         XCTAssertFalse(Accepted.isUnderBar(justOutside, barBottom: 132))
     }
 
+    /// The condition of an accepted issue (#66): a set field must equal the run's, ignoring case; a nil field matches
+    /// anything; a run whose value is unknown fails a set field.
+    func testAConditionHoldsOnlyWhereItsSetFieldsAgree() {
+        typealias Condition = UITestApp.AcceptedAuditIssue.Condition
+        let both = Condition(contentSize: "AccessibilityXXXL", appearance: "dark")
+        XCTAssertTrue(both.holds(contentSize: "AccessibilityXXXL", appearance: "dark"))
+        XCTAssertTrue(both.holds(contentSize: "accessibilityxxxl", appearance: "DARK"), "case is ignored")
+        XCTAssertFalse(both.holds(contentSize: nil, appearance: "dark"), "the default size")
+        XCTAssertFalse(both.holds(contentSize: "XXXL", appearance: "dark"), "another size")
+        XCTAssertFalse(both.holds(contentSize: "AccessibilityXXXL", appearance: "light"))
+        XCTAssertFalse(both.holds(contentSize: "AccessibilityXXXL", appearance: nil), "an unknown appearance")
+        XCTAssertFalse(both.holds(contentSize: nil, appearance: nil))
+        let sizeOnly = Condition(contentSize: "AccessibilityXXXL", appearance: nil)
+        XCTAssertTrue(sizeOnly.holds(contentSize: "AccessibilityXXXL", appearance: "light"))
+        XCTAssertTrue(sizeOnly.holds(contentSize: "AccessibilityXXXL", appearance: nil))
+        XCTAssertFalse(sizeOnly.holds(contentSize: nil, appearance: "dark"))
+        XCTAssertTrue(Condition().holds(contentSize: nil, appearance: nil), "no field: any run")
+    }
+
+    #if os(iOS)
+        /// The take-over notice's "Contrast failed" is accepted at AccessibilityXXXL in dark only (#66; maintainer, Q3:
+        /// the `textClipped` entry on the same element stays as it is). Counter-proof: drop the size from the entry's
+        /// condition, and the default-size and XXXL cases fail.
+        @MainActor
+        func testTheTakeOverNoticeContrastIsAcceptedAtAccessibilityXXXLInDarkOnly() throws {
+            let notice = UITestApp.acceptedAuditIssues.filter { $0.identifier == "fallbackTakeover.notice" }
+            let contrast = try XCTUnwrap(notice.first { $0.auditType == .contrast })
+            XCTAssertTrue(contrast.isInForce(contentSize: "AccessibilityXXXL", appearance: "dark"))
+            XCTAssertFalse(contrast.isInForce(contentSize: nil, appearance: "dark"), "the default size")
+            XCTAssertFalse(contrast.isInForce(contentSize: "AccessibilityXXXL", appearance: "light"))
+            XCTAssertFalse(contrast.isInForce(contentSize: "XXXL", appearance: "dark"))
+            XCTAssertFalse(contrast.isInForce(contentSize: "AccessibilityXXXL", appearance: nil))
+            // The other entry of the element has no condition and stays as it was.
+            let clipped = try XCTUnwrap(notice.first { $0.auditType == .textClipped })
+            XCTAssertNil(clipped.condition)
+            XCTAssertTrue(clipped.isInForce(contentSize: nil, appearance: nil))
+        }
+    #endif
+
     /// The sheet's own bar, not the lowest bottom edge of all (pklnx/dokumentum-legacy#287, N1).
     @MainActor
     func testTheFrontBarIsTheSheetsOwn() {
@@ -702,7 +741,7 @@ final class TextContrastTests: XCTestCase {
         XCTAssertNil(failure(contrast))
     }
 
-    // MARK: A row's separator and the band (pklnx/dokumentum-legacy#65)
+    // MARK: A row's separator and the band (#65)
 
     /// The invoice row in dark at 3x, scaled down to a few glyphs: white text on `#2c2c2e` with the row separator,
     /// 3 px of `#404043` that run from x 32 to the right edge, in the three last rows.
@@ -733,10 +772,11 @@ final class TextContrastTests: XCTestCase {
         XCTAssertTrue(message.contains("last row"), message)
     }
 
-    // MARK: The window in view (pklnx/dokumentum-legacy#65)
+    // MARK: The window in view (#65)
 
-    /// This machine's primary screen: 1920x1080, a menu bar of 33 pt and a Dock of 90 pt, in AppKit's bottom-left
-    /// coordinates.
+    /// A synthetic primary screen, not a measured one: 1920x1080, a menu bar of 33 pt and a Dock of 90 pt, in AppKit's
+    /// bottom-left coordinates. (The visible frame measured on the Mac mini starts at y=30; only the arithmetic matters
+    /// here.)
     private static let screen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
     private static let visible = CGRect(x: 0, y: 90, width: 1920, height: 957)
 

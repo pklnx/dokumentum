@@ -125,6 +125,21 @@ struct UITestApp {
         ProcessInfo.processInfo.environment["DOKUMENTUM_UI_APPEARANCE"].flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// The appearance the screen is shown in, for `AcceptedAuditIssue.condition` (#66): on the iPhone the simulator's
+    /// setting (`XCUIDevice.shared.appearance`, which the app follows), `dark` or `light`, nil when it is unspecified;
+    /// on the Mac the run's `appearance`.
+    static var deviceAppearance: String? {
+        #if os(iOS)
+            switch XCUIDevice.shared.appearance {
+            case .dark: return "dark"
+            case .light: return "light"
+            default: return nil
+            }
+        #else
+            return appearance
+        #endif
+    }
+
     /// The runner's local day as `yyyy-MM-dd`, which every launch passes as `-UITestToday` (pklnx/dokumentum-legacy#12, plan review B2): the
     /// app's "today" (`AppDay`), so the sample deadlines' status and the Deadlines count do not depend on the day or the
     /// hour a run starts in, and a run across midnight keeps the day it started with.
@@ -154,7 +169,7 @@ struct UITestApp {
 
     /// - Parameter extraArguments: more `-key value` pairs, such as `-UITestImportSynthetic YES`.
     /// - Parameter windowInView: on the Mac, opens the window at a frame that lies in the visible screen
-    ///   (`ScreenFrames.windowFrameArgument`, pklnx/dokumentum-legacy#65); the saved frame of the real app, which a
+    ///   (`ScreenFrames.windowFrameArgument`, #65); the saved frame of the real app, which a
     ///   launch otherwise uses, can put the window's foot under the Dock. Only the tests that need a window in view ask
     ///   for it; the iPhone ignores it.
     func launch(_ store: Store = .samples, extraArguments: [String] = [], windowInView: Bool = false) {
@@ -282,6 +297,32 @@ struct UITestApp {
         /// When true, the issue is accepted only while the element's top lies above the front navigation bar's bottom
         /// edge plus `underBarMargin` (pklnx/dokumentum-legacy#285, pklnx/dokumentum-legacy#287): the element is under the bar or just below it. Elsewhere it fails.
         var onlyUnderNavigationBar = false
+        /// When set, the issue is accepted only in a run whose content size and appearance fit it (#66): an entry whose
+        /// measurement was taken at one size and in one appearance must not hide the same issue elsewhere. The audit
+        /// reads the context from its call (`auditAccessibility(contentSize:)`) and the device, not from the environment.
+        var condition: Condition?
+
+        /// The run an entry holds in. A nil field matches any value; a set one must equal the run's, ignoring case
+        /// (`AccessibilityXXXL` for the content size, `dark` or `light` for the appearance). A run whose value is
+        /// unknown (nil) fails a set field.
+        struct Condition: Equatable {
+            var contentSize: String?
+            var appearance: String?
+
+            func holds(contentSize: String?, appearance: String?) -> Bool {
+                Self.agrees(self.contentSize, contentSize) && Self.agrees(self.appearance, appearance)
+            }
+
+            private static func agrees(_ required: String?, _ actual: String?) -> Bool {
+                guard let required else { return true }
+                return actual?.lowercased() == required.lowercased()
+            }
+        }
+
+        /// Whether the entry is in force in a run of this content size and appearance: always without a condition.
+        func isInForce(contentSize: String?, appearance: String?) -> Bool {
+            condition?.holds(contentSize: contentSize, appearance: appearance) ?? true
+        }
 
         /// How far below the bar's bottom edge an element still counts as under it (pklnx/dokumentum-legacy#287, B1). The audit looks at an
         /// element while it scrolls the sheet, but the issue's frame is read after it, at the sheet's final position.
@@ -293,10 +334,13 @@ struct UITestApp {
         static let underBarMargin: CGFloat = 24
 
         @MainActor
-        func matches(_ issue: XCUIAccessibilityAuditIssue, barBottom: CGFloat) -> Bool {
+        func matches(
+            _ issue: XCUIAccessibilityAuditIssue, barBottom: CGFloat, contentSize: String?, appearance: String?
+        ) -> Bool {
             guard
                 issue.element?.identifier == identifier && issue.auditType == auditType
                     && issue.compactDescription == description
+                    && isInForce(contentSize: contentSize, appearance: appearance)
             else { return false }
             guard onlyUnderNavigationBar else { return true }
             guard let frame = issue.element?.frame else { return false }
@@ -580,13 +624,16 @@ struct UITestApp {
                 AcceptedAuditIssue(
                     identifier: "fallbackTakeover.notice", auditType: .contrast, description: "Contrast failed",
                     reason:
-                        "the take-over bar at AccessibilityXXXL in dark (pklnx/dokumentum-legacy#458): the audit's element for the notice "
+                        "accepted only at AccessibilityXXXL in dark (`condition`, #66; at any other size or in light "
+                        + "the issue fails). The take-over bar at that size and appearance (pklnx/dokumentum-legacy#458): the audit's element for the notice "
                         + "is 481 pt high and holds the notice (white on the black window), the whole \"Take Over\" "
                         + "capsule and the empty list's title; the capsule's fill #484aaa against the black window is "
                         + "2.84:1 (the accepted cost of the fill, `look.md`). At the base the same dark run failed on "
                         + "`fallbackTakeover.takeOver` instead (white on #9791f1, 2.75:1). The label on the fill is "
                         + "measured 7.41:1 by `assertFilledButton` in `FallbackTakeoverSmokeTests` in every run, and "
-                        + "the notice text is white on black."),
+                        + "the notice text is white on black, measured on `fallbackTakeover.sentences`, the visible "
+                        + "part of the notice, by `assertTextContrast` in the same test (21.00:1 in dark).",
+                    condition: .init(contentSize: "AccessibilityXXXL", appearance: "dark")),
             ]
             + [
                 AcceptedAuditIssue(
@@ -709,10 +756,16 @@ struct UITestApp {
     ///     the accent's buttons "Contrast failed" or "Contrast nearly passed" in one run and not in the next, on
     ///     screens that were at rest and showed each element in full (the plan of pklnx/dokumentum-legacy#89 found the same of regular text
     ///     in light); `assertTextContrast` measures those elements instead.
+    ///   - contentSize: the Dynamic Type size the screen is shown at, for the accepted issues that hold at one size
+    ///     (`AcceptedAuditIssue.condition`). Default: the run's `contentSize`; a test that launches at a size of its
+    ///     own passes it, so the audit reads it from the call and not from the environment. The appearance is read from
+    ///     the device (`deviceAppearance`).
     func auditAccessibility(
         _ name: String, in testCase: XCTestCase, scope: [String]? = nil,
-        excluding excluded: XCUIAccessibilityAuditType = [], file: StaticString = #filePath, line: UInt = #line
+        excluding excluded: XCUIAccessibilityAuditType = [], contentSize: String? = UITestApp.contentSize,
+        file: StaticString = #filePath, line: UInt = #line
     ) {
+        let appearance = Self.deviceAppearance
         var listed: [String] = []
         var reported = Set<Int>()
         // The navigation bar's bottom edge as the audit leaves the screen, for the entries accepted only under it
@@ -738,7 +791,9 @@ struct UITestApp {
                 case .counted:
                     break
                 }
-                if let index = Self.acceptedAuditIssues.firstIndex(where: { $0.matches(issue, barBottom: barBottom) }) {
+                if let index = Self.acceptedAuditIssues.firstIndex(where: {
+                    $0.matches(issue, barBottom: barBottom, contentSize: contentSize, appearance: appearance)
+                }) {
                     reported.insert(index)
                     let accepted = Self.acceptedAuditIssues[index]
                     // The frame of an element accepted by its position, to measure the margin from (pklnx/dokumentum-legacy#287).
@@ -760,8 +815,10 @@ struct UITestApp {
             XCTFail("accessibility audit \(name): \(error)", file: file, line: line)
         }
         for (index, accepted) in Self.acceptedAuditIssues.enumerated() where !reported.contains(index) {
+            let inForce = accepted.isInForce(contentSize: contentSize, appearance: appearance)
+            let state = inForce ? "not reported" : "not in force here"
             listed.append(
-                "ACCEPTED, not reported: \(accepted.auditType.rawValue) \(accepted.description) | id: \(accepted.identifier)"
+                "ACCEPTED, \(state): \(accepted.auditType.rawValue) \(accepted.description) | id: \(accepted.identifier)"
             )
         }
         let attachment = XCTAttachment(string: listed.isEmpty ? "no issues" : listed.joined(separator: "\n"))
@@ -952,7 +1009,7 @@ extension UITestApp {
 
 extension UITestApp {
     /// The band `assertTextContrast(excludingBottom:)` cuts from the foot of a list row that is followed by another
-    /// row (pklnx/dokumentum-legacy#65): 2 pt on the iPhone, 0 on the Mac, whose calls stay as they were. The row's
+    /// row (#65): 2 pt on the iPhone, 0 on the Mac, whose calls stay as they were. The row's
     /// frame includes the separator below it. In dark it is `#404043` on the row's `#2c2c2e`, 1.3:1, 3 px high and 1014
     /// px wide at 3x (rows 153 to 155 of 156), so it counts as faint content that touches the edge: on
     /// `archiveImport.usedDocumentTypes.<invoice>` it measured 3042 dropped px against 1963 kept, a dropped share of
@@ -1481,7 +1538,7 @@ struct TextContrast: CustomStringConvertible {
     }
 }
 
-/// The window's frame and the visible screen as pure functions (pklnx/dokumentum-legacy#65), so `TextContrastTests`
+/// The window's frame and the visible screen as pure functions (#65), so `TextContrastTests`
 /// can pin them without a screen. AppKit's coordinates start at the bottom left of the primary screen, those of
 /// `XCUIElement.frame` at its top left.
 enum ScreenFrames {
@@ -1532,7 +1589,7 @@ enum ScreenFrames {
 
 extension UITestApp {
     /// On the Mac, fails the test with the frames when the element is not hittable or does not lie inside the visible
-    /// screen (pklnx/dokumentum-legacy#65). A click on an element under the Dock lands on the Dock and the test then
+    /// screen (#65). A click on an element under the Dock lands on the Dock and the test then
     /// waits 20 s for a result that never comes; this fails first, with the cause. Nothing on the iPhone.
     func assertOnVisibleScreen(
         _ identifier: String, file: StaticString = #filePath, line: UInt = #line
