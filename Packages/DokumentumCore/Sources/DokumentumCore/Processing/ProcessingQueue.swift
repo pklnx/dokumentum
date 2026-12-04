@@ -149,9 +149,11 @@ public protocol ProcessingRunning: Sendable {
 /// the file) and after the `failed` write saved (Try again then reads the store), and in the **cleanup pass** at the
 /// start of every run, which lists this store's hand-off folder, then reads the importers' registry, then fetches the
 /// listed documents, and removes every name that is not registered and is not the hand-off of a document that is
-/// still open (not `done`, not trashed): trashed, purged, finished elsewhere, crash leftovers (`ProcessingHandOff`,
-/// "The registry", for why that order cannot remove a hand-off before its import saved). A deferred document keeps
-/// its hand-off for the next attempt. A write that did not save keeps it too.
+/// still open (not `done`, not trashed, not `failed` and given up on this device): trashed, purged, finished
+/// elsewhere, a removal lost in a crash after its write saved, crash leftovers (`ProcessingHandOff`, "The registry",
+/// for why that order cannot remove a hand-off before its import saved). A deferred document keeps its hand-off for
+/// the next attempt, and so does a `failed` document this device still retries. A write that did not save keeps it
+/// too.
 ///
 /// **Room** (#44, the maintainer's option B): a stage that throws `ProcessingDeferral.noRoom(need:)` gets its attempt
 /// back (a `false` refund stops the run, as an interruption), one write under the discipline (`Write.deferral`)
@@ -440,7 +442,13 @@ public actor ProcessingQueue: ProcessingRunning, ProcessingRetrying {
         let classificationSince = classifier.map { _ in classificationSettings.recordSince(now()) }
         let candidates: [Candidate]
         do {
-            if let handOff { try Self.cleanUpHandOffs(handOff, in: container, afterListing: hooks.handOffsListed) }
+            if let handOff {
+                let failures = failures
+                try Self.cleanUpHandOffs(
+                    handOff, in: container,
+                    givenUp: { failures.count(for: $0) >= ProcessingClaimRules.failureLimit },
+                    afterListing: hooks.handOffsListed)
+            }
             try Self.forgetCounters(
                 [failures, classificationFailures], sightings: sightings, requeue: requeue, stash: detectionStash,
                 roomWaits: roomWaits, in: container)
@@ -1119,16 +1127,27 @@ extension ProcessingQueue {
 
     /// The hand-off cleanup pass (#44, part 2): lists this store's hand-off folder, then reads the registry, then
     /// fetches the listed documents (`Document` rows only), and removes the names that are neither registered nor the
-    /// hand-off of a document whose pick is open (not `done`, not trashed). `afterListing` runs between the listing
-    /// and the registry read (a test's seam).
+    /// hand-off of a document whose pick is open: not `done`, not trashed, and not `failed` and given up on this
+    /// device (`givenUp`: its own failure counter reached the limit, so the queue never retries it; first review of
+    /// #60, N3). A `failed` document this device still retries (another device gave it up, `ProcessingClaimRules`)
+    /// keeps its hand-off for that retry. `afterListing` runs between the listing and the registry read (a test's
+    /// seam).
     static func cleanUpHandOffs(
-        _ handOff: ProcessingHandOff, in container: ModelContainer, afterListing: (@Sendable () -> Void)? = nil
+        _ handOff: ProcessingHandOff, in container: ModelContainer, givenUp: (UUID) -> Bool = { _ in false },
+        afterListing: (@Sendable () -> Void)? = nil
     ) throws {
         try handOff.cleanUp(afterListing: afterListing) { listed in
             let context = ModelContext(container)
             return Set(
                 DocumentCopies.picks(try DocumentCopies.fetchAll(listed, in: context))
-                    .filter { $0.processingState != .done && $0.deletedAt == nil }
+                    .filter { document in
+                        guard document.deletedAt == nil else { return false }
+                        switch document.processingState {
+                        case .done: return false
+                        case .failed: return !givenUp(document.instanceID)
+                        default: return true
+                        }
+                    }
                     .map(\.instanceID))
         }
     }

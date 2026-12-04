@@ -30,15 +30,22 @@ import Synchronization
 /// unlock", which the mapped read relies on: a mapped file with complete protection would fail on its first read
 /// after the device locks.
 ///
-/// **The registry** (`inFlight`, N4, N11): the importer registers a name before it links, writes or renames under
-/// it, and unregisters it after its save returned or after it removed the file. The cleanup pass (`cleanUp`) works
-/// in this order: it **lists** the folder, **then** reads the registry, then asks which documents are open. It
-/// removes a listed name only when it was not registered and its document is not open (`done`, trashed, gone), or when
-/// the name is no document's. *Why the order is enough:* a listed name was linked before the listing, so it was
-/// registered before the listing (registration comes first). If the registry read after the listing no longer holds
-/// it, its import unregistered it in between: the save had returned, so the later fetch sees the document, or the
-/// import removed the file itself. Read the other way round, an import could register and link between the two reads,
-/// and its hand-off would be removed before its save.
+/// **Room** (first review of #60, B1): a PDF import's `incoming-` file, and an image import's copy when its link
+/// fails, take the PDF's size on disk before the save, and the save then needs it again for the store's own copy. A
+/// save that finds the disk full ends the app (Core Data raises instead of throwing). So either is written only when
+/// the volume has room for both plus part 1's margin (`hasRoom`: 2 × the PDF's size + `TextLayer.roomMargin`, read
+/// with part 1's seam `TextLayer.volumeCapacity`); otherwise the import goes on without a hand-off and processing
+/// reads the store. A hard link takes no room and is always tried.
+///
+/// **The registry** (`inFlight`, N4, N11): the importer registers a name before it links, writes or renames under it,
+/// and unregisters it after its save returned or after it removed the file. The cleanup pass (`cleanUp`) works in this
+/// order: it **lists** the folder, **then** reads the registry, then asks which documents are open. It removes a listed
+/// name only when it was not registered and its document is not open (`done`, trashed, gone, or `failed` and given up
+/// on this device), or when the name is no document's. *Why the order is enough:* a listed name was linked before the
+/// listing, so it was registered before the listing (registration comes first). If the registry read after the listing
+/// no longer holds it, its import unregistered it in between: the save had returned, so the later fetch sees the
+/// document, or the import removed the file itself. Read the other way round, an import could register and link between
+/// the two reads, and its hand-off would be removed before its save.
 public struct ProcessingHandOff: Sendable, Equatable {
     /// The folder's name next to the store files.
     public static let rootName = "ProcessingSource"
@@ -93,11 +100,34 @@ public struct ProcessingHandOff: Sendable, Equatable {
     /// Writes to a new file: an existing name is never written over.
     public static let newFileWriter: Writer = { data, url in try data.write(to: url, options: .withoutOverwriting) }
 
+    /// Links a hand-off to its source; the importer's default is `FileManager.linkItem` (never over a name).
+    public typealias Linker = @Sendable (_ source: URL, _ url: URL) throws -> Void
+
+    /// A hard link: the same inode, no copy.
+    public static let hardLinker: Linker = { source, url in try FileManager.default.linkItem(at: source, to: url) }
+
+    /// Whether the volume has room for a hand-off that takes `size` bytes of disk: the hand-off itself, the store's
+    /// own copy at the import's save, and part 1's margin, so at least `TextLayer.need(source: size)` (2 × `size` +
+    /// `TextLayer.roomMargin`), read with part 1's seam on the hand-off folder. A save that finds the disk full ends
+    /// the app (Core Data raises instead of throwing), so a hand-off must never take the room the save needs. A free
+    /// space that cannot be read lets the hand-off go on, as part 1's checks do. Logged when there is no room.
+    func hasRoom(for size: Int, capacity: TextLayer.Capacity) -> Bool {
+        let need = TextLayer.need(source: size)
+        guard let free = capacity(folder), free < need else { return true }
+        Log.processing.notice(
+            "No hand-off: no room: need \(need, privacy: .public), free \(free, privacy: .public)")
+        return false
+    }
+
     /// A PDF import's bytes as `incoming-<UUID>.pdf`: the name is registered first, then the file is written. The
     /// file is the import's own until its commit renames it (`File.rename`); a crash leaves an unregistered name that
-    /// is no document, which the next cleanup pass removes. `nil` when the folder or the file cannot be made (logged;
-    /// nothing is left and nothing stays registered): the import goes on without a hand-off.
-    func writeIncoming(_ data: Data, write: Writer = newFileWriter) -> File? {
+    /// is no document, which the next cleanup pass removes. `nil` without room for it (`hasRoom`: nothing is
+    /// registered or written) or when the folder or the file cannot be made (logged; nothing is left and nothing
+    /// stays registered): the import goes on without a hand-off.
+    func writeIncoming(
+        _ data: Data, write: Writer = newFileWriter, capacity: TextLayer.Capacity = TextLayer.volumeCapacity
+    ) -> File? {
+        guard hasRoom(for: data.count, capacity: capacity) else { return nil }
         let url = folder.appending(path: "incoming-\(UUID().uuidString).pdf", directoryHint: .notDirectory)
         let file = File(url: url)
         do {
@@ -111,17 +141,26 @@ public struct ProcessingHandOff: Sendable, Equatable {
         }
     }
 
-    /// An image import's build file as the hand-off of `document` and `file`: registered, then hard-linked (the
-    /// same inode, no copy), or copied when the link fails (a clone on APFS). `nil` when neither works (logged;
-    /// nothing is left and nothing stays registered): the import goes on without a hand-off.
-    func link(_ source: URL, document: UUID, file: UUID) -> File? {
+    /// An image import's build file (`size` bytes) as the hand-off of `document` and `file`: registered, then
+    /// hard-linked (the same inode, no copy), or, when the link fails and the volume has room for a copy
+    /// (`hasRoom`), copied (a clone on APFS). `nil` when neither works (logged; nothing is left and nothing stays
+    /// registered): the import goes on without a hand-off.
+    func link(
+        _ source: URL, size: Int, document: UUID, file: UUID, linker: Linker = hardLinker,
+        capacity: TextLayer.Capacity = TextLayer.volumeCapacity
+    ) -> File? {
         let url = url(document: document, file: file)
         let handOff = File(url: url)
         do {
             try makeFolder()
             do {
-                try FileManager.default.linkItem(at: source, to: url)
+                try linker(source, url)
             } catch {
+                guard hasRoom(for: size, capacity: capacity) else {
+                    Log.processing.error("No hand-off: not linked: \(Log.code(of: error), privacy: .public)")
+                    handOff.end()
+                    return nil
+                }
                 Log.processing.notice("Hand-off not linked, copied: \(Log.code(of: error), privacy: .public)")
                 try FileManager.default.copyItem(at: source, to: url)
             }
@@ -245,8 +284,9 @@ public struct ProcessingHandOff: Sendable, Equatable {
 
     /// The cleanup pass, in the order the doc comment explains: **list** the folder, then `afterListing` (a test's
     /// seam), then **read the registry**, then `open` gives the documents among the listed ones that are still open
-    /// (not `done`, not trashed, not gone). Removes every listed name that was not registered and is not the hand-off
-    /// of an open document, `incoming-` leftovers and names that are no document's included.
+    /// (not `done`, not trashed, not gone, not `failed` and given up on this device). Removes every listed name that
+    /// was not registered and is not the hand-off of an open document, `incoming-` leftovers and names that are no
+    /// document's included.
     /// - Returns: the number of names removed.
     @discardableResult
     func cleanUp(afterListing: (() -> Void)? = nil, open: (Set<UUID>) throws -> Set<UUID>) throws -> Int {

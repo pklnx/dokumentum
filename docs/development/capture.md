@@ -183,7 +183,8 @@ pklnx/dokumentum-legacy#112), both on the engine above and the one `DocumentImpo
   plus twice about 400 MB. The build folder goes when its import ends, whatever the outcome; leftovers of a crash go
   at launch, under the same rule as the pick's folders below. The hand-off is a hard link to the build file, so it
   costs no space while the build folder exists and keeps the build file's blocks after it goes: one more copy of the
-  PDF on disk until processing has written its text (a copy only when the link fails). It is not backed up.
+  PDF on disk until processing has written its text (a copy only when the link fails, and only with room for it,
+  the store's copy and 64 MiB: "The hand-off" in [processing.md](./processing.md)). It is not backed up.
 - **When the pick's folder goes.** Save removes it once its import returned, whatever the outcome; Cancel, a pick
   in which no photo arrives or none can be read, and a cancelled pick remove it at once, off the main actor. Every
   staged file holds its folder (`StagingFolder`'s `deinit`), so a folder whose pick ended in any other way goes

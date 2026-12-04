@@ -225,6 +225,15 @@ struct ProcessingHandOffTests {
     /// How a hand-off's work ends in test 4.
     enum End: String, CaseIterable, CustomTestStringConvertible {
         case done, classify, failed, trashedWhilePending, purged, noDocument, incomingLeftover, otherStore, deferred
+        /// The row turned `done` without this device's result write (another device's, or a removal lost in a crash
+        /// after the save).
+        case doneElsewhere
+        /// This device wrote `failed` and gave the document up, and the removal after that write was lost (a crash).
+        case failedGivenUp
+        /// Another device marked the document `failed`: this device retries it and maps its hand-off.
+        case failedElsewhere
+        /// The result write met another save and did not save: the hand-off stays for the next attempt.
+        case resultNotSaved
         var testDescription: String { rawValue }
     }
 
@@ -234,13 +243,19 @@ struct ProcessingHandOffTests {
     /// - `failed` after the third attempt (there until then);
     /// - the document trashed while pending (and after a restore processing reads the store); trashed and purged;
     /// - a name that is no document; a leftover `incoming-` file that is not registered;
+    /// - the row turned `done` without this device's result write (first review of #60, B2), and a `failed` document
+    ///   this device gave up whose removal was lost (N3): the next run's cleanup pass removes it;
     /// - **kept:** a hand-off in another store file's folder (N14) survives this store's cleanup; a deferred document
-    ///   keeps its hand-off through the deferral and a cleanup pass, and its next attempt maps it.
+    ///   keeps its hand-off through the deferral and a cleanup pass, and its next attempt maps it; a result write that
+    ///   met another save and did not save keeps it, and the next attempt maps it (first review of #60, N1); a
+    ///   document another device marked `failed` keeps it, and this device's retry maps it.
     ///
     /// *Counter-proofs:* no removal after the result write fails `done` and `classify`; no removal after the `failed`
     /// write fails `failed`; a cleanup that keeps trashed documents fails `trashedWhilePending`; no cleanup pass fails
     /// `purged`, `noDocument` and `incomingLeftover`; one folder shared by both stores fails `otherStore`; removing the
-    /// hand-off on every stage end fails `deferred`.
+    /// hand-off on every stage end fails `deferred`; a cleanup that keeps `done` documents fails `doneElsewhere`; one
+    /// that keeps every `failed` document fails `failedGivenUp`; one that removes every `failed` document's fails
+    /// `failedElsewhere`; removing the hand-off after a result write that did not save fails `resultNotSaved`.
     @Test(arguments: End.allCases)
     func aHandOffGoesWhenItsWorkEnds(_ end: End) async throws {
         let store = try ProcessingStore()
@@ -345,6 +360,54 @@ struct ProcessingHandOffTests {
             #expect(await queue.run().waiting == 1, "waits for room; the cleanup pass ran")
             #expect(Self.exists(url), "kept through a cleanup pass")
             clock.advance(by: ProcessingQueue.roomRetry)
+            #expect(await queue.run().done == 1)
+            #expect(stage.all.map { $0.isFileBacked } == [true, true], "the next attempt mapped it again")
+            #expect(!Self.exists(url))
+        case .doneElsewhere, .failedGivenUp:
+            let id = try Self.imported(await Kind.pdf.run(try Self.importer(store, clock: clock)))
+            let url = try Self.handOffURL(store, id)
+            let failures = store.failures(deviceA)
+            try store.edit(id) { document, _ in
+                document.processingState = end == .doneElsewhere ? .done : .failed
+                document.processingDeviceID = end == .doneElsewhere ? deviceB : deviceA
+                document.processingClaimedAt = clock.now
+            }
+            if end == .failedGivenUp {
+                for _ in 0..<ProcessingClaimRules.failureLimit { failures.increment(for: id) }
+            }
+            let stage = RecordingStage()
+            await store.queue(deviceA, failures: failures, stage: stage, clock: clock).run()
+            #expect(stage.all.isEmpty, "this device did not process it")
+            #expect(try store.row(id).stateRaw == (end == .doneElsewhere ? "done" : "failed"))
+            #expect(!Self.exists(url), "the cleanup pass removed it")
+        case .failedElsewhere:
+            let id = try Self.imported(await Kind.pdf.run(try Self.importer(store, clock: clock)))
+            let url = try Self.handOffURL(store, id)
+            try store.edit(id) { document, _ in
+                document.processingState = .failed
+                document.processingDeviceID = deviceB
+                document.processingClaimedAt = clock.now
+            }
+            let stage = RecordingStage()
+            #expect(await store.queue(deviceA, stage: stage, clock: clock).run().done == 1, "this device retried it")
+            #expect(stage.all.map { $0.isFileBacked } == [true], "the retry mapped the hand-off")
+            #expect(!Self.exists(url))
+        case .resultNotSaved:
+            let id = try Self.imported(await Kind.pdf.run(try Self.importer(store, clock: clock)))
+            let url = try Self.handOffURL(store, id)
+            let hooks = ProcessingQueue.Hooks(
+                beforeCheck: once({ $0 == ProcessingQueue.Write.result }) {
+                    try store.edit(id) { document, _ in
+                        document.title = "User title"
+                        document.touch(processingStart)
+                    }
+                })
+            let stage = RecordingStage()
+            let queue = store.queue(deviceA, stage: stage, clock: clock, hooks: hooks)
+            let first = await queue.run()
+            #expect(first.backedOff == 1, "the result write met another save")
+            #expect(first.done == 0)
+            #expect(Self.exists(url), "kept after a result write that did not save")
             #expect(await queue.run().done == 1)
             #expect(stage.all.map { $0.isFileBacked } == [true, true], "the next attempt mapped it again")
             #expect(!Self.exists(url))
@@ -534,7 +597,9 @@ struct ProcessingHandOffTests {
         let linked = Mutex<ProcessingHandOff.File?>(nil)
         let document = UUID()
         let hooks = ProcessingQueue.Hooks(handOffsListed: {
-            linked.withLock { $0 = handOff.link(source, document: document, file: UUID()) }
+            linked.withLock {
+                $0 = handOff.link(source, size: Self.textPDF.count, document: document, file: UUID())
+            }
         })
 
         await store.queue(deviceA, clock: TestClock(), hooks: hooks).run()
@@ -544,5 +609,88 @@ struct ProcessingHandOffTests {
         file.end()
         #expect(!Self.exists(file.url))
         #expect(Self.registered(handOff).isEmpty)
+    }
+
+    // MARK: - Test 11
+
+    /// How the room for a hand-off is in test 11 (first review of #60, B1).
+    enum Room: String, CaseIterable, CustomTestStringConvertible {
+        /// A PDF import, the free space one byte below 2 × the PDF + the margin.
+        case pdfBelowTheLine
+        /// A PDF import, the free space exactly 2 × the PDF + the margin.
+        case pdfAtTheLine
+        /// An image import whose link fails, no room for a copy.
+        case imageCopyWithoutRoom
+        /// An image import whose link fails, room for a copy.
+        case imageCopyWithRoom
+        /// An image import whose link holds, no room: a link takes none.
+        case imageLinkWithoutRoom
+        var testDescription: String { rawValue }
+
+        var kind: Kind {
+            switch self {
+            case .pdfBelowTheLine, .pdfAtTheLine: .pdf
+            default: .image
+            }
+        }
+    }
+
+    struct LinkFailed: Error {}
+
+    /// Test 11 (first review of #60, B1): a PDF import writes its `incoming-` file, and an image import copies its
+    /// build file when the link fails, only when the volume has room for the hand-off, the store's copy and part 1's
+    /// margin (2 × the PDF's size + `TextLayer.roomMargin`, read with the importer's capacity seam on the hand-off
+    /// folder). Without room the import is `.imported` without a hand-off, nothing is written or left registered, and
+    /// processing reads the store; with room (the line itself included) the hand-off is made and mapped. A link takes
+    /// no room and is made whatever the free space. *Counter-proofs:* without the check in `writeIncoming`,
+    /// `pdfBelowTheLine` counts one write; with `<=` for `<` in `hasRoom`, `pdfAtTheLine` counts none; without the
+    /// check before the copy, `imageCopyWithoutRoom` leaves a copy; checking room before the link fails
+    /// `imageLinkWithoutRoom`.
+    @Test(arguments: Room.allCases)
+    func aHandOffThatTakesRoomIsMadeOnlyWithRoom(_ room: Room) async throws {
+        let store = try ProcessingStore()
+        defer { store.remove() }
+        let clock = TestClock()
+        let handOff = try Self.handOff(store)
+        let need = TextLayer.need(source: Self.textPDF.count)
+        let writes = Mutex(0)
+        let asked = Mutex<[URL]>([])
+        var seams = DocumentImporter.Seams()
+        seams.writeHandOff = { data, url in
+            writes.withLock { $0 += 1 }
+            try ProcessingHandOff.newFileWriter(data, url)
+        }
+        if [.imageCopyWithoutRoom, .imageCopyWithRoom].contains(room) {
+            seams.linkHandOff = { _, _ in throw LinkFailed() }
+        }
+        seams.capacity = { url in
+            asked.withLock { $0.append(url) }
+            switch room {
+            case .pdfBelowTheLine: return need - 1
+            case .pdfAtTheLine: return need
+            case .imageCopyWithoutRoom, .imageLinkWithoutRoom: return 0
+            case .imageCopyWithRoom: return Int64.max
+            }
+        }
+
+        let id = try Self.imported(await room.kind.run(try Self.importer(store, clock: clock, seams: seams)))
+
+        let url = try Self.handOffURL(store, id)
+        let made = ![.pdfBelowTheLine, .imageCopyWithoutRoom].contains(room)
+        #expect(Self.exists(url) == made)
+        #expect(TestSupport.entries(in: handOff.folder).count == (made ? 1 : 0))
+        #expect(Self.registered(handOff).isEmpty, "no name stays registered")
+        if room.kind == .pdf { #expect(writes.withLock { $0 } == (made ? 1 : 0)) }
+        let askedFolders = asked.withLock { $0 }
+        if room == .imageLinkWithoutRoom {
+            #expect(askedFolders.isEmpty, "a link does not ask for room")
+        } else {
+            #expect(askedFolders == [handOff.folder], "the room was read once, on the hand-off folder")
+        }
+        let stored = try #require(try store.pdfData(of: id))
+        let stage = RecordingStage()
+        #expect(await store.queue(deviceA, stage: stage, clock: clock).run().done == 1)
+        #expect(stage.all.map { $0.isFileBacked } == [made], made ? "the hand-off, mapped" : "the store's bytes")
+        #expect(stage.all.first?.data == stored, "the bytes the import stored")
     }
 }

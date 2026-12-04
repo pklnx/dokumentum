@@ -88,8 +88,11 @@ public protocol DocumentImporting: Sendable {
 /// - the name is registered (`ProcessingHandOff.inFlight`) before anything is written under it and unregistered after
 ///   the save returned; one `defer` removes the file on every path that does not save it (a duplicate in `commit`, a
 ///   refused save, any other end after the write);
-/// - a hand-off that cannot be made (the folder, the write, the link, the rename) is logged and the import goes on
-///   without one: processing then reads the store. It never fails an import.
+/// - the `incoming-` file, and an image import's copy when its link fails, are written only when the volume has room
+///   for them, the store's copy at the save and part 1's margin (`ProcessingHandOff.hasRoom`): a save that finds the
+///   disk full ends the app;
+/// - a hand-off that cannot be made (no room, the folder, the write, the link, the rename) is logged and the import
+///   goes on without one: processing then reads the store. It never fails an import.
 public actor DocumentImporter: DocumentImporting {
     public let container: ModelContainer
     /// This device's `processingDeviceID` (`DeviceIdentity`): the importing device claims the document (T4).
@@ -120,6 +123,10 @@ public actor DocumentImporter: DocumentImporting {
         var save: @Sendable (ModelContext) throws -> Void = { try $0.save() }
         /// Writes a PDF import's `incoming-` hand-off (#44, part 2).
         var writeHandOff: ProcessingHandOff.Writer = ProcessingHandOff.newFileWriter
+        /// Hard-links an image import's build file as its hand-off (#44, part 2).
+        var linkHandOff: ProcessingHandOff.Linker = ProcessingHandOff.hardLinker
+        /// The free space before a hand-off takes room on disk (part 1's seam; first review of #60, B1).
+        var capacity: TextLayer.Capacity = TextLayer.volumeCapacity
     }
 
     /// Renders a document's thumbnail from its opened PDF; `Thumbnail.make(from:)` in the app, a failing one in
@@ -238,7 +245,8 @@ public actor DocumentImporter: DocumentImporting {
         }
         // The hand-off after both checks, so a duplicate or bytes PDFKit does not open never write one (D2 of #44).
         // The `defer` removes it on every path that does not reach a saved commit.
-        let incoming = await Self.writeIncoming(data, to: handOff, write: seams.writeHandOff)
+        let incoming = await Self.writeIncoming(
+            data, to: handOff, write: seams.writeHandOff, capacity: seams.capacity)
         defer { incoming?.end() }
         guard await Self.willCommit() else { return .failed(.storeFailed) }
         return commit(
@@ -246,13 +254,14 @@ public actor DocumentImporter: DocumentImporting {
             source: source, checked: checked, at: moment, handOff: incoming.map { .incoming($0) })
     }
 
-    /// Writes a PDF import's hand-off off the actor (up to the PDF's size): `nil` without a hand-off folder or when it
-    /// cannot be written.
+    /// Writes a PDF import's hand-off off the actor (up to the PDF's size): `nil` without a hand-off folder, without
+    /// room for it (`ProcessingHandOff.hasRoom`) or when it cannot be written.
     @concurrent
     static func writeIncoming(
-        _ data: Data, to handOff: ProcessingHandOff?, write: @escaping ProcessingHandOff.Writer
+        _ data: Data, to handOff: ProcessingHandOff?, write: @escaping ProcessingHandOff.Writer,
+        capacity: @escaping TextLayer.Capacity
     ) async -> ProcessingHandOff.File? {
-        handOff?.writeIncoming(data, write: write)
+        handOff?.writeIncoming(data, write: write, capacity: capacity)
     }
 
     /// The test hook before the commit (`ProcessingEnvironment.importWillCommit`); `false` when it threw, which ends the
@@ -416,7 +425,7 @@ public actor DocumentImporter: DocumentImporting {
             document.thumbnail = thumbnail
         }
         // Before the save: the save starts a queue run, which must find it (#44, part 2).
-        let handed = makeHandOff(handOffSource, document: document.instanceID, file: file.instanceID)
+        let handed = makeHandOff(handOffSource, size: data.count, document: document.instanceID, file: file.instanceID)
         defer { handed?.end() }
         do {
             try seams.save(context)
@@ -430,11 +439,14 @@ public actor DocumentImporter: DocumentImporting {
     }
 
     /// The hand-off under its final name, or `nil` without one (logged where it failed).
-    private func makeHandOff(_ source: HandOffSource?, document: UUID, file: UUID) -> ProcessingHandOff.File? {
+    private func makeHandOff(
+        _ source: HandOffSource?, size: Int, document: UUID, file: UUID
+    ) -> ProcessingHandOff.File? {
         guard let handOff, let source else { return nil }
         switch source {
         case .link(let url):
-            return handOff.link(url, document: document, file: file)
+            return handOff.link(
+                url, size: size, document: document, file: file, linker: seams.linkHandOff, capacity: seams.capacity)
         case .incoming(let incoming):
             return incoming.rename(to: handOff.url(document: document, file: file)) ? incoming : nil
         }
