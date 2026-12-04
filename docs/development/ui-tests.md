@@ -430,6 +430,30 @@ one the list keeps a row, or the text is one line); its screenshots end in `-lan
 `-landscape-xxxl` (review B's delta 2, D2). It skips itself in a run that fixes the text size. On the Mac a text's words are its value, not its label, so the test reads both. The bar's buttons
 are bordered, and large on the iPhone: as plain buttons the audit failed them with "Hit area is too small".
 
+**A row's separator and the band (#65).** A list row's frame includes the separator below it, when another row follows.
+In dark it is `#404043` on the row's `#2c2c2e`, 1.3:1, 3 px high and 1014 px wide at 3x, so it counts as faint content
+that touches the edge. On `archiveImport.usedDocumentTypes.<invoice>` it measured 3042 dropped px against 1963 kept, a
+dropped share of 0.61, and failed `ArchiveImportSmokeTests.testImportListsWhatItDid` in dark although the text is
+right (white on `#2c2c2e`, 13.94:1). Only the Invoice row has one; the last row of a section has none; in light the
+separator is under the 1.3 threshold. The call site cuts it with `UITestApp.rowSeparatorBand` (2 pt on the iPhone,
+6 px at 3x, rows 150 to 152 empty; valid is about 1 pt to 18 pt). Band 0 fails as before. No audit exception.
+
+**The Trash tests' window (#65, Mac).** The window's saved frame is the shared defaults key
+`NSWindow Frame library-AppWindow-1`, used by the real app too. A saved `478 90 1100 960` opened the window at 1100×917
+with its top at y=150, so its foot (1067) lay under the Dock: the visible frame ends at 990 on a 1920×1080 screen with
+a 90 pt Dock. Undo of the notice was at y 1033 to 1057 and not hittable, XCUITest clicked its centre point, the click
+landed on the Dock, and the test waited 20 s for a notice that stayed. It failed 8 of 8 runs there and looked flaky
+elsewhere because other windows change the saved frame. `TrashSmokeTests` launches with `windowInView: true`: on the
+Mac that adds the launch argument `-NSWindow Frame library-AppWindow-1 "<x y w h screen>"` (argument domain, so it
+overrides the saved frame and never writes it; no `defaults write`) with a 1100×720 window just under the menu bar of
+the primary screen's visible frame (`ScreenFrames.windowFrameValue`); it grows downward to its minimum height and
+still ends above the Dock. The argument is built only in `UITestApp.launch`, which only tests call. Other Mac tests
+keep the saved frame: some accepted audit verdicts depend on it (above). `UITestApp.assertOnVisibleScreen` fails the
+test with the element, window and visible frames when the element is not hittable or lies outside the visible screen,
+before Undo is clicked. Counter-proofs: a launch without the argument fails at the guard (element at y 1033, window
+top 150, hittable false), as does a frame whose top is at y=300. `TextContrastTests` pins the conversion and the
+containment on synthetic frames.
+
 **Evidence screenshots.** Only of the app's window: `UITestApp.attachWindowScreenshot` takes
 `app.windows.firstMatch.screenshot()`. Never `XCUIScreen.main` and never `screencapture`: on the Mac they show
 the whole desktop with other apps' windows. The xcresult's automatic screen recording shows the desktop too,

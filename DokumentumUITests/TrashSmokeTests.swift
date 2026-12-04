@@ -24,7 +24,8 @@ final class TrashSmokeTests: XCTestCase {
     @MainActor
     func testMoveToTrashAndRestore() {
         let ui = UITestApp()
-        ui.launch()
+        // The window in view: the saved frame can put the undo notice under the Dock (pklnx/dokumentum-legacy#65).
+        ui.launch(windowInView: true)
         defer { ui.app.terminate() }
         XCTAssertTrue(ui.element("documentList").waitForExistence(timeout: 60), "no document list after the launch")
         let row = ui.element(Self.documentRow(Self.electricityBill))
@@ -55,6 +56,7 @@ final class TrashSmokeTests: XCTestCase {
         XCTAssertTrue(notice.waitForExistence(timeout: 10), "no undo notice after the move")
         XCTAssertTrue(ui.element("trash.undoNotice.close").exists, "the notice has no close button")
         ui.attachWindowScreenshot("1a-undo-notice", to: self)
+        ui.assertOnVisibleScreen("trash.undoNotice.undo")
         ui.activate("trash.undoNotice.undo")
         waitForDisappearance(of: notice, "the notice stayed after Undo")
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Undo did not put the document back in the Inbox")
@@ -114,7 +116,8 @@ final class TrashSmokeTests: XCTestCase {
     @MainActor
     func testEmptyTrashAsksFirst() {
         let ui = UITestApp()
-        ui.launch()
+        // The window in view: the saved frame can put the undo notice under the Dock (pklnx/dokumentum-legacy#65).
+        ui.launch(windowInView: true)
         defer { ui.app.terminate() }
         XCTAssertTrue(ui.element("documentList").waitForExistence(timeout: 60), "no document list after the launch")
         XCTAssertTrue(ui.element(Self.documentRow(Self.electricityBill)).waitForExistence(timeout: 10))
@@ -135,6 +138,7 @@ final class TrashSmokeTests: XCTestCase {
             XCTAssertTrue(
                 ui.element("trash.undoNotice").waitForExistence(timeout: 10), "no undo notice after the detail menu")
             ui.attachWindowScreenshot("5b-undo-notice-after-detail", to: self)
+            ui.assertOnVisibleScreen("trash.undoNotice.close")
             ui.activate("trash.undoNotice.close")
             waitForDisappearance(of: ui.element("trash.undoNotice"), "the close button left the notice open")
         #else
