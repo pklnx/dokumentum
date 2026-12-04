@@ -701,4 +701,99 @@ final class TextContrastTests: XCTestCase {
         XCTAssertEqual(contrast.droppedStrongPixels, 4 * 24)
         XCTAssertNil(failure(contrast))
     }
+
+    // MARK: A row's separator and the band (pklnx/dokumentum-legacy#65)
+
+    /// The invoice row in dark at 3x, scaled down to a few glyphs: white text on `#2c2c2e` with the row separator,
+    /// 3 px of `#404043` that run from x 32 to the right edge, in the three last rows.
+    private func rowWithSeparator() -> Canvas {
+        var canvas = Canvas(width: 370, height: 52, fill: 0x2c2c2e)
+        canvas.glyphs(12, x: 40, y: 10, 0xffffff, height: 14)
+        canvas.fill(x: 32, y: 49, width: 338, height: 3, 0x404043)
+        return canvas
+    }
+
+    func testARowSeparatorAtTheFootFailsWholeAndPassesWithTheBandCut() throws {
+        let whole = try XCTUnwrap(rowWithSeparator().contrast())
+        let wholeFailure = try XCTUnwrap(failure(whole))
+        XCTAssertTrue(wholeFailure.contains("dropped share"), wholeFailure)
+
+        // The band of the call site, 2 pt, is 6 rows at 3x.
+        let cut = try XCTUnwrap(rowWithSeparator().contrast(excludingBottomRows: 6))
+        XCTAssertEqual(cut.droppedPixels, 0)
+        XCTAssertEqual(cut.lastRowContentPixels, 0)
+        XCTAssertNil(failure(cut))
+        XCTAssertEqual(TextContrast.rowsCut(points: 2, pngWidth: 1110, frameWidth: 370), 6)
+    }
+
+    func testABandOfOneRowLeavesTheSeparatorAndFailsOnTheGuard() throws {
+        let cut = try XCTUnwrap(rowWithSeparator().contrast(excludingBottomRows: 1))
+        XCTAssertGreaterThan(cut.lastRowContentPixels, 0)
+        let message = try XCTUnwrap(failure(cut))
+        XCTAssertTrue(message.contains("last row"), message)
+    }
+
+    // MARK: The window in view (pklnx/dokumentum-legacy#65)
+
+    /// This machine's primary screen: 1920x1080, a menu bar of 33 pt and a Dock of 90 pt, in AppKit's bottom-left
+    /// coordinates.
+    private static let screen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+    private static let visible = CGRect(x: 0, y: 90, width: 1920, height: 957)
+
+    func testAWindowFrameInTheBottomLeftConvertsToTheTopLeft() {
+        let window = CGRect(x: 478, y: 90, width: 1100, height: 960)
+        XCTAssertEqual(
+            ScreenFrames.topLeft(window, screenHeight: 1080), CGRect(x: 478, y: 30, width: 1100, height: 960))
+        XCTAssertEqual(
+            ScreenFrames.topLeft(Self.visible, screenHeight: 1080), CGRect(x: 0, y: 33, width: 1920, height: 957))
+    }
+
+    func testTheWindowFrameValueSitsUnderTheMenuBarAndCentred() {
+        XCTAssertEqual(
+            ScreenFrames.windowFrameValue(visibleFrame: Self.visible, screenFrame: Self.screen),
+            "410 327 1100 720 0 0 1920 1080")
+        // A visible frame that does not start at 0, 0 (a second origin) keeps the offsets.
+        XCTAssertEqual(
+            ScreenFrames.windowFrameValue(
+                visibleFrame: CGRect(x: 100, y: 50, width: 1400, height: 800),
+                screenFrame: CGRect(x: 100, y: 0, width: 1400, height: 880)),
+            "250 130 1100 720 100 0 1400 880")
+        // A visible frame smaller than the window cuts the window to it.
+        XCTAssertEqual(
+            ScreenFrames.windowFrameValue(
+                visibleFrame: CGRect(x: 0, y: 0, width: 800, height: 600),
+                screenFrame: CGRect(x: 0, y: 0, width: 800, height: 624)),
+            "0 0 800 600 0 0 800 624")
+    }
+
+    /// The window at its default size grows downward to its minimum height of about 917 and still ends above the
+    /// Dock.
+    func testTheFixedWindowEndsAboveTheDockAtTheMinimumHeight() throws {
+        let value = ScreenFrames.windowFrameValue(visibleFrame: Self.visible, screenFrame: Self.screen)
+        let numbers = value.split(separator: " ").compactMap { Double($0) }
+        XCTAssertEqual(numbers.count, 8)
+        let window = CGRect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
+        let top = ScreenFrames.topLeft(window, screenHeight: 1080)
+        let grown = CGRect(x: top.minX, y: top.minY, width: 1100, height: 917)
+        XCTAssertTrue(ScreenFrames.lies(grown, inside: ScreenFrames.topLeft(Self.visible, screenHeight: 1080)))
+    }
+
+    func testAnElementInsideTheVisibleFrameLiesInIt() {
+        let visible = ScreenFrames.topLeft(Self.visible, screenHeight: 1080)
+        XCTAssertTrue(ScreenFrames.lies(CGRect(x: 900, y: 900, width: 100, height: 24), inside: visible))
+        XCTAssertTrue(ScreenFrames.lies(visible, inside: visible), "the frame itself")
+    }
+
+    /// As measured: the undo notice at y 1033 to 1057 under a visible frame that ends at 990, and the saved frame's
+    /// window that ends at 1067.
+    func testAnElementUnderTheDockOrOffTheScreenDoesNotLieInTheVisibleFrame() {
+        let visible = ScreenFrames.topLeft(Self.visible, screenHeight: 1080)
+        XCTAssertEqual(visible.maxY, 990)
+        XCTAssertFalse(ScreenFrames.lies(CGRect(x: 900, y: 1033, width: 100, height: 24), inside: visible))
+        XCTAssertFalse(ScreenFrames.lies(CGRect(x: 900, y: 980, width: 100, height: 24), inside: visible), "half under")
+        XCTAssertFalse(ScreenFrames.lies(CGRect(x: 900, y: 20, width: 100, height: 24), inside: visible), "menu bar")
+        XCTAssertFalse(ScreenFrames.lies(CGRect(x: 1850, y: 500, width: 100, height: 24), inside: visible), "right")
+        XCTAssertFalse(ScreenFrames.lies(.zero, inside: visible), "an empty frame")
+        XCTAssertFalse(ScreenFrames.lies(CGRect(x: 900, y: 900, width: 0, height: 24), inside: visible), "no width")
+    }
 }

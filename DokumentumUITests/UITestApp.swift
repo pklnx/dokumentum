@@ -1,6 +1,10 @@
 import ImageIO
 import XCTest
 
+#if os(macOS)
+    import AppKit
+#endif
+
 /// Launches the app for a UI test and finds its elements by accessibility identifier, never by
 /// localized text.
 @MainActor
@@ -149,7 +153,11 @@ struct UITestApp {
     static let notificationArguments = ["-UITestNotifications", "authorized"]
 
     /// - Parameter extraArguments: more `-key value` pairs, such as `-UITestImportSynthetic YES`.
-    func launch(_ store: Store = .samples, extraArguments: [String] = []) {
+    /// - Parameter windowInView: on the Mac, opens the window at a frame that lies in the visible screen
+    ///   (`ScreenFrames.windowFrameArgument`, pklnx/dokumentum-legacy#65); the saved frame of the real app, which a
+    ///   launch otherwise uses, can put the window's foot under the Dock. Only the tests that need a window in view ask
+    ///   for it; the iPhone ignores it.
+    func launch(_ store: Store = .samples, extraArguments: [String] = [], windowInView: Bool = false) {
         var arguments =
             Self.launchArguments(store) + ["-UITestToday", Self.today] + Self.notificationArguments + extraArguments
         if let language = Self.language {
@@ -163,6 +171,9 @@ struct UITestApp {
             case "light": arguments += ["-NSRequiresAquaSystemAppearance", "YES"]
             case "dark": arguments += ["-UITestAppearance", "dark"]
             default: break
+            }
+            if windowInView, let argument = ScreenFrames.windowFrameArgument() {
+                arguments += argument
             }
         #endif
         app.launchArguments = arguments
@@ -940,6 +951,21 @@ extension UITestApp {
 }
 
 extension UITestApp {
+    /// The band `assertTextContrast(excludingBottom:)` cuts from the foot of a list row that is followed by another
+    /// row (pklnx/dokumentum-legacy#65): 2 pt on the iPhone, 0 on the Mac, whose calls stay as they were. The row's
+    /// frame includes the separator below it. In dark it is `#404043` on the row's `#2c2c2e`, 1.3:1, 3 px high and 1014
+    /// px wide at 3x (rows 153 to 155 of 156), so it counts as faint content that touches the edge: on
+    /// `archiveImport.usedDocumentTypes.<invoice>` it measured 3042 dropped px against 1963 kept, a dropped share of
+    /// 0.61, and failed an otherwise right row (white on `#2c2c2e`, 13.94:1). Only the row followed by another row has
+    /// one; the last row of a section has none. In light it is under the 1.3 threshold. 2 pt are 6 px at 3x: rows 150
+    /// to 152 are empty, so the guard on the last row left stays clean. The valid band is about 1 pt to 18 pt, up to
+    /// the text's last row (97).
+    #if os(iOS)
+        static let rowSeparatorBand = 2.0
+    #else
+        static let rowSeparatorBand = 0.0
+    #endif
+
     /// The band `assertTextContrast(excludingBottom:)` cuts from the foot of a progress element (pklnx/dokumentum-legacy#356): 17 pt on the
     /// Mac, 0 on the iPhone, whose calls stay as they were. A `ProgressView` is one AX progress indicator with no text
     /// child, so its screenshot holds the label and the bar, and the bar's fill starts at the frame's edge and never
@@ -1452,5 +1478,80 @@ struct TextContrast: CustomStringConvertible {
 
     static func ratio(_ first: Double, _ second: Double) -> Double {
         (max(first, second) + 0.05) / (min(first, second) + 0.05)
+    }
+}
+
+/// The window's frame and the visible screen as pure functions (pklnx/dokumentum-legacy#65), so `TextContrastTests`
+/// can pin them without a screen. AppKit's coordinates start at the bottom left of the primary screen, those of
+/// `XCUIElement.frame` at its top left.
+enum ScreenFrames {
+    /// The size of a new window (the app's default, `ui-tests.md`).
+    static let windowSize = CGSize(width: 1100, height: 720)
+
+    /// A rect in AppKit's bottom-left coordinates as `XCUIElement.frame` shows it, top-left. `screenHeight` is the
+    /// primary screen's height.
+    static func topLeft(_ rect: CGRect, screenHeight: CGFloat) -> CGRect {
+        CGRect(x: rect.minX, y: screenHeight - rect.maxY, width: rect.width, height: rect.height)
+    }
+
+    /// An `NSWindow Frame` value (`x y width height screenX screenY screenWidth screenHeight`, bottom-left) for a
+    /// window of `size` centred across the visible frame, its top just under the menu bar, so its foot lies above the
+    /// Dock for any height up to the visible frame's. A size larger than the visible frame is cut to it.
+    static func windowFrameValue(size: CGSize = windowSize, visibleFrame: CGRect, screenFrame: CGRect) -> String {
+        let width = min(size.width, visibleFrame.width)
+        let height = min(size.height, visibleFrame.height)
+        let x = (visibleFrame.minX + (visibleFrame.width - width) / 2).rounded(.down)
+        let y = (visibleFrame.maxY - height).rounded(.down)
+        return [x, y, width, height, screenFrame.minX, screenFrame.minY, screenFrame.width, screenFrame.height]
+            .map { String(Int($0)) }.joined(separator: " ")
+    }
+
+    /// Whether the element's frame is not empty and lies in full inside the visible frame, both top-left.
+    static func lies(_ frame: CGRect, inside visibleFrame: CGRect) -> Bool {
+        !frame.isEmpty && visibleFrame.contains(frame)
+    }
+
+    #if os(macOS)
+        /// The launch arguments that open the window in view: `-NSWindow Frame library-AppWindow-1 <value>`, in the
+        /// argument domain, which overrides the saved frame the real app shares. Nil without a screen.
+        static func windowFrameArgument() -> [String]? {
+            guard let screen = NSScreen.screens.first else { return nil }
+            return [
+                "-NSWindow Frame library-AppWindow-1",
+                windowFrameValue(visibleFrame: screen.visibleFrame, screenFrame: screen.frame),
+            ]
+        }
+
+        /// The primary screen's visible frame (without menu bar and Dock) in `XCUIElement.frame`'s coordinates.
+        static func visibleFrameTopLeft() -> CGRect? {
+            guard let screen = NSScreen.screens.first else { return nil }
+            return topLeft(screen.visibleFrame, screenHeight: screen.frame.height)
+        }
+    #endif
+}
+
+extension UITestApp {
+    /// On the Mac, fails the test with the frames when the element is not hittable or does not lie inside the visible
+    /// screen (pklnx/dokumentum-legacy#65). A click on an element under the Dock lands on the Dock and the test then
+    /// waits 20 s for a result that never comes; this fails first, with the cause. Nothing on the iPhone.
+    func assertOnVisibleScreen(
+        _ identifier: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        #if os(macOS)
+            let element = element(identifier)
+            guard element.waitForExistence(timeout: 20) else {
+                XCTFail("\(identifier) did not appear", file: file, line: line)
+                return
+            }
+            guard let visible = ScreenFrames.visibleFrameTopLeft() else {
+                XCTFail("no screen to check \(identifier) against", file: file, line: line)
+                return
+            }
+            let window = app.windows.firstMatch.frame
+            XCTAssertTrue(
+                element.isHittable && ScreenFrames.lies(element.frame, inside: visible),
+                "\(identifier) lies outside the visible screen: element \(element.frame), window \(window), "
+                    + "visible frame \(visible), hittable \(element.isHittable)", file: file, line: line)
+        #endif
     }
 }
