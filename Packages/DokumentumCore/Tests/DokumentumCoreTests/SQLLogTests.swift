@@ -407,6 +407,7 @@ struct SQLLogTests {
     @Test func aMissingStatementStillFails() async throws {
         let lines = Lines()
         let pauses = Pauses()
+        let loss = Lines()
         let (statements, calls, noMarker, noMarkerCalls) = try await Self.onRecordingThread {
             () async throws -> ([String], Int, (any Error)?, Int) in
             let recording = try SQLLog.Recording(checkingLog: false)
@@ -426,7 +427,10 @@ struct SQLLogTests {
                         thread: other.thread)
                 ])
             var thrown: (any Error)?
-            do { _ = try await other.statements(read: bare.read, report: lines.add, pause: pauses.pause) } catch {
+            do {
+                _ = try await other.statements(
+                    read: bare.read, report: lines.add, pause: pauses.pause, reportLoss: loss.add)
+            } catch {
                 thrown = error
             }
             return (statements, reader.callCount, thrown, bare.callCount)
@@ -443,6 +447,7 @@ struct SQLLogTests {
     @Test func markerNotFoundIsNeverRetried() async throws {
         let lines = Lines()
         let pauses = Pauses()
+        let loss = Lines()
         let (error, calls) = try await Self.onRecordingThread { () async throws -> ((any Error)?, Int) in
             let recording = try SQLLog.Recording(checkingLog: false)
             let thread = recording.thread
@@ -451,7 +456,10 @@ struct SQLLogTests {
                 refusals: 0,
                 entries: Self.window(marker: "", thread: thread, statements: ["SELECT 1"]).dropFirst().map { $0 })
             var thrown: (any Error)?
-            do { _ = try await recording.statements(read: reader.read, report: lines.add, pause: pauses.pause) } catch {
+            do {
+                _ = try await recording.statements(
+                    read: reader.read, report: lines.add, pause: pauses.pause, reportLoss: loss.add)
+            } catch {
                 thrown = error
             }
             return (thrown, reader.callCount)
@@ -461,6 +469,97 @@ struct SQLLogTests {
         #expect(calls == 1)
         #expect(lines.all.isEmpty, "\(lines.all)")
         #expect(pauses.all.isEmpty, "\(pauses.all)")
+    }
+
+    // The marker-loss line (pklnx/dokumentum#46). Its writer is injected (`reportLoss`), so these tests collect the
+    // line and nothing reaches standard error: a gate log's `grep 'SQLLog: marker not found'` shows real losses only.
+
+    /// Runs one recording whose reader gives `entries(marker, thread)` after `refusals` refusals; returns what the
+    /// recording threw, the lines written for a lost marker and for a refusal, and the reader's calls.
+    private static func lossRun(
+        refusals: Int, refusesForever: Bool = false,
+        entries: @escaping @Sendable (String, UInt64) -> [SQLLog.CapturedEntry]
+    ) async throws -> (thrown: (any Error)?, loss: [String], refusals: [String], calls: Int, statements: [String]) {
+        let loss = Lines()
+        let refused = Lines()
+        let pauses = Pauses()
+        let result = try await onRecordingThread {
+            () async throws -> ((any Error)?, Int, [String]) in
+            let recording = try SQLLog.Recording(checkingLog: false)
+            let reader = Reader(
+                refusals: refusesForever ? .max : refusals,
+                entries: entries(recording.marker, recording.thread))
+            var thrown: (any Error)?
+            var statements: [String] = []
+            do {
+                statements = try await recording.statements(
+                    read: reader.read, report: refused.add, pause: pauses.pause, reportLoss: loss.add)
+            } catch { thrown = error }
+            return (thrown, reader.callCount, statements)
+        }
+        return (result.0, loss.all, refused.all, result.1, result.2)
+    }
+
+    @Test func aLostMarkerWritesOneLineWithEachField() async throws {
+        let name = try #require(SQLLog.currentTestName, "a test of Swift Testing has a name")
+        let run = try await Self.lossRun(refusals: 0) { _, thread in
+            // Statements only: no marker.
+            Self.window(marker: "", thread: thread, statements: ["SELECT 1"]).dropFirst().map { $0 }
+        }
+
+        #expect(run.thrown as? SQLLog.RecordingError == .markerNotFound, "\(String(describing: run.thrown))")
+        #expect(run.loss.count == 1, "\(run.loss)")
+        let pattern = "^SQLLog: marker not found, window_age_ms=\\d+ reads_in_flight=\\d+ attempt=1 test="
+        let line = run.loss.first ?? ""
+        #expect(line.range(of: pattern, options: .regularExpression) != nil, "\(line)")
+        #expect(line.hasSuffix(" test=" + name), "\(line) / \(name)")
+        #expect(name.contains("aLostMarkerWritesOneLineWithEachField"), "\(name)")
+        #expect(run.refusals.isEmpty, "the refusal sink stays empty: \(run.refusals)")
+    }
+
+    /// The line belongs to the attempt whose entries lacked the marker: a read refused once and then without the
+    /// marker is attempt 2. A synthetic window takes microseconds, so the age floors to 0 ms and only the attempt
+    /// number tells the attempts apart; the age and the count are stored by the same statement.
+    @Test func theLineBelongsToTheLastAttempt() async throws {
+        let run = try await Self.lossRun(refusals: 1) { _, thread in
+            Self.window(marker: "", thread: thread, statements: ["SELECT 1"]).dropFirst().map { $0 }
+        }
+
+        #expect(run.thrown as? SQLLog.RecordingError == .markerNotFound, "\(String(describing: run.thrown))")
+        #expect(run.calls == 2)
+        #expect(run.loss.count == 1, "\(run.loss)")
+        #expect(run.loss.first?.contains(" attempt=2 ") == true, "\(run.loss)")
+        #expect(run.refusals.count == 1, "the one refusal is reported on its own sink: \(run.refusals)")
+    }
+
+    @Test func markerLossLineFormat() {
+        #expect(
+            SQLLog.markerLossLine(ageMs: 66900, inFlight: 12, attempt: 3, test: "Suite.fn(label:)")
+                == "SQLLog: marker not found, window_age_ms=66900 reads_in_flight=12 attempt=3 test=Suite.fn(label:)")
+        #expect(
+            SQLLog.markerLossLine(ageMs: 0, inFlight: 1, attempt: 1, test: nil)
+                == "SQLLog: marker not found, window_age_ms=0 reads_in_flight=1 attempt=1 test=unknown")
+        // A box never filled keeps the same field order (D2 of the plan's delta review).
+        #expect(
+            SQLLog.AttemptBox().lossLine(windowStart: ContinuousClock.now).hasPrefix(
+                "SQLLog: marker not found, window_age_ms=0 reads_in_flight=0 attempt=0 test="))
+    }
+
+    @Test func noLineOnASuccessfulWindowOrARefusal() async throws {
+        let ok = try await Self.lossRun(refusals: 0) { marker, thread in
+            Self.window(marker: marker, thread: thread, statements: ["SELECT 1"])
+        }
+        #expect(ok.thrown == nil, "\(String(describing: ok.thrown))")
+        #expect(ok.statements == ["SELECT 1"], "\(ok.statements)")
+        #expect(ok.loss.isEmpty, "\(ok.loss)")
+
+        let refused = try await Self.lossRun(refusals: 0, refusesForever: true) { _, _ in [] }
+        #expect(
+            refused.thrown as? SQLLog.RecordingError == .logRefused(attempts: 5),
+            "\(String(describing: refused.thrown))"
+        )
+        #expect(refused.refusals.count == 5, "\(refused.refusals)")
+        #expect(refused.loss.isEmpty, "\(refused.loss)")
     }
 
     @Test func aDifferentErrorIsNotRetried() {

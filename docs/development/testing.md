@@ -118,6 +118,13 @@ standard error (`SQLLog: logd refused a log read … attempt N of 5, M reads in 
 `grep 'SQLLog: logd refused'` in the step's full log. After 5 refusals the recording fails as `logRefused`, it never
 skips. A read that returns without its marker (`markerNotFound`) and any other error are not retried, and a retry can
 still end in `markerNotFound` when a late attempt loses the window's head.
+A recording that ends in `markerNotFound` writes one line on standard error too (pklnx/dokumentum#46), never on success
+or on another error: `SQLLog: marker not found, window_age_ms=<ms> reads_in_flight=<n> attempt=<n> test=<Suite.function(labels)>`.
+Find them with `grep 'SQLLog: marker not found'` in the step's full log. `window_age_ms` runs from the window's start (its
+marker) to the start of the last read attempt, the one whose entries lacked the marker; `reads_in_flight` is the reads
+under way at that start, that attempt included; `attempt` says which attempt that was, so a value above 1 means a refused
+read was retried and the last attempt lost the head; `test` is the failing test (`unknown` without one; the cases of a
+parameterised test share a name). The figures are the data for deciding when a window's read must start.
 
 The `.offThePool` suites (`DedupeTwoDeviceTests`) run on three threads of their own, so the one-thread pool does not
 serialize them; they passed both measurements for pklnx/dokumentum-legacy#399. The SQL evidence tests (`.enabled(if: SQLLog.isReadable)`)
