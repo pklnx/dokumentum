@@ -52,6 +52,7 @@ or `translucency` key: Icon Composer's defaults supply the glass and the soft sh
 | Role | Light | Dark | Used by |
 |---|---|---|---|
 | **Tint**, `AccentColor` | `#484aaa` (indigo): 7.41:1 on `#ffffff`, 6.64:1 on `#f2f2f7` | `#9791f1` (periwinkle): 7.64:1 on `#000000`, 6.19:1 on `#1c1c1e`, 5.07:1 on `#2c2c2e` | tinted text and glyphs and the system controls on the iPhone (`.tint`, `Color.accentColor`) |
+| **Date picker tint**, `DatePickerTint` (#67, part A of #45) | `#484aaa`, the tint's own: 6.46:1 measured on the open capsule `#efeff0` | `#d4d2f9` (the brand hue at lightness 0.90): 7.29:1 measured on the open capsule `#3e3e42` | only the four compact date pickers on the iPhone, `.datePickerTint()` (`Dokumentum/Platform/DatePickerTint.swift`): the capsule's text while the popover is open, the popover's chevron and today's number; **not** the Mac, **not** any other control. See "Date picker tint" below |
 | **Fill**, `AccentFill` | `#484aaa`, white on it 7.41:1 | the same | only where white sits on the colour, all `Color(.accentFill)`: the restore swipe action (`TrashViews.swift`), the cleanup sheet's corner handles, a dot with a white ring (`PhotoCleanupView.swift`), and the prominent and default buttons: the three `.borderedProminent` buttons everywhere (`StoreRefusedView.swift`, `FallbackTakeoverNotice.swift`), and on the Mac the default and confirmation buttons too (archive export and import "Done" and confirm, the notes, matching rule and cleanup sheets' Save) |
 | **Destructive fill**, `DestructiveFill` (pklnx/dokumentum-legacy#464) | `#d70015`, white on it 5.38:1 | the same | only a destructive swipe action, where white sits on the colour: "Move to Trash" (`TrashViews.swift`) and the saved view's "Delete" (`SavedViewRows.swift`), both `Color(.destructiveFill)`; what is white inside the fill, 5.38:1 measured on the iPhone simulator (iOS 27) in light and dark, is the icon for Move to Trash and the icon and the word for the saved view's Delete (see "What a swipe action draws" below). The system red it replaces: white on `#ff383c` 3.57:1 in light and on `#ff4245` 3.43:1 in dark (measured); published before iOS 27: `#ff3b30` / `#ff453a`, 3.55 / 3.41. The fill as a shape against the window (WCAG 1.4.11, 3:1): `#d70015` on `#ffffff` 5.38, `#f2f2f7` 4.83, `#000000` 3.90, `#1c1c1e` 3.16, `#2c2c2e` 2.59; the label identifies the action, as for the restore fill (`#484aaa` on `#2c2c2e` 1.88). The same red as `BarDestructive` in light (`PhotoCleanupView.swift`), which is text there |
 | **Extension**, `DokumentumShare/Assets.xcassets/AccentColor` | `#484aaa`, white on it 7.41:1 | the same | the share sheet's prominent OK button, its only accent use, so it carries the fill |
@@ -84,7 +85,42 @@ icon's tile top `#7d80dc` was rejected as the dark tint (3.98:1 on `#2c2c2e`, an
   window is below 3:1 (`#484aaa` on `#1c1c1e` 2.30:1, on `#2c2c2e` 1.88:1); the label identifies the button, and the
   same fill is the restore action's and the handles' colour. Not covered: system controls the app cannot colour, such
   as alerts and confirmation dialogs (an iPhone alert's buttons are grey capsules under a white or black label; a Mac
-  alert's default button follows the system accent) and the compact date pickers.
+  alert's default button follows the system accent). The compact date pickers on the iPhone are covered by "Date picker tint" below.
+- **Date picker tint (#67, part A of #45).** The iPhone's compact date picker draws its text in the tint only while its
+  popover is open; closed, the date is primary text (white on `#3e3e42`, 10.65:1 in dark, measured in the plan of #45).
+  Open, the capsule takes the tint, and so do the popover's chevron beside the month title and today's number on its
+  disc. The brand tint in dark, `#9791f1`, is 3.87:1 on the capsule `#3e3e42`, 3.64:1 on the chevron's glass `#424245`
+  and 2.85:1 on today's disc (`#515064`, measured); the maintainer's decision of 2026-12-04 is at least 4.5:1 for the
+  picker and the brand accent unchanged everywhere else. So the four date pickers (`DocumentInfoView.swift` twice,
+  `ReminderSettingsSection.swift`, the Debug sync lab's) take `.datePickerTint()`, which tints them with the colour set
+  `DatePickerTint`: light `#484aaa` (the brand tint's value), dark `#d4d2f9`, the brand hue with its lightness raised to
+  0.90 (option A of Q4 of #45; `#aea9f4`, lightness 0.81, was rejected: today's number measured 3.50:1 with it). The
+  brand's colour sets are pinned exactly and the picker's colour has one use (`checks.md`, "The date picker's tint").
+  Figures, measured on the iPhone 18 Pro simulator (iOS 27.0, German, 2026-12-04) by
+  `EditingSmokeTests.testDatePickerTintIsReadableWhileOpen` with the shipped tint:
+
+  | Element | Dark `#d4d2f9` | Light `#484aaa` |
+  |---|---|---|
+  | capsule text, open (`documentInfo.date`), gated at 4.5:1 | 7.29:1 on `#3e3e42` | 6.46:1 on `#efeff0` (the text `#484aa9`) |
+  | chevron, date picker, cropped, gated at 4.5:1 | 6.87:1 on `#424244` | 7.34:1 on `#fefefe` |
+  | chevron, due-date picker, cropped, gated at 4.5:1 | 6.86:1 on `#424245` | 7.34:1 on `#fefefe` |
+  | today's number, due-date picker, **not gated** | 4.80:1 on the disc `#585865` | 5.95:1 on the disc `#e5e5f5` |
+
+  The chevron is the trailing 17 pt of the button `DatePicker.Show`'s screenshot, the button's own text being white.
+  The popover is glass, so what lies behind a tint element is not one grey: these are the figures of the elements
+  measured, not of the popover. **The residual: today's number.** It sits on a disc the system fills with the tint at
+  a low alpha over the glass, and the glass follows what lies under the popover, so its ratio depends on the cell
+  today falls in, which moves with the day. It was measured on one cell, 4 December 2026 (Friday, row 1): 4.80:1 here,
+  4.72:1 computed on the lightest disc pixel `#595967` (the plan of #45). **Estimated** by a model, not measured, about
+  4.3 to 5.2:1 over the other cells (about 4.3 and 4.5 in rows 3 and 4, column 1, whose glass is lighter over the
+  form's text, and up to about 6.0 in rows 2 and 5); under the toggle's green the glass reaches about `#617868` and the
+  ratio there was not estimated. So where today falls on lighter glass, its ratio can be below 4.5:1, and no test
+  gates it: the test pins its colour to the tint, which shows the modifier reaches the popover, and attaches the
+  ratio, the disc and the text (`date-today-*`). The arrows, the weekday and day numbers and the selected day (a white
+  disc with black text) are system-drawn and not tint. The tint is close to white (1.46:1 against white text), so
+  the colour cue is weak; that is the cost of Q4's option A.
+  **On the Mac the compact picker is unchanged**: it is a text field in the primary colour whose selected segment
+  takes the system accent, and the modifier does nothing there (`DatePickerTint.swift`, `#if os(iOS)`).
 - **On the Mac the app keeps the user's system accent** (P4's fallback). The Mac's document list draws the selected row
   in a colour the system derives from the accent, with white text. Measured on pklnx/dokumentum-legacy#184 with the then tint (`#6929c4`, dark `#be95ff`) as the Mac accent, not re-measured with `#9791f1`:
   `#5418a9` in light (white on it 10.09:1) but `#9671d1` in dark, where white reaches only 3.76:1. So
