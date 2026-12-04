@@ -578,6 +578,118 @@ final class EditingSmokeTests: XCTestCase {
     }
 
     #if os(iOS)
+        /// The compact date pickers' popover on the iPhone (#67, part A of #45): while it is open, the capsule's text,
+        /// the chevron beside the month title and today's number are drawn in the picker's own tint
+        /// (`DatePickerTint`), not the brand tint, which is 3.87:1 on the capsule and 3.6:1 on the chevron in dark. On
+        /// the date picker (the electricity bill's date) and the due-date picker (its deadline): the capsule and the
+        /// chevron are at fixed places and are gated at 4.5:1; today's number sits on a disc whose glass follows the
+        /// cell, which moves with the day of the run, so it is pinned to the tint and its ratio attached, not gated.
+        /// The test depends on the system's identifiers `DatePicker.Show`, `DatePicker.PreviousMonth` and
+        /// `DatePicker.NextMonth` and on the day buttons' label starting with "Heute" or "Today"
+        /// (`docs/development/ui-tests.md`). Run in dark and in light (`xcrun simctl ui <device> appearance dark`).
+        @MainActor
+        func testDatePickerTintIsReadableWhileOpen() {
+            guard let tint = UITestApp.datePickerTint else {
+                XCTFail("the simulator's appearance is unspecified: set it with `xcrun simctl ui <device> appearance`")
+                return
+            }
+            let ui = UITestApp()
+            ui.launch()
+            defer { ui.app.terminate() }
+            XCTAssertTrue(ui.element("documentList").waitForExistence(timeout: 60), "no document list after the launch")
+            ui.activate(Self.electricityBill)
+            XCTAssertTrue(ui.element("documentDetail.pdf").waitForExistence(timeout: 20), "the PDF did not appear")
+            ui.activate("documentDetail.showInfo")
+            XCTAssertTrue(ui.element("documentInfo.title").waitForExistence(timeout: 20), "no info panel")
+
+            // 1. The date picker: the capsule and the chevron.
+            ui.activate("documentInfo.date")
+            openPopover(ui, "the date picker")
+            let capsule = ui.assertTextContrast("documentInfo.date", in: self)
+            if let capsule {
+                XCTAssertTrue(
+                    TextContrast.isClose(capsule.text, to: tint),
+                    "the open capsule's text is not the tint #\(String(format: "%06x", tint)): \(capsule)")
+            }
+            ui.assertDatePickerChevron(
+                ui.app.buttons["DatePicker.Show"], name: "date-picker-chevron", tint: tint, in: self)
+            ui.attachWindowScreenshot("date-picker-open", to: self)
+            closePopover(ui, "the date picker")
+
+            // 2. The due-date picker: the chevron, and today's number in whatever month today falls.
+            addDeadline(ui)
+            ui.activate("documentInfo.deadline.date")
+            openPopover(ui, "the due-date picker")
+            ui.assertDatePickerChevron(
+                ui.app.buttons["DatePicker.Show"], name: "due-date-picker-chevron", tint: tint, in: self)
+            if let today = stepToToday(ui) {
+                ui.measureDatePickerToday(today, name: "due-date-picker-today", tint: tint, in: self)
+            }
+            ui.attachWindowScreenshot("due-date-picker-open", to: self)
+            closePopover(ui, "the due-date picker")
+        }
+
+        /// Waits until the compact picker's popover shows (its month button exists) and the window has come to rest.
+        @MainActor
+        private func openPopover(_ ui: UITestApp, _ name: String) {
+            XCTAssertTrue(
+                ui.app.buttons["DatePicker.Show"].waitForExistence(timeout: 20), "\(name): the popover did not open")
+            ui.waitUntilWindowSettles()
+        }
+
+        /// Dismisses the popover by a tap on the area around it and waits until its month button is gone.
+        @MainActor
+        private func closePopover(_ ui: UITestApp, _ name: String) {
+            let dismiss = ui.app.buttons["PopoverDismissRegion"]
+            XCTAssertTrue(dismiss.waitForExistence(timeout: 10), "\(name): no area to dismiss the popover by")
+            dismiss.tap()
+            XCTAssertTrue(
+                ui.app.buttons["DatePicker.Show"].waitForNonExistence(timeout: 10), "\(name): the popover stayed open")
+        }
+
+        /// "Add Deadline" in the info panel (the form creates its last rows only once scrolled near), then the day's picker.
+        @MainActor
+        private func addDeadline(_ ui: UITestApp) {
+            let add = ui.element("documentInfo.deadline.add")
+            for _ in 0..<6 where !add.isHittable {
+                ui.element("documentInfo").swipeUp(velocity: .slow)
+            }
+            ui.activate("documentInfo.deadline.add")
+            XCTAssertTrue(
+                ui.element("documentInfo.deadline.date").waitForExistence(timeout: 20), "the deadline did not appear")
+            let picker = ui.element("documentInfo.deadline.date")
+            for _ in 0..<6 where !picker.isHittable {
+                ui.element("documentInfo").swipeUp(velocity: .slow)
+            }
+        }
+
+        /// The button of today's day in the open popover, stepping back (or forward) a month at a time, each step waiting
+        /// for the month button's value to change, at most 36 steps: the picker opens on the deadline's month, which is
+        /// the run day plus 14 days, so today is in it or the month before, on any day of the year. The label starts with
+        /// "Heute" in German and "Today" in English.
+        @MainActor
+        private func stepToToday(_ ui: UITestApp) -> XCUIElement? {
+            let today = ui.app.buttons.matching(
+                NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Heute", "Today")
+            ).firstMatch
+            let month = ui.app.buttons["DatePicker.Show"]
+            for _ in 0..<36 {
+                if today.exists { return today }
+                let before = month.value as? String ?? month.label
+                let previous = ui.app.buttons["DatePicker.PreviousMonth"]
+                let next = ui.app.buttons["DatePicker.NextMonth"]
+                guard let step = [previous, next].first(where: { $0.exists && $0.isEnabled }) else { break }
+                step.tap()
+                let changed = XCTNSPredicateExpectation(
+                    predicate: NSPredicate { _, _ in
+                        MainActor.assumeIsolated { (month.value as? String ?? month.label) != before }
+                    }, object: nil)
+                XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 10), .completed, "the month did not change")
+            }
+            XCTAssertTrue(today.exists, "no button for today within 36 months")
+            return today.exists ? today : nil
+        }
+
         /// The navigation bar's back button.
         @MainActor
         private func goBack(_ ui: UITestApp) {

@@ -348,6 +348,7 @@
                 }
                 HStack {
                     DatePicker(selection: $date) { Text(verbatim: "Date") }
+                        .datePickerTint()
                     Button {
                         lab.edit(.documentDate(date), of: row.instanceID)
                     } label: {

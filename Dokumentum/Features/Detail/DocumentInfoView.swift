@@ -109,6 +109,7 @@ private struct DocumentInfoForm: View {
                     .accessibilityIdentifier(AccessibilityID.infoTitleNotSaved)
                 }
                 DatePicker("Date", selection: dateBinding, displayedComponents: .date)
+                    .datePickerTint()
                     .accessibilityIdentifier(AccessibilityID.infoDate)
                 Toggle("In Inbox", isOn: inboxBinding)
                     .accessibilityIdentifier(AccessibilityID.infoInbox)
@@ -210,6 +211,7 @@ private struct DocumentInfoForm: View {
                     "Due Date", selection: deadlineDayBinding(deadline), in: DeadlineText.pickerRange,
                     displayedComponents: .date
                 )
+                .datePickerTint()
                 .accessibilityIdentifier(AccessibilityID.infoDeadlineDate)
                 TextField("Label", text: $labelDraft.text, prompt: Text("Optional"))
                     .focused($labelFocused)

@@ -367,6 +367,36 @@ clipped", "Add Deadline" and "Done" Dynamic Type, which is a follow-up):
   letter adds at least one (7 in English, "Delete"; 10 in German, "Löschen", whose dots are two more), so any title of
   four letters or more passes and the icon alone fails. On the system red they fail in light and dark (3.57:1 on
   `#ff383c`, 3.43:1 on `#ff4245`).
+- **The date picker's tint (#67, part A of #45; `look.md`, "Date picker tint").** The iPhone's compact date picker
+  draws its text, its popover's chevron and today's number in the tint only while the popover is open.
+  `EditingSmokeTests.testDatePickerTintIsReadableWhileOpen` (iPhone only) opens the electricity bill's date picker
+  and, after "Add Deadline", the due-date picker, and measures them in the picker's tint (`DatePickerTint`, dark
+  `#d4d2f9`, light `#484aaa`; `UITestApp.datePickerTint` reads the appearance from the device and fails when it is
+  unspecified). Run it in dark and in light (`xcrun simctl ui <device> appearance`, see below).
+  - **Gated at 4.5:1, and pinned to the tint** (`TextContrast.isClose`): the open capsule's text (`documentInfo.date`,
+    `assertTextContrast`) and the chevron on both pickers. They sit at fixed places, so the ratio does not depend on
+    the day. The chevron is the trailing 17 pt of the screenshot of the button `DatePicker.Show`
+    (`UITestApp.assertDatePickerChevron`, `TextContrast.trailingStrip`; the button's own text, the month, is white).
+    The pin on the strip catches a crop that reaches the white month title: the text is then `#ffffff`, not the tint
+    (the ratio alone would still pass; counter-proof in `TextContrastTests`).
+  - **Pinned, not gated:** today's number on the due-date picker (`UITestApp.measureDatePickerToday`). It sits on a
+    disc over glass that follows what lies under the popover, so its ratio depends on the cell today falls in, which
+    moves with the day (`look.md`: measured on one cell only). The test finds the button (label prefix "Heute" or
+    "Today"; the picker opens on the deadline's month, run day plus 14 days, so today is in it or the month before,
+    stepped back with `DatePicker.PreviousMonth` or forward with `DatePicker.NextMonth`, at most 36 steps, each
+    waiting for the value of `DatePicker.Show` to change), pins its text to the tint, which shows the modifier reaches
+    the popover in every cell, and attaches the ratio, the disc and the text as `date-today-due-date-picker-today`,
+    so a run shows the figure without failing on it. The measuring half is `UITestApp.measureTextContrast`, which
+    judges nothing. The measure-only call still fails on an empty measurement (`TextContrast.guardFailure`): a missing
+    button, a screenshot that cannot be measured, nothing clear of the frame's edge, or fewer than 10 kept pixels
+    (`TextContrastTests`: a frame that holds only the disc, a rim joined to the edge, a stray pixel), so the pin cannot
+    pass on nothing. The ratio would be gated only with a measured table of every cell of the grid (35 cells, the disc
+    calibrated on the measured cell); there is none.
+  - **System identifiers and texts the test depends on**, which the app does not control: the buttons
+    `DatePicker.Show`, `DatePicker.PreviousMonth` and `DatePicker.NextMonth` of the compact picker's popover, the
+    area `PopoverDismissRegion` (a button) that closes it, and the label prefix "Heute" (German) or "Today"
+    (English) of today's day button. A change of any of them in a later iOS fails the test loudly, which is accepted.
+  - Measured figures with the shipped tint and the counter-proofs are in `look.md` and on the PR of #67.
 - On the iPhone `TEST_RUNNER_DOKUMENTUM_UI_APPEARANCE=dark` does not change the appearance: the screens stay as the
   simulator has them, and the variable only renames the attachments (`-dark-`). Set the simulator's with
   `xcrun simctl ui <device> appearance dark` while it is booted, before the run, and set it back to light afterwards. Run the tests with `-parallel-testing-enabled NO`: parallel clones leave the source device shut down, so a reset in the trap does nothing (boot it, set light, shut it down).

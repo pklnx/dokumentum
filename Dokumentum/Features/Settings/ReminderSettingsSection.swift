@@ -35,6 +35,7 @@ struct ReminderSettingsSection: View {
             DatePicker(selection: time, displayedComponents: .hourAndMinute) {
                 Text(ReminderSettingsText.timePicker)
             }
+            .datePickerTint()
             .disabled(!settings.isOn)
             .accessibilityIdentifier(AccessibilityID.settingsRemindersTime(settings.minuteOfDay))
             // The status and its button only while reminders are on (maintainer decision on review B N4 of pklnx/dokumentum-legacy#222).
